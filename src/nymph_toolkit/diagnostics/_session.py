@@ -14,7 +14,7 @@ from weakref import WeakValueDictionary
 
 from nymph_toolkit.contracts import (
     ContractKey, ModuleAdvertisement, ModuleKind, ModuleSpec, OperatingState, Placement,
-    OutcomeUnknown, Usage,
+    OutcomeUnknown, RuntimeState, Usage,
 )
 from nymph_toolkit.contracts.diagnostics import report_contract, validate_report
 
@@ -116,17 +116,41 @@ class DiagnosticSession:
         self._checking = Counter()
         self._closing = False
         self._launcher = None
+        self._register_receiver(group, self.run_id)
+        self.store._diagnostic_observer = self._observe
+
+    def _register_receiver(self, group, run_id):
         contracts = tuple(report_contract(slot) for slot in self.slots)
         group.register_module(ModuleSpec(_RECEIVER, ModuleKind.ADAPTER, ()),
                               ModuleAdvertisement(_RECEIVER, "1.12.0", contracts),
                               "nymph_toolkit.diagnostics._session:receiver_factory",
-                              {"run_id": self.run_id}, Placement.LOCAL)
-        _SESSIONS[self.run_id] = self
-        self.store._diagnostic_observer = self._observe
+                              {"run_id": run_id}, Placement.LOCAL)
+        _SESSIONS[run_id] = self
+
+    def _replace_runtime(self, group, runtime, run_id):
+        store = group.connections.store
+        if store.state != RuntimeState.NEW or store._diagnostic_observer is not None:
+            raise ValueError("Restart requires a fresh, unattached history store")
+        self._register_receiver(group, run_id)
+        self._detach()
+        _SESSIONS.pop(self.run_id, None)
+        self.group, self.runtime, self.store, self.run_id = group, runtime, store, run_id
+        self._reports.clear()
+        self._changes.clear()
+        self._events.clear()
+        self._terminal.clear()
+        self._published.clear()
+        self._checking.clear()
+        self._bound = set()
+        self.report_count = self.peak_reports = 0
+        store._diagnostic_observer = self._observe
 
     def report_settings(self, slot):
         """Return JSON settings to pass into the corresponding adapter at setup."""
-        return {"slot": slot, "module_id": self.slots[slot], "run_id": self.run_id,
+        return self._report_settings(slot, self.run_id)
+
+    def _report_settings(self, slot, run_id):
+        return {"slot": slot, "module_id": self.slots[slot], "run_id": run_id,
                 "receiver_id": _RECEIVER}
 
     def _observe(self, event):
@@ -256,8 +280,11 @@ class DiagnosticSession:
                 changes, self._changes = self._changes, {}
                 events = list(self._events)
                 self._events.clear()
-                await self._send({"type": "update", "state": self.runtime.state.value,
-                                  "changes": changes, "events": events, "terminal": self._terminal})
+                update = {"type": "update", "state": self.runtime.state.value,
+                          "changes": changes, "events": events, "terminal": self._terminal}
+                if self._launcher is not None:
+                    update.update(run_id=self.run_id, lifecycle=self._launcher._lifecycle_status())
+                await self._send(update)
                 await asyncio.sleep(1)
         except (OSError, TimeoutError, ValueError, RuntimeError):
             self.url = None
@@ -290,9 +317,10 @@ class DiagnosticSession:
             return {"status": "not_available"}
         try:
             core = self.group.client(_RECEIVER)
-            if query.contract not in self._bound:
+            bound = self._bound
+            if query.contract not in bound:
                 await core.bind(query.contract, query.provider_id, timeout=1)
-                self._bound.add(query.contract)
+                bound.add(query.contract)
             result = await core.invoke(query.contract, query.operation, timeout=1, **arguments)
         except (OutcomeUnknown, TimeoutError):
             return {"status": "outcome_unknown"}

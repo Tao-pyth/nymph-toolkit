@@ -6,7 +6,7 @@ let latest = null;
 let querySignature = "";
 let reportExpiry = Infinity;
 let launcherBusy = false;
-let startAccepted = false;
+let lifecyclePending = null;
 let polling = false;
 let pollTimer;
 const dateTime = new Intl.DateTimeFormat(undefined, {
@@ -18,16 +18,37 @@ const stateNames = {new:"開始前", starting:"開始中", running:"稼働中", 
   finishing:"後処理中", completed:"完了"};
 const stateName = (value) => stateNames[value] ?? value ?? "未報告";
 
+function launcherBlocked() {
+  return launcherBusy || !latest?.launcher || latest.stalled || latest.lifecycle?.busy ||
+    (lifecyclePending?.run_id === latest.run_id && latest.revision <= lifecyclePending.revision);
+}
+
 function renderLauncher() {
   byId("launcher").hidden = !latest?.launcher;
-  byId("start-runtime").disabled = !latest?.launcher || latest.stalled ||
-    latest.state !== "new" || startAccepted || launcherBusy;
+  if (!latest?.launcher) return;
+  const blocked = launcherBlocked();
+  byId("start-runtime").disabled = blocked || latest.state !== "new";
+  byId("stop-runtime").disabled = blocked || latest.state !== "running";
+  byId("restart-runtime").hidden = !latest.lifecycle?.restart;
+  byId("restart-runtime").disabled = blocked || !["running", "stopped"].includes(latest.state);
+  for (const button of document.querySelectorAll(".activity-controls button")) {
+    button.disabled = blocked || latest.state !== "running";
+  }
+  const failure = byId("launcher-failure");
+  const message = ({
+    restart_setup:"再起動用の構成を作成できませんでした。",
+    runtime_failure:"Runtimeの処理が異常終了しました。診断情報を確認してください。"
+  })[latest.lifecycle?.error] ?? "";
+  if (failure.textContent !== message) failure.textContent = message;
+  failure.hidden = !message;
 }
 
 async function launcherCommand(button, operation, args) {
-  if (launcherBusy || latest?.stalled) return;
+  if (launcherBlocked()) return;
+  const commandRevision = latest.revision;
   launcherBusy = true;
   button.disabled = true;
+  renderLauncher();
   const result = byId("launcher-result");
   result.textContent = "操作を送信中";
   try {
@@ -39,11 +60,13 @@ async function launcherCommand(button, operation, args) {
     });
     if (!response.ok) throw new Error("Launcher response unavailable");
     const {status} = await response.json();
-    if (operation === "start_runtime" && status === "accepted") startAccepted = true;
+    if (operation.endsWith("_runtime") && status === "accepted") {
+      lifecyclePending = {run_id:args.run_id, revision:commandRevision};
+    }
     result.textContent = ({
       accepted:"指示を受け付けました。実行状態は画面で確認できます。",
       applied:"指示を適用しました。", no_change:"活動はすでにその状態です。",
-      conflict:"活動の状態が更新されました。表示を確認して操作してください。",
+      conflict:"状態が更新されました。表示を確認して操作してください。",
       outcome_unknown:"結果が不明です。画面で状態を確認してください。"
     })[status] ?? "現在の状態では操作を受け付けられません。";
   } catch {
@@ -62,11 +85,13 @@ function activityControls(card, value) {
   const actions = [["finish", "活動を終了"]];
   if (value.state === "running") actions.unshift(["pause", "中断"]);
   if (value.state === "paused") actions.unshift(["resume", "再開"]);
+  const runId = latest.run_id;
   for (const [operation, label] of actions) {
     const button = add(controls, "button", label);
     button.type = "button";
+    button.disabled = launcherBlocked() || latest.state !== "running";
     button.addEventListener("click", () => launcherCommand(button, operation, {
-      activity_id:value.activity_id, expected_revision:value.launcher_revision
+      run_id:runId, activity_id:value.activity_id, expected_revision:value.launcher_revision
     }));
   }
 }
@@ -320,7 +345,11 @@ document.addEventListener("visibilitychange", () => {
 });
 byId("adapter").addEventListener("change", renderReports);
 byId("event-filter").addEventListener("change", () => { if (latest) renderEvents(); });
-byId("start-runtime").addEventListener("click", event => launcherCommand(event.currentTarget, "start_runtime", {}));
+for (const operation of ["start_runtime", "stop_runtime", "restart_runtime"]) {
+  byId(operation.replace("_", "-")).addEventListener("click", event => {
+    launcherCommand(event.currentTarget, operation, {run_id:latest.run_id});
+  });
+}
 async function tick() {
   if (polling || (document.hidden && latest)) return;
   polling = true;

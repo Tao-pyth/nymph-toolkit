@@ -2,61 +2,103 @@
 
 # SPDX-License-Identifier: Apache-2.0
 import asyncio
+from functools import partial
 from uuid import uuid4
 
 from nymph_toolkit.contracts import (
     ActivityKey, ActivityState, ActivityStateError, RuntimeFailure, RuntimeState, RuntimeStateError,
     UnknownActivityError,
 )
-from nymph_toolkit.core import Runtime
+from nymph_toolkit.core import HybridGroup, Runtime
 
 from ._session import DiagnosticSession
 
+_LIFECYCLE = ("start_runtime", "stop_runtime", "restart_runtime")
+
 
 class BrowserLauncher:
-    """Own one HybridGroup Runtime and expose explicitly scoped local controls."""
+    """Own at most one running HybridGroup and expose scoped local controls."""
 
-    def __init__(self, group, *, owner_id, slots=None, queries=None):
-        if type(owner_id) is not str or owner_id not in group.modules or group.activities is None:
-            raise ValueError("Configure an activity manager and a registered activity owner before the launcher")
+    def __init__(self, group, *, owner_id, slots=None, queries=None, restart_factory=None):
         self._owner = owner_id
+        self._validate_group(group)
+        if restart_factory is not None and not callable(restart_factory):
+            raise TypeError("restart_factory must be callable")
+        self._factory = restart_factory
         self._manager = group.activities
-        self._start = None
+        self._job = self._error = None
         self._closing = False
         self.runtime = Runtime(group)
         self.diagnostics = DiagnosticSession(group, self.runtime, slots=slots, queries=queries)
         self.diagnostics._launcher = self
 
+    def _validate_group(self, group):
+        if (not isinstance(group, HybridGroup) or type(self._owner) is not str
+                or self._owner not in group.modules or group.activities is None):
+            raise ValueError("Configure an activity manager and a registered activity owner before the launcher")
+
     async def open(self):
         """Serve the launcher before accepting an explicit Runtime start."""
         return await self.diagnostics.start()
 
-    async def _start_runtime(self):
+    def _busy(self):
+        return self._job is not None and not self._job.done()
+
+    def _lifecycle_status(self):
+        return {"busy": self._busy(), "restart": self._factory is not None, "error": self._error}
+
+    async def _transition(self, operation):
         try:
+            if operation != "start_runtime":
+                await self.runtime.stop()
+            if operation == "stop_runtime" or self._closing:
+                return
+            if operation == "restart_runtime":
+                run_id = uuid4().hex
+                try:
+                    settings = partial(self.diagnostics._report_settings, run_id=run_id)
+                    group = self._factory(settings)
+                    self._validate_group(group)
+                    runtime = Runtime(group)
+                    self.diagnostics._replace_runtime(group, runtime, run_id)
+                except Exception:
+                    self._error = "restart_setup"
+                    return
+                self.runtime, self._manager = runtime, group.activities
             await self.runtime.start()
         except (RuntimeFailure, RuntimeStateError):
-            # The Runtime retains the failure and reports it through its lifecycle state.
-            pass
+            self._error = "runtime_failure"
+
+    def _request_transition(self, operation):
+        state = self.runtime.state
+        allowed = {
+            "start_runtime": state == RuntimeState.NEW,
+            "stop_runtime": state == RuntimeState.RUNNING,
+            "restart_runtime": self._factory is not None and state in (RuntimeState.RUNNING, RuntimeState.STOPPED),
+        }
+        if self._busy() or not allowed[operation]:
+            return {"status": "not_available"}
+        self._error = None
+        self._job = asyncio.create_task(self._transition(operation), name="ntk-browser-runtime-transition")
+        return {"status": "accepted"}
 
     def _command(self, operation, arguments):
         if self._closing or self.diagnostics.url is None:
             return {"status": "not_available"}
-        if type(operation) is not str or type(arguments) is not dict:
+        if type(operation) is not str or type(arguments) is not dict or type(arguments.get("run_id")) is not str:
             return {"status": "invalid"}
-        if operation == "start_runtime":
-            if arguments:
-                return {"status": "invalid"}
-            if self._start is not None or self.runtime.state != RuntimeState.NEW:
-                return {"status": "not_available"}
-            self._start = asyncio.create_task(self._start_runtime(), name="ntk-browser-runtime-start")
-            return {"status": "accepted"}
-        if operation not in ("pause", "resume", "finish") or arguments.keys() != {"activity_id", "expected_revision"}:
+        if arguments["run_id"] != self.diagnostics.run_id:
+            return {"status": "conflict"}
+        if operation in _LIFECYCLE:
+            return self._request_transition(operation) if arguments.keys() == {"run_id"} else {"status": "invalid"}
+        if (operation not in ("pause", "resume", "finish")
+                or arguments.keys() != {"run_id", "activity_id", "expected_revision"}):
             return {"status": "invalid"}
         revision = arguments["expected_revision"]
         if (type(arguments["activity_id"]) is not str or type(revision) is not int
                 or not 0 <= revision <= 2**53 - 1):
             return {"status": "invalid"}
-        if self.runtime.state != RuntimeState.RUNNING:
+        if self._busy() or self.runtime.state != RuntimeState.RUNNING:
             return {"status": "not_available"}
         try:
             key = ActivityKey(self._owner, arguments["activity_id"])
@@ -83,11 +125,11 @@ class BrowserLauncher:
         """Stop the owned Runtime cooperatively, then collect the diagnostic process."""
         self._closing = True
         try:
-            if self._start is not None or self.runtime.state != RuntimeState.NEW:
+            if self._job is not None or self.runtime.state != RuntimeState.NEW:
                 await self.runtime.stop()
         finally:
             try:
-                if self._start is not None:
-                    await self._start
+                if self._job is not None:
+                    await self._job
             finally:
                 await self.diagnostics.close()

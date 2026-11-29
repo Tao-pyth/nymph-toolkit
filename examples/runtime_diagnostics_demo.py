@@ -140,13 +140,18 @@ def sample_factory(context, config):
 
 async def launcher_demo(seconds, external_browser):
     with TemporaryDirectory(prefix="ntk-browser-launcher-") as work:
-        group = demo_group(Path(work))
-        for name, placement in (("nymph", Placement.LOCAL), ("worker", Placement.PROCESS)):
-            group.register_module(ModuleSpec(name, ModuleKind.SUBSYSTEM), ModuleAdvertisement(name, "demo-1", ()),
-                                  "examples.runtime_diagnostics_demo:sample_factory", {"worker": name == "worker"},
-                                  placement)
-        manager = group.enable_activities(clock_check_interval=.1, max_running=1)
-        launcher = BrowserLauncher(group, owner_id="nymph")
+        def create_group(_report_settings=None):
+            group = demo_group(Path(work))
+            for name, placement in (("nymph", Placement.LOCAL), ("worker", Placement.PROCESS)):
+                group.register_module(ModuleSpec(name, ModuleKind.SUBSYSTEM), ModuleAdvertisement(name, "demo-1", ()),
+                                      "examples.runtime_diagnostics_demo:sample_factory", {"worker": name == "worker"},
+                                      placement)
+            group.enable_activities(clock_check_interval=.1, max_running=1)
+            return group
+
+        group = create_group()
+        launcher = BrowserLauncher(group, owner_id="nymph", restart_factory=create_group)
+        initial_runtime = launcher.runtime
         try:
             url = await launcher.open()
             if url is None:
@@ -156,16 +161,14 @@ async def launcher_demo(seconds, external_browser):
                 import webbrowser
                 await asyncio.to_thread(webbrowser.open, url)
             async with asyncio.timeout(seconds):
-                while launcher.runtime.state in (RuntimeState.NEW, RuntimeState.STARTING):
+                while initial_runtime.state in (RuntimeState.NEW, RuntimeState.STARTING):
                     await asyncio.sleep(.05)
-                if launcher.runtime.state != RuntimeState.RUNNING:
-                    await launcher.runtime.wait()
-                    return
-                key = ActivityKey("nymph", "sample-batches")
-                start = datetime.now(timezone.utc) + timedelta(seconds=3)
-                manager.submit_remote(ActivityRequest(key, "Generated batches", start, timedelta(minutes=2)),
-                                      "worker", "batches")
-                await launcher.runtime.wait()
+                if launcher.runtime is initial_runtime and initial_runtime.state == RuntimeState.RUNNING:
+                    key = ActivityKey("nymph", "sample-batches")
+                    start = datetime.now(timezone.utc) + timedelta(seconds=3)
+                    group.activities.submit_remote(ActivityRequest(key, "Generated batches", start, timedelta(minutes=2)),
+                                                   "worker", "batches")
+                await asyncio.Event().wait()
         except TimeoutError:
             pass
         finally:

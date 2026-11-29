@@ -28,7 +28,7 @@ try {
     process.stdin.resume();
     await once(process.stdin, "end");
   } else if (args[0] === "--launcher") {
-    const child = spawn(args[1] || "python", ["examples/runtime_diagnostics_demo.py", "--launcher", "--seconds", "28"],
+    const child = spawn(args[1] || "python", ["examples/runtime_diagnostics_demo.py", "--launcher", "--seconds", "38"],
                         {stdio:["ignore", "pipe", "inherit"]});
     const done = once(child, "exit");
     const lines = createInterface({input:child.stdout});
@@ -61,13 +61,30 @@ try {
       await card.getByRole("button", {name:"中断", exact:true}).waitFor();
       await card.getByRole("button", {name:"活動を終了", exact:true}).click();
       await card.locator("strong").filter({hasText:/停止済み$/}).waitFor();
+      const before = await (await page.request.get(url + "api/snapshot")).json();
+      const badge = page.locator("#runtime");
+      await page.getByRole("button", {name:"Runtimeを停止", exact:true}).click();
+      await badge.filter({hasText:/^停止済み$/}).waitFor();
+      assert.equal(await card.count(), 1);
+      await page.reload();
+      assert.equal(commands, 5);
+      await page.getByRole("button", {name:"Runtimeを再起動", exact:true}).click();
+      await badge.filter({hasText:/^稼働中$/}).waitFor();
+      await card.waitFor({state:"detached"});
+      const after = await (await page.request.get(url + "api/snapshot")).json();
+      assert.notEqual(after.run_id, before.run_id);
+      const stale = await page.request.post(url + "api/launcher", {
+        headers:{"Origin":new URL(url).origin,"X-NTK-Launcher":token},
+        data:{operation:"stop_runtime", arguments:{run_id:before.run_id}}
+      });
+      assert.deepEqual(await stale.json(), {status:"conflict"});
       assert.equal(page.url(), url);
-      assert.equal(commands, 4);
+      assert.equal(commands, 6);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
       assert.deepEqual(errors, []);
       await mkdir("output/diagnostics", {recursive:true});
       await page.screenshot({path:"output/diagnostics/browser-launcher.png", fullPage:true});
-      console.log("PASS: same-tab Runtime launch, scoped activity controls, no reload replay, mobile");
+      console.log("PASS: same-tab Runtime launch, stop and restart, scoped activity controls, no reload replay, mobile");
     } finally {
       const [exitCode] = await done;
       assert.equal(exitCode, 0);

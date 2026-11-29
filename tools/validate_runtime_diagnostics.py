@@ -4,6 +4,7 @@
 import argparse
 import asyncio
 from contextlib import AsyncExitStack
+from functools import partial
 import itertools
 import json
 from pathlib import Path
@@ -70,17 +71,26 @@ async def workload(group, seconds, *, collect):
     return {"rpc": measured, "elapsed_seconds": elapsed, "rpc_per_second": measured["count"] / elapsed}
 
 
+def restart_group(report_settings, *, root, requester, provider, settings):
+    group, _ = make_group(root, requester, provider, measure=True, settings=settings)
+    add_weather(group, report_settings("weather"), placement=provider, repeat=True)
+    return group
+
+
 async def condition(tabs, warmup, duration, placements, *, launcher=False):
     async with AsyncExitStack() as stack:
         root = Path(stack.enter_context(TemporaryDirectory(prefix="ntk-diagnostics-load-")))
         cases, urls = [], []
         for requester, provider in placements:
-            group, runtime = make_group(root / f"{requester}-{provider}", requester, provider, measure=True,
-                                        settings=HybridSettings(10, 3, 10, 65536, 32, 8))
+            path = root / f"{requester}-{provider}"
+            settings = HybridSettings(10, 3, 10, 65536, 32, 8)
+            group, runtime = make_group(path, requester, provider, measure=True, settings=settings)
             session = controller = None
             if tabs:
                 if launcher:
-                    controller = BrowserLauncher(group, owner_id="requester", slots={"weather": "weather"})
+                    rebuild = partial(restart_group, root=path, requester=requester, provider=provider, settings=settings)
+                    controller = BrowserLauncher(group, owner_id="requester", slots={"weather": "weather"},
+                                                 restart_factory=rebuild)
                     runtime, session = controller.runtime, controller.diagnostics
                     stack.push_async_callback(controller.close)
                     address = await controller.open()

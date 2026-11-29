@@ -43,6 +43,7 @@ class View:
         self.history, self.deltas = deque(maxlen=200), deque(maxlen=16)
         self.terminal, self.queries = {}, {}
         self.launcher = False
+        self.lifecycle = {}
         self.snapshots = {}
         self.last_pulse = time.monotonic()
         self.active = None
@@ -55,6 +56,15 @@ class View:
                 self.launcher = message.get("launcher") is True
                 self.snapshots.clear()
             elif kind == "update":
+                run_id = message.get("run_id", self.run_id)
+                if run_id != self.run_id:
+                    self.run_id = run_id
+                    self.current = {name: {} for name in _GROUPS}
+                    self.history.clear()
+                    self.deltas.clear()
+                    # Leave a revision gap so clients holding the old revision fetch a full snapshot.
+                    self.revision += 1
+                self.lifecycle = message.get("lifecycle", {})
                 self.last_pulse = time.monotonic()
                 self.state, self.terminal = message["state"], message["terminal"]
                 changes = message["changes"]
@@ -94,13 +104,14 @@ class View:
                         "queries": self.queries}
             if self.launcher:
                 snapshot["launcher"] = True
+                snapshot["lifecycle"] = self.lifecycle
             encoded = json.dumps(snapshot, ensure_ascii=False, allow_nan=False).encode()
             self.snapshots[key] = encoded
             return encoded
 
     def request(self, operation, arguments, *, launcher=False):
         with self.lock:
-            allowed = ("start_runtime", "pause", "resume", "finish") if launcher else self.queries
+            allowed = ("start_runtime", "stop_runtime", "restart_runtime", "pause", "resume", "finish") if launcher else self.queries
             if type(operation) is not str or operation not in allowed or type(arguments) is not dict:
                 return {"status": "invalid"}
             if launcher and not self.launcher:

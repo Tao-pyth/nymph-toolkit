@@ -906,7 +906,7 @@ v1.12開発候補では、ローカル画面で実行構成、活動の予定と
 flowchart LR
   A["親Runtimeとアダプタ"] --> B["診断を配信"]
   B --> C["ローカルブラウザー"]
-  C --> D["ランチャー"]
+  C --> D["ランチャーの操作"]
   D --> A
 ```
 
@@ -915,9 +915,9 @@ flowchart LR
 | 状態と結果 | 確認中、失効、観測更新停止、異常終了を区別 |
 | 任意の報告 | 表示用の項目、使用量、期限付き出力。未報告と0を区別 |
 | 簡易コンソール | 設定で許可した状態照会を利用者が明示実行 |
-| ランチャー | Runtimeを起動。指定した要求元の活動カードから中断・再開・終了 |
+| ランチャー | Runtimeを起動・停止・再起動。指定した要求元の活動カードから中断・再開・終了 |
 
-受付後の実行状態は活動カードで確認します。処理と後処理はRuntimeが担い、画面の再読み込みで操作は再送されません。診断配信の終了後も業務とCore履歴は継続します。 [ランチャーの実行例](tutorials.md) · [診断契約](adr/0039-runtime-live-diagnostics-adapter-contract.md) · [操作契約](adr/0041-browser-runtime-launcher.md)
+停止後も同じ画面で確認できます。再起動は明示設定した新しいRuntimeを起動し、旧活動の再登録はNymphが判断します。画面の再読み込みで操作は再送されません。診断配信の終了後も業務とCore履歴は継続します。 [実行例](tutorials.md) · [診断契約](adr/0039-runtime-live-diagnostics-adapter-contract.md) · [停止と再起動](adr/0042-browser-runtime-stop-and-restart.md)
 
 <!-- pagebreak -->
 

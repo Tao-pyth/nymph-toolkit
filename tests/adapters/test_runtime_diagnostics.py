@@ -27,9 +27,10 @@ class BrowserLauncherTests(unittest.IsolatedAsyncioTestCase):
             try:
                 await launcher.open()
                 self.assertEqual(launcher.runtime.state.value, "new")
-                self.assertEqual(launcher._command("start_runtime", {}), {"status": "accepted"})
-                self.assertEqual(launcher._command("start_runtime", {}), {"status": "not_available"})
-                await asyncio.wait_for(launcher._start, 10)
+                context = {"run_id": launcher.diagnostics.run_id}
+                self.assertEqual(launcher._command("start_runtime", context), {"status": "accepted"})
+                self.assertEqual(launcher._command("start_runtime", context), {"status": "not_available"})
+                await asyncio.wait_for(launcher._job, 10)
                 manager = group.activities
                 key = ActivityKey("requester", "target")
                 outside = ActivityKey("provider", "outside")
@@ -37,15 +38,15 @@ class BrowserLauncherTests(unittest.IsolatedAsyncioTestCase):
                 manager.submit_remote(ActivityRequest(outside, "outside", None, timedelta(seconds=30)), "provider", "work")
                 await until(lambda: manager.snapshot(key).state == ActivityState.RUNNING)
                 before = manager.snapshot(key)
-                self.assertEqual(launcher._command("finish", {"activity_id": outside.activity_id,
+                self.assertEqual(launcher._command("finish", {**context, "activity_id": outside.activity_id,
                                                               "expected_revision": manager.snapshot(outside).revision}),
                                  {"status": "not_available"})
-                self.assertEqual(launcher._command("pause", {"activity_id": "target",
+                self.assertEqual(launcher._command("pause", {**context, "activity_id": "target",
                                                              "expected_revision": before.revision + 1}),
                                  {"status": "conflict"})
                 for command, state in (("pause", ActivityState.PAUSED), ("resume", ActivityState.RUNNING),
                                        ("finish", ActivityState.STOPPED)):
-                    args = {"activity_id": "target", "expected_revision": manager.snapshot(key).revision}
+                    args = {**context, "activity_id": "target", "expected_revision": manager.snapshot(key).revision}
                     self.assertEqual(launcher._command(command, args), {"status": "accepted"})
                     await until(lambda: manager.snapshot(key).state == state)
                     self.assertEqual(launcher._command(command, args), {"status": "conflict"})
@@ -56,6 +57,83 @@ class BrowserLauncherTests(unittest.IsolatedAsyncioTestCase):
                 await launcher.close()
             self.assertEqual(launcher.runtime.state.value, "stopped")
             self.assertTrue(group.process("provider").cleanup_confirmed)
+
+    async def test_stop_and_restart_keep_viewer_but_replace_runtime(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            first, _ = make_group(root)
+            configured = []
+
+            def create_group(settings):
+                configured.append(settings("weather")["run_id"])
+                return make_group(root)[0]
+
+            launcher = BrowserLauncher(first, owner_id="requester", slots={"weather": "weather"},
+                                       restart_factory=create_group)
+            session = launcher.diagnostics
+
+            async def issue(operation):
+                context = {"run_id": session.run_id}
+                self.assertEqual(launcher._command(operation, context), {"status": "accepted"})
+                self.assertEqual(launcher._command(operation, context), {"status": "not_available"})
+                await asyncio.wait_for(launcher._job, 10)
+
+            try:
+                url = await launcher.open()
+                first_run = session.run_id
+                original = launcher.runtime
+                await issue("start_runtime")
+                key = ActivityKey("requester", "first")
+                first.activities.submit_remote(ActivityRequest(key, "first", None, timedelta(seconds=30)),
+                                               "provider", "work")
+                await until(lambda: first.activities.snapshot(key).state == ActivityState.RUNNING)
+                self.assertEqual(session.accept_report("weather", report(first_run))["status"], "accepted")
+                async with asyncio.timeout(5):
+                    while not (before := await fetch(url + "api/snapshot"))["changes"].get("activities"):
+                        await asyncio.sleep(.1)
+                await issue("stop_runtime")
+                self.assertEqual(original.state.value, "stopped")
+                self.assertTrue(first.process("provider").cleanup_confirmed)
+                self.assertEqual(session.url, url)
+                await issue("restart_runtime")
+                second_run, second = session.run_id, session.group
+                self.assertNotEqual(second_run, first_run)
+                self.assertEqual(configured, [second_run])
+                self.assertEqual(second.activities.activities(), ())
+                self.assertEqual(session.accept_report("weather", report(first_run))["status"], "stale_report")
+                self.assertEqual(launcher._command("stop_runtime", {"run_id": first_run}), {"status": "conflict"})
+                async with asyncio.timeout(5):
+                    while (after := await fetch(url + "api/snapshot?since=" + str(before["revision"])))["run_id"] != second_run:
+                        await asyncio.sleep(.1)
+                self.assertTrue(after["reset"])
+                self.assertFalse(after["changes"]["activities"])
+                self.assertFalse(after["changes"]["reports"])
+                await issue("restart_runtime")
+                self.assertTrue(second.process("provider").cleanup_confirmed)
+                self.assertNotEqual(session.run_id, second_run)
+                self.assertEqual(launcher.runtime.state.value, "running")
+                self.assertEqual(session.url, url)
+            finally:
+                await launcher.close()
+            self.assertTrue(session.group.process("provider").cleanup_confirmed)
+
+    async def test_failed_stop_refuses_new_runtime(self):
+        with TemporaryDirectory() as directory:
+            group, _ = make_group(Path(directory), provider_config={"stop_failure": True})
+            launcher = BrowserLauncher(group, owner_id="requester", restart_factory=lambda _: self.fail("replaced"))
+            try:
+                self.assertIsNotNone(await launcher.open())
+                context = {"run_id": launcher.diagnostics.run_id}
+                self.assertEqual(launcher._command("start_runtime", context), {"status": "accepted"})
+                await asyncio.wait_for(launcher._job, 10)
+                self.assertEqual(launcher._command("restart_runtime", context), {"status": "accepted"})
+                await asyncio.wait_for(launcher._job, 10)
+                self.assertEqual(launcher.runtime.state.value, "failed")
+                self.assertEqual(launcher.diagnostics.run_id, context["run_id"])
+                self.assertEqual(launcher._command("restart_runtime", context), {"status": "not_available"})
+            finally:
+                with self.assertRaises(RuntimeFailure):
+                    await launcher.close()
 
 
 def report(run_id="a" * 32, sequence=1, **extra):

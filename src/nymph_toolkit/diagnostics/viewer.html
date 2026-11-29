@@ -14,8 +14,13 @@
 <main>
   <section id="launcher" hidden aria-labelledby="launcher-title">
     <h2 id="launcher-title">Runtime ランチャー</h2>
-    <button id="start-runtime" type="button" disabled>Runtimeを起動</button>
+    <div class="runtime-controls">
+      <button id="start-runtime" type="button" disabled>Runtimeを起動</button>
+      <button id="stop-runtime" type="button" disabled>Runtimeを停止</button>
+      <button id="restart-runtime" type="button" disabled hidden>Runtimeを再起動</button>
+    </div>
     <p id="launcher-result" role="status"></p>
+    <p id="launcher-failure" role="status" hidden></p>
   </section>
   <section aria-labelledby="configuration-title">
     <h2 id="configuration-title">実行構成</h2>

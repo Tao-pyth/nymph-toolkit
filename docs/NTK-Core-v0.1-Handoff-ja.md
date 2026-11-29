@@ -134,37 +134,38 @@ R37でv1.10まで実装・検証を反復する目標が指示された。v1.4�
 72. [ADR 0039 NTK Runtime ライブ診断画面のアダプタ契約](#section-72)
 73. [ADR 0040 Discord Bot確認の受入クリア](#section-73)
 74. [ADR 0041 v1.12のブラウザーランチャー](#section-74)
-75. [NTK開発ロードマップ](#section-75)
-76. [受入基準・検討案と検証記録](#section-76)
-77. [Core採用事項と検証証拠の対応](#section-77)
-78. [顧客向け契約・利用ガイドの検証記録](#section-78)
-79. [v1.3候補までの実装機能と資料の整合点検](#section-79)
-80. [v0.9.0利用者向けDocsの検証記録](#section-80)
-81. [v0.2 Runtime受入記録](#section-81)
-82. [v0.3受入記録](#section-82)
-83. [v0.4の受入記録](#section-83)
-84. [v0.5の受入確認と検証経過](#section-84)
-85. [v0.6の受入確認と検証経過](#section-85)
-86. [v0.7の受入確認と検証経過](#section-86)
-87. [v0.8 統合・障害・負荷検証記録](#section-87)
-88. [v0.9 Core機能完成の検証記録](#section-88)
-89. [v1.0 Core接続契約の検証](#section-89)
-90. [v1.1 Memoryの受入記録](#section-90)
-91. [v1.10 睡眠活動・音声観測の検証記録](#section-91)
-92. [v1.2 Document Adapterの受入・検証記録](#section-92)
-93. [v1.3 Cognitionの受入・検証記録](#section-93)
-94. [v1.4 B04実装・検証記録](#section-94)
-95. [v1.5 Agencyの検証記録](#section-95)
-96. [v1.6 Agency活動循環の検証記録](#section-96)
-97. [v1.7 Personaの検証記録](#section-97)
-98. [v1.8 Persona連携の検証記録](#section-98)
-99. [v1.9 Sleep初期機能の検証記録](#section-99)
-100. [WindowsのTCP終了処理の修正・検証（#94）](#section-100)
-101. [開発準備とGit運用](#section-101)
-102. [マイルストーンと親子Issueの運用](#section-102)
-103. [公開準備とリリース手順](#section-103)
-104. [変更履歴](#section-104)
-105. [Apache License 2.0（原文）](#section-105)
+75. [ADR 0042 ブラウザーからのRuntime停止・再起動](#section-75)
+76. [NTK開発ロードマップ](#section-76)
+77. [受入基準・検討案と検証記録](#section-77)
+78. [Core採用事項と検証証拠の対応](#section-78)
+79. [顧客向け契約・利用ガイドの検証記録](#section-79)
+80. [v1.3候補までの実装機能と資料の整合点検](#section-80)
+81. [v0.9.0利用者向けDocsの検証記録](#section-81)
+82. [v0.2 Runtime受入記録](#section-82)
+83. [v0.3受入記録](#section-83)
+84. [v0.4の受入記録](#section-84)
+85. [v0.5の受入確認と検証経過](#section-85)
+86. [v0.6の受入確認と検証経過](#section-86)
+87. [v0.7の受入確認と検証経過](#section-87)
+88. [v0.8 統合・障害・負荷検証記録](#section-88)
+89. [v0.9 Core機能完成の検証記録](#section-89)
+90. [v1.0 Core接続契約の検証](#section-90)
+91. [v1.1 Memoryの受入記録](#section-91)
+92. [v1.10 睡眠活動・音声観測の検証記録](#section-92)
+93. [v1.2 Document Adapterの受入・検証記録](#section-93)
+94. [v1.3 Cognitionの受入・検証記録](#section-94)
+95. [v1.4 B04実装・検証記録](#section-95)
+96. [v1.5 Agencyの検証記録](#section-96)
+97. [v1.6 Agency活動循環の検証記録](#section-97)
+98. [v1.7 Personaの検証記録](#section-98)
+99. [v1.8 Persona連携の検証記録](#section-99)
+100. [v1.9 Sleep初期機能の検証記録](#section-100)
+101. [WindowsのTCP終了処理の修正・検証（#94）](#section-101)
+102. [開発準備とGit運用](#section-102)
+103. [マイルストーンと親子Issueの運用](#section-103)
+104. [公開準備とリリース手順](#section-104)
+105. [変更履歴](#section-105)
+106. [Apache License 2.0（原文）](#section-106)
 
 ---
 
@@ -202,7 +203,7 @@ Nymph Toolkit（NTK）は、人間との継続的な交流や外部環境での�
 | Discord Voice | 明示同意の受信・ASR・音響特徴・期限付き観測。既存実測とユーザー判断によりBot確認はクリア | v1.10開発候補。音声（`docs/voice.md`）・受入判断（`docs/adr/0040-discord-bot-acceptance.md`） |
 | Sleep | 根拠の統合/減衰・現在夢の再結合/失効・人格修正案 | v1.9開発候補。Sleep（`docs/sleep.md`） |
 | 入力候補 | Web・文書・テキスト対話の共通準備、既定値補完・模擬AI、明示保存 | v1.11開発候補。ADR 0033（`docs/adr/0033-input-candidate-contract.md`） |
-| Runtimeライブ診断 | 実行状態、任意報告、状態照会。同じローカル画面からRuntime起動と既存活動の中断・再開・終了 | v1.12開発候補。診断（`docs/adr/0039-runtime-live-diagnostics-adapter-contract.md`）・ランチャー（`docs/adr/0041-browser-runtime-launcher.md`） |
+| Runtimeライブ診断 | 実行状態、任意報告、状態照会。同じローカル画面からRuntime起動・停止・再起動と既存活動の中断・再開・終了 | v1.12開発候補。ランチャー（`docs/adr/0041-browser-runtime-launcher.md`）・停止と再起動（`docs/adr/0042-browser-runtime-stop-and-restart.md`） |
 
 Agencyの初期決定・保存・照会に加え、v1.6候補で活動登録・変更・中断再開・結果を使う継続判断を実装しています。Personaの保持・参照・外部修正をv1.7候補で追加しました。v1.8候補でPersonaの特性をAgencyの選択へ反映します。v1.9候補でSleepの統合根拠/忘却・夢/人格修正案を追加しました。v1.10候補で睡眠活動の循環とDiscord Voice Adapterを追加し検証中です。Discord Bot確認はADR 0040によりクリアしました。先行#169と全体の最終確認は別途残り、Desktop Adapterは将来課題です。v1.5の実装受入はB05記録（`docs/validation/v1.5.md`）、v1.10までの残作業は進捗（`docs/implementation-progress.md`）へ記録します。将来案と各段階の採用範囲はロードマップ（`docs/roadmap.md`）にあります。
 
@@ -1641,7 +1642,7 @@ v1.12開発候補では、ローカル画面で実行構成、活動の予定と
 flowchart LR
   A["親Runtimeとアダプタ"] --> B["診断を配信"]
   B --> C["ローカルブラウザー"]
-  C --> D["ランチャー"]
+  C --> D["ランチャーの操作"]
   D --> A
 ```
 
@@ -1650,9 +1651,9 @@ flowchart LR
 | 状態と結果 | 確認中、失効、観測更新停止、異常終了を区別 |
 | 任意の報告 | 表示用の項目、使用量、期限付き出力。未報告と0を区別 |
 | 簡易コンソール | 設定で許可した状態照会を利用者が明示実行 |
-| ランチャー | Runtimeを起動。指定した要求元の活動カードから中断・再開・終了 |
+| ランチャー | Runtimeを起動・停止・再起動。指定した要求元の活動カードから中断・再開・終了 |
 
-受付後の実行状態は活動カードで確認します。処理と後処理はRuntimeが担い、画面の再読み込みで操作は再送されません。診断配信の終了後も業務とCore履歴は継続します。 ランチャーの実行例（`docs/tutorials.md`） · 診断契約（`docs/adr/0039-runtime-live-diagnostics-adapter-contract.md`） · 操作契約（`docs/adr/0041-browser-runtime-launcher.md`）
+停止後も同じ画面で確認できます。再起動は明示設定した新しいRuntimeを起動し、旧活動の再登録はNymphが判断します。画面の再読み込みで操作は再送されません。診断配信の終了後も業務とCore履歴は継続します。 実行例（`docs/tutorials.md`） · 診断契約（`docs/adr/0039-runtime-live-diagnostics-adapter-contract.md`） · 停止と再起動（`docs/adr/0042-browser-runtime-stop-and-restart.md`）
 
 <!-- pagebreak -->
 
@@ -2236,6 +2237,8 @@ PASS: Memory persistence, provenance, direct/Core RPC, restart, cleanup
 `python examples/runtime_diagnostics_demo.py --seconds 60` でローカル画面のURLを表示する。画面で固定天気、使用量、許可済みの状態照会を確認できる。通常導入にブラウザー自動化のツールは不要。報告設定とLD-01〜09はADR 0039（`docs/adr/0039-runtime-live-diagnostics-adapter-contract.md`）を参照する。
 
 `python examples/runtime_diagnostics_demo.py --launcher --seconds 300 --open` で起動前の画面を開く。**Runtimeを起動**を押すと、サンプルのNymphが活動を登録する。「活動の予定と実績」で対象カードの**中断**、**再開**、**活動を終了**を使う。運用では `BrowserLauncher` に操作を許す要求元を設定し、既存の要求側APIで活動を登録する。 ADR 0041（`docs/adr/0041-browser-runtime-launcher.md`）
+
+サンプル活動の終了後、**Runtimeを停止**を押すと後処理を経て「停止済み」になる。同じタブの**Runtimeを再起動**から新しいRuntimeを起動でき、最初のサンプル活動は新しい起動に登録されない。運用で再起動を許可する構成は `restart_factory` に新しい構成を組み立てる関数を渡す。 ADR 0042（`docs/adr/0042-browser-runtime-stop-and-restart.md`）
 
 ---
 
@@ -4555,6 +4558,7 @@ v1.11の入力候補は親[#174](https://github.com/Tao-pyth/nymph-toolkit/issue
 v1.12の任意報告とローカル画面は親[#175](https://github.com/Tao-pyth/nymph-toolkit/issues/175)で追跡する。LD-09（`docs/acceptance.md#ld-runtime-diagnostics`）の単独Runtime本測定は全16比較が基準内で、同居ストレスでは処理件数低下の上限を超えた。配布・受入の証拠は[#182](https://github.com/Tao-pyth/nymph-toolkit/issues/182)、公開後確認と標準発効は[#183](https://github.com/Tao-pyth/nymph-toolkit/issues/183)に記録する。
 
 同一タブのRuntime起動と既存活動の中断・再開・終了はADR 0041（`docs/adr/0041-browser-runtime-launcher.md`）で追加した。実装・受入の対象と現行CIは[#187](https://github.com/Tao-pyth/nymph-toolkit/issues/187)で追跡する。
+Runtime停止と再起動はADR 0042（`docs/adr/0042-browser-runtime-stop-and-restart.md`）で採用し、同一画面での切替と検証を[#188](https://github.com/Tao-pyth/nymph-toolkit/issues/188)で追跡する。
 
 ---
 
@@ -6784,6 +6788,7 @@ ADR 0038（`docs/adr/0038-v1.10-sleep-cycle-and-voice.md`）は親#20・子#163�
 ADR 0033（`docs/adr/0033-input-candidate-contract.md`）とADR 0039（`docs/adr/0039-runtime-live-diagnostics-adapter-contract.md`）の段階・適用範囲をロードマップ（`docs/roadmap.md`）へ反映した。標準はその対象機能の新設・関連改修に適用する。設計採用、実装受入、公開後の発効は別の記録とする。
 
 ADR 0041（`docs/adr/0041-browser-runtime-launcher.md`）は、v1.12の同一画面にRuntime起動と既存活動への明示操作を追加する判断。実装・受入を[#187](https://github.com/Tao-pyth/nymph-toolkit/issues/187)で追跡する。
+ADR 0042（`docs/adr/0042-browser-runtime-stop-and-restart.md`）は、同じ画面でのRuntime停止・再起動を追加する判断。実装・受入を[#188](https://github.com/Tao-pyth/nymph-toolkit/issues/188)で追跡する。
 
 ---
 
@@ -10023,9 +10028,29 @@ README、音声ガイド、受入基準、ロードマップ、進捗、公開�
 
 同一タブで起動前・実行中・中断・再開・終了を検証し、要求元の範囲外、古いrevision、重複、再読込、終了回収を確認する。標準の発効はv1.12の公開後確認で記録する。
 
+ADR 0042（`docs/adr/0042-browser-runtime-stop-and-restart.md`）で、同じランチャーに協調停止と新しいRuntimeへの明示再起動を追加した。
+
 ---
 
 <a id="section-75"></a>
+
+収録元 `docs/adr/0042-browser-runtime-stop-and-restart.md`
+
+## ADR 0042 ブラウザーからのRuntime停止・再起動
+
+状態は2026年11月29日のユーザー指示に基づく採用。[実装・受入 #188](https://github.com/Tao-pyth/nymph-toolkit/issues/188)
+
+### 判断
+
+- ADR 0041（`docs/adr/0041-browser-runtime-launcher.md`）の操作欄にRuntimeの停止・再起動を追加する。停止には既存の協調停止を使い、その結果を同じ診断画面に表示する。
+- 再起動を使う構成は、`BrowserLauncher(..., restart_factory=...)` へ同期関数を渡す。関数は新しい起動向けの `report_settings(slot)` を受け取り、登録済みの同じ要求元と活動管理を持つ新しいHybridGroupを返す。ランチャーは稼働中の場合に先に正常停止し、停止済みのRuntimeを新しい一回限りのRuntimeへ置き換える。停止失敗時は新しい起動へ進まない。ファクトリ失敗時は停止状態と表示を保持する。
+- ランチャーのURL、認証と操作範囲は継続し、操作を表示中の `run_id` と照合する。起動の切替時に診断の報告・接続・活動と表示履歴を更新する。永続履歴は既存の保存・閲覧契約で扱い、旧活動の登録・実行はNymphの判断に従う。
+
+明示停止、停止後と稼働中からの再起動、旧起動の操作拒否、旧活動の非復元、停止失敗、クローズ時の回収を検証する。正式公開と標準の発効は[公開確認 #183](https://github.com/Tao-pyth/nymph-toolkit/issues/183)に記録する。
+
+---
+
+<a id="section-76"></a>
 
 収録元 `docs/roadmap.md`
 
@@ -10342,7 +10367,7 @@ R33の開発に続き、PR #116のレビュー・マージ・公開が指示さ�
 | 段階 | 採用範囲と受入 | 追跡 |
 |---|---|---|
 | v1.11.0 | 取得済み入力の共通準備、既定値補完型と模擬APIのAI型、Memoryへの明示保存、既存入口の回帰 | ADR 0033（`docs/adr/0033-input-candidate-contract.md`）・[親 #174](https://github.com/Tao-pyth/nymph-toolkit/issues/174) |
-| v1.12.0 | 任意の診断報告、基本表示と状態照会、同一画面のRuntime起動と既存活動の中断・再開・終了、実Runtimeでの表示と負荷実測 LD-01〜09 | ADR 0039（`docs/adr/0039-runtime-live-diagnostics-adapter-contract.md`）・ADR 0041（`docs/adr/0041-browser-runtime-launcher.md`）・[親 #175](https://github.com/Tao-pyth/nymph-toolkit/issues/175) |
+| v1.12.0 | 任意の診断報告、基本表示と状態照会、同一画面のRuntime起動・停止・再起動と既存活動の中断・再開・終了、実Runtimeでの表示と負荷実測 LD-01〜09 | ADR 0039（`docs/adr/0039-runtime-live-diagnostics-adapter-contract.md`）・ADR 0041（`docs/adr/0041-browser-runtime-launcher.md`）・ADR 0042（`docs/adr/0042-browser-runtime-stop-and-restart.md`）・[親 #175](https://github.com/Tao-pyth/nymph-toolkit/issues/175) |
 
 [11月22日の未確定事項一覧](https://chatgpt.com/space/page_40fc20a69a7c819188f5e2132e6d25d5)との照合では、次の初期範囲に後続判断がある。受入と公開状態は実装進捗（`docs/implementation-progress.md`）で追う。
 
@@ -10360,7 +10385,7 @@ R33の開発に続き、PR #116のレビュー・マージ・公開が指示さ�
 
 ---
 
-<a id="section-76"></a>
+<a id="section-77"></a>
 
 収録元 `docs/acceptance.md`
 
@@ -10800,9 +10825,11 @@ LD-09の初回 `dbfef2b` はWindows Server 2025とLinux、CPython 3.15.2で条�
 
 ADR 0041（`docs/adr/0041-browser-runtime-launcher.md`）の追加受入は、起動前から同じタブでRuntime起動、活動の中断・再開・終了、再読み込み時の指示回数、対象外と旧revisionの拒否、所有プロセスの回収を照合する。LD-09の診断有効条件には `--launcher` を付けて操作欄を表示し、同じ業務負荷・時間・閾値で測る。通常回帰と配置別負荷実測の結果は[#187](https://github.com/Tao-pyth/nymph-toolkit/issues/187)で追跡する。
 
+ADR 0042（`docs/adr/0042-browser-runtime-stop-and-restart.md`）では同じURLでRuntimeを停止・再起動し、旧起動の操作拒否、表示の切替と旧活動の非復元、異常時の回収を照合する。ランチャー有効の負荷測定には再起動可能な構成を使用する。 [実装・受入 #188](https://github.com/Tao-pyth/nymph-toolkit/issues/188)
+
 ---
 
-<a id="section-77"></a>
+<a id="section-78"></a>
 
 収録元 `docs/validation/core-coverage.md`
 
@@ -10897,7 +10924,7 @@ v1.xの案、本番Subsystem/Adapter、分散実行や複製・移植・伝播�
 
 ---
 
-<a id="section-78"></a>
+<a id="section-79"></a>
 
 収録元 `docs/validation/customer-guide.md`
 
@@ -10971,7 +10998,7 @@ Agencyの初期判断・根拠・決定保存・実行との境界を18C節/図1
 
 ---
 
-<a id="section-79"></a>
+<a id="section-80"></a>
 
 収録元 `docs/validation/docs-current.md`
 
@@ -11028,7 +11055,7 @@ v1.3.0のレビュー・マージ・公開後確認は未完了。Cognitionの�
 
 ---
 
-<a id="section-80"></a>
+<a id="section-81"></a>
 
 収録元 `docs/validation/docs-onboarding.md`
 
@@ -11107,7 +11134,7 @@ git diff --check
 
 ---
 
-<a id="section-81"></a>
+<a id="section-82"></a>
 
 収録元 `docs/validation/v0.2.md`
 
@@ -11177,7 +11204,7 @@ Windows・Linuxの上記Python版以外、macOS、別Python実装、別プロセ
 
 ---
 
-<a id="section-82"></a>
+<a id="section-83"></a>
 
 収録元 `docs/validation/v0.3.md`
 
@@ -11248,7 +11275,7 @@ CIではWindows/Linux × CPython 3.12・3.13・3.14・3.15で同じ確認を行�
 
 ---
 
-<a id="section-83"></a>
+<a id="section-84"></a>
 
 収録元 `docs/validation/v0.4.md`
 
@@ -11327,7 +11354,7 @@ Windows 11（10.0.26200）・CPython 3.15.2、同一プロセスのechoダミー
 
 ---
 
-<a id="section-84"></a>
+<a id="section-85"></a>
 
 収録元 `docs/validation/v0.5.md`
 
@@ -11379,7 +11406,7 @@ Windows 11（10.0.26200）・CPython 3.15.2、同一プロセスのechoダミー
 
 ---
 
-<a id="section-85"></a>
+<a id="section-86"></a>
 
 収録元 `docs/validation/v0.6.md`
 
@@ -11440,7 +11467,7 @@ IPC、本番Subsystem/Adapter、稼働中の実体着脱、プロセスを越え
 
 ---
 
-<a id="section-86"></a>
+<a id="section-87"></a>
 
 収録元 `docs/validation/v0.7.md`
 
@@ -11501,7 +11528,7 @@ v0.8のA08（網羅的な障害の組合せ、性能・メモリ測定、長時�
 
 ---
 
-<a id="section-87"></a>
+<a id="section-88"></a>
 
 収録元 `docs/validation/v0.8.md`
 
@@ -11630,7 +11657,7 @@ R22時点ではv0.8.0タグ・Releaseを作成していなかった。後続R23�
 
 ---
 
-<a id="section-88"></a>
+<a id="section-89"></a>
 
 収録元 `docs/validation/v0.9.md`
 
@@ -11718,7 +11745,7 @@ Windows/Linux × CPython 3.12〜3.15の全8環境で、ソース・通常wheel�
 
 ---
 
-<a id="section-89"></a>
+<a id="section-90"></a>
 
 収録元 `docs/validation/v1.0.md`
 
@@ -11789,7 +11816,7 @@ PR #103のhead cc445daをレビューし、契約型と実体、検証の副作�
 
 ---
 
-<a id="section-90"></a>
+<a id="section-91"></a>
 
 収録元 `docs/validation/v1.1.md`
 
@@ -11861,7 +11888,7 @@ R32の公開指示により、[#110](https://github.com/Tao-pyth/nymph-toolkit/i
 
 ---
 
-<a id="section-91"></a>
+<a id="section-92"></a>
 
 収録元 `docs/validation/v1.10.md`
 
@@ -12042,7 +12069,7 @@ v1.9のCI 45414242583はWindows3.13のCognition終了確認で1件失敗。子#1
 
 ---
 
-<a id="section-92"></a>
+<a id="section-93"></a>
 
 収録元 `docs/validation/v1.2.md`
 
@@ -12115,7 +12142,7 @@ B02-01〜06の初期実装受入は合格。今回の実装判断、公開Core/M
 
 ---
 
-<a id="section-93"></a>
+<a id="section-94"></a>
 
 収録元 `docs/validation/v1.3.md`
 
@@ -12180,7 +12207,7 @@ B03-01〜06の初期実装受入は合格。今回の実装判断と未採用範
 
 ---
 
-<a id="section-94"></a>
+<a id="section-95"></a>
 
 収録元 `docs/validation/v1.4.md`
 
@@ -12235,7 +12262,7 @@ artifact 14914438438を取得し、clean対象SHA・132入力・Markdown/PDF/HTM
 
 ---
 
-<a id="section-95"></a>
+<a id="section-96"></a>
 
 収録元 `docs/validation/v1.5.md`
 
@@ -12294,7 +12321,7 @@ python tools/check_docs.py
 
 ---
 
-<a id="section-96"></a>
+<a id="section-97"></a>
 
 収録元 `docs/validation/v1.6.md`
 
@@ -12351,7 +12378,7 @@ PR #143 / d0f22ebe642b2601b98f2b1376640d404f7dba1eでB06-01〜06の採用範囲�
 
 ---
 
-<a id="section-97"></a>
+<a id="section-98"></a>
 
 収録元 `docs/validation/v1.7.md`
 
@@ -12413,7 +12440,7 @@ python tools/check_dist.py --dist-dir .git/v17-dist
 
 ---
 
-<a id="section-98"></a>
+<a id="section-99"></a>
 
 収録元 `docs/validation/v1.8.md`
 
@@ -12464,7 +12491,7 @@ PR [#156](https://github.com/Tao-pyth/nymph-toolkit/pull/156)、9d690ea001df6a1d
 
 ---
 
-<a id="section-99"></a>
+<a id="section-100"></a>
 
 収録元 `docs/validation/v1.9.md`
 
@@ -12546,7 +12573,7 @@ v1.9ブランチ限定のWindows/Python3.13診断ジョブで実行し、成否�
 
 ---
 
-<a id="section-100"></a>
+<a id="section-101"></a>
 
 収録元 `docs/validation/windows-shutdown.md`
 
@@ -12621,7 +12648,7 @@ PR初回pushで結果追記後の引継ぎ書生成が一時的なファイル�
 
 ---
 
-<a id="section-101"></a>
+<a id="section-102"></a>
 
 収録元 `docs/development.md`
 
@@ -12852,7 +12879,7 @@ v1.7時点の手順では`python -m pip install -e .`後に配布版1.7.0を確�
 
 ---
 
-<a id="section-102"></a>
+<a id="section-103"></a>
 
 収録元 `docs/issue-workflow.md`
 
@@ -13191,10 +13218,11 @@ v0.4着手指示に基づき、以下をすべて親Issue #4・マイルスト�
 [v1.11.0](https://github.com/Tao-pyth/nymph-toolkit/milestone/21)の親[#174](https://github.com/Tao-pyth/nymph-toolkit/issues/174)に#176（設計）・#177（実装）・#178（受入・配布）・#179（公開）、[v1.12.0](https://github.com/Tao-pyth/nymph-toolkit/milestone/22)の親[#175](https://github.com/Tao-pyth/nymph-toolkit/issues/175)に#180（設計）・#181（実装）・#182（実測・受入・配布）・#183（公開）を実sub-issueとして先行登録した。同じマイルストーンへの所属を確認済み。標準の発効は各版の検証・公開後確認で記録する。
 
 同一ブラウザー画面のランチャー操作は[#187](https://github.com/Tao-pyth/nymph-toolkit/issues/187)をv1.12.0・親#175配下へ先行登録し、ADR 0041（`docs/adr/0041-browser-runtime-launcher.md`）で範囲を採用した。
+Runtime停止・再起動は同じ親とマイルストーンの[#188](https://github.com/Tao-pyth/nymph-toolkit/issues/188)を先行登録し、ADR 0042（`docs/adr/0042-browser-runtime-stop-and-restart.md`）に判断を記録した。
 
 ---
 
-<a id="section-103"></a>
+<a id="section-104"></a>
 
 収録元 `docs/release.md`
 
@@ -13473,7 +13501,7 @@ v1.4 PR #131へ積み重ねたAgencyの開発候補。親#15・子#132〜#136・
 
 ---
 
-<a id="section-104"></a>
+<a id="section-105"></a>
 
 収録元 `CHANGELOG.md`
 
@@ -13483,6 +13511,7 @@ v1.4 PR #131へ積み重ねたAgencyの開発候補。親#15・子#132〜#136・
 
 - Runtimeライブ診断に任意報告、基本状態、アダプタ出力、許可済み状態照会を追加。業務処理とローカル画面を別プロセスに分離。
 - 明示構成したブラウザーランチャーから、同じ画面でRuntime起動と既存活動の中断・再開・終了を指示できる。
+- 同じ画面でRuntimeの協調停止と、明示構成に基づく再起動を指示できる。
 - LD-01〜09をADR 0039で追跡。標準発効は公開後確認に記録する。
 
 ### 未リリース — v1.11.0開発候補
@@ -13711,7 +13740,7 @@ v1.4 PR #131へ積み重ねたAgencyの開発候補。親#15・子#132〜#136・
 
 ---
 
-<a id="section-105"></a>
+<a id="section-106"></a>
 
 収録元 `LICENSE`
 
