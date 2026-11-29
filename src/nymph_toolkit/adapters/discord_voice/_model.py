@@ -7,7 +7,8 @@ import json
 from pathlib import Path
 import re
 
-from ._credentials import credential_settings
+from nymph_toolkit.contracts.diagnostics import decimal_id
+from ._credentials import credential_settings, read_settings
 
 
 def dump(value):
@@ -38,9 +39,17 @@ def integer(value, low, high):
 
 
 def user_id(value):
-    if type(value) is not str or not re.fullmatch(r"[1-9][0-9]{0,19}", value):
-        raise ValueError("Expected Discord identifier as a decimal string")
-    return value
+    return decimal_id(value)
+
+
+def configured_file(value):
+    if type(value) is not dict or value.keys() != {"config_file"}:
+        return None, value
+    filename = value["config_file"]
+    if type(filename) is not str or "\x00" in filename or not Path(filename).is_absolute():
+        raise ValueError("Voice config_file must be an absolute file path")
+    path = Path(filename)
+    return path, read_settings(path)
 
 
 def configuration(value):

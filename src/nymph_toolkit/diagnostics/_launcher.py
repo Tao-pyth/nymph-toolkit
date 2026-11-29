@@ -11,7 +11,7 @@ from nymph_toolkit.contracts import (
     ActivityKey, ActivityState, ActivityStateError, ModuleKind, RuntimeFailure, RuntimeState, RuntimeStateError,
     UnknownActivityError,
 )
-from nymph_toolkit.contracts.diagnostics import CredentialField
+from nymph_toolkit.contracts.diagnostics import CredentialField, DecimalIdField
 from nymph_toolkit.core import HybridGroup, Runtime
 
 from ._session import DiagnosticSession
@@ -30,11 +30,13 @@ def _adapter_management(group):
             continue
         fields = provider(deepcopy(service.config))
         if (type(fields) is not tuple or len(fields) > 16
-                or any(not isinstance(field, CredentialField) for field in fields)
+                or any(type(field) not in (CredentialField, DecimalIdField) for field in fields)
                 or len({field.id for field in fields}) != len(fields)):
             raise ValueError("Invalid adapter management declaration")
         result[module_id] = {
-            field.id: {"label": field.label, "file": str(field.file), "key": field.key} for field in fields
+            field.id: {"label": field.label, "file": str(field.file), "key": field.key,
+                       "kind": "credential" if isinstance(field, CredentialField) else "decimal-id"}
+            for field in fields
         }
     return result
 

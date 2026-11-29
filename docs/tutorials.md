@@ -211,9 +211,9 @@ PASS: Memory persistence, provenance, direct/Core RPC, restart, cleanup
 
 ### ランチャーからBotトークン・APIキーを登録
 
-**アダプタの状態と出力**で対象のアダプタを選び、**管理項目**の欄を使う。アダプタが宣言した項目が表示される。資格情報は非表示欄に入力し、**登録・更新**を押す。Runtimeの起動前にも使える。
+**アダプタの状態と出力**で対象のアダプタを選び、**管理項目**の **設定を呼び出す** を押す。通常の設定値が表示される。資格情報は個別の **表示** を押したときに取得され、**隠す** や **設定を閉じる** で再び隠れる。各欄の **登録・更新** で保存でき、Runtimeの起動前にも使える。
 
-この実行例でDiscord Voiceを登録するには `--launcher --voice-config LOCAL_CONFIG_JSON` を指定する。Voice設定に `credentials_file` がある場合、`discord-voice` の管理項目に **Discord Botトークン** が表示される。保存先とキー名は、そのVoice設定の `credentials_file` と `token_env` が決める。環境変数に値がある場合は優先し、confの更新は次の明示セッション開始時に読み取る。[保存先とDiscord側の設定](voice.md#voice-credentials-file)
+この実行例でDiscord Voiceを登録するには `--launcher --voice-config LOCAL_CONFIG_JSON` を指定する。`discord-voice` の管理項目でサーバーIDと音声チャンネルIDを設定できる。変更はそのJSONに保存し、次のRuntime起動・再起動で適用する。**Discord Botトークン** の個別表示は `credentials_file` の保存値を参照する。環境変数による上書きは次の明示セッション開始時にも優先する。[保存先とDiscord側の設定](voice.md#voice-credentials-file)
 
 <a id="runtime-launcher-autostart"></a>
 

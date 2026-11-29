@@ -6,12 +6,15 @@ import json
 from pathlib import Path
 import socket
 from threading import Thread
+import sys
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import unittest
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from examples.runtime_diagnostics_demo import add_weather, configure
+from nymph_toolkit.adapters.discord_voice import factory as voice_factory
 from nymph_toolkit.contracts import (
     ActivityKey, ActivityRequest, ActivityState, BindingKey, ModuleAdvertisement, ModuleKind, ModuleSpec, Placement, RuntimeFailure,
 )
@@ -32,10 +35,16 @@ class BrowserLauncherTests(unittest.IsolatedAsyncioTestCase):
             root = Path(directory)
             group, _ = make_group(root)
             add_weather(group)
+            config_path = root / "voice.json"
+            config = {"token_env": "CUSTOM_VOICE_TOKEN", "credentials_file": str(root / "test.conf"),
+                      "guild_id": "123", "voice_channel_id": "456", "node_executable": sys.executable,
+                      "node_modules_path": str(root), "model_path": str(root)}
+            config_path.write_text(json.dumps(config), encoding="utf-8")
+            adapter_config = {"config_file": str(config_path)}
             group.register_module(ModuleSpec("voice", ModuleKind.ADAPTER),
                                   ModuleAdvertisement("voice", "test", (VOICE_CONTRACT,)),
                                   "nymph_toolkit.adapters.discord_voice:factory",
-                                  {"token_env": "CUSTOM_VOICE_TOKEN", "credentials_file": str(root / "test.conf")},
+                                  adapter_config,
                                   Placement.PROCESS)
             launcher = BrowserLauncher(group, owner_id="requester")
             try:
@@ -45,10 +54,17 @@ class BrowserLauncherTests(unittest.IsolatedAsyncioTestCase):
                         await asyncio.sleep(.025)
                 self.assertEqual(snapshot["state"], "new")
                 self.assertEqual(snapshot["adapters"], {"requester": [], "weather": [], "voice": [
+                    {"id": "guild-id", "label": "サーバーID", "kind": "decimal-id"},
+                    {"id": "voice-channel-id", "label": "音声チャンネルID", "kind": "decimal-id"},
                     {"id": "bot-token", "label": "Discord Botトークン", "kind": "credential"}
                 ]})
                 self.assertNotIn("CUSTOM_VOICE_TOKEN", json.dumps(snapshot))
                 self.assertNotIn("test.conf", json.dumps(snapshot))
+                context = SimpleNamespace(settings=SimpleNamespace(max_frame_bytes=65536), provide=lambda *_: None)
+                initial = voice_factory(context, adapter_config)
+                config_path.write_text(json.dumps({**config, "guild_id": "999"}), encoding="utf-8")
+                self.assertEqual(initial.config["guild_id"], "123")
+                self.assertEqual(voice_factory(context, adapter_config).config["guild_id"], "999")
             finally:
                 await launcher.close()
     async def test_fixed_loopback_port_cannot_be_shared(self):
@@ -277,6 +293,8 @@ class CredentialEndpointTests(unittest.TestCase):
         root = Path(self.enterContext(TemporaryDirectory()))
         server = self.enterContext(Server(view, 0))
         path = root / "private-destination.conf"
+        settings = root / "voice.json"
+        settings.write_text('{"guild_id":"123","voice_channel_id":"456"}', encoding="utf-8")
         base = f"http://{server.host}"
         headers = {"Origin": base, "X-NTK-Launcher": server.launcher_token, "Content-Type": "application/json"}
         worker = Thread(target=server.serve_forever, daemon=True)
@@ -285,7 +303,7 @@ class CredentialEndpointTests(unittest.TestCase):
         self.addCleanup(server.shutdown)
 
         def register(payload, **overrides):
-            request = Request(base + "/api/adapter-credentials", data=json.dumps(payload).encode(),
+            request = Request(base + "/api/adapter-settings", data=json.dumps(payload).encode(),
                               headers={**headers, **overrides})
             try:
                 with urlopen(request, timeout=4) as reply:
@@ -299,11 +317,14 @@ class CredentialEndpointTests(unittest.TestCase):
             view.apply({"type": "update", "run_id": run_id, "state": "new", "changes": {},
                         "events": [], "terminal": {}, "adapters": adapters})
 
-        dummy = {"run_id": "test", "module_id": "voice", "field_id": "bot-token", "value": "sample-secret"}
+        token = {"run_id": "test", "module_id": "voice", "field_id": "bot-token"}
+        dummy = {**token, "action": "save", "value": "sample-secret"}
         self.assertEqual(register(dummy), 403)
         view.apply({"type": "setup", "run_id": "test", "queries": {}, "launcher": True})
-        update("test", {"voice": {"bot-token": {"label": "Discord", "file": str(path), "key": "CUSTOM_VOICE_TOKEN"}},
-                        "weather": {}})
+        update("test", {"voice": {
+            "bot-token": {"label": "Discord", "file": str(path), "key": "CUSTOM_VOICE_TOKEN", "kind": "credential"},
+            "guild-id": {"label": "Server ID", "file": str(settings), "key": "guild_id", "kind": "decimal-id"},
+        }, "weather": {}})
         for invalid in ({"Origin": "http://example.invalid"}, {"X-NTK-Launcher": "wrong"}):
             self.assertEqual(register(dummy, **invalid), 403)
         self.assertEqual(register({**dummy, "path": str(path)}), 400)
@@ -313,6 +334,15 @@ class CredentialEndpointTests(unittest.TestCase):
         self.assertEqual(register(dummy), {"status": "saved"})
         self.assertEqual(register({**dummy, "value": "updated-secret"}), {"status": "saved"})
         self.assertEqual(json.loads(path.read_text(encoding="utf-8")), {"CUSTOM_VOICE_TOKEN": "updated-secret"})
+        self.assertEqual(register({**token, "action": "read"}), {"status": "not_available"})
+        self.assertEqual(register({**token, "action": "reveal", "run_id": "old"}), {"status": "not_available"})
+        self.assertEqual(register({**token, "action": "reveal"}), {"status": "loaded", "value": "updated-secret"})
+        identifier = {**token, "field_id": "guild-id"}
+        self.assertEqual(register({**identifier, "action": "read"}), {"status": "loaded", "value": "123"})
+        self.assertEqual(register({**identifier, "action": "reveal"}), {"status": "not_available"})
+        self.assertEqual(register({**identifier, "action": "save", "value": "00"}), {"status": "not_saved"})
+        self.assertEqual(register({**identifier, "action": "save", "value": "987"}), {"status": "saved"})
+        self.assertEqual(json.loads(settings.read_text(encoding="utf-8")), {"guild_id": "987", "voice_channel_id": "456"})
         with urlopen(base + "/api/snapshot", timeout=4) as reply:
             snapshot = reply.read()
             for private in (b"secret", b"private-destination.conf", b"CUSTOM_VOICE_TOKEN"):

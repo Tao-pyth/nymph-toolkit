@@ -4,7 +4,6 @@
 import argparse
 import asyncio
 from datetime import datetime, timedelta, timezone
-import json
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
@@ -200,7 +199,7 @@ def main():
     if (args.stay_open or args.port or args.voice_config is not None) and not args.launcher:
         parser.error("--stay-open, --port and --voice-config require --launcher")
     if args.launcher:
-        voice_config = json.loads(args.voice_config.read_text(encoding="utf-8")) if args.voice_config else None
+        voice_config = {"config_file": str(args.voice_config.resolve())} if args.voice_config else None
         asyncio.run(launcher_demo(None if args.stay_open else args.seconds, args.open,
                                   port=args.port, voice_config=voice_config))
     else:

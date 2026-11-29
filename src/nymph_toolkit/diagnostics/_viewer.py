@@ -13,7 +13,8 @@ import threading
 import time
 from urllib.parse import parse_qs, urlsplit
 
-from nymph_toolkit.adapters.discord_voice._credentials import CredentialError, set_secret
+from nymph_toolkit.adapters.discord_voice._credentials import read_secret, read_settings, set_decimal_setting, set_secret
+from nymph_toolkit.contracts.diagnostics import decimal_id
 
 _ASSETS = {
     "/": ("viewer.html", "text/html; charset=utf-8"),
@@ -74,7 +75,7 @@ class View:
                 if "adapters" in message:
                     self.adapters = message["adapters"]
                     self.public_adapters = {
-                        module_id: [{"id": field_id, "label": field["label"], "kind": "credential"}
+                        module_id: [{"id": field_id, "label": field["label"], "kind": field["kind"]}
                                     for field_id, field in fields.items()]
                         for module_id, fields in self.adapters.items()
                     }
@@ -123,7 +124,7 @@ class View:
             self.snapshots[key] = encoded
             return encoded
 
-    def credential_target(self, run_id, module_id, field_id):
+    def management_target(self, run_id, module_id, field_id):
         with self.lock:
             if (not self.launcher or run_id != self.run_id
                     or type(module_id) is not str or type(field_id) is not str):
@@ -236,8 +237,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         allowed_origin = "http://" + self.server.host
-        credentials = self.path == "/api/adapter-credentials"
-        launcher = credentials or self.path == "/api/launcher"
+        settings = self.path == "/api/adapter-settings"
+        launcher = settings or self.path == "/api/launcher"
         header = "X-NTK-Launcher" if launcher else "X-NTK-Console"
         expected = self.server.launcher_token if launcher else self.server.token
         provided = self.headers.get(header, "")
@@ -255,31 +256,49 @@ class Handler(BaseHTTPRequestHandler):
             return
         try:
             length = int(self.headers.get("Content-Length", "0"))
-            limit = 32768 if credentials else 8192
+            limit = 32768 if settings else 8192
             if not 0 < length <= limit or self.headers.get("Transfer-Encoding") is not None:
                 raise ValueError
             payload = json.loads(self.rfile.read(length))
-            fields = {"run_id", "module_id", "field_id", "value"} if credentials else {"operation", "arguments"}
-            if type(payload) is not dict or payload.keys() != fields:
+            if type(payload) is not dict:
+                raise ValueError
+            fields = {"run_id", "module_id", "field_id", "action"} if settings else {"operation", "arguments"}
+            if settings and payload.get("action") == "save":
+                fields.add("value")
+            if payload.keys() != fields:
                 raise ValueError
         except (ValueError, OverflowError, RecursionError):
             self.close_connection = True
             self.respond(400)
             return
-        if credentials:
-            target = self.server.view.credential_target(payload["run_id"], payload["module_id"], payload["field_id"])
-            if target is None:
-                result = {"status": "not_available"}
-            else:
-                try:
-                    set_secret(Path(target["file"]), target["key"], payload["value"])
-                except CredentialError:
-                    result = {"status": "not_saved"}
-                else:
-                    result = {"status": "saved"}
+        if settings:
+            result = self._adapter_setting(payload)
         else:
             result = self.server.view.request(payload["operation"], payload["arguments"], launcher=launcher)
         self.respond(200, json.dumps(result, ensure_ascii=False).encode(), "application/json")
+
+
+    def _adapter_setting(self, payload):
+        target = self.server.view.management_target(payload["run_id"], payload["module_id"], payload["field_id"])
+        if target is None:
+            return {"status": "not_available"}
+        path, key = Path(target["file"]), target["key"]
+        credential = target["kind"] == "credential"
+        action = payload["action"]
+        if action == "save":
+            try:
+                save = set_secret if credential else set_decimal_setting
+                save(path, key, payload["value"])
+            except ValueError:
+                return {"status": "not_saved"}
+            return {"status": "saved"}
+        if action != ("reveal" if credential else "read"):
+            return {"status": "not_available"}
+        try:
+            value = read_secret(path, key) if credential else decimal_id(read_settings(path).get(key))
+        except ValueError:
+            return {"status": "not_available"}
+        return {"status": "loaded", "value": value if type(value) is str else None}
 
 
 def main(port=0):

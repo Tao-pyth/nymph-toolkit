@@ -10,7 +10,7 @@ import re
 
 from .connections import ContractKey, ContractSpec, OperationMode, OperationSpec
 
-__all__ = ["CredentialField", "report_contract", "validate_report"]
+__all__ = ["CredentialField", "DecimalIdField", "decimal_id", "report_contract", "validate_report"]
 
 _MAX_INT = 2**53 - 1
 _SLOT = re.compile(r"[a-z][a-z0-9_-]{0,31}", re.ASCII)
@@ -20,8 +20,7 @@ _UTC = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]
 
 
 @dataclass(frozen=True)
-class CredentialField:
-    """Declare a management field that writes to a conf entry."""
+class _ManagementField:
 
     id: str
     label: str
@@ -33,7 +32,21 @@ class CredentialField:
         if (type(self.id) is not str or not _ID.fullmatch(self.id)
                 or not isinstance(self.file, Path) or not self.file.is_absolute() or not self.file.name
                 or type(self.key) is not str or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]{0,127}", self.key)):
-            raise ValueError("Invalid adapter credential field")
+            raise ValueError("Invalid adapter management field")
+
+
+class CredentialField(_ManagementField):
+    """Declare an explicitly revealed credential stored in a conf entry."""
+
+
+class DecimalIdField(_ManagementField):
+    """Declare a positive decimal identifier stored in a JSON setting."""
+
+
+def decimal_id(value):
+    if type(value) is not str or not re.fullmatch(r"[1-9][0-9]{0,19}", value):
+        raise ValueError("Expected a positive decimal identifier as a string")
+    return value
 
 
 def report_contract(slot: str) -> ContractSpec:
