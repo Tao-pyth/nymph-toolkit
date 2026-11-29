@@ -5,15 +5,18 @@ from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
 import socket
+from threading import Thread
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from examples.runtime_diagnostics_demo import configure
 from nymph_toolkit.contracts import ActivityKey, ActivityRequest, ActivityState, BindingKey, Placement, RuntimeFailure
 from nymph_toolkit.contracts.diagnostics import validate_report
 from nymph_toolkit.diagnostics import BrowserLauncher, DiagnosticSession, ReportPublisher
-from nymph_toolkit.diagnostics._viewer import View
+from nymph_toolkit.diagnostics._viewer import Server, View
 from tests.doubles.integration import KEY
 from tests.doubles.scenario import invoke, make_group, until
 
@@ -239,6 +242,50 @@ async def fetch(url, *, body=None, headers=None):
             return json.loads(reply.read())
 
     return await asyncio.to_thread(get)
+
+
+class CredentialEndpointTests(unittest.TestCase):
+    def test_local_launcher_write_and_fixed_responses(self):
+        view = View(lambda message: self.fail("Credential was forwarded to the Runtime"))
+        directory = self.enterContext(TemporaryDirectory())
+        server = self.enterContext(Server(view, 0))
+        path = Path(directory) / "credentials.conf"
+        base = f"http://{server.host}"
+        headers = {"Origin": base, "X-NTK-Launcher": server.launcher_token, "Content-Type": "application/json"}
+        worker = Thread(target=server.serve_forever, daemon=True)
+        worker.start()
+        self.addCleanup(worker.join)
+        self.addCleanup(server.shutdown)
+
+        def register(payload, **overrides):
+            request = Request(base + "/api/adapter-credentials", data=json.dumps(payload).encode(),
+                              headers={**headers, **overrides})
+            try:
+                with urlopen(request, timeout=4) as reply:
+                    self.assertEqual(reply.headers["Cache-Control"], "no-store")
+                    return json.load(reply)
+            except HTTPError as error:
+                with error:
+                    return error.code
+
+        dummy = {"name": "NTK_DISCORD_BOT_TOKEN", "value": "sample-secret"}
+        with patch("nymph_toolkit.diagnostics._viewer.default_file", return_value=path):
+            self.assertEqual(register(dummy), 403)
+            view.apply({"type": "setup", "run_id": "test", "queries": {}, "launcher": True})
+            for invalid in ({"Origin": "http://example.invalid"}, {"X-NTK-Launcher": "wrong"}):
+                self.assertEqual(register(dummy, **invalid), 403)
+            self.assertEqual(register({**dummy, "path": str(path)}), 400)
+            self.assertFalse(path.exists())
+            self.assertEqual(register(dummy), {"status": "saved"})
+            self.assertEqual(register({"name": "EXAMPLE_API_KEY", "value": "second-secret"}), {"status": "saved"})
+            self.assertEqual(register({**dummy, "value": "updated-secret"}), {"status": "saved"})
+            self.assertEqual(json.loads(path.read_text(encoding="utf-8")),
+                             {dummy["name"]: "updated-secret", "EXAMPLE_API_KEY": "second-secret"})
+            with urlopen(base + "/api/snapshot", timeout=4) as reply:
+                self.assertNotIn(b"secret", reply.read())
+            path.write_text("conf-damaged", encoding="utf-8")
+            self.assertEqual(register(dummy), {"status": "not_saved"})
+            self.assertEqual(path.read_text(encoding="utf-8"), "conf-damaged")
 
 
 class ViewerTests(unittest.IsolatedAsyncioTestCase):

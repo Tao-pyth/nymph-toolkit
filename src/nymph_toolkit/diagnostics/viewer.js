@@ -78,6 +78,48 @@ async function launcherCommand(button, operation, args) {
   }
 }
 
+const credentialForm = byId("credential-form");
+const credentialKind = byId("credential-kind");
+const credentialName = byId("credential-name");
+const credentialValue = byId("credential-value");
+const credentialSave = byId("credential-save");
+const credentialResult = byId("credential-result");
+
+credentialKind.addEventListener("change", () => {
+  const custom = credentialKind.value === "api";
+  byId("credential-name-label").hidden = !custom;
+  credentialName.disabled = !custom;
+  credentialName.required = custom;
+  credentialValue.value = "";
+  credentialResult.textContent = "";
+});
+
+credentialForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!latest?.launcher || credentialSave.disabled) return;
+  const name = credentialKind.value === "discord" ? "NTK_DISCORD_BOT_TOKEN" : credentialName.value;
+  const value = credentialValue.value;
+  credentialValue.value = "";
+  credentialSave.disabled = true;
+  credentialResult.textContent = "保存中";
+  try {
+    const response = await fetch("/api/adapter-credentials", {
+      method:"POST", signal:AbortSignal.timeout(4000),
+      headers:{"Content-Type":"application/json",
+        "X-NTK-Launcher":document.querySelector('meta[name="ntk-launcher"]').content},
+      body:JSON.stringify({name, value})
+    });
+    if (!response.ok) throw new Error("Credential response unavailable");
+    const {status} = await response.json();
+    credentialResult.textContent = status === "saved" ? "保存しました。"
+      : "保存できませんでした。入力とconfの形式・アクセス権を確認してください。";
+  } catch {
+    credentialResult.textContent = "保存結果を確認できませんでした。";
+  } finally {
+    credentialSave.disabled = false;
+  }
+});
+
 function activityControls(card, value) {
   if (!Number.isSafeInteger(value.launcher_revision)) return;
   if (["finishing", "completed", "failed", "stopped"].includes(value.state)) return;

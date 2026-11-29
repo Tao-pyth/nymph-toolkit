@@ -836,7 +836,7 @@ flowchart LR
 
 図23：音声知覚を補助技術で行い、Cognitionの意味理解とは分けます。
 
-音声用の追加依存・日本語モデルを明示導入します。Coreの必須依存は増えません。Runtime起動だけでは接続せず、Bot tokenはローカル環境変数から渡します。モデルの内容は起動時に照合します。
+音声用の追加依存・日本語モデルを明示導入し、モデルを起動時に照合します。明示セッション開始時、Botトークンは環境変数を優先し、未設定・空なら設定で指定したローカルconfを参照します。平文のconfは既定でユーザーごとの設定ディレクトリに置きます。[登録・設定手順](voice.md#voice-credentials-file)
 
 実行例は接続前にtokenの設定を検査します。起動失敗は資格情報不足・helper作成・開始情報送信・応答待ち超過を固定コードで区別し、秘密の値や例外本文を表示しません。[実行・診断手順](voice.md#voice-startup-diagnostics)
 
@@ -916,6 +916,7 @@ flowchart LR
 | 任意の報告 | 表示用の項目、使用量、期限付き出力。未報告と0を区別 |
 | 簡易コンソール | 設定で許可した状態照会を利用者が明示実行 |
 | ランチャー | Runtimeを起動・停止・再起動。指定した要求元の活動カードから中断・再開・終了 |
+| アダプタの各種設定 | Discord Botトークン・APIキーを非表示で入力し、ユーザー別confに登録・更新。[登録手順](tutorials.md#runtime-launcher-credentials) |
 
 停止後も同じ画面で確認できます。再起動は明示設定した新しいRuntimeを起動し、旧活動の再登録はNymphが判断します。画面の再読み込みで操作は再送されません。診断配信の終了後も業務とCore履歴は継続します。 [実行例](tutorials.md) · [診断契約](adr/0039-runtime-live-diagnostics-adapter-contract.md) · [停止と再起動](adr/0042-browser-runtime-stop-and-restart.md)
 

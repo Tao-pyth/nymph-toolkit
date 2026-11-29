@@ -12,8 +12,9 @@ import time
 from nymph_toolkit.contracts import ModuleContextProtocol, OperatingState, OperationFailure, RuntimeService, TemporaryUnavailable, Usage
 from nymph_toolkit.contracts.voice import VOICE_KEY
 from ._audio import Processor
+from ._credentials import resolve_token
 from ._model import configuration, consent as validate_consent, fingerprint, integer, snapshot, text, user_id as validate_user_id
-from ._session import Session, _CredentialUnavailable
+from ._session import Session
 
 __all__ = ["factory"]
 
@@ -92,9 +93,7 @@ class _Voice:
         # from reaching the helper. The token is never a command-line argument.
         environment = {key: value for key, value in os.environ.items()
                        if key.upper() in {"SYSTEMROOT", "WINDIR", "PATH", "TEMP", "TMP", "TMPDIR", "LANG", "LC_ALL"}}
-        token = os.environ.get(self.config["token_env"])
-        if not token or len(token) > 4096:
-            raise _CredentialUnavailable("The configured Bot credential is unavailable")
+        token = await asyncio.to_thread(resolve_token, self.config)
         environment["NTK_DISCORD_TOKEN"] = token
         return await asyncio.create_subprocess_exec(self.config["node_executable"], str(Path(__file__).with_name("bridge.mjs")),
             stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
