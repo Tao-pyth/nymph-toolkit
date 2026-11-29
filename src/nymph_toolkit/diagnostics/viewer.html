@@ -21,26 +21,6 @@
     </div>
     <p id="launcher-result" role="status"></p>
     <p id="launcher-failure" role="status" hidden></p>
-    <details class="adapter-settings">
-      <summary>アダプタの各種設定</summary>
-      <form id="credential-form" method="post" autocomplete="off">
-        <label>登録する項目
-          <select id="credential-kind">
-            <option value="discord">Discord Botトークン</option>
-            <option value="api">APIキー</option>
-          </select>
-        </label>
-        <label id="credential-name-label" hidden>キー名
-          <input id="credential-name" type="text" spellcheck="false" autocapitalize="none"
-                 maxlength="128" pattern="[A-Za-z_][A-Za-z0-9_]{0,127}" disabled>
-        </label>
-        <label>値
-          <input id="credential-value" type="password" autocomplete="new-password" required maxlength="8192">
-        </label>
-        <button id="credential-save" type="submit">登録・更新</button>
-      </form>
-      <p id="credential-result" role="status"></p>
-    </details>
   </section>
   <section aria-labelledby="configuration-title">
     <h2 id="configuration-title">実行構成</h2>
@@ -56,6 +36,10 @@
     <h2 id="report-title">アダプタの状態と出力</h2>
     <label for="adapter">アダプタ</label> <select id="adapter"></select>
     <div id="reports"></div>
+    <div id="adapter-management" class="adapter-management" hidden>
+      <h3>管理項目</h3>
+      <div id="management-fields"></div>
+    </div>
   </section>
   <section aria-labelledby="event-title">
     <h2 id="event-title">状態変化</h2>

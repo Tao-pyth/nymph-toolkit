@@ -1652,7 +1652,7 @@ flowchart LR
 | 任意の報告 | 表示用の項目、使用量、期限付き出力。未報告と0を区別 |
 | 簡易コンソール | 設定で許可した状態照会を利用者が明示実行 |
 | ランチャー | Runtimeを起動・停止・再起動。指定した要求元の活動カードから中断・再開・終了 |
-| アダプタの各種設定 | Discord Botトークン・APIキーを非表示で入力し、ユーザー別confに登録・更新。登録手順（`docs/tutorials.md#runtime-launcher-credentials`） |
+| 管理項目 | 「アダプタの状態と出力」で選んだアダプタの宣言を表示。資格情報は非表示入力で指定confへ保存。登録手順（`docs/tutorials.md#runtime-launcher-credentials`） |
 
 停止後も同じ画面で確認できます。再起動は明示設定した新しいRuntimeを起動し、旧活動の再登録はNymphが判断します。画面の再読み込みで操作は再送されません。診断配信の終了後も業務とCore履歴は継続します。 実行例（`docs/tutorials.md`） · 診断契約（`docs/adr/0039-runtime-live-diagnostics-adapter-contract.md`） · 停止と再起動（`docs/adr/0042-browser-runtime-stop-and-restart.md`）
 
@@ -2247,9 +2247,9 @@ PASS: Memory persistence, provenance, direct/Core RPC, restart, cleanup
 
 #### ランチャーからBotトークン・APIキーを登録
 
-「Runtime ランチャー」の **アダプタの各種設定**を開き、**Discord Botトークン**または**APIキー**を選ぶ。APIキーの場合はキー名も入力する。値を非表示欄へ入力して**登録・更新**を押す。同じ名前で登録すると値を更新する。保存済みの値は画面に表示されない。Runtimeの起動前や停止後にも使える。
+**アダプタの状態と出力**で対象のアダプタを選び、**管理項目**の欄を使う。アダプタが宣言した項目が表示される。資格情報は非表示欄に入力し、**登録・更新**を押す。Runtimeの起動前にも使える。
 
-Discordは `NTK_DISCORD_BOT_TOKEN` に登録する。ランチャーとCLIはユーザー別の同じ平文confを使う。Voiceアダプタで利用するには `token_env` をこの名前に合わせ、`credentials_file` に既定confの絶対パスを指定する。環境変数に値がある場合は優先し、confの更新は次の明示セッション開始時に読み取る。保存先とDiscord側の設定（`docs/voice.md#voice-credentials-file`）
+この実行例でDiscord Voiceを登録するには `--launcher --voice-config LOCAL_CONFIG_JSON` を指定する。Voice設定に `credentials_file` がある場合、`discord-voice` の管理項目に **Discord Botトークン** が表示される。保存先とキー名は、そのVoice設定の `credentials_file` と `token_env` が決める。環境変数に値がある場合は優先し、confの更新は次の明示セッション開始時に読み取る。保存先とDiscord側の設定（`docs/voice.md#voice-credentials-file`）
 
 <a id="runtime-launcher-autostart"></a>
 
@@ -3803,7 +3803,7 @@ factoryは`nymph_toolkit.adapters.discord_voice:factory`、宣言は`contracts.v
 
 #### confに登録する
 
-v1.12のブラウザーランチャーでは「アダプタの各種設定」から、同じconfへ非表示入力で登録・更新できる。画面からの登録手順（`docs/tutorials.md#runtime-launcher-credentials`）
+v1.12のブラウザーランチャーで、登録済みDiscord Voiceを「アダプタの状態と出力」で選ぶ。Voice設定に`credentials_file`がある場合は、アダプタが宣言した「管理項目」から、そのファイルへ非表示入力で登録・更新できる。画面からの登録手順（`docs/tutorials.md#runtime-launcher-credentials`）
 
 端末ではNTKを導入したPythonを使う。値はコンソールで非表示入力し、同じ名前を指定するとその項目を更新する。
 
@@ -10076,11 +10076,17 @@ README、音声ガイド、受入基準、ロードマップ、進捗、公開�
 
 ADR 0042（`docs/adr/0042-browser-runtime-stop-and-restart.md`）で、同じランチャーに協調停止と新しいRuntimeへの明示再起動を追加した。
 
-### アダプタの資格情報
+### アダプタの資格情報（#191の当初実装）
 
 ユーザーの指示を受け、[#191](https://github.com/Tao-pyth/nymph-toolkit/issues/191)で「アダプタの各種設定」を追加する。Discord Botトークンは `NTK_DISCORD_BOT_TOKEN`、APIキーは利用者が指定した名前で保存する。値はマスクして入力し、明示送信時に欄を空にする。同じ名前で指定した値を更新する。
 
 保存用のPOSTはランチャー有効時に限り、既存のループバック、Host、Origin、ランチャートークン検査を適用する。画面配信プロセスがCLIと同じ既定のユーザー別confを更新する。既存値やパスの取得、診断・Runtime間通信への値の転送、自動再送を追加しない。Runtime操作や活動の状態とは独立した設定で、Discord側の読取条件はADR 0038 D8（`docs/adr/0038-v1.10-sleep-cycle-and-voice.md#voice-credential-decision`）に従う。
+
+### アダプタが宣言する管理項目（#193）
+
+ユーザー指示により、[#193](https://github.com/Tao-pyth/nymph-toolkit/issues/193)で固定メニューを廃止し、「アダプタの状態と出力」の選択に連動させる。ランチャーは登録済みのアダプタを一覧にし、アダプタfactoryの任意の `management_fields(config)` を構成時と再起動時に読む。factory自体の実行やアダプタへの定期照会は行わない。宣言は最大16項目のタプルで、初期型 `nymph_toolkit.diagnostics.CredentialField(id, label, file, key)` は表示名とconf内の書込先を持つ。Discord Voiceは自分の設定に `credentials_file` があるときだけ、そこで指定されたファイルと `token_env` のキー名で項目を返す。
+
+画面は現に選んだアダプタの項目ID・表示名・型を使う。秘密の値・ファイル・キー名を配信しない。書込は既存のローカル保護を使い、起動ID・アダプタID・項目IDを照合してから宣言済みの宛先へ原子的に保存する。値は非表示入力し、送信時に消す。Coreの公開契約および診断報告の入口は従来どおり。診断専用画面は既存の状態・出力の表示を維持する。
 
 ---
 

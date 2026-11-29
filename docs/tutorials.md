@@ -211,9 +211,9 @@ PASS: Memory persistence, provenance, direct/Core RPC, restart, cleanup
 
 ### ランチャーからBotトークン・APIキーを登録
 
-「Runtime ランチャー」の **アダプタの各種設定**を開き、**Discord Botトークン**または**APIキー**を選ぶ。APIキーの場合はキー名も入力する。値を非表示欄へ入力して**登録・更新**を押す。同じ名前で登録すると値を更新する。保存済みの値は画面に表示されない。Runtimeの起動前や停止後にも使える。
+**アダプタの状態と出力**で対象のアダプタを選び、**管理項目**の欄を使う。アダプタが宣言した項目が表示される。資格情報は非表示欄に入力し、**登録・更新**を押す。Runtimeの起動前にも使える。
 
-Discordは `NTK_DISCORD_BOT_TOKEN` に登録する。ランチャーとCLIはユーザー別の同じ平文confを使う。Voiceアダプタで利用するには `token_env` をこの名前に合わせ、`credentials_file` に既定confの絶対パスを指定する。環境変数に値がある場合は優先し、confの更新は次の明示セッション開始時に読み取る。[保存先とDiscord側の設定](voice.md#voice-credentials-file)
+この実行例でDiscord Voiceを登録するには `--launcher --voice-config LOCAL_CONFIG_JSON` を指定する。Voice設定に `credentials_file` がある場合、`discord-voice` の管理項目に **Discord Botトークン** が表示される。保存先とキー名は、そのVoice設定の `credentials_file` と `token_env` が決める。環境変数に値がある場合は優先し、confの更新は次の明示セッション開始時に読み取る。[保存先とDiscord側の設定](voice.md#voice-credentials-file)
 
 <a id="runtime-launcher-autostart"></a>
 

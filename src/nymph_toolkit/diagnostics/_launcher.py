@@ -2,18 +2,39 @@
 
 # SPDX-License-Identifier: Apache-2.0
 import asyncio
+from copy import deepcopy
 from functools import partial
+from importlib import import_module
 from uuid import uuid4
 
 from nymph_toolkit.contracts import (
-    ActivityKey, ActivityState, ActivityStateError, RuntimeFailure, RuntimeState, RuntimeStateError,
+    ActivityKey, ActivityState, ActivityStateError, ModuleKind, RuntimeFailure, RuntimeState, RuntimeStateError,
     UnknownActivityError,
 )
+from nymph_toolkit.adapters._management import CredentialField
 from nymph_toolkit.core import HybridGroup, Runtime
 
 from ._session import DiagnosticSession
 
 _LIFECYCLE = ("start_runtime", "stop_runtime", "restart_runtime")
+
+
+def _adapter_management(group):
+    result = {}
+    for module_id, service in group.modules.items():
+        if service.spec.kind != ModuleKind.ADAPTER:
+            continue
+        module, attribute = service.factory.split(":")
+        provider = getattr(getattr(import_module(module), attribute), "management_fields", None)
+        if provider is None:
+            continue
+        fields = provider(deepcopy(service.config))
+        if (type(fields) is not tuple or len(fields) > 16
+                or any(not isinstance(field, CredentialField) for field in fields)
+                or len({field.id for field in fields}) != len(fields)):
+            raise ValueError("Invalid adapter management declaration")
+        result[module_id] = {field.id: field.transport() for field in fields}
+    return result
 
 
 class BrowserLauncher:
@@ -26,6 +47,7 @@ class BrowserLauncher:
             raise TypeError("restart_factory must be callable")
         self._factory = restart_factory
         self._manager = group.activities
+        self._management = _adapter_management(group)
         self._job = self._error = None
         self._closing = False
         self.runtime = Runtime(group)
@@ -60,11 +82,12 @@ class BrowserLauncher:
                     group = self._factory(settings)
                     self._validate_group(group)
                     runtime = Runtime(group)
+                    management = _adapter_management(group)
                     self.diagnostics._replace_runtime(group, runtime, run_id)
                 except Exception:
                     self._error = "restart_setup"
                     return
-                self.runtime, self._manager = runtime, group.activities
+                self.runtime, self._manager, self._management = runtime, group.activities, management
             await self.runtime.start()
         except (RuntimeFailure, RuntimeStateError):
             self._error = "runtime_failure"
