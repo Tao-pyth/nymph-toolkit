@@ -12,9 +12,8 @@ main { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1re
 section { min-width: 0; padding: 1rem; border: 1px solid #304458; border-radius: 1rem; background: #132031; overflow-wrap: anywhere; }
 #launcher { grid-column: 1 / -1; }
 #launcher-result:not(:empty) { margin: .5rem 0 0; }
-.adapter-settings { margin-top: 1rem; border-top: 1px solid #304458; padding-top: .65rem; }
-.adapter-settings summary { cursor: pointer; width: fit-content; }
-.adapter-settings #credential-result:empty { margin: 0; }
+.adapter-management { margin-top: 1rem; border-top: 1px solid #304458; padding-top: .65rem; }
+.adapter-management [role="status"]:empty { margin: 0; }
 .runtime-controls { display: flex; flex-wrap: wrap; gap: .45rem; }
 #launcher-failure { margin: .5rem 0 0; color: #f6cb81; }
 .activity-controls { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .5rem; }

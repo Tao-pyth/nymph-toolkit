@@ -4,6 +4,7 @@
 import argparse
 import asyncio
 from datetime import datetime, timedelta, timezone
+import json
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
@@ -12,6 +13,7 @@ from nymph_toolkit.contracts import (
     ActivityKey, ActivityRequest, ContractKey, ContractSpec, HybridSettings, ModuleAdvertisement,
     ModuleKind, ModuleSpec, OperatingState, OperationMode, OperationSpec, Placement, RuntimeState, Usage,
 )
+from nymph_toolkit.contracts.voice import VOICE_CONTRACT
 from nymph_toolkit.core import FileStore, HybridGroup, Runtime
 from nymph_toolkit.diagnostics import BrowserLauncher, ConsoleQuery, DiagnosticSession, ReportPublisher
 
@@ -75,9 +77,10 @@ def add_weather(group, settings=None, *, placement=Placement.LOCAL, repeat=False
                           {"report": settings, "repeat": repeat}, placement)
 
 
-def demo_group(root):
+def demo_group(root, *, voice=False):
     store = FileStore(root / "history", root / "archive", retention=timedelta(days=1), batch_size=16, flush_interval=.05)
-    return HybridGroup(HybridSettings(10, 3, 5, 65536, 16, 4), store)
+    settings = HybridSettings(60, 30, 5, 65536, 16, 4) if voice else HybridSettings(10, 3, 5, 65536, 16, 4)
+    return HybridGroup(settings, store)
 
 
 def configure(root, *, placement=Placement.LOCAL):
@@ -138,10 +141,14 @@ def sample_factory(context, config):
     return SampleModule(context, config)
 
 
-async def launcher_demo(seconds, external_browser, *, port=0):
+async def launcher_demo(seconds, external_browser, *, port=0, voice_config=None):
     with TemporaryDirectory(prefix="ntk-browser-launcher-") as work:
         def create_group(_report_settings=None):
-            group = demo_group(Path(work))
+            group = demo_group(Path(work), voice=voice_config is not None)
+            if voice_config is not None:
+                group.register_module(ModuleSpec("discord-voice", ModuleKind.ADAPTER),
+                                      ModuleAdvertisement("discord-voice", "1.10.0", (VOICE_CONTRACT,)),
+                                      "nymph_toolkit.adapters.discord_voice:factory", voice_config, Placement.PROCESS)
             for name, placement in (("nymph", Placement.LOCAL), ("worker", Placement.PROCESS)):
                 group.register_module(ModuleSpec(name, ModuleKind.SUBSYSTEM), ModuleAdvertisement(name, "demo-1", ()),
                                       "examples.runtime_diagnostics_demo:sample_factory", {"worker": name == "worker"},
@@ -184,15 +191,18 @@ def main():
     parser.add_argument("--launcher", action="store_true", help="Include explicit browser Runtime and activity controls")
     parser.add_argument("--stay-open", action="store_true", help="Keep the launcher available until the process exits")
     parser.add_argument("--port", type=int, default=0, help="Set the launcher loopback port (0 lets the OS choose)")
+    parser.add_argument("--voice-config", type=Path, help="Register Discord Voice with this local configuration")
     args = parser.parse_args()
     if not 0 <= args.seconds <= 3600:
         parser.error("--seconds must be between 0 and 3600")
     if not 0 <= args.port <= 65535:
         parser.error("--port must be between 0 and 65535")
-    if (args.stay_open or args.port) and not args.launcher:
-        parser.error("--stay-open and --port require --launcher")
+    if (args.stay_open or args.port or args.voice_config is not None) and not args.launcher:
+        parser.error("--stay-open, --port and --voice-config require --launcher")
     if args.launcher:
-        asyncio.run(launcher_demo(None if args.stay_open else args.seconds, args.open, port=args.port))
+        voice_config = json.loads(args.voice_config.read_text(encoding="utf-8")) if args.voice_config else None
+        asyncio.run(launcher_demo(None if args.stay_open else args.seconds, args.open,
+                                  port=args.port, voice_config=voice_config))
     else:
         asyncio.run(demo(args.seconds, args.open))
 

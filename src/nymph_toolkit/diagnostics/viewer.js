@@ -78,47 +78,66 @@ async function launcherCommand(button, operation, args) {
   }
 }
 
-const credentialForm = byId("credential-form");
-const credentialKind = byId("credential-kind");
-const credentialName = byId("credential-name");
-const credentialValue = byId("credential-value");
-const credentialSave = byId("credential-save");
-const credentialResult = byId("credential-result");
+function renderManagement(moduleId, fields) {
+  const section = byId("adapter-management");
+  section.hidden = !latest?.launcher || !moduleId;
+  const target = byId("management-fields");
+  const runId = latest?.run_id;
+  const signature = JSON.stringify([runId, moduleId, fields, section.hidden]);
+  if (target.dataset.signature === signature) return;
+  target.dataset.signature = signature;
+  target.replaceChildren();
+  if (section.hidden) return;
+  if (!fields.length) {
+    add(target, "p", "このアダプタの管理項目はありません。");
+    return;
+  }
+  for (const field of fields) {
+    const form = add(target, "form");
+    form.method = "post";
+    form.autocomplete = "off";
+    const label = add(form, "label", field.label);
+    const input = add(label, "input");
+    input.type = "password";
+    input.autocomplete = "new-password";
+    input.required = true;
+    input.maxLength = 8192;
+    const save = add(form, "button", "登録・更新");
+    save.type = "submit";
+    const result = add(target, "p");
+    result.setAttribute("role", "status");
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      if (!save.disabled) void saveCredential(runId, moduleId, field.id, input, save, result);
+    });
+  }
+}
 
-credentialKind.addEventListener("change", () => {
-  const custom = credentialKind.value === "api";
-  byId("credential-name-label").hidden = !custom;
-  credentialName.disabled = !custom;
-  credentialName.required = custom;
-  credentialValue.value = "";
-  credentialResult.textContent = "";
-});
-
-credentialForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  if (!latest?.launcher || credentialSave.disabled) return;
-  const name = credentialKind.value === "discord" ? "NTK_DISCORD_BOT_TOKEN" : credentialName.value;
-  const value = credentialValue.value;
-  credentialValue.value = "";
-  credentialSave.disabled = true;
-  credentialResult.textContent = "保存中";
+async function saveCredential(runId, moduleId, fieldId, input, save, result) {
+  const value = input.value;
+  input.value = "";
+  save.disabled = true;
+  result.textContent = "保存中";
   try {
     const response = await fetch("/api/adapter-credentials", {
       method:"POST", signal:AbortSignal.timeout(4000),
       headers:{"Content-Type":"application/json",
         "X-NTK-Launcher":document.querySelector('meta[name="ntk-launcher"]').content},
-      body:JSON.stringify({name, value})
+      body:JSON.stringify({run_id:runId, module_id:moduleId, field_id:fieldId, value})
     });
     if (!response.ok) throw new Error("Credential response unavailable");
     const {status} = await response.json();
-    credentialResult.textContent = status === "saved" ? "保存しました。"
-      : "保存できませんでした。入力とconfの形式・アクセス権を確認してください。";
+    result.textContent = ({
+      saved:"保存しました。",
+      not_saved:"保存できませんでした。入力とconfの形式・アクセス権を確認してください。",
+      not_available:"管理項目が更新されました。現在のアダプタを確認してください。"
+    })[status] ?? "保存結果を確認できませんでした。";
   } catch {
-    credentialResult.textContent = "保存結果を確認できませんでした。";
+    result.textContent = "保存結果を確認できませんでした。";
   } finally {
-    credentialSave.disabled = false;
+    save.disabled = false;
   }
-});
+}
 
 function activityControls(card, value) {
   if (!Number.isSafeInteger(value.launcher_revision)) return;
@@ -258,7 +277,7 @@ function drawSeries(card, series) {
 function renderReports() {
   reportExpiry = Infinity;
   const select = byId("adapter");
-  const modules = Object.keys(groups.modules ?? {});
+  const modules = Object.keys(latest?.adapters ?? {});
   const key = JSON.stringify(modules);
   if (select.dataset.modules !== key) {
     const selected = select.value;
@@ -268,6 +287,7 @@ function renderReports() {
     select.dataset.modules = key;
   }
   const id = select.value;
+  renderManagement(id, latest?.adapters?.[id] ?? []);
   const target = byId("reports");
   target.replaceChildren();
   const report = Object.values(groups.reports ?? {}).find((value) => value.module_id === id);
@@ -399,6 +419,8 @@ async function tick() {
     const response = await fetch("/api/snapshot" + (since === null ? "" : "?since=" + since),
                                  {signal:AbortSignal.timeout(2000)});
     const update = await response.json();
+    const adapterContextChanged = latest?.run_id !== update.run_id
+      || JSON.stringify(latest?.adapters) !== JSON.stringify(update.adapters);
     const previousEvents = update.reset ? [] : latest?.events ?? [];
     latest = {...update, events:[...previousEvents, ...update.events].slice(-200)};
     merge(update);
@@ -412,7 +434,7 @@ async function tick() {
       if (update.reset || update.changes.activities || byId("activities").querySelector("progress[data-started]")) {
         renderActivities();
       }
-      if (update.reset || update.changes.reports || update.changes.modules || update.changes.usage
+      if (adapterContextChanged || update.reset || update.changes.reports || update.changes.modules || update.changes.usage
           || Date.now() >= reportExpiry) renderReports();
       renderQueries(update.queries);
     }

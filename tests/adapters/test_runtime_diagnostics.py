@@ -8,12 +8,14 @@ import socket
 from threading import Thread
 from tempfile import TemporaryDirectory
 import unittest
-from unittest.mock import patch
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
-from examples.runtime_diagnostics_demo import configure
-from nymph_toolkit.contracts import ActivityKey, ActivityRequest, ActivityState, BindingKey, Placement, RuntimeFailure
+from examples.runtime_diagnostics_demo import add_weather, configure
+from nymph_toolkit.contracts import (
+    ActivityKey, ActivityRequest, ActivityState, BindingKey, ModuleAdvertisement, ModuleKind, ModuleSpec, Placement, RuntimeFailure,
+)
+from nymph_toolkit.contracts.voice import VOICE_CONTRACT
 from nymph_toolkit.contracts.diagnostics import validate_report
 from nymph_toolkit.diagnostics import BrowserLauncher, DiagnosticSession, ReportPublisher
 from nymph_toolkit.diagnostics._viewer import Server, View
@@ -24,6 +26,31 @@ STAMP = datetime(2026, 11, 28, tzinfo=timezone.utc).isoformat(timespec="millisec
 
 
 class BrowserLauncherTests(unittest.IsolatedAsyncioTestCase):
+
+    async def test_adapter_declarations_are_projected_before_runtime_start(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            group, _ = make_group(root)
+            add_weather(group)
+            group.register_module(ModuleSpec("voice", ModuleKind.ADAPTER),
+                                  ModuleAdvertisement("voice", "test", (VOICE_CONTRACT,)),
+                                  "nymph_toolkit.adapters.discord_voice:factory",
+                                  {"token_env": "CUSTOM_VOICE_TOKEN", "credentials_file": str(root / "test.conf")},
+                                  Placement.PROCESS)
+            launcher = BrowserLauncher(group, owner_id="requester")
+            try:
+                url = await launcher.open()
+                async with asyncio.timeout(5):
+                    while not (snapshot := await fetch(url + "api/snapshot"))["adapters"]:
+                        await asyncio.sleep(.025)
+                self.assertEqual(snapshot["state"], "new")
+                self.assertEqual(snapshot["adapters"], {"requester": [], "weather": [], "voice": [
+                    {"id": "bot-token", "label": "Discord Botトークン", "kind": "credential"}
+                ]})
+                self.assertNotIn("CUSTOM_VOICE_TOKEN", json.dumps(snapshot))
+                self.assertNotIn("test.conf", json.dumps(snapshot))
+            finally:
+                await launcher.close()
     async def test_fixed_loopback_port_cannot_be_shared(self):
         with TemporaryDirectory() as directory:
             root = Path(directory)
@@ -245,11 +272,11 @@ async def fetch(url, *, body=None, headers=None):
 
 
 class CredentialEndpointTests(unittest.TestCase):
-    def test_local_launcher_write_and_fixed_responses(self):
+    def test_save_is_scoped_to_the_declared_adapter_and_runtime(self):
         view = View(lambda message: self.fail("Credential was forwarded to the Runtime"))
-        directory = self.enterContext(TemporaryDirectory())
+        root = Path(self.enterContext(TemporaryDirectory()))
         server = self.enterContext(Server(view, 0))
-        path = Path(directory) / "credentials.conf"
+        path = root / "private-destination.conf"
         base = f"http://{server.host}"
         headers = {"Origin": base, "X-NTK-Launcher": server.launcher_token, "Content-Type": "application/json"}
         worker = Thread(target=server.serve_forever, daemon=True)
@@ -268,24 +295,34 @@ class CredentialEndpointTests(unittest.TestCase):
                 with error:
                     return error.code
 
-        dummy = {"name": "NTK_DISCORD_BOT_TOKEN", "value": "sample-secret"}
-        with patch("nymph_toolkit.diagnostics._viewer.default_file", return_value=path):
-            self.assertEqual(register(dummy), 403)
-            view.apply({"type": "setup", "run_id": "test", "queries": {}, "launcher": True})
-            for invalid in ({"Origin": "http://example.invalid"}, {"X-NTK-Launcher": "wrong"}):
-                self.assertEqual(register(dummy, **invalid), 403)
-            self.assertEqual(register({**dummy, "path": str(path)}), 400)
-            self.assertFalse(path.exists())
-            self.assertEqual(register(dummy), {"status": "saved"})
-            self.assertEqual(register({"name": "EXAMPLE_API_KEY", "value": "second-secret"}), {"status": "saved"})
-            self.assertEqual(register({**dummy, "value": "updated-secret"}), {"status": "saved"})
-            self.assertEqual(json.loads(path.read_text(encoding="utf-8")),
-                             {dummy["name"]: "updated-secret", "EXAMPLE_API_KEY": "second-secret"})
-            with urlopen(base + "/api/snapshot", timeout=4) as reply:
-                self.assertNotIn(b"secret", reply.read())
-            path.write_text("conf-damaged", encoding="utf-8")
-            self.assertEqual(register(dummy), {"status": "not_saved"})
-            self.assertEqual(path.read_text(encoding="utf-8"), "conf-damaged")
+        def update(run_id, adapters):
+            view.apply({"type": "update", "run_id": run_id, "state": "new", "changes": {},
+                        "events": [], "terminal": {}, "adapters": adapters})
+
+        dummy = {"run_id": "test", "module_id": "voice", "field_id": "bot-token", "value": "sample-secret"}
+        self.assertEqual(register(dummy), 403)
+        view.apply({"type": "setup", "run_id": "test", "queries": {}, "launcher": True})
+        update("test", {"voice": {"bot-token": {"label": "Discord", "file": str(path), "key": "CUSTOM_VOICE_TOKEN"}},
+                        "weather": {}})
+        for invalid in ({"Origin": "http://example.invalid"}, {"X-NTK-Launcher": "wrong"}):
+            self.assertEqual(register(dummy, **invalid), 403)
+        self.assertEqual(register({**dummy, "path": str(path)}), 400)
+        for mismatch in ({"run_id": "old"}, {"module_id": "weather"}, {"field_id": "unknown"}):
+            self.assertEqual(register({**dummy, **mismatch}), {"status": "not_available"})
+        self.assertFalse(path.exists())
+        self.assertEqual(register(dummy), {"status": "saved"})
+        self.assertEqual(register({**dummy, "value": "updated-secret"}), {"status": "saved"})
+        self.assertEqual(json.loads(path.read_text(encoding="utf-8")), {"CUSTOM_VOICE_TOKEN": "updated-secret"})
+        with urlopen(base + "/api/snapshot", timeout=4) as reply:
+            snapshot = reply.read()
+            for private in (b"secret", b"private-destination.conf", b"CUSTOM_VOICE_TOKEN"):
+                self.assertNotIn(private, snapshot)
+        path.write_text("conf-damaged", encoding="utf-8")
+        self.assertEqual(register(dummy), {"status": "not_saved"})
+        self.assertEqual(path.read_text(encoding="utf-8"), "conf-damaged")
+        update("next", {"weather": {}})
+        self.assertEqual(register({**dummy, "run_id": "next"}), {"status": "not_available"})
+        self.assertEqual(register(dummy), {"status": "not_available"})
 
 
 class ViewerTests(unittest.IsolatedAsyncioTestCase):

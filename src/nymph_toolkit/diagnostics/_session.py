@@ -278,6 +278,7 @@ class DiagnosticSession:
             if self._launcher is not None:
                 setup["launcher"] = True
             await self._send(setup)
+            published_run = None
             while True:
                 changes, self._changes = self._changes, {}
                 events = list(self._events)
@@ -286,6 +287,13 @@ class DiagnosticSession:
                           "changes": changes, "events": events, "terminal": self._terminal}
                 if self._launcher is not None:
                     update.update(run_id=self.run_id, lifecycle=self._launcher._lifecycle_status())
+                if published_run != self.run_id:
+                    management = self._launcher._management if self._launcher is not None else {}
+                    update["adapters"] = {
+                        name: management.get(name, {}) for name, service in self.group.modules.items()
+                        if name != _RECEIVER and service.spec.kind == ModuleKind.ADAPTER
+                    }
+                    published_run = self.run_id
                 await self._send(update)
                 await asyncio.sleep(1)
         except (OSError, TimeoutError, ValueError, RuntimeError):

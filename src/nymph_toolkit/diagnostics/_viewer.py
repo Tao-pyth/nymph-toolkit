@@ -13,7 +13,7 @@ import threading
 import time
 from urllib.parse import parse_qs, urlsplit
 
-from nymph_toolkit.adapters.discord_voice._credentials import CredentialError, default_file, set_secret
+from nymph_toolkit.adapters.discord_voice._credentials import CredentialError, set_secret
 
 _ASSETS = {
     "/": ("viewer.html", "text/html; charset=utf-8"),
@@ -47,6 +47,8 @@ class View:
         self.terminal, self.queries = {}, {}
         self.launcher = False
         self.lifecycle = {}
+        self.adapters = {}
+        self.public_adapters = {}
         self.snapshots = {}
         self.last_pulse = time.monotonic()
         self.active = None
@@ -63,10 +65,19 @@ class View:
                 if run_id != self.run_id:
                     self.run_id = run_id
                     self.current = {name: {} for name in _GROUPS}
+                    self.adapters.clear()
+                    self.public_adapters.clear()
                     self.history.clear()
                     self.deltas.clear()
                     # Leave a revision gap so clients holding the old revision fetch a full snapshot.
                     self.revision += 1
+                if "adapters" in message:
+                    self.adapters = message["adapters"]
+                    self.public_adapters = {
+                        module_id: [{"id": field_id, "label": field["label"], "kind": "credential"}
+                                    for field_id, field in fields.items()]
+                        for module_id, fields in self.adapters.items()
+                    }
                 self.lifecycle = message.get("lifecycle", {})
                 self.last_pulse = time.monotonic()
                 self.state, self.terminal = message["state"], message["terminal"]
@@ -104,13 +115,20 @@ class View:
             snapshot = {"run_id": self.run_id, "revision": self.revision,
                         "reset": reset, "state": self.state, "stalled": stalled,
                         "changes": delta, "events": list(events), "terminal": self.terminal,
-                        "queries": self.queries}
+                        "queries": self.queries, "adapters": self.public_adapters}
             if self.launcher:
                 snapshot["launcher"] = True
                 snapshot["lifecycle"] = self.lifecycle
             encoded = json.dumps(snapshot, ensure_ascii=False, allow_nan=False).encode()
             self.snapshots[key] = encoded
             return encoded
+
+    def credential_target(self, run_id, module_id, field_id):
+        with self.lock:
+            if (not self.launcher or run_id != self.run_id
+                    or type(module_id) is not str or type(field_id) is not str):
+                return None
+            return self.adapters.get(module_id, {}).get(field_id)
 
     def request(self, operation, arguments, *, launcher=False):
         with self.lock:
@@ -241,7 +259,7 @@ class Handler(BaseHTTPRequestHandler):
             if not 0 < length <= limit or self.headers.get("Transfer-Encoding") is not None:
                 raise ValueError
             payload = json.loads(self.rfile.read(length))
-            fields = {"name", "value"} if credentials else {"operation", "arguments"}
+            fields = {"run_id", "module_id", "field_id", "value"} if credentials else {"operation", "arguments"}
             if type(payload) is not dict or payload.keys() != fields:
                 raise ValueError
         except (ValueError, OverflowError, RecursionError):
@@ -249,12 +267,16 @@ class Handler(BaseHTTPRequestHandler):
             self.respond(400)
             return
         if credentials:
-            try:
-                set_secret(default_file(), payload["name"], payload["value"])
-            except CredentialError:
-                result = {"status": "not_saved"}
+            target = self.server.view.credential_target(payload["run_id"], payload["module_id"], payload["field_id"])
+            if target is None:
+                result = {"status": "not_available"}
             else:
-                result = {"status": "saved"}
+                try:
+                    set_secret(Path(target["file"]), target["key"], payload["value"])
+                except CredentialError:
+                    result = {"status": "not_saved"}
+                else:
+                    result = {"status": "saved"}
         else:
             result = self.server.view.request(payload["operation"], payload["arguments"], launcher=launcher)
         self.respond(200, json.dumps(result, ensure_ascii=False).encode(), "application/json")
