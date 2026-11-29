@@ -11,7 +11,7 @@ from nymph_toolkit.contracts import (
     ActivityKey, ActivityState, ActivityStateError, ModuleKind, RuntimeFailure, RuntimeState, RuntimeStateError,
     UnknownActivityError,
 )
-from nymph_toolkit.adapters._management import CredentialField
+from nymph_toolkit.contracts.diagnostics import CredentialField
 from nymph_toolkit.core import HybridGroup, Runtime
 
 from ._session import DiagnosticSession
@@ -33,7 +33,9 @@ def _adapter_management(group):
                 or any(not isinstance(field, CredentialField) for field in fields)
                 or len({field.id for field in fields}) != len(fields)):
             raise ValueError("Invalid adapter management declaration")
-        result[module_id] = {field.id: field.transport() for field in fields}
+        result[module_id] = {
+            field.id: {"label": field.label, "file": str(field.file), "key": field.key} for field in fields
+        }
     return result
 
 

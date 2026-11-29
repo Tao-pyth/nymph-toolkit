@@ -1,20 +1,39 @@
 """Version 1 diagnostics reports and Core connection declarations (ADR 0039)."""
 
 # SPDX-License-Identifier: Apache-2.0
+from dataclasses import dataclass
 from datetime import datetime
 import json
 import math
+from pathlib import Path
 import re
 
 from .connections import ContractKey, ContractSpec, OperationMode, OperationSpec
 
-__all__ = ["report_contract", "validate_report"]
+__all__ = ["CredentialField", "report_contract", "validate_report"]
 
 _MAX_INT = 2**53 - 1
 _SLOT = re.compile(r"[a-z][a-z0-9_-]{0,31}", re.ASCII)
 _ID = re.compile(r"[a-z][a-z0-9_-]{0,63}", re.ASCII)
 _RUN = re.compile(r"[a-f0-9]{32}", re.ASCII)
 _UTC = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{3}Z", re.ASCII)
+
+
+@dataclass(frozen=True)
+class CredentialField:
+    """Declare a management field that writes to a conf entry."""
+
+    id: str
+    label: str
+    file: Path
+    key: str
+
+    def __post_init__(self):
+        _text(self.label)
+        if (type(self.id) is not str or not _ID.fullmatch(self.id)
+                or not isinstance(self.file, Path) or not self.file.is_absolute() or not self.file.name
+                or type(self.key) is not str or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]{0,127}", self.key)):
+            raise ValueError("Invalid adapter credential field")
 
 
 def report_contract(slot: str) -> ContractSpec:

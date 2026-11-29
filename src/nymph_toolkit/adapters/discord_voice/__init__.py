@@ -10,8 +10,8 @@ import subprocess
 import time
 
 from nymph_toolkit.contracts import ModuleContextProtocol, OperatingState, OperationFailure, RuntimeService, TemporaryUnavailable, Usage
+from nymph_toolkit.contracts.diagnostics import CredentialField
 from nymph_toolkit.contracts.voice import VOICE_KEY
-from nymph_toolkit.adapters._management import CredentialField
 from ._audio import Processor
 from ._credentials import credential_settings, resolve_token
 from ._model import configuration, consent as validate_consent, fingerprint, integer, snapshot, text, user_id as validate_user_id
