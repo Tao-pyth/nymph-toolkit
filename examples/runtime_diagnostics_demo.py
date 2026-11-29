@@ -138,7 +138,7 @@ def sample_factory(context, config):
     return SampleModule(context, config)
 
 
-async def launcher_demo(seconds, external_browser):
+async def launcher_demo(seconds, external_browser, *, port=0):
     with TemporaryDirectory(prefix="ntk-browser-launcher-") as work:
         def create_group(_report_settings=None):
             group = demo_group(Path(work))
@@ -153,9 +153,10 @@ async def launcher_demo(seconds, external_browser):
         launcher = BrowserLauncher(group, owner_id="nymph", restart_factory=create_group)
         initial_runtime = launcher.runtime
         try:
-            url = await launcher.open()
+            url = await launcher.open(port=port)
             if url is None:
-                raise RuntimeError("The local launcher could not start")
+                address = f"127.0.0.1:{port}" if port else "127.0.0.1"
+                raise RuntimeError(f"The local launcher could not listen on {address}")
             print(url, flush=True)
             if external_browser:
                 import webbrowser
@@ -181,11 +182,19 @@ def main():
     parser.add_argument("--seconds", type=float, default=30)
     parser.add_argument("--open", action="store_true", help="Open the system browser")
     parser.add_argument("--launcher", action="store_true", help="Include explicit browser Runtime and activity controls")
+    parser.add_argument("--stay-open", action="store_true", help="Keep the launcher available until the process exits")
+    parser.add_argument("--port", type=int, default=0, help="Set the launcher loopback port (0 lets the OS choose)")
     args = parser.parse_args()
     if not 0 <= args.seconds <= 3600:
         parser.error("--seconds must be between 0 and 3600")
-    run = launcher_demo if args.launcher else demo
-    asyncio.run(run(args.seconds, args.open))
+    if not 0 <= args.port <= 65535:
+        parser.error("--port must be between 0 and 65535")
+    if (args.stay_open or args.port) and not args.launcher:
+        parser.error("--stay-open and --port require --launcher")
+    if args.launcher:
+        asyncio.run(launcher_demo(None if args.stay_open else args.seconds, args.open, port=args.port))
+    else:
+        asyncio.run(demo(args.seconds, args.open))
 
 
 if __name__ == "__main__":

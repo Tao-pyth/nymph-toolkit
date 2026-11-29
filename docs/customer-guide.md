@@ -919,6 +919,8 @@ flowchart LR
 
 停止後も同じ画面で確認できます。再起動は明示設定した新しいRuntimeを起動し、旧活動の再登録はNymphが判断します。画面の再読み込みで操作は再送されません。診断配信の終了後も業務とCore履歴は継続します。 [実行例](tutorials.md) · [診断契約](adr/0039-runtime-live-diagnostics-adapter-contract.md) · [停止と再起動](adr/0042-browser-runtime-stop-and-restart.md)
 
+Windowsのサインイン時にサンプル画面を開くには、ランチャーを固定ローカルポート・時間制限なしで起動するタスクを設定します。画面が開いた時点では「開始前」です。「Runtimeを起動」で稼働し、「Runtimeを停止」で後処理後に「停止済み」を表示します。 [自動起動の設定](tutorials.md#runtime-launcher-autostart)
+
 <!-- pagebreak -->
 
 ## 19 使い始める：公開版で動きを確認する

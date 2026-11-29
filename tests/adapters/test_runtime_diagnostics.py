@@ -4,6 +4,7 @@ from collections import deque
 from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
+import socket
 from tempfile import TemporaryDirectory
 import unittest
 from urllib.request import Request, urlopen
@@ -20,6 +21,24 @@ STAMP = datetime(2026, 11, 28, tzinfo=timezone.utc).isoformat(timespec="millisec
 
 
 class BrowserLauncherTests(unittest.IsolatedAsyncioTestCase):
+    async def test_fixed_loopback_port_cannot_be_shared(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            with socket.socket() as listener:
+                listener.bind(("127.0.0.1", 0))
+                port = listener.getsockname()[1]
+            launcher = BrowserLauncher(make_group(root / "first")[0], owner_id="requester")
+            duplicate = BrowserLauncher(make_group(root / "second")[0], owner_id="requester")
+            try:
+                url = f"http://127.0.0.1:{port}/"
+                self.assertEqual(await launcher.open(port=port), url)
+                self.assertIsNone(await duplicate.open(port=port))
+                self.assertEqual((await fetch(url + "api/snapshot"))["run_id"], launcher.diagnostics.run_id)
+                self.assertEqual(launcher.runtime.state.value, "new")
+            finally:
+                await duplicate.close()
+                await launcher.close()
+
     async def test_owner_revision_and_cooperative_commands(self):
         with TemporaryDirectory() as directory:
             group, _ = make_group(Path(directory), Placement.LOCAL, Placement.PROCESS)

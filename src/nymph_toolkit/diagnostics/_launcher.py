@@ -37,9 +37,9 @@ class BrowserLauncher:
                 or self._owner not in group.modules or group.activities is None):
             raise ValueError("Configure an activity manager and a registered activity owner before the launcher")
 
-    async def open(self):
-        """Serve the launcher before accepting an explicit Runtime start."""
-        return await self.diagnostics.start()
+    async def open(self, *, port=0):
+        """Serve on loopback before Runtime start. Zero requests an available port."""
+        return await self.diagnostics.start(port=port)
 
     def _busy(self):
         return self._job is not None and not self._job.done()

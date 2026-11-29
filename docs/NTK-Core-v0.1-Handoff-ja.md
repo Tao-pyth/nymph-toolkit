@@ -1655,6 +1655,8 @@ flowchart LR
 
 停止後も同じ画面で確認できます。再起動は明示設定した新しいRuntimeを起動し、旧活動の再登録はNymphが判断します。画面の再読み込みで操作は再送されません。診断配信の終了後も業務とCore履歴は継続します。 実行例（`docs/tutorials.md`） · 診断契約（`docs/adr/0039-runtime-live-diagnostics-adapter-contract.md`） · 停止と再起動（`docs/adr/0042-browser-runtime-stop-and-restart.md`）
 
+Windowsのサインイン時にサンプル画面を開くには、ランチャーを固定ローカルポート・時間制限なしで起動するタスクを設定します。画面が開いた時点では「開始前」です。「Runtimeを起動」で稼働し、「Runtimeを停止」で後処理後に「停止済み」を表示します。 自動起動の設定（`docs/tutorials.md#runtime-launcher-autostart`）
+
 <!-- pagebreak -->
 
 ### 19 使い始める：公開版で動きを確認する
@@ -2239,6 +2241,12 @@ PASS: Memory persistence, provenance, direct/Core RPC, restart, cleanup
 `python examples/runtime_diagnostics_demo.py --launcher --seconds 300 --open` で起動前の画面を開く。**Runtimeを起動**を押すと、サンプルのNymphが活動を登録する。「活動の予定と実績」で対象カードの**中断**、**再開**、**活動を終了**を使う。運用では `BrowserLauncher` に操作を許す要求元を設定し、既存の要求側APIで活動を登録する。 ADR 0041（`docs/adr/0041-browser-runtime-launcher.md`）
 
 サンプル活動の終了後、**Runtimeを停止**を押すと後処理を経て「停止済み」になる。同じタブの**Runtimeを再起動**から新しいRuntimeを起動でき、最初のサンプル活動は新しい起動に登録されない。運用で再起動を許可する構成は `restart_factory` に新しい構成を組み立てる関数を渡す。 ADR 0042（`docs/adr/0042-browser-runtime-stop-and-restart.md`）
+
+<a id="runtime-launcher-autostart"></a>
+
+長時間使う場合は `python examples/runtime_diagnostics_demo.py --launcher --stay-open --port 49744 --open` でサンプル構成のランチャーを開きます。URLは `http://127.0.0.1:49744/` です。ポートは省略するとOSが割り当てます。使用中のポートを指定した場合は起動が失敗します。ブラウザーを閉じてもランチャーは稼働し、同じURLを開き直せます。
+
+Windowsのサインイン時に開く場合は、現在のユーザーのサインインをトリガーに、対話セッションで上のコマンドを実行するタスクを登録します。実行ファイルには導入済みPythonの絶対パス、開始場所にはcheckoutの絶対パスを指定します。タスクの実行時間制限を外し、多重起動は新しいインスタンスを開始しない設定にします。自動で開くのは画面までで、Runtimeは「Runtimeを起動」を押してから稼働します。自動起動を止めるときはタスクを無効化します。
 
 ---
 
@@ -10047,6 +10055,12 @@ ADR 0042（`docs/adr/0042-browser-runtime-stop-and-restart.md`）で、同じラ
 - ランチャーのURL、認証と操作範囲は継続し、操作を表示中の `run_id` と照合する。起動の切替時に診断の報告・接続・活動と表示履歴を更新する。永続履歴は既存の保存・閲覧契約で扱い、旧活動の登録・実行はNymphの判断に従う。
 
 明示停止、停止後と稼働中からの再起動、旧起動の操作拒否、旧活動の非復元、停止失敗、クローズ時の回収を検証する。正式公開と標準の発効は[公開確認 #183](https://github.com/Tao-pyth/nymph-toolkit/issues/183)に記録する。
+
+### Windowsサインイン時のランチャー
+
+ユーザー指示を受け、[#189](https://github.com/Tao-pyth/nymph-toolkit/issues/189)でランチャーを開いたまま運用する。診断配信の待受はループバックに限定する。任意のポートを指定でき、既定はOS割当とする。同じポートで配信中なら二重に起動せずエラーを返す。
+
+このPCのセットアップでは、現在のWindowsユーザーのサインイン時にタスクスケジューラで実行例を起動し、既定ブラウザーで `http://127.0.0.1:49744/` を開く。ランチャーに実行時間の上限を設けず、サンプルRuntimeはブラウザーで明示的に起動する。停止後も診断の配信を継続する。
 
 ---
 

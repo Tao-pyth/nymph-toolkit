@@ -238,12 +238,14 @@ class DiagnosticSession:
         self.peak_reports = max(self.peak_reports, len(self._changes["reports"]))
         return {"status": "accepted", "sequence": value["sequence"]}
 
-    async def start(self):
+    async def start(self, *, port=0):
+        if type(port) is not int or not 0 <= port <= 65535:
+            raise ValueError("port must be an integer between 0 and 65535")
         if self._process is not None or self._closing:
             raise RuntimeError("Diagnostic session may start once")
         try:
             self._process = await asyncio.create_subprocess_exec(
-                sys.executable, "-m", "nymph_toolkit.diagnostics._viewer",
+                sys.executable, "-m", "nymph_toolkit.diagnostics._viewer", str(port),
                 stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
                 stderr=asyncio.subprocess.DEVNULL,
                 creationflags=getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0))

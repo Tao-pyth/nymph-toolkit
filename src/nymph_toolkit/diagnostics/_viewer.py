@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import secrets
+import socket
 import sys
 import threading
 import time
@@ -136,12 +137,20 @@ class View:
 
 
 class Server(ThreadingHTTPServer):
-    def __init__(self, view):
-        super().__init__(("127.0.0.1", 0), Handler)
+    allow_reuse_address = os.name != "nt"
+    allow_reuse_port = False
+
+    def __init__(self, view, port):
+        super().__init__(("127.0.0.1", port), Handler)
         self.view = view
         self.token = secrets.token_urlsafe(24)
         self.launcher_token = secrets.token_urlsafe(24)
         self.workers = threading.BoundedSemaphore(16)
+
+    def server_bind(self):
+        if os.name == "nt":
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
 
     @property
     def host(self):
@@ -238,7 +247,7 @@ class Handler(BaseHTTPRequestHandler):
         self.respond(200, json.dumps(result, ensure_ascii=False).encode(), "application/json")
 
 
-def main():
+def main(port=0):
     if hasattr(os, "nice"):
         try:
             os.nice(5)
@@ -249,7 +258,7 @@ def main():
         print(json.dumps(value, ensure_ascii=True, allow_nan=False), flush=True)
 
     view = View(send)
-    with Server(view) as server:
+    with Server(view, port) as server:
         worker = threading.Thread(target=server.serve_forever, daemon=True)
         worker.start()
         try:
@@ -262,4 +271,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main(int(sys.argv[1]) if len(sys.argv) > 1 else 0)
