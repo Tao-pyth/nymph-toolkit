@@ -13,6 +13,8 @@ import threading
 import time
 from urllib.parse import parse_qs, urlsplit
 
+from nymph_toolkit.adapters.discord_voice._credentials import CredentialError, default_file, set_secret
+
 _ASSETS = {
     "/": ("viewer.html", "text/html; charset=utf-8"),
     "/viewer.css": ("viewer.css", "text/css; charset=utf-8"),
@@ -216,7 +218,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         allowed_origin = "http://" + self.server.host
-        launcher = self.path == "/api/launcher"
+        credentials = self.path == "/api/adapter-credentials"
+        launcher = credentials or self.path == "/api/launcher"
         header = "X-NTK-Launcher" if launcher else "X-NTK-Console"
         expected = self.server.launcher_token if launcher else self.server.token
         provided = self.headers.get(header, "")
@@ -234,16 +237,26 @@ class Handler(BaseHTTPRequestHandler):
             return
         try:
             length = int(self.headers.get("Content-Length", "0"))
-            if not 0 < length <= 8192 or self.headers.get("Transfer-Encoding") is not None:
+            limit = 32768 if credentials else 8192
+            if not 0 < length <= limit or self.headers.get("Transfer-Encoding") is not None:
                 raise ValueError
             payload = json.loads(self.rfile.read(length))
-            if type(payload) is not dict or set(payload) != {"operation", "arguments"}:
+            fields = {"name", "value"} if credentials else {"operation", "arguments"}
+            if type(payload) is not dict or payload.keys() != fields:
                 raise ValueError
         except (ValueError, OverflowError, RecursionError):
             self.close_connection = True
             self.respond(400)
             return
-        result = self.server.view.request(payload["operation"], payload["arguments"], launcher=launcher)
+        if credentials:
+            try:
+                set_secret(default_file(), payload["name"], payload["value"])
+            except CredentialError:
+                result = {"status": "not_saved"}
+            else:
+                result = {"status": "saved"}
+        else:
+            result = self.server.view.request(payload["operation"], payload["arguments"], launcher=launcher)
         self.respond(200, json.dumps(result, ensure_ascii=False).encode(), "application/json")
 
 

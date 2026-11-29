@@ -207,6 +207,14 @@ PASS: Memory persistence, provenance, direct/Core RPC, restart, cleanup
 
 サンプル活動の終了後、**Runtimeを停止**を押すと後処理を経て「停止済み」になる。同じタブの**Runtimeを再起動**から新しいRuntimeを起動でき、最初のサンプル活動は新しい起動に登録されない。運用で再起動を許可する構成は `restart_factory` に新しい構成を組み立てる関数を渡す。 [ADR 0042](adr/0042-browser-runtime-stop-and-restart.md)
 
+<a id="runtime-launcher-credentials"></a>
+
+### ランチャーからBotトークン・APIキーを登録
+
+「Runtime ランチャー」の **アダプタの各種設定**を開き、**Discord Botトークン**または**APIキー**を選ぶ。APIキーの場合はキー名も入力する。値を非表示欄へ入力して**登録・更新**を押す。同じ名前で登録すると値を更新する。保存済みの値は画面に表示されない。Runtimeの起動前や停止後にも使える。
+
+Discordは `NTK_DISCORD_BOT_TOKEN` に登録する。ランチャーとCLIはユーザー別の同じ平文confを使う。Voiceアダプタで利用するには `token_env` をこの名前に合わせ、`credentials_file` に既定confの絶対パスを指定する。環境変数に値がある場合は優先し、confの更新は次の明示セッション開始時に読み取る。[保存先とDiscord側の設定](voice.md#voice-credentials-file)
+
 <a id="runtime-launcher-autostart"></a>
 
 長時間使う場合は `python examples/runtime_diagnostics_demo.py --launcher --stay-open --port 49744 --open` でサンプル構成のランチャーを開きます。URLは `http://127.0.0.1:49744/` です。ポートは省略するとOSが割り当てます。使用中のポートを指定した場合は起動が失敗します。ブラウザーを閉じてもランチャーは稼働し、同じURLを開き直せます。
