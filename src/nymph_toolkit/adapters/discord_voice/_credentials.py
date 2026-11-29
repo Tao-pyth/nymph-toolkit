@@ -7,6 +7,8 @@ from pathlib import Path
 import re
 from tempfile import NamedTemporaryFile
 
+from nymph_toolkit.contracts.diagnostics import decimal_id
+
 
 _NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]{0,127}")
 
@@ -89,9 +91,32 @@ def resolve_token(config):
     return token
 
 
+def read_secret(path, name):
+    return _read(path).get(name)
+
+
+def read_settings(path):
+    try:
+        with path.open(encoding="utf-8") as stream:
+            settings = json.load(stream)
+    except (ValueError, OSError, RecursionError):
+        raise CredentialError("Cannot read the settings file as a UTF-8 JSON object") from None
+    if type(settings) is not dict:
+        raise CredentialError("Settings file must be a JSON object")
+    return settings
+
+
 def set_secret(path, name, value):
     if not valid_name(name) or not _valid_value(value):
         raise CredentialError("Enter a valid key name and a nonempty single-line value of at most 4096 characters")
+    _update(path, name, value, _read)
+
+
+def set_decimal_setting(path, name, value):
+    _update(path, name, decimal_id(value), read_settings)
+
+
+def _update(path, name, value, load):
     if not path.name or "\x00" in str(path):
         raise CredentialError("Choose a credential file path")
     lock = path.with_name(f".{path.name}.lock")
@@ -104,7 +129,7 @@ def set_secret(path, name, value):
             raise CredentialError("Credential file is locked by another update") from None
         try:
             os.close(descriptor)
-            entries = _read(path)
+            entries = load(path)
             entries[name] = value
             with NamedTemporaryFile(mode="w", encoding="utf-8", newline="\n", dir=path.parent,
                                     prefix=f".{path.name}.", suffix=".tmp", delete=False) as stream:

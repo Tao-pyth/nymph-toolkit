@@ -53,7 +53,7 @@ factoryは`nymph_toolkit.adapters.discord_voice:factory`、宣言は`contracts.v
 
 ### confに登録する
 
-v1.12のブラウザーランチャーで、登録済みDiscord Voiceを「アダプタの状態と出力」で選ぶ。Voice設定に`credentials_file`がある場合は、アダプタが宣言した「管理項目」から、そのファイルへ非表示入力で登録・更新できる。[画面からの登録手順](tutorials.md#runtime-launcher-credentials)
+v1.12のブラウザーランチャーで、登録済みDiscord Voiceを「アダプタの状態と出力」で選び、「管理項目」の「設定を呼び出す」を押す。トークンは個別の「表示」でconfの保存値を取得できる。`--voice-config` で設定JSONを指定した場合はサーバーIDと音声チャンネルIDも編集でき、次のRuntime起動時に反映する。[画面からの登録手順](tutorials.md#runtime-launcher-credentials)
 
 端末ではNTKを導入したPythonを使う。値はコンソールで非表示入力し、同じ名前を指定するとその項目を更新する。
 

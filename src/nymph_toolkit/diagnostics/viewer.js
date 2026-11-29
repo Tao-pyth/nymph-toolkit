@@ -92,51 +92,135 @@ function renderManagement(moduleId, fields) {
     add(target, "p", "このアダプタの管理項目はありません。");
     return;
   }
-  for (const field of fields) {
-    const form = add(target, "form");
-    form.method = "post";
-    form.autocomplete = "off";
-    const label = add(form, "label", field.label);
-    const input = add(label, "input");
-    input.type = "password";
-    input.autocomplete = "new-password";
-    input.required = true;
-    input.maxLength = 8192;
-    const save = add(form, "button", "登録・更新");
-    save.type = "submit";
-    const result = add(target, "p");
-    result.setAttribute("role", "status");
-    form.addEventListener("submit", event => {
-      event.preventDefault();
-      if (!save.disabled) void saveCredential(runId, moduleId, field.id, input, save, result);
-    });
-  }
+  const open = add(target, "button", "設定を呼び出す");
+  open.type = "button";
+  open.setAttribute("aria-expanded", "false");
+  const entries = add(target, "div");
+  open.addEventListener("click", () => {
+    const opening = open.getAttribute("aria-expanded") === "false";
+    open.setAttribute("aria-expanded", String(opening));
+    open.textContent = opening ? "設定を閉じる" : "設定を呼び出す";
+    entries.replaceChildren();
+    if (opening) {
+      for (const field of fields) {
+        renderManagementField(entries, {run_id:runId, module_id:moduleId, field_id:field.id}, field);
+      }
+    }
+  });
 }
 
-async function saveCredential(runId, moduleId, fieldId, input, save, result) {
-  const value = input.value;
-  input.value = "";
-  save.disabled = true;
-  result.textContent = "保存中";
-  try {
-    const response = await fetch("/api/adapter-credentials", {
-      method:"POST", signal:AbortSignal.timeout(4000),
-      headers:{"Content-Type":"application/json",
-        "X-NTK-Launcher":document.querySelector('meta[name="ntk-launcher"]').content},
-      body:JSON.stringify({run_id:runId, module_id:moduleId, field_id:fieldId, value})
-    });
-    if (!response.ok) throw new Error("Credential response unavailable");
-    const {status} = await response.json();
-    result.textContent = ({
-      saved:"保存しました。",
-      not_saved:"保存できませんでした。入力とconfの形式・アクセス権を確認してください。",
-      not_available:"管理項目が更新されました。現在のアダプタを確認してください。"
-    })[status] ?? "保存結果を確認できませんでした。";
-  } catch {
-    result.textContent = "保存結果を確認できませんでした。";
-  } finally {
-    save.disabled = false;
+async function manageSetting(target, action, value) {
+  const response = await fetch("/api/adapter-settings", {
+    method:"POST", signal:AbortSignal.timeout(4000),
+    headers:{"Content-Type":"application/json",
+      "X-NTK-Launcher":document.querySelector('meta[name="ntk-launcher"]').content},
+    body:JSON.stringify({...target, action, value})
+  });
+  if (!response.ok) throw new Error("Management response unavailable");
+  return response.json();
+}
+
+function renderManagementField(entries, target, field) {
+  const credential = field.kind === "credential";
+  const form = add(entries, "form");
+  form.method = "post";
+  form.autocomplete = "off";
+  const label = add(form, "label", field.label);
+  const input = add(label, "input");
+  input.type = credential ? "password" : "text";
+  input.required = true;
+  if (credential) {
+    input.autocomplete = "new-password";
+    input.maxLength = 8192;
+  } else {
+    input.inputMode = "numeric";
+    input.pattern = "[1-9][0-9]{0,19}";
+    input.maxLength = 20;
   }
+  const save = add(form, "button", "登録・更新");
+  save.type = "submit";
+  save.setAttribute("aria-label", field.label + "を登録・更新");
+  const result = add(entries, "p");
+  result.setAttribute("role", "status");
+
+  async function load(action) {
+    try {
+      const {status, value} = await manageSetting(target, action);
+      if (status === "loaded") return value ?? "";
+    } catch {}
+    result.textContent = "設定値を読み込めませんでした。";
+    return null;
+  }
+
+  let conceal = () => {};
+  let toggle;
+  if (credential) {
+    toggle = add(form, "button", "表示");
+    toggle.type = "button";
+    toggle.setAttribute("aria-label", field.label + "を表示");
+    let loaded = false;
+    input.addEventListener("input", () => { loaded = false; });
+    conceal = () => {
+      input.type = "password";
+      if (loaded) input.value = "";
+      loaded = false;
+      toggle.textContent = "表示";
+      toggle.setAttribute("aria-label", field.label + "を表示");
+    };
+    toggle.addEventListener("click", async () => {
+      if (input.type === "text") {
+        conceal();
+        return;
+      }
+      if (!input.value) {
+        result.textContent = "";
+        toggle.disabled = save.disabled = input.readOnly = true;
+        const value = await load("reveal");
+        toggle.disabled = save.disabled = input.readOnly = false;
+        if (!form.isConnected || value === null) return;
+        if (!value) { result.textContent = "保存済みの値はありません。"; return; }
+        input.value = value;
+        loaded = true;
+      }
+      input.type = "text";
+      toggle.textContent = "隠す";
+      toggle.setAttribute("aria-label", field.label + "を隠す");
+    });
+  } else {
+    input.readOnly = save.disabled = true;
+    void load("read").then(value => {
+      if (!form.isConnected) return;
+      input.value = value ?? "";
+      input.readOnly = save.disabled = false;
+    });
+  }
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (save.disabled) return;
+    const value = input.value;
+    if (credential) {
+      input.value = "";
+      conceal();
+    }
+    save.disabled = true;
+    input.readOnly = true;
+    if (toggle) toggle.disabled = true;
+    result.textContent = "保存中";
+    try {
+      const {status} = await manageSetting(target, "save", value);
+      result.textContent = ({
+        saved: credential ? "保存しました。" : "保存しました。次のRuntime起動時に反映します。",
+        not_saved:"保存できませんでした。入力と設定ファイルを確認してください。",
+        not_available:"管理項目が更新されました。現在のアダプタを確認してください。"
+      })[status] ?? "保存結果を確認できませんでした。";
+    } catch {
+      result.textContent = "保存結果を確認できませんでした。";
+    } finally {
+      save.disabled = input.readOnly = false;
+      if (toggle) toggle.disabled = false;
+    }
+  });
 }
 
 function activityControls(card, value) {
