@@ -14,7 +14,7 @@ import warnings
 
 from examples.voice_capture import check_credential
 from nymph_toolkit.adapters.discord_voice import _Voice
-from nymph_toolkit.adapters.discord_voice.__main__ import main
+from nymph_toolkit.adapters.discord_voice.__main__ import default_file, main
 from nymph_toolkit.adapters.discord_voice._credentials import CredentialError, resolve_token, set_secret
 
 
@@ -81,3 +81,10 @@ class VoiceCredentialsTests(unittest.IsolatedAsyncioTestCase):
         with patch.dict(os.environ, {}, clear=True):
             self.assertEqual(resolve_token(self.config), "original")
         self.assertTrue(lock.exists())
+
+    def test_default_file_is_resolved_in_the_user_profile(self):
+        home = self.path.parent
+        with patch.object(Path, "home", return_value=home), patch.dict(os.environ, {}, clear=True):
+            expected = (home / "AppData" / "Local" / "NYMPH-toolkit" if os.name == "nt"
+                        else home / ".config" / "nymph-toolkit")
+            self.assertEqual(default_file(), expected / "credentials.conf")

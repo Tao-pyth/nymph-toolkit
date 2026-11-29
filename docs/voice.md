@@ -53,18 +53,18 @@ factoryは`nymph_toolkit.adapters.discord_voice:factory`、宣言は`contracts.v
 
 ### confに登録する
 
-運用者の端末で、NTKを導入したPythonを使う。値は非表示で入力され、同じ名前を指定するとその項目を更新する。
+運用者の端末で、NTKを導入したPythonを使う。ランチャーから呼ぶ場合は、対話コンソールを開き、引数にはキー名を渡す。値はコンソールで非表示入力し、同じ名前を指定するとその項目を更新する。
 
 ```console
 python -m nymph_toolkit.adapters.discord_voice set-secret NTK_DISCORD_BOT_TOKEN
 python -m nymph_toolkit.adapters.discord_voice set-secret EXAMPLE_API_KEY
 ```
 
-保存先は実行ディレクトリから見た`.local/credentials.conf`。`--file`で別の保存先を指定できる。初回にファイルが作成される。手動管理用の[空の雛形](../credentials.conf.example)はUTF-8のJSONで、キー名は英字またはアンダースコアで始め、英数字とアンダースコアを使う。値には空白だけを除く1〜4096文字の1行を使う。Discordが読むのは`token_env`に指定した項目で、ほかのAPIキーは利用する側が個別に参照する。
+既定の保存先はWindowsでは`%LOCALAPPDATA%\NYMPH-toolkit\credentials.conf`、その他では`~/.config/nymph-toolkit/credentials.conf`。初回にファイルが作成される。`--file`で保存先を指定できる。手動管理用の[空の雛形](../credentials.conf.example)はUTF-8のJSONで、キー名は英字またはアンダースコアで始め、英数字とアンダースコアを使う。値には空白だけを除く1〜4096文字の1行を使う。Discordが読むのは`token_env`に指定した項目で、ほかのAPIキーは利用する側が個別に参照する。
 
-Voiceの設定JSONに`"token_env": "NTK_DISCORD_BOT_TOKEN"`と`"credentials_file": "D:/NYMPH-toolkit/.local/credentials.conf"`を指定する。パスは実際の保存先に置き換える。PowerShellで現在の絶対パスを確認する場合は`(Resolve-Path .local/credentials.conf).Path`を使う。更新後は次の新規セッションから読み込む。
+Voiceの設定JSONに`"token_env": "NTK_DISCORD_BOT_TOKEN"`と`credentials_file`を指定する。`credentials_file`はconfの絶対パス。PowerShellで既定の保存先をJSON文字列として表示する場合は、`Join-Path $env:LOCALAPPDATA 'NYMPH-toolkit\credentials.conf' | ConvertTo-Json -Compress`を使う。更新後は次の新規セッションから読み込む。
 
-confは平文なので、運用者だけがアクセスできる場所に置く。標準の`.local/`と`credentials.conf`はGitの対象外。カスタム名は`.local/`の下かリポジトリ外に置く。ファイルに残さず使う場合は[環境変数での一時入力](#voice-startup-diagnostics)を利用できる。
+confは平文なので、運用者だけがアクセスできる場所に置く。カスタムの保存先にも、リポジトリ外の個人用ディレクトリを選ぶ。ファイルに残さず使う場合は[環境変数での一時入力](#voice-startup-diagnostics)を利用できる。
 
 登録中に端末を強制終了した場合、同じディレクトリに`.credentials.conf.lock`が残ることがある。ほかの登録処理が動いていないことを確認してから、そのロックファイルを削除して再実行する。
 

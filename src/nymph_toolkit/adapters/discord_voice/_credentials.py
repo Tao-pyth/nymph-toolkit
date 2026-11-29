@@ -8,7 +8,6 @@ import re
 from tempfile import NamedTemporaryFile
 
 
-DEFAULT_FILE = Path(".local/credentials.conf")
 _NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]{0,127}")
 
 

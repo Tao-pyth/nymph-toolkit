@@ -1565,7 +1565,7 @@ flowchart LR
 
 音声用の追加依存・日本語モデルを明示導入します。モデルの内容は起動時に照合します。明示セッション開始時、Botトークンは環境変数を優先し、未設定・空なら指定したローカルconfを参照します。
 
-アダプタのコンソールコマンドでBotトークンやAPIキーを非表示入力できます。confは平文で、運用者専用の場所に置きます。登録・設定手順（`docs/voice.md#voice-credentials-file`）
+アダプタのコンソールコマンドでBotトークンやAPIキーを非表示入力できます。平文のconfは既定でユーザーごとの設定ディレクトリに置きます。登録・設定手順（`docs/voice.md#voice-credentials-file`）
 
 実行例は接続前にトークンを検査します。資格情報・helper作成・開始情報送信・応答待ちの失敗は固定コードで確認できます。実行・診断手順（`docs/voice.md#voice-startup-diagnostics`）
 
@@ -3719,18 +3719,18 @@ factoryは`nymph_toolkit.adapters.discord_voice:factory`、宣言は`contracts.v
 
 #### confに登録する
 
-運用者の端末で、NTKを導入したPythonを使う。値は非表示で入力され、同じ名前を指定するとその項目を更新する。
+運用者の端末で、NTKを導入したPythonを使う。ランチャーから呼ぶ場合は、対話コンソールを開き、引数にはキー名を渡す。値はコンソールで非表示入力し、同じ名前を指定するとその項目を更新する。
 
 ```console
 python -m nymph_toolkit.adapters.discord_voice set-secret NTK_DISCORD_BOT_TOKEN
 python -m nymph_toolkit.adapters.discord_voice set-secret EXAMPLE_API_KEY
 ```
 
-保存先は実行ディレクトリから見た`.local/credentials.conf`。`--file`で別の保存先を指定できる。初回にファイルが作成される。手動管理用の空の雛形（`credentials.conf.example`）はUTF-8のJSONで、キー名は英字またはアンダースコアで始め、英数字とアンダースコアを使う。値には空白だけを除く1〜4096文字の1行を使う。Discordが読むのは`token_env`に指定した項目で、ほかのAPIキーは利用する側が個別に参照する。
+既定の保存先はWindowsでは`%LOCALAPPDATA%\NYMPH-toolkit\credentials.conf`、その他では`~/.config/nymph-toolkit/credentials.conf`。初回にファイルが作成される。`--file`で保存先を指定できる。手動管理用の空の雛形（`credentials.conf.example`）はUTF-8のJSONで、キー名は英字またはアンダースコアで始め、英数字とアンダースコアを使う。値には空白だけを除く1〜4096文字の1行を使う。Discordが読むのは`token_env`に指定した項目で、ほかのAPIキーは利用する側が個別に参照する。
 
-Voiceの設定JSONに`"token_env": "NTK_DISCORD_BOT_TOKEN"`と`"credentials_file": "D:/NYMPH-toolkit/.local/credentials.conf"`を指定する。パスは実際の保存先に置き換える。PowerShellで現在の絶対パスを確認する場合は`(Resolve-Path .local/credentials.conf).Path`を使う。更新後は次の新規セッションから読み込む。
+Voiceの設定JSONに`"token_env": "NTK_DISCORD_BOT_TOKEN"`と`credentials_file`を指定する。`credentials_file`はconfの絶対パス。PowerShellで既定の保存先をJSON文字列として表示する場合は、`Join-Path $env:LOCALAPPDATA 'NYMPH-toolkit\credentials.conf' | ConvertTo-Json -Compress`を使う。更新後は次の新規セッションから読み込む。
 
-confは平文なので、運用者だけがアクセスできる場所に置く。標準の`.local/`と`credentials.conf`はGitの対象外。カスタム名は`.local/`の下かリポジトリ外に置く。ファイルに残さず使う場合は[環境変数での一時入力](#voice-startup-diagnostics)を利用できる。
+confは平文なので、運用者だけがアクセスできる場所に置く。カスタムの保存先にも、リポジトリ外の個人用ディレクトリを選ぶ。ファイルに残さず使う場合は[環境変数での一時入力](#voice-startup-diagnostics)を利用できる。
 
 登録中に端末を強制終了した場合、同じディレクトリに`.credentials.conf.lock`が残ることがある。ほかの登録処理が動いていないことを確認してから、そのロックファイルを削除して再実行する。
 
@@ -9721,7 +9721,7 @@ Bot自身のチャンネル移動/切断も停止対象とする。依存SDKで�
 
 ユーザーの要望により、親#20・v1.10.0に実親子関係を設定した子[#190](https://github.com/Tao-pyth/nymph-toolkit/issues/190)で、取得元と登録操作を追加する。任意の`credentials_file`をVoice設定へ絶対パスで渡す。`token_env`が指定する環境変数に値があれば優先し、未設定または空なら同じ名前をconfから読む。取得は明示開始時に行う。helperへ渡す資格情報は選択したBotトークンだけとし、Core設定には名前とパスを記録できる。値はCore設定・履歴・ログに載せない。
 
-confはUTF-8のJSONオブジェクトで、標準保存先は`.local/credentials.conf`。運用者がアダプタの`set-secret`を起動し、非表示で値を入力する。追記と更新は他項目を保持し、同時更新はロックで検出して原子的に置換する。実行例の事前確認とAdapterは同じ読取処理を使う。Runtimeの入力要求や他サービスへの新規接続はこの変更に含まない。
+confはUTF-8のJSONオブジェクトで、標準保存先はWindowsでは`%LOCALAPPDATA%\NYMPH-toolkit\credentials.conf`、その他では`~/.config/nymph-toolkit/credentials.conf`。運用者がアダプタの`set-secret`を起動し、非表示で値を入力する。追記と更新は他項目を保持し、同時更新はロックで検出して原子的に置換する。実行例の事前確認とAdapterは同じ読取処理を使う。Runtimeの入力要求や他サービスへの新規接続はこの変更に含まない。
 
 ### B10（採用した受入条件。実装受入は別途確認）
 
