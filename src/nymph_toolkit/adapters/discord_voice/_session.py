@@ -6,6 +6,7 @@ import base64
 from collections import deque
 
 from ._audio import MAX_PCM_BYTES, MODEL_ID
+from ._credentials import _CredentialUnavailable
 from ._model import dump, fields, frame, snapshot, timestamp, user_id
 
 NORMAL_STOPS = {"requested", "revoked", "participants_changed", "session_expired", "runtime_stop", "start_cancelled"}
@@ -13,10 +14,6 @@ BRIDGE_STOPS = NORMAL_STOPS | {"output_capacity", "startup_timeout", "gateway_er
     "voice_error", "voice_disconnected", "consent_or_dave_changed", "audio_decode_failed", "audio_receive_failed",
     "credential_missing", "channel_unavailable", "permission_missing", "consent_missing", "dave_unavailable",
     "connection_failed", "finished", "invalid_input_or_dependencies"}
-
-
-class _CredentialUnavailable(ValueError):
-    """Local credential precondition failed; never carries the credential."""
 
 
 class Session:

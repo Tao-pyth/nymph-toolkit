@@ -727,7 +727,7 @@ v1.5は親#15・子#132〜#136を先行登録し、ADR 0032（`docs/adr/0032-v1.
 
 ## NTK 契約・利用ガイド
 
-**Nymph Toolkit / 対象 v1.10.0（開発候補） / 公開版 v1.2.0 / 2026-11-28**
+**Nymph Toolkit / 対象 v1.10.0（開発候補） / 公開版 v1.2.0 / 2026-11-29**
 
 ### この資料で分かること
 
@@ -1563,9 +1563,11 @@ flowchart LR
 
 図23：音声知覚を補助技術で行い、Cognitionの意味理解とは分けます。
 
-音声用の追加依存・日本語モデルを明示導入します。Coreの必須依存は増えません。Runtime起動だけでは接続せず、Bot tokenはローカル環境変数から渡します。モデルの内容は起動時に照合します。
+音声用の追加依存・日本語モデルを明示導入します。モデルの内容は起動時に照合します。明示セッション開始時、Botトークンは環境変数を優先し、未設定・空なら指定したローカルconfを参照します。
 
-実行例は接続前にtokenの設定を検査します。起動失敗は資格情報不足・helper作成・開始情報送信・応答待ち超過を固定コードで区別し、秘密の値や例外本文を表示しません。実行・診断手順（`docs/voice.md#voice-startup-diagnostics`）
+アダプタのコンソールコマンドでBotトークンやAPIキーを非表示入力できます。confは平文で、運用者専用の場所に置きます。登録・設定手順（`docs/voice.md#voice-credentials-file`）
+
+実行例は接続前にトークンを検査します。資格情報・helper作成・開始情報送信・応答待ちの失敗は固定コードで確認できます。実行・診断手順（`docs/voice.md#voice-startup-diagnostics`）
 
 接続時にBot以外の全参加者の同意を確認します。参加・離脱・Botの移動・撤回・接続エラーで止まり、自動再接続しません。開始途中の停止でも、その後の接続・受信を開始しません。取得・ASRへの同意は、学習や永続保存への同意を兼ねません。Memory/Cognitionへの自動投入も行いません。
 
@@ -3709,9 +3711,28 @@ Node依存は`@discordjs/voice@0.19.2`、`discord.js@14.28.1`、`opusscript@0.1.
 
 factoryは`nymph_toolkit.adapters.discord_voice:factory`、宣言は`contracts.voice.VOICE_CONTRACT`。Coreの`max_frame_bytes`は65536以上。Node/Voskの初期化・停止を含むため、起動/終了の枠は利用環境の実測で設定する。実行例では60秒/30秒を指定する。任意のnative処理の強制終了完了を保証する値ではない。
 
-設定JSONは`node_executable`（Node実行ファイルの絶対パス）、`node_modules_path`、`model_path`、`guild_id`、`voice_channel_id`、`token_env`の6項目。ディレクトリも絶対パス、Discord IDは文字列で渡す。
+設定JSONの必須項目は`node_executable`（Node実行ファイルの絶対パス）、`node_modules_path`、`model_path`、`guild_id`、`voice_channel_id`、`token_env`。ディレクトリも絶対パス、Discord IDは文字列で渡す。`credentials_file`には任意でローカルconfの絶対パスを指定できる。
 
-**token_envには環境変数の名前だけを指定する。** Bot tokenの値はローカル環境変数へ設定し、チャット・Issue・設定JSONへ書かない。helperへの引数にも含めず、無関係な環境変数や`NODE_OPTIONS`を渡さない。Botには指定サーバー/チャンネルの表示・接続権限を用意する。ユーザーアカウントの自動操作やStageチャンネルは対象外。
+**`token_env`には名前を指定する。** 明示セッション開始時に、その名前の環境変数を優先する。未設定または空なら、指定した`credentials_file`から同じ名前で読み込む。Bot tokenはhelperの環境へ渡し、コマンド引数・共有設定JSON・ログには含めない。Botには指定サーバー/チャンネルの表示・接続権限を用意する。ユーザーアカウントの自動操作やStageチャンネルは対象外。
+
+<a id="voice-credentials-file"></a>
+
+#### confに登録する
+
+運用者の端末で、NTKを導入したPythonを使う。値は非表示で入力され、同じ名前を指定するとその項目を更新する。
+
+```console
+python -m nymph_toolkit.adapters.discord_voice set-secret NTK_DISCORD_BOT_TOKEN
+python -m nymph_toolkit.adapters.discord_voice set-secret EXAMPLE_API_KEY
+```
+
+保存先は実行ディレクトリから見た`.local/credentials.conf`。`--file`で別の保存先を指定できる。初回にファイルが作成される。手動管理用の空の雛形（`credentials.conf.example`）はUTF-8のJSONで、キー名は英字またはアンダースコアで始め、英数字とアンダースコアを使う。値には空白だけを除く1〜4096文字の1行を使う。Discordが読むのは`token_env`に指定した項目で、ほかのAPIキーは利用する側が個別に参照する。
+
+Voiceの設定JSONに`"token_env": "NTK_DISCORD_BOT_TOKEN"`と`"credentials_file": "D:/NYMPH-toolkit/.local/credentials.conf"`を指定する。パスは実際の保存先に置き換える。PowerShellで現在の絶対パスを確認する場合は`(Resolve-Path .local/credentials.conf).Path`を使う。更新後は次の新規セッションから読み込む。
+
+confは平文なので、運用者だけがアクセスできる場所に置く。標準の`.local/`と`credentials.conf`はGitの対象外。カスタム名は`.local/`の下かリポジトリ外に置く。ファイルに残さず使う場合は[環境変数での一時入力](#voice-startup-diagnostics)を利用できる。
+
+登録中に端末を強制終了した場合、同じディレクトリに`.credentials.conf.lock`が残ることがある。ほかの登録処理が動いていないことを確認してから、そのロックファイルを削除して再実行する。
 
 同意JSONの構造例（参照は実際に確認したものへ置き換える）：
 
@@ -3782,11 +3803,11 @@ python examples/voice_capture.py --config LOCAL_CONFIG_JSON --consent VERIFIED_C
 }
 ```
 
-実行例は接続前に環境変数名・tokenの存在/空/4096文字上限を検査する。この検査の成功はDiscordでの認証成功を意味しない。入力直後でも、別のシェルで実行した場合や、前回の`finally`で削除済みの場合は再入力が必要になる。値を確認するための表示・チャットへの貼付けは行わない。
+実行例は接続前に、環境変数またはconfのtokenを検査する。Discordでの認証は接続時に行う。上のブロックで環境変数へ一時入力した値は、そのシェルで使い、`finally`で削除する。
 
 | `reason` | 失敗した段階と確認対象 |
 |---|---|
-| `credential_missing` | Adapterまたはhelperで資格情報を利用できない。Adapterでは未設定・空・4096文字超過を含む。設定名と実行シェルを確認 |
+| `credential_missing` | Adapterまたはhelperで資格情報を利用できない。設定名と実行シェル、confを使う場合は絶対パス・読取権限・JSON形式を確認 |
 | `helper_spawn_failed` | Node helperプロセスの作成に失敗。Nodeのパス・実行環境・環境変数の使用可否を確認 |
 | `helper_start_write_failed` | helperへの開始情報の書込み/排出に失敗。helperが早期終了していないか確認 |
 | `helper_ready_timeout` | Python側のReady待機25秒を超過。Node依存の読込みや起動応答の停止を切り分ける |
@@ -9646,7 +9667,7 @@ Node24.22.3で公開済み`@discordjs/voice@0.19.2`、`discord.js@14.28.1`、`op
 
 `adapters.discord_voice:factory`、`contracts.voice`の`VOICE_KEY/VOICE_CONTRACT`（`ntk.voice.observation/1`）を追加する。全ASYNC操作は`start_session(session_id, consent)`、`stop_session(session_id)`、`status()`、`read(session_id, after=0, limit=4)`、`revoke(session_id, user_id)`。Runtime起動だけでDiscordへ接続せず、明示start_sessionでBotとして一つの通常voice channelへ入る。ユーザーアカウントの自動操作・録音通知の自動投稿はしない。停止後は新しいsession_idで明示する。同じIDの再要求は再接続せず、同一起動で最大64セッションを識別する。
 
-設定は`node_executable`・依存を置いた`node_modules_path`・`model_path`の絶対パス、Discordの`guild_id/voice_channel_id`、秘密の値ではない`token_env`名。Bot tokenは指定環境変数だけから補助プロセスへ渡し、Core設定/ログ/例/履歴へ保存しない。モデル/Node依存は明示導入し、Runtimeから自動ダウンロードしない。Core自体の必須依存は追加せず、音声のみのoptional依存とする。
+設定は`node_executable`・依存を置いた`node_modules_path`・`model_path`の絶対パス、Discordの`guild_id/voice_channel_id`、秘密の値ではない`token_env`名。当初、Bot tokenの取得元は指定環境変数のみとした。後続のローカルconf対応はD8を参照。モデル/Node依存は明示導入し、Runtimeから自動ダウンロードしない。Core自体の必須依存は追加せず、音声のみのoptional依存とする。
 
 consentは`{notice_ref, participants, retention_seconds}`。notice_refは実施済み告知への参照、participantsは1〜8個のDiscord user IDと、その本人の音声取得・ASRへの同意の参照文字列の対応表。参照は非空trim/NULなしUTF-8 512 bytes以内、保持は整数1〜300秒。指定は事実確認の代替でなく、運用者が確認した内容を入力する。学習・永続保存の同意を兼ねない。初期Adapterはraw音声も文字起こしもMemory/Cognitionへ自動投入しない。
 
@@ -9695,6 +9716,12 @@ Bot自身のチャンネル移動/切断も停止対象とする。依存SDKで�
 保持ケースは短い保持値を明示した入力を要求し、元の同意設定を自動変更しない。期限前に観測したsequenceが期限後の読出しから消え、expired_countが増えることを確認する。停止ケースは理由・消去・同じsession_idの再要求で再接続しないことを照合する。Runtime停止ケースでは個別stop_sessionを先行させず、Runtimeによる回収後に新Runtimeを起動してinactive/観測0を確認する。新RuntimeからDiscordへ再接続しない。
 
 観測ゼロ・話者/出典不一致・期待する停止理由なし・消去/後処理未確認を合格にしない。オフラインの制御入力と実Coreの合成音声試験はツール自身の検証であり、B10-03の実サービス受入とは分ける。認識精度、同意の事実、参加者の実際の操作はツールのboolだけで証明しない。
+
+### D8 ローカルの資格情報ファイル（2026-11-29）
+
+ユーザーの要望により、親#20・v1.10.0に実親子関係を設定した子[#190](https://github.com/Tao-pyth/nymph-toolkit/issues/190)で、取得元と登録操作を追加する。任意の`credentials_file`をVoice設定へ絶対パスで渡す。`token_env`が指定する環境変数に値があれば優先し、未設定または空なら同じ名前をconfから読む。取得は明示開始時に行う。helperへ渡す資格情報は選択したBotトークンだけとし、Core設定には名前とパスを記録できる。値はCore設定・履歴・ログに載せない。
+
+confはUTF-8のJSONオブジェクトで、標準保存先は`.local/credentials.conf`。運用者がアダプタの`set-secret`を起動し、非表示で値を入力する。追記と更新は他項目を保持し、同時更新はロックで検出して原子的に置換する。実行例の事前確認とAdapterは同じ読取処理を使う。Runtimeの入力要求や他サービスへの新規接続はこの変更に含まない。
 
 ### B10（採用した受入条件。実装受入は別途確認）
 

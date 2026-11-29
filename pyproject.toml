@@ -34,5 +34,5 @@ packages = ["src/nymph_toolkit"]
 include = [
     "/src", "/tests", "/examples", "/tools", "/docs",
     "/pyproject.toml", "/requirements-dev.txt", "/README.md",
-    "/CONTRIBUTING.md", "/AGENTS.md", "/CHANGELOG.md", "/LICENSE",
+    "/CONTRIBUTING.md", "/AGENTS.md", "/CHANGELOG.md", "/LICENSE", "/credentials.conf.example",
 ]
