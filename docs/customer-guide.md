@@ -1,6 +1,6 @@
 # NTK 契約・利用ガイド
 
-**Nymph Toolkit / 対象 v1.8.0（開発候補） / 公開版 v1.2.0 / 2026-11-24**
+**Nymph Toolkit / 対象 v1.8.0（公開済み） / 公開版 v1.8.0 / 2026-11-30**
 
 ## この資料で分かること
 
@@ -17,7 +17,7 @@ NTKは人工人格Nymphの成長を支えるPython基盤です。本書は導入
 | 導入・実行例・開発者向けAPI | 19〜23 |
 | 適用範囲・検証・参照先 | 24 |
 
-**公開版v1.2.0**はCore・Memory・Documentを含みます。**開発候補v1.8.0**はCognition・Text/Web・注釈訂正・Agency・Persona連携を含みます。前段PR #123/#131/#137/#143/#149は未マージです。v1.8の全受入は親#18で検証中です。候補の機能を利用するには、そのcheckoutの開発用導入が必要です。
+**公開版v1.8.0**はCore・Memory・Documentに加え、Cognitionの初期学習、Text/Web入力、注釈訂正、Agencyの判断と活動循環、PersonaとAgencyの連携を含みます。同じ版のwheelとsdistで16の実行例を試せます。
 
 本書の「契約」はAPIの入力・結果・状態・失敗・責任分担を指します。v1.0で確立した6区分の共通契約を維持し、業務ごとの契約を追加しています。正確な署名は[API一覧](api-reference.md)、意味は[Core API](core-api.md)と各機能ガイドを参照してください。
 
@@ -47,7 +47,7 @@ flowchart TB
 | 活動の時刻監視、変更と状態通知 | 活動内容・優先度・終了・再開の判断 |
 | 保存と障害通知、後処理を待つ仕組み | 安全な中断点、所有する資源の解放 |
 
-CoreとContractsは一つの`nymph-toolkit`パッケージです。Subsystem・Adapterは必要に応じて別配布にできる方針です。Memory・Documentは公開版に同梱し、Cognition・Text Interaction・Web・Agency・Personaは開発候補に同梱します。PersonaとAgencyの連携は候補に含み、Sleep等は後続です。
+CoreとContractsは一つの`nymph-toolkit`パッケージです。Subsystem・Adapterは必要に応じて別配布にできる方針です。v1.8.0にはMemory、Document、Cognition、Text Interaction、Web、Agency、Personaを同梱します。PersonaとAgencyの連携は任意設定で使えます。SleepとDiscord音声は後続の開発項目です。
 
 <!-- pagebreak -->
 
@@ -520,7 +520,7 @@ root外・上位移動・不正文字コード・空白のみ/NUL本文は拒否
 
 ## 17 Cognition：注釈から初期の規則性を学ぶ
 
-**v1.3で追加し、v1.8候補にも含む**Subsystemです。ユーザー採用済みの初期方式として、Memoryの記録へ語の区切りと概念ラベルを与えます。空の語彙から頻度・隣接語順・ラベルの共起を蓄積します。
+**v1.8.0に同梱する**Subsystemです。ユーザー採用済みの初期方式として、Memoryの記録へ語の区切りと概念ラベルを与えます。空の語彙から頻度・隣接語順・ラベルの共起を蓄積します。
 
 ```mermaid
 flowchart TB
@@ -695,7 +695,7 @@ flowchart LR
 
 ## 18E Persona：人格特性を保持し、外部の修正を記録する
 
-v1.7候補のPersonaは、長期特性を参照に応じて返し、外部から明示された差分を適用します。自身で更新を開始せず、Coreが人格や活動の価値を判断することもありません。
+Personaは、長期特性を参照に応じて返し、外部から明示された差分を適用します。自身で更新を開始せず、Coreが人格や活動の価値を判断することもありません。
 
 ```mermaid
 flowchart LR
@@ -725,7 +725,7 @@ flowchart LR
 
 ## 18F PersonaとAgency：特性を選択に反映する
 
-v1.8候補では、Agencyに任意のpersona設定を加え、対応する特性を活動の得点へ反映します。Personaは値を保持し、Agencyが選び、Coreが実行を管理します。
+v1.8.0では、Agencyに任意のpersona設定を加え、対応する特性を活動の得点へ反映します。Personaは値を保持し、Agencyが選び、Coreが実行を管理します。
 
 ```mermaid
 flowchart LR
@@ -763,9 +763,9 @@ persona設定を省略すると従来動作・DB形式1を維持します。有�
 
 CPython 3.12以上を用意します。現行版で検証済みなのはWindows／Linux × CPython 3.12〜3.15です。実行時の外部Python依存はありません。導入するwheelと実行例の版を揃えます。
 
-1. [v1.2.0 Release](https://github.com/Tao-pyth/nymph-toolkit/releases/tag/v1.2.0)からwheel・sdist・SHA256SUMSを取得し、ハッシュを照合します。
+1. [v1.8.0 Release](https://github.com/Tao-pyth/nymph-toolkit/releases/tag/v1.8.0)からwheel・sdist・SHA256SUMSを取得し、ハッシュを照合します。
 2. 新しいvenvへwheelを通常インストールします。wheelには実行例が含まれないため、同版sdistのexamplesを使います。
-3. 公開版が1.2.0、import元がvenvのsite-packagesであることを確認します。
+3. 公開版が1.8.0、import元がvenvのsite-packagesであることを確認します。
 4. Runtimeから順に例を実行し、出力と終了コードを確認します。
 
 コマンド一式は[通常導入ガイド](getting-started.md)にあります。開発用の`pip install -e .`は作業ツリーを読む方式で、公開wheelの通常導入とは分けます。
@@ -785,9 +785,9 @@ CPython 3.12以上を用意します。現行版で検証済みなのはWindows�
 
 <!-- pagebreak -->
 
-## 19A 開発候補の機能を試す
+## 19A 学習・入力・活動判断を試す
 
-このページの例は公開v1.2.0には含まれません。対象候補のcheckoutと同じ版の環境を用意します。公開版9例に次の7例を加え、v1.8候補では16例です。
+前ページの9例と次の7例を、同じv1.8.0のwheelとsdistで実行できます。
 
 | 実行例 | 確認できること |
 |---|---|
@@ -838,7 +838,7 @@ asyncio.run(main())
 
 この例はイベントループをasyncio.runで作ります。既存のasyncioアプリに組み込む場合は、そのループ内からstart・wait・stopをawaitします。ブロッキングI/Oや長いCPU処理をそのままループへ置くと、他の処理の進行にも影響します。
 
-公開版は9例、候補は16例です。通常例は後処理後に終了します。Text例の対話モードは明示コマンドを受け付けますが、常駐する自律Nymphアプリではありません。機能を増やす段階では[Registry](registry.md)でGroupの構成を、[Connections](connections.md)で契約宣言と接続を確認します。別プロセス化する場合は[HybridGroup](hybrid.md)のfactoryと共有環境を使います。
+公開版は16例です。通常例は後処理後に終了します。Text例の対話モードは明示コマンドを受け付けますが、常駐する自律Nymphアプリではありません。機能を増やす段階では[Registry](registry.md)でGroupの構成を、[Connections](connections.md)で契約宣言と接続を確認します。別プロセス化する場合は[HybridGroup](hybrid.md)のfactoryと共有環境を使います。
 
 <!-- pagebreak -->
 
@@ -913,7 +913,7 @@ Registryの`available`、稼働報告の`state`、受付の`accepting`、接続�
 
 ## 24 適用範囲・検証状況・参照先
 
-Core・Memory・Documentと候補のCognition・Text/Web・訂正・Agency・Persona連携を検証しています。公開版は9例、候補は16例。v1.4は全411テスト・通常配布・8環境CIを通過。v1.5は全432テスト・通常配布・9ジョブCIを確認済み。v1.6は全450テスト・通常配布・9ジョブCIと29ページ/18図を確認済み。v1.7は全469テスト・通常配布・9ジョブCIを確認済み。v1.8の最終受入は[B08記録](validation/v1.8.md)・親#18で確認します。
+v1.8.0の実装受入では485件の回帰、16例、通常配布、Windows/Linux × CPython 3.12〜3.15、Customer Docs CIを確認しました。検証範囲は[B08記録](validation/v1.8.md)、公開コミットの検証と配布物照合は[公開課題 #201](https://github.com/Tao-pyth/nymph-toolkit/issues/201)を参照してください。
 
 | 導入時に確認する点 | 現在の扱い |
 |---|---|
@@ -935,4 +935,4 @@ Core・Memory・Documentと候補のCognition・Text/Web・訂正・Agency・Per
 
 手順は[導入](getting-started.md)・[実行例](tutorials.md)・[問題解決](troubleshooting.md)、契約は[Core API](core-api.md)・[API一覧](api-reference.md)、判断は[ADR索引](adr/README.md)、証拠は[B00](validation/v1.0.md)・[B01](validation/v1.1.md)・[B02](validation/v1.2.md)・[B03](validation/v1.3.md)・[B04](validation/v1.4.md)・[B05](validation/v1.5.md)・[B06](validation/v1.6.md)・[B07](validation/v1.7.md)・[B08](validation/v1.8.md)を参照してください。Windows終了時の修正は[検証記録](validation/windows-shutdown.md)にあります。
 
-本資料とNTKの自作コード・Contracts・設計文書には[Apache-2.0](../LICENSE)を適用します。第三者成果物とNymphの個体データは、それぞれの条件で扱います。本資料は公開版と開発候補を区別して説明し、将来機能を実装済みとして含めません。
+本資料とNTKの自作コード・Contracts・設計文書には[Apache-2.0](../LICENSE)を適用します。第三者成果物とNymphの個体データは、それぞれの条件で扱います。本資料はv1.8.0の公開範囲を説明します。

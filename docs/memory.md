@@ -129,4 +129,4 @@ python -W error -m unittest tests.subsystems.test_memory tests.subsystems.test_m
 
 Memory自体には編集・訂正/削除・忘却、Working/Procedural Memory、意味検索、統合、学習は未実装。夢区分は保存上の区別で、生成や次の睡眠時の失効を実装したものではない。複製・移植・伝播を追加していない。
 
-Document連携はv1.2・ADR 0028、Cognitionによるgetと初期学習は開発候補v1.3・[ADR 0029](adr/0029-v1.3-cognition-learning.md)で具体化した。Memoryの保存/取得契約は変更しない。
+Document連携はv1.2・ADR 0028、Cognitionによるgetと初期学習は開発段階v1.3・[ADR 0029](adr/0029-v1.3-cognition-learning.md)で具体化した。Memoryの保存/取得契約は変更しない。

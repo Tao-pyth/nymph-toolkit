@@ -132,7 +132,7 @@ R6で、単一リポジトリを維持し、CoreとContractsを一つの配布�
 
 ContractsにはCoreと接続側が共有する契約を配置する。R29・ADR 0026でv1.0の共通接続契約を体系化した。Core・Subsystem・Adapterが公開Contractsを参照し、ContractsはCoreの実装をimportしない。将来の業務契約や配布分割は別途具体化する。
 
-### 現在の配置（公開v1.2と開発候補v1.8）
+### 現在の配置（公開v1.8）
 
 文書・Git設定・Apache-2.0の `LICENSE` に加え、v0.2で `pyproject.toml`、`src/`、`tests/`、ダミー例、検証ツールとCIを配置した。自作コード・Contracts・設計文書へのライセンス適用は[ADR 0011](adr/0011-apache-2.0-license.md)に従う。
 
@@ -192,7 +192,7 @@ nymph-toolkit/
 │  ├─ customer-guide.sources.json   # レビュー済み入力・対象版・公開状態
 │  ├─ customer-guide-authoring.md   # 配布用PDF/HTMLの作成手順
 │  ├─ validation/customer-guide.md # 顧客資料の照合・表示検証
-│  ├─ getting-started.md            # 公開v1.2.0通常導入・初回実行
+│  ├─ getting-started.md            # 公開v1.8.0通常導入・初回実行
 │  ├─ tutorials.md                  # 公開9例と候補15例
 │  ├─ troubleshooting.md            # 症状別の確認と対処
 │  ├─ vision.md
