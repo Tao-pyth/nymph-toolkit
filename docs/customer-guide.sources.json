@@ -4,7 +4,7 @@
   "status": "released",
   "published_version": "1.8.0",
   "reviewed_on": "2026-11-30",
-  "review_note": "v1.8.0の初期学習・対話とWeb・訂正・Agency/Personaの契約、任意設定とDBの制約を本文と図に照合。製品差分は受入済み9d690eaまで。表紙・同梱機能・取得先・16実行例・受入根拠を公開状態と整合させた。",
+  "review_note": "受入済みの初期学習・対話とWeb・訂正・Agency/Personaの契約と制約を本文・図に照合。公開用の表紙・同梱範囲・取得先を更新し、導入後に同版の16例をすべて実行できる手順と一致させた。",
   "sources": {
     "AGENTS.md": "164cc8162dd77ece9c680545928987d11c7fa1e4ee670ef4289286fed4b4f9e4",
     "CHANGELOG.md": "7fd2f27d3dbb10dfd9ab448ce9dd55f3d9efac2d17702f08033a848873e735d9",
@@ -76,7 +76,7 @@
     "docs/runtime.md": "c90d3596d175178d55498972ee711691641ce9acafb48b88132c5ab8f2a7e51e",
     "docs/task-manager.md": "2da003b1ce1bb6d372fa0c2e106d229bd77c2c9b553bef91785f28ed439b7eb3",
     "docs/troubleshooting.md": "4ca127fd1f74525945fa38cb1428d8fb5924527494254718667ee32499bf2e63",
-    "docs/tutorials.md": "fc01e3eefbeea57d24219c5d970b3cf8d02a595c878317331701d6590c185389",
+    "docs/tutorials.md": "802f819e05bca068f6d8a5923089d20c07560c4f4d10d9b1e3b99cdd1c667422",
     "docs/vision.md": "a2b2c2b097648116d3b774acb650b1fc96d8018a270ec9b64ad7210dbf576d7e",
     "examples/activity_changes_demo.py": "c383e66195bc9aa2434b269e1dd0a46a78a5d04abd93599def0ac16e64e3ebdf",
     "examples/agency_demo.py": "a2b8574f071b740be3a5cc7fb9d18e3523c736728b2f19b934bfac680ff706ab",
