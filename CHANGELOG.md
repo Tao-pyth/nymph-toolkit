@@ -1,5 +1,34 @@
 # 変更履歴
 
+## v1.8.0
+
+- v1.2.0以降のCognition初期学習、Text/Web入力、注釈訂正、Agencyの判断・活動循環、Personaの保存とAgency連携を一つのReleaseへ収録。
+- Persona連携は任意設定。有効時のAgencyは形式2の別DBを使用。Cognitionの注釈訂正を有効にする際は停止中に旧DBをバックアップする。
+- 16実行例、顧客ガイドMarkdown/PDF/HTML、生成証跡、単一引継ぎ書を配布。[公開・照合記録 #201](https://github.com/Tao-pyth/nymph-toolkit/issues/201)
+
+## v1.5.0の開発記録（v1.8.0に収録）
+
+- Agency decisions/1：目標・内部状態・Memory/Cognition根拠から活動と変更案を決定し、専用SQLiteで履歴/再要求照会を保持。
+- 4配置・両経路・再起動・保存障害・取消/停止、13番目の実行例、ADR 0032とB05、顧客主要Docsを追加。TaskManagerへの適用循環はv1.6。
+- 基点v1.4のPR #131とv1.3のPR #123は未マージ。公開版v1.2.0と区別する。
+
+## v1.4.0の開発記録（v1.8.0に収録）
+
+- R37・ADR 0031、親#14・子#126〜#130で対話・Web・訂正を実装中。v1.10までの継続目標と各段階の進捗を記録。
+- Text Interactionの5操作とJSON-lines CLI、許可originのHTTP取得・HTML抽出とMemory保存を追加。
+- Cognition revision/1を明示有効化。注釈訂正・命令冪等/競合・4096命令上限、既知SQLite形式1→2の原子的移行を追加。
+- 4配置・直接/Core経由・再起動・障害/取消/停止を追加検証。全411テスト（Windows/Python 3.15.2）成功。配布・CI・主要Docsの最終受入はB04記録へ分離。
+
+## v1.3.0の開発記録（v1.8.0に収録）
+
+- R36・ADR 0030で顧客Markdown/PDF/HTMLを主要Docs化。本文をCore接続契約・Memory/Document/Cognitionまで更新し、同期証跡・生成/検査・必須CI artifactを追加。#124/#125で追跡。
+
+- R35・ADR 0029でCognitionの初期学習とB03を具体化。親#13に子#119〜#122を先行登録。
+- R35の補足回答で区切り・概念ラベル付きの初期入力を明示採用。ADR・関連Docs・引継ぎ書へ反映し、詳細API・具体値の実装判断と区別。製品動作の変更なし。
+- #122で実装と資料の整合を点検し、公開/候補の機能一覧、導入手順の検証先、Docs索引・構成/開発案内、Cognitionの障害説明、引継ぎ書の採用履歴を更新。旧v0.9顧客資料の対象版を明確化。
+- Memory記録と区切り/概念ラベルから、語彙頻度・隣接語順・語とラベルの共起を根拠付きで照会。専用SQLite、冪等/競合・入力/容量境界を追加。
+- 公開ContractsでのMemory連携、4配置・再起動・取消/停止・障害の検証、Document由来記録、10番目の例・通常配布・Docs/引継ぎ書を追加。Core/Memory/Document既存契約を維持し、公開は後続段階。
+
 ## v1.2.0 — 2026年11月23日
 
 - R34・#117でPR #116のレビュー、公開案内・引継ぎ書同期、マージ・タグ・Release・公開後確認を追跡。最終結果は[#117](https://github.com/Tao-pyth/nymph-toolkit/issues/117)に記録。
@@ -159,3 +188,22 @@
 - R9・ADR 0012で `Tao-pyth/nymph-toolkit` のpublic公開を採用し、Issue・Pull Requestでの参加方針をCONTRIBUTINGへ追加。
 
 資料・設計・開発基盤を中心とした初回public公開。Coreコード・本番Subsystem・Adapter・実行テストは未実装である。[リリース記録](https://github.com/Tao-pyth/nymph-toolkit/releases/tag/v0.1.0)に対象コミットと確認結果を記載する。
+
+## v1.6.0開発候補（未リリース）
+
+- Agencyの任意execution_factory、activities/1の有効化・観測・状態・停止・履歴を追加。
+- 公開TaskManager契約で登録・期間/優先度/開始前時刻変更・中断/再開・終了を適用し、Coreの実行観測を次の判断へ渡す。
+- 14番目の実行例とB06、4配置/結果不明/競合/停止・再起動の検証、主要Docsを整備。最終受入はvalidation/v1.6で追跡する。
+- 公開版v1.2.0、安定Core/Contractsと過去のReleaseを維持。
+
+## v1.7.0開発候補（未リリース）
+
+- Personaのtraits/1（参照・外部修正・更新照会・履歴）と専用SQLite保存を追加。
+- 版競合、複数差分の原子性、ID再要求、取消/停止・破損拒否、4配置/両経路/再起動を検証。
+- 15番目の実行例・ADR 0035・B07・主要Docsを整備。最終受入はvalidation/v1.7で継続する。
+
+## v1.8.0開発候補（未リリース）
+
+- Agencyの任意persona設定とutility-persona-v1で、人格特性を活動選択へ反映し、根拠の版・値・基礎点・倍率を記録。
+- 旧設定/形式1を維持し、有効時は形式2の専用Agency DBへ保存。過去判断の再要求・再起動・原子性を確認。
+- 実Persona/Memory/Cognitionとの4配置・両経路、中断/切替/同じ継続再開、容量/障害を検証。16番目の例、ADR 0036、B08と主要Docsを追加。最終受入はvalidation/v1.8で追跡。

@@ -55,3 +55,23 @@ Memoryの最小保存/取得・形式・B01は[ADR 0027](0027-v1.1-memory.md)で
 ## R33の後続判断
 
 Documentの小さなUTF-8文書取込とMemory連携、失敗/取消・B02は[ADR 0028](0028-v1.2-document-adapter.md)で具体化した。他形式、分割、意味理解/学習、他Adapterの案は維持し一括採用しない。
+
+## R35の後続判断
+
+Cognitionの明示区切り/ラベル付き学習、Memory根拠と専用保存、B03は[ADR 0029](0029-v1.3-cognition-learning.md)で具体化した。完全な構文/意味理解・概念の自律形成や後続の訂正/対話/忘却案を一括採用しない。
+
+## 後続v1.4の具体化
+
+R37・[ADR 0031](0031-v1.4-text-web-and-correction.md)でText Interaction・Web・注釈訂正の契約を追加した。明示的な教師情報とMemory原本を分け、Coreは意思決定しない。その他の後続段階の詳細を一括採用するものではない。
+
+## R37のv1.5具体化
+
+[ADR 0032](0032-v1.5-agency-decisions.md)で、Agencyの初期の規則ベース活動選択・変更案・決定保存とB05を具体化した。Coreへ価値判断を移さず、実行状態との適用循環はv1.6で扱う。他の未採用案を一括採用しない。
+
+## R37のv1.6具体化
+
+[ADR 0034](0034-v1.6-agency-execution.md)でAgency/TaskManagerの循環とB06を具体化した。活動の価値判断はAgency、実行管理はCore。Persona/Sleep/音声などの後続提案を一括採用しない。
+
+## R37のv1.7具体化
+
+[ADR 0035](0035-v1.7-persona.md)でPersonaの参照・外部差分・現在値/履歴保存とB07を具体化した。Agency反映とSleepの修正値生成は後続段階。人格を自発更新しない境界を維持する。
