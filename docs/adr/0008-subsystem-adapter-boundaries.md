@@ -86,4 +86,4 @@ R37・[ADR 0031](0031-v1.4-text-web-and-correction.md)でText Interaction・Web�
 
 ## v1.14候補のカレンダー参照
 
-[ADR 0043](0043-calendar-roadmap.md)に、ユーザー予定を読み取るアダプタをv1.14の段階に含める計画判断を記録した。取得した時間帯を使った活動選択はNymph側、選んだ活動の実行管理はCoreが担う。
+[ADR 0043](0043-calendar-roadmap.md)に、ユーザーが登録するローカル予定表をv1.14に含める判断と、共通ユーザープロフィールの提案を記録した。予定表の時間帯を使った活動選択はNymph側、選んだ活動の実行管理はCoreが担う。
