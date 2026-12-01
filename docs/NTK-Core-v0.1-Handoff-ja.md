@@ -1630,7 +1630,7 @@ flowchart LR
 | needs_input | 不足項目を補い、新しい準備要求を作成 |
 | failed | 入力・許可・処理・上限の失敗段階とコードを確認 |
 
-既定値補完型は未指定の区分だけを補います。AI型は送信を明示した本文を模擬APIへ渡し、推定区分は確認用に返します。初版は実AIサービスに接続しません。Web・文書の既存取込と対話の既存操作も使えます。ADR 0033と設定（`docs/adr/0033-input-candidate-contract.md`）
+既定値補完型と模擬AIは従来どおり使えます。v1.12候補の実AI方式では、明示許可した本文だけを設定済みのResponses APIまたは隔離済みCodexへ渡します。出典・記録ID・時刻・明示区分はローカルに保持します。実サービス受入は検証中です。ADR 0033と設定（`docs/adr/0033-input-candidate-contract.md`）
 
 <!-- pagebreak -->
 
@@ -9451,6 +9451,20 @@ B11は3種の教材の方式差し替え、出典・明示値・項目の由来�
 - **呼び出し部**。Responses APIは公式の `POST /v1/responses` を `store: false`、同期・非ストリーミング、ツールなしで使う。Codexは明示設定した絶対パスのCLIで、新規の `codex exec` を使う。本文は標準入力、結果は `--output-schema` とイベント出力で扱い、セッションを保存しない。専用の空の作業領域とユーザー設定を読み込まない構成を使い、ワークスペース、個人ファイル、外部ツールを参照できない状態を検証する。隔離を成立させられない環境ではCodexを有効化せず、隔離違反またはツール実行イベントがあれば候補を返さない。[Codex非対話モード](https://learn.chatgpt.com/docs/non-interactive-mode)・[Responses APIのデータ制御](https://developers.openai.com/api/docs/guides/your-data)
 - **応答と停止**。通常の実連携では `content`、`kind`、`source_kind` の3キーを必須とし、追加キーを拒否する。`content` は非空文字列、区分提案は既存のMemory列挙値または `null` とする。`null` は提案なしとして共通検証へ渡す。明示値は維持し、採用に必要な区分は `needs_input` で要求側に確認する。資格情報不足、拒否、期限超過、接続・応答・隔離の失敗は例外本文なしの `failed`（`preparation` / `external_processing_failed`）。取消・停止では処理を中断し、所有する通信・子プロセスを回収して遅延結果を破棄する。
 - **検証**。通常CIはオフラインで4配置・両経路、3入力元、直接経路、既定値補完・模擬AI、失敗と後処理を確認する。実サービス比較は明示許可を得た合成教材で各ケースを各方式3回、方式名を伏せて採点する。全必須項目一致かつ重大な誤りなしを出力ごとの合格とし、設定値・条件・バージョンの誤った対応と、矛盾する値の断定を重大な誤りに数える。処理失敗、モデル、設定、応答時間は別に記録する。結果は#182へ合流する。
+
+#### v1.12候補の導入と利用
+
+Responses APIを使う場合は、任意依存を `python -m pip install "nymph-toolkit[ai]"` または対象wheelに `[ai]` を指定して導入する。以下はアダプタに渡す設定例。モデルには利用者が選んだ対応モデルIDを使う。
+
+```json
+{"method":"ai","configuration_version":1,"provider":"responses","model_id":"<対応モデルID>","operation":"extract"}
+```
+
+要求には `permission: {"destination":"responses","fields":["content"]}` を明示する。Codexではproviderとdestinationを `codex` にし、設定に実行可能なCLIの絶対パス `codex_path` を追加する。CLIはLinux（WSL上のLinuxを含む）と `/usr/bin/bwrap` が利用できる場合に、隔離の確認後に実行する。本文やキーを渡す前に、隔離領域内のファイルが読めることと、外の検証ファイルが見えないことを確かめる。確認が通らない環境では候補生成を失敗として返す。ローカル試験はこの失敗経路とイベント判定を含む。
+
+管理画面には設定済みの呼び出し先のキーだけを表示する。環境変数を優先し、未設定・空なら既存のユーザー別 `credentials.conf` を参照する。通常の画面操作だけでは外部処理を開始しない。推定区分は候補への明示指定を置き換えない。
+
+取消、停止または期限切れでは、この呼出しで使った接続・子プロセスを後処理し、遅着した候補を採用しない。オフライン試験の結果と、実サービスの比較は[#198](https://github.com/Tao-pyth/nymph-toolkit/issues/198)で区別する。
 
 ---
 

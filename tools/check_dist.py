@@ -52,7 +52,9 @@ def main() -> None:
                      "adapters/discord_voice/bridge.mjs", "adapters/discord_voice/node/package.json",
                      "adapters/discord_voice/node/pnpm-lock.yaml"):
             assert "nymph_toolkit/" + path in names
-        for path in ("contracts/input_candidate.py", "contracts/_memory_record.py", "adapters/input_candidate/__init__.py"):
+        for path in ("contracts/input_candidate.py", "contracts/_memory_record.py", "adapters/input_candidate/__init__.py",
+                     "adapters/_credentials.py", "adapters/input_candidate/_codex.py",
+                     "adapters/input_candidate/_responses.py"):
             assert "nymph_toolkit/" + path in names
         for path in ("contracts/diagnostics.py", "diagnostics/__init__.py", "diagnostics/_session.py",
                      "diagnostics/_viewer.py", "diagnostics/_publisher.py", "diagnostics/_launcher.py",
@@ -65,10 +67,10 @@ def main() -> None:
         assert metadata["Version"] == "1.12.0"
         assert metadata["Requires-Python"] == ">=3.12"
         assert metadata["License-Expression"] == "Apache-2.0"
-        requirements = metadata.get_all("Requires-Dist", [])
-        assert len(requirements) == 1 and requirements[0].split(";")[0].strip() == "vosk==0.3.45"
-        assert requirements[0].split(";")[1].strip().replace("'", '"') == 'extra == "voice"'
-        assert metadata.get_all("Provides-Extra") == ["voice"]
+        requirements = {tuple(part.strip().replace("'", '"') for part in entry.split(";"))
+                        for entry in metadata.get_all("Requires-Dist", [])}
+        assert requirements == {("httpx==0.28.1", 'extra == "ai"'), ("vosk==0.3.45", 'extra == "voice"')}
+        assert set(metadata.get_all("Provides-Extra", [])) == {"ai", "voice"}
         license_path = next(n for n in names if n.endswith(".dist-info/licenses/LICENSE"))
         assert package.read(license_path) == (root / "LICENSE").read_bytes()
     env = os.environ.copy()
