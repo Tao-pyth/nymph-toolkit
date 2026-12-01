@@ -1,6 +1,6 @@
-# Discord音声観測とローカルASR（v1.10開発候補）
+# Discord音声観測とローカルASR（v1.10）
 
-**Discord Bot確認はクリア。** 2026年11月28日のユーザー判断により、残る追加実機確認は不要とした。[ADR 0040](adr/0040-discord-bot-acceptance.md)。実Discord受信・ASR・通常停止と、2件受信後の参加者変更停止・停止後観測0件・Bot退出・後処理完了の実測履歴を保持し、未実施のケースを実測合格へ変更しない。[各実行の結果と限界](validation/v1.10.md#live-voice-followup)。方式・上限・同意・保持・停止の製品契約は[ADR 0038](adr/0038-v1.10-sleep-cycle-and-voice.md)を維持する。公開v1.2.0には含まれない。
+**Discord Bot確認はクリア。** 2026年11月28日のユーザー判断により、残る追加実機確認は不要とした。[ADR 0040](adr/0040-discord-bot-acceptance.md)。実Discord受信・ASR・通常停止と、2件受信後の参加者変更停止・停止後観測0件・Bot退出・後処理完了の実測履歴を保持し、未実施のケースを実測合格へ変更しない。[各実行の結果と限界](validation/v1.10.md#live-voice-followup)。方式・上限・同意・保持・停止の製品契約は[ADR 0038](adr/0038-v1.10-sleep-cycle-and-voice.md)を維持する。v1.10.0から利用できる。
 
 ## できることと責務
 
