@@ -1,4 +1,4 @@
-# 睡眠活動と人格更新の循環（v1.10開発候補）
+# 睡眠活動と人格更新の循環（v1.10）
 
 [ADR 0038](adr/0038-v1.10-sleep-cycle-and-voice.md)の実装判断。公開v1.2.0には含まれない。Agencyが休息を選び、Coreがその活動を実行管理し、独立した睡眠実行側がSleepとPersonaの公開契約を使う。CoreやSleep自身に人格更新の意思決定を移さない。
 
@@ -63,6 +63,6 @@ factoryは`nymph_toolkit.subsystems.sleep_activity:factory`。設定は専用SQL
 
 ## 試す
 
-開発候補を導入して`python examples/sleep_activity_demo.py`を実行する。実Memory/Cognition/Agency/Persona/Sleepを接続し、休息の選択→睡眠周期→人格差分の適用→次の活動選択の変化を確認する。再起動後は履歴だけを復元し、活動0件・inactiveを確認する。
+v1.10.0を導入して`python examples/sleep_activity_demo.py`を実行する。実Memory/Cognition/Agency/Persona/Sleepを接続し、休息の選択→睡眠周期→人格差分の適用→次の活動選択の変化を確認する。再起動後は履歴だけを復元し、活動0件・inactiveを確認する。
 
 これは明示教材・初期動機・規則を使う例であり、自然な睡眠判断や人格全体の完成を示さない。[B10の検証記録](validation/v1.10.md)で、試験済み範囲と残作業を分けて追跡する。
