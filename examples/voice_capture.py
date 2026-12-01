@@ -5,12 +5,11 @@ import argparse
 import asyncio
 from datetime import timedelta
 import json
-import os
 from pathlib import Path
-import re
 import tempfile
 from uuid import uuid4
 
+from nymph_toolkit.adapters.discord_voice._credentials import resolve_token
 from nymph_toolkit.contracts import HybridSettings, ModuleAdvertisement, ModuleKind, ModuleSpec, OperatingState, Placement, Usage
 from nymph_toolkit.contracts.voice import VOICE_CONTRACT, VOICE_KEY
 from nymph_toolkit.core import FileStore, HybridGroup, Runtime
@@ -28,13 +27,7 @@ def requester(context, config): return Requester(context)
 
 def check_credential(config):
     """Check local input without connecting or including a secret in errors."""
-    name = config.get("token_env") if isinstance(config, dict) else None
-    if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]{0,127}", name):
-        raise ValueError("token_env must be an environment-variable name, never a token")
-    token = os.environ.get(name)
-    if not token or len(token) > 4096:
-        raise ValueError("Set the Bot token in the configured token_env variable in this shell before running; "
-                         "the value must be nonempty and at most 4096 characters. Never share the token.")
+    resolve_token(config)
 
 
 async def capture(config, consent, *, seconds, placement, via_core, show_text):
@@ -91,7 +84,7 @@ async def capture(config, consent, *, seconds, placement, via_core, show_text):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--config", required=True, type=Path, help="Local configuration containing token_env NAME, never the token")
+    parser.add_argument("--config", required=True, type=Path, help="Local configuration with token_env NAME and optional credentials_file path")
     parser.add_argument("--consent", required=True, type=Path, help="Operator-verified notice and participant consent references")
     parser.add_argument("--seconds", type=int, default=30)
     parser.add_argument("--placement", choices=[p.value for p in Placement], default="process")

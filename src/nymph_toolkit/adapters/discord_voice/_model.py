@@ -7,6 +7,8 @@ import json
 from pathlib import Path
 import re
 
+from ._credentials import credential_settings
+
 
 def dump(value):
     return json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":"), allow_nan=False)
@@ -42,7 +44,10 @@ def user_id(value):
 
 
 def configuration(value):
-    fields(value, "node_executable node_modules_path model_path guild_id voice_channel_id token_env")
+    expected = "node_executable node_modules_path model_path guild_id voice_channel_id token_env"
+    if isinstance(value, dict) and "credentials_file" in value:
+        expected += " credentials_file"
+    fields(value, expected)
     result = {}
     for name in ("node_executable", "node_modules_path", "model_path"):
         item = value[name]
@@ -55,9 +60,10 @@ def configuration(value):
         result[name] = item
     for name in ("guild_id", "voice_channel_id"):
         result[name] = user_id(value[name])
-    if type(value["token_env"]) is not str or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]{0,127}", value["token_env"]):
-        raise ValueError("token_env must be an environment-variable name, never a token")
-    result["token_env"] = value["token_env"]
+    name, path = credential_settings(value)
+    result["token_env"] = name
+    if path is not None:
+        result["credentials_file"] = str(path)
     return result
 
 
