@@ -1,6 +1,6 @@
 # Agencyの活動実行と継続判断（v1.6候補）
 
-[ADR 0034](adr/0034-v1.6-agency-execution.md)・親#16で、[v1.5の判断・保存](agency.md)をCore TaskManagerの実行状態へ接続する。公開版はv1.2.0。この資料は開発候補の契約を説明し、受入の進捗は[B06](validation/v1.6.md)で確認する。
+[ADR 0034](adr/0034-v1.6-agency-execution.md)・親#16で、[v1.5の判断・保存](agency.md)をCore TaskManagerの実行状態へ接続する。v1.8.0に同梱し、受入の進捗は[B06](validation/v1.6.md)で確認する。
 
 ## できること
 
