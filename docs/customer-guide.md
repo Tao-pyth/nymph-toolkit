@@ -47,7 +47,7 @@ flowchart TB
 | 活動の時刻監視、変更と状態通知 | 活動内容・優先度・終了・再開の判断 |
 | 保存と障害通知、後処理を待つ仕組み | 安全な中断点、所有する資源の解放 |
 
-CoreとContractsは一つの`nymph-toolkit`パッケージです。Subsystem・Adapterは必要に応じて別配布にできる方針です。v1.8.0にはMemory、Document、Cognition、Text Interaction、Web、Agency、Personaを同梱します。PersonaとAgencyの連携は任意設定で使えます。v1.9候補はSleepを追加します。睡眠活動の循環とDiscord音声は後続です。
+v1.8.0はCore・ContractsとMemory、Document、Cognition、Text Interaction、Web、Agency、Personaを同梱します。v1.9候補ではSleepを追加します。
 
 <!-- pagebreak -->
 
@@ -116,7 +116,7 @@ ModuleGroupは依存順に初期化し、その逆順に後処理します。サ
 
 待機者が`wait()`を取り消してもサービス自体は継続します。`stop()`の待機取消も停止完了を意味しません。所有者は再びstop/waitで結果を確認します。開始待機の取消は停止を要求します。
 
-同一プロセスの処理には協調的な終了が必要です。Core停止時に限り、期限を超えたCore所有子を強制終了できます。強制終了に進んだ子は、遅着の応答や通信エラーがあっても、期限超過・後処理未確認として記録します。通常の活動終了への指示とは別です。
+同一プロセスの処理は協調的に終了します。Core停止時の期限超過では、所有子だけを強制終了し、後処理未確認と記録します。遅着の応答や通信エラーでも記録は維持します。
 
 <!-- pagebreak -->
 

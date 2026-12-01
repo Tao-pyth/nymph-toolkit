@@ -4,7 +4,7 @@
   "status": "development",
   "published_version": "1.8.0",
   "reviewed_on": "2026-12-01",
-  "review_note": "公開v1.8.0の導入・16例と、v1.9.0候補のSleep・17番目の例を本文・図21・B09と照合。Core停止時の期限超過と後処理未確認の記録を本文、図3との関係、#169の実装・制御回帰から確認。",
+  "review_note": "公開v1.8.0の導入・16例と、v1.9.0候補のSleepと17番目の例を本文・図21と照合。図3の終了経路と期限超過・後処理未確認の記録を#169の実装と照合し、記述をA4内に収めた。",
   "sources": {
     "AGENTS.md": "450b1f735a20c5f557fc795e03e9dd6b0cab2c20290813c8b9a4fb63be4494a1",
     "CHANGELOG.md": "440ea7aa2e5332d63b4a0cd13db4f09eb22c4e1cae800a3028a5c58031d3caf5",
@@ -57,7 +57,7 @@
     "docs/contracts-v1.json": "b29b9a7ecb827d3cd5afb9de7e5dac254c19fde88a289686ed2e60decbd3d0ba",
     "docs/core-api.md": "aef7b2b5948ea84ece4c79a8a73754fdf897291db4a0e9d7f3d4124c88ffaf11",
     "docs/customer-guide-authoring.md": "632bb64add33400da1d104a4f14bebd0712c0d89bfeee960a49d797ab2e21e28",
-    "docs/customer-guide.md": "b1791b9ea19751970cc5e8eb71e76a1da5133f12209097f2304393b0c08403e8",
+    "docs/customer-guide.md": "8989d26a42c3271f3bab836a44292336f20946c07304f0db471d52d2d695563f",
     "docs/development.md": "2dbe752ce75a9b7a3d609414b375a95cc873ae88449db8a869de45ef6c444324",
     "docs/document.md": "95f0a12797e6c058a25719ac34d0d4fbb7b7d8cb94eafa6cde12c95d5c431c19",
     "docs/getting-started.md": "b7abb198c58202474b18d512a37a6702c5fc3631deeeb780fafd0132f2c246ad",
