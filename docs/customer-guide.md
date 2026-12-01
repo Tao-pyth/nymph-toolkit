@@ -1,6 +1,6 @@
 # NTK 契約・利用ガイド
 
-**Nymph Toolkit / 対象 v1.12.0（開発候補） / 公開版 v1.11.0 / 2026-12-01**
+**Nymph Toolkit / 対象 v1.12.0（開発候補） / 公開版 v1.11.0 / 2026-12-02**
 
 ## この資料で分かること
 
@@ -898,7 +898,7 @@ flowchart LR
 
 既定値補完型と模擬AIは従来どおり使えます。v1.12候補の実AI方式では、明示許可した本文だけを設定済みのResponses APIまたは隔離済みCodexへ渡します。出典・記録ID・時刻・明示区分はローカルに保持します。
 
-Responses APIの単独実測はWindowsでも可能です。両方式の受入は検証中です。[ADR 0033と設定](adr/0033-input-candidate-contract.md)
+要約・抽出では、同じ条件の矛盾を明記し、両方の記述と条件を残すようAIに指示します。保存前に候補を原文と照合してください。WindowsでもResponses APIを単独測定できます。両方式の受入は検証中です。[ADR 0033と設定](adr/0033-input-candidate-contract.md)
 
 <!-- pagebreak -->
 

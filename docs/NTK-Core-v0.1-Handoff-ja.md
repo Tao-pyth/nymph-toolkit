@@ -743,7 +743,7 @@ v1.5は親#15・子#132〜#136を先行登録し、ADR 0032（`docs/adr/0032-v1.
 
 ## NTK 契約・利用ガイド
 
-**Nymph Toolkit / 対象 v1.12.0（開発候補） / 公開版 v1.11.0 / 2026-12-01**
+**Nymph Toolkit / 対象 v1.12.0（開発候補） / 公開版 v1.11.0 / 2026-12-02**
 
 ### この資料で分かること
 
@@ -1641,7 +1641,7 @@ flowchart LR
 
 既定値補完型と模擬AIは従来どおり使えます。v1.12候補の実AI方式では、明示許可した本文だけを設定済みのResponses APIまたは隔離済みCodexへ渡します。出典・記録ID・時刻・明示区分はローカルに保持します。
 
-Responses APIの単独実測はWindowsでも可能です。両方式の受入は検証中です。ADR 0033と設定（`docs/adr/0033-input-candidate-contract.md`）
+要約・抽出では、同じ条件の矛盾を明記し、両方の記述と条件を残すようAIに指示します。保存前に候補を原文と照合してください。WindowsでもResponses APIを単独測定できます。両方式の受入は検証中です。ADR 0033と設定（`docs/adr/0033-input-candidate-contract.md`）
 
 <!-- pagebreak -->
 
@@ -4608,6 +4608,7 @@ v1.12の任意報告とローカル画面は親[#175](https://github.com/Tao-pyt
 Runtime停止と再起動はADR 0042（`docs/adr/0042-browser-runtime-stop-and-restart.md`）で採用し、同一画面での切替と検証を[#188](https://github.com/Tao-pyth/nymph-toolkit/issues/188)で追跡する。
 
 v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues/197)に実装、[#198](https://github.com/Tao-pyth/nymph-toolkit/issues/198)に統合検証と実サービス比較を記録する。
+候補 `119b8e3` の[Responses API単独実測](https://github.com/Tao-pyth/nymph-toolkit/issues/198#issuecomment-7315520565)は15/21件合格。矛盾する両値を保持した6件で、矛盾の明記が欠けた。[#206](https://github.com/Tao-pyth/nymph-toolkit/issues/206)で共通指示を修正し、修正後の出力品質とCodex CLI側の実測は #198 へ残す。
 
 ---
 
@@ -9463,6 +9464,8 @@ B11は3種の教材の方式差し替え、出典・明示値・項目の由来�
 - **応答と停止**。通常の実連携では `content`、`kind`、`source_kind` の3キーを必須とし、追加キーを拒否する。`content` は非空文字列、区分提案は既存のMemory列挙値または `null` とする。`null` は提案なしとして共通検証へ渡す。明示値は維持し、採用に必要な区分は `needs_input` で要求側に確認する。資格情報不足、拒否、期限超過、接続・応答・隔離の失敗は例外本文なしの `failed`（`preparation` / `external_processing_failed`）。取消・停止では処理を中断し、所有する通信・子プロセスを回収して遅延結果を破棄する。
 - **検証**。通常CIはオフラインで4配置・両経路、3入力元、直接経路、既定値補完・模擬AI、失敗と後処理を確認する。実サービス比較は明示許可を得た合成教材で各ケースを各方式3回、方式名を伏せて採点する。全必須項目一致かつ重大な誤りなしを出力ごとの合格とし、設定値・条件・バージョンの誤った対応と、矛盾する値の断定を重大な誤りに数える。処理失敗、モデル、設定、応答時間は別に記録する。結果は#182へ合流する。
 
+2026年12月2日の[Responses API実測](https://github.com/Tao-pyth/nymph-toolkit/issues/198#issuecomment-7315520565)では、同じ版・条件の両値を保持した6件で矛盾の明記が欠けた。[#206](https://github.com/Tao-pyth/nymph-toolkit/issues/206)では、要約と抽出の共通指示に、同一条件の矛盾を `content` に明記し、競合する記述と原文上の条件を保持するよう追記した。実測の15/21件合格は、変更前の候補 `119b8e3` の結果である。修正後の出力品質は #198 で追跡する。
+
 <a id="ai-comparison"></a>
 
 #### 実サービス比較の採点手順（#198）
@@ -11094,6 +11097,12 @@ v1.xの案、本番Subsystem/Adapter、分散実行や複製・移植・伝播�
 収録元 `docs/validation/customer-guide.md`
 
 ## 顧客向け契約・利用ガイドの検証記録
+
+### v1.12候補の実AI前処理（#206）
+
+[共通指示の修正 #206](https://github.com/Tao-pyth/nymph-toolkit/issues/206)に合わせ、18Kで要約・抽出時の矛盾の扱いと保存前の原文照合を説明した。図24は候補準備、要求側の確認、明示保存の経路を表す。表紙は公開v1.11.0と開発候補v1.12.0を示す。
+
+2026年12月2日にWindowsとEdgeでMarkdown・PDF・HTMLを生成し、38ページ・25図の形式間の一致、本文、ページ寸法、配置を検査した。全ページのPNGと18Kの拡大表示を確認した。変更前の実測と修正後に残る検証は[受入 #198](https://github.com/Tao-pyth/nymph-toolkit/issues/198)を参照する。
 
 ### R36の主要Docs化（v1.3候補）
 

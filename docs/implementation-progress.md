@@ -25,3 +25,4 @@ v1.12の任意報告とローカル画面は親[#175](https://github.com/Tao-pyt
 Runtime停止と再起動は[ADR 0042](adr/0042-browser-runtime-stop-and-restart.md)で採用し、同一画面での切替と検証を[#188](https://github.com/Tao-pyth/nymph-toolkit/issues/188)で追跡する。
 
 v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues/197)に実装、[#198](https://github.com/Tao-pyth/nymph-toolkit/issues/198)に統合検証と実サービス比較を記録する。
+候補 `119b8e3` の[Responses API単独実測](https://github.com/Tao-pyth/nymph-toolkit/issues/198#issuecomment-7315520565)は15/21件合格。矛盾する両値を保持した6件で、矛盾の明記が欠けた。[#206](https://github.com/Tao-pyth/nymph-toolkit/issues/206)で共通指示を修正し、修正後の出力品質とCodex CLI側の実測は #198 へ残す。

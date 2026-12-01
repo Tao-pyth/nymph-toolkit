@@ -11,6 +11,7 @@ from unittest.mock import AsyncMock, patch
 from examples.input_candidate_demo import request
 from nymph_toolkit.adapters.input_candidate import _Preparation, factory
 from nymph_toolkit.adapters.input_candidate._codex import _candidate_from_events, prepare_with_codex
+from nymph_toolkit.adapters.input_candidate._responses import instructions
 from tests.adapters.test_input_candidate import Context
 
 
@@ -157,6 +158,23 @@ class CodexTransportTests(unittest.IsolatedAsyncioTestCase):
                 await prepare_with_codex(binary=Path.cwd() / "codex", key="dummy", model_id="fixture",
                                          operation="extract", content="local only")
             collect.assert_not_called()
+
+    async def test_both_operations_pass_the_shared_conflict_instructions(self):
+        transport = f"{MODULE}._codex"
+        output = _event_output({"type": "agent_message", "text": json.dumps(RESPONSE)})
+        for operation in ("extract", "summarize"):
+            with self.subTest(operation=operation), patch(f"{transport}._verify_isolation", AsyncMock()), patch(
+                    f"{transport}._sandbox", return_value=[]), patch(
+                    f"{transport}._collect", AsyncMock(return_value=(0, output))) as collect:
+                candidate = await prepare_with_codex(binary=Path.cwd() / "codex", key="dummy", model_id="fixture",
+                                                     operation=operation, content="Synthetic input")
+                self.assertEqual(candidate, RESPONSE)
+                collect.assert_awaited_once()
+                sent = collect.await_args.args[0][-1]
+                self.assertEqual(sent, instructions(operation))
+                self.assertIn("explicitly state the conflict in content", sent)
+                self.assertIn("preserve the alternatives and their stated contexts", sent)
+
 
 class ExternalRoutingTests(unittest.IsolatedAsyncioTestCase):
     async def test_three_input_types_both_backends_and_paths_in_each_placement(self):

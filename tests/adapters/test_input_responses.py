@@ -54,8 +54,8 @@ def _body(text, *, status="completed", part="output_text"):
 
 
 class ResponsesTransportTests(unittest.IsolatedAsyncioTestCase):
-    async def request(self, transport):
-        return await prepare_with_responses(key="dummy-key", model_id="test-model", operation="extract",
+    async def request(self, transport, operation="extract"):
+        return await prepare_with_responses(key="dummy-key", model_id="test-model", operation=operation,
                                             content="Synthetic input", client_factory=transport.client)
 
     async def test_uses_one_non_storing_request_with_strict_output(self):
@@ -76,6 +76,16 @@ class ResponsesTransportTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(request["text"]["format"]["strict"])
         self.assertNotIn("dummy-key", repr(request))
         self.assertEqual(transport.released, ["response", "client"])
+
+    async def test_both_operations_instruct_model_to_state_conflicts(self):
+        candidate = {"content": "result", "kind": None, "source_kind": None}
+        for operation in ("extract", "summarize"):
+            with self.subTest(operation=operation):
+                transport = _Transport(_body(json.dumps(candidate)))
+                await self.request(transport, operation)
+                instructions = transport.calls[0][2]["json"]["instructions"]
+                self.assertIn("explicitly state the conflict in content", instructions)
+                self.assertIn("preserve the alternatives and their stated contexts", instructions)
 
     async def test_rejects_incomplete_refused_duplicate_and_oversize_output(self):
         for body in (_body("{}", status="incomplete"), _body("{}", part="refusal"),
