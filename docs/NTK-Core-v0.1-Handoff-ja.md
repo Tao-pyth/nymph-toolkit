@@ -131,38 +131,39 @@ R37でv1.10まで実装・検証を反復する目標が指示された。v1.4�
 69. [ADR 0036 v1.8 Personaを根拠にしたAgencyの選択](#section-69)
 70. [ADR 0037 v1.9 Sleepの初期統合・忘却・夢・人格修正案](#section-70)
 71. [ADR 0038 v1.10 睡眠活動循環と音声観測](#section-71)
-72. [ADR 0040 Discord Bot確認の受入クリア](#section-72)
-73. [NTK開発ロードマップ](#section-73)
-74. [受入基準・検討案と検証記録](#section-74)
-75. [Core採用事項と検証証拠の対応](#section-75)
-76. [顧客向け契約・利用ガイドの検証記録](#section-76)
-77. [v1.3候補までの実装機能と資料の整合点検](#section-77)
-78. [v0.9.0利用者向けDocsの検証記録](#section-78)
-79. [v0.2 Runtime受入記録](#section-79)
-80. [v0.3受入記録](#section-80)
-81. [v0.4の受入記録](#section-81)
-82. [v0.5の受入確認と検証経過](#section-82)
-83. [v0.6の受入確認と検証経過](#section-83)
-84. [v0.7の受入確認と検証経過](#section-84)
-85. [v0.8 統合・障害・負荷検証記録](#section-85)
-86. [v0.9 Core機能完成の検証記録](#section-86)
-87. [v1.0 Core接続契約の検証](#section-87)
-88. [v1.1 Memoryの受入記録](#section-88)
-89. [v1.10 睡眠活動・音声観測の検証記録](#section-89)
-90. [v1.2 Document Adapterの受入・検証記録](#section-90)
-91. [v1.3 Cognitionの受入・検証記録](#section-91)
-92. [v1.4 B04実装・検証記録](#section-92)
-93. [v1.5 Agencyの検証記録](#section-93)
-94. [v1.6 Agency活動循環の検証記録](#section-94)
-95. [v1.7 Personaの検証記録](#section-95)
-96. [v1.8 Persona連携の検証記録](#section-96)
-97. [v1.9 Sleep初期機能の検証記録](#section-97)
-98. [WindowsのTCP終了処理の修正・検証（#94）](#section-98)
-99. [開発準備とGit運用](#section-99)
-100. [マイルストーンと親子Issueの運用](#section-100)
-101. [公開準備とリリース手順](#section-101)
-102. [変更履歴](#section-102)
-103. [Apache License 2.0（原文）](#section-103)
+72. [ADR 0039 NTK Runtime ライブ診断画面のアダプタ契約](#section-72)
+73. [ADR 0040 Discord Bot確認の受入クリア](#section-73)
+74. [NTK開発ロードマップ](#section-74)
+75. [受入基準・検討案と検証記録](#section-75)
+76. [Core採用事項と検証証拠の対応](#section-76)
+77. [顧客向け契約・利用ガイドの検証記録](#section-77)
+78. [v1.3候補までの実装機能と資料の整合点検](#section-78)
+79. [v0.9.0利用者向けDocsの検証記録](#section-79)
+80. [v0.2 Runtime受入記録](#section-80)
+81. [v0.3受入記録](#section-81)
+82. [v0.4の受入記録](#section-82)
+83. [v0.5の受入確認と検証経過](#section-83)
+84. [v0.6の受入確認と検証経過](#section-84)
+85. [v0.7の受入確認と検証経過](#section-85)
+86. [v0.8 統合・障害・負荷検証記録](#section-86)
+87. [v0.9 Core機能完成の検証記録](#section-87)
+88. [v1.0 Core接続契約の検証](#section-88)
+89. [v1.1 Memoryの受入記録](#section-89)
+90. [v1.10 睡眠活動・音声観測の検証記録](#section-90)
+91. [v1.2 Document Adapterの受入・検証記録](#section-91)
+92. [v1.3 Cognitionの受入・検証記録](#section-92)
+93. [v1.4 B04実装・検証記録](#section-93)
+94. [v1.5 Agencyの検証記録](#section-94)
+95. [v1.6 Agency活動循環の検証記録](#section-95)
+96. [v1.7 Personaの検証記録](#section-96)
+97. [v1.8 Persona連携の検証記録](#section-97)
+98. [v1.9 Sleep初期機能の検証記録](#section-98)
+99. [WindowsのTCP終了処理の修正・検証（#94）](#section-99)
+100. [開発準備とGit運用](#section-100)
+101. [マイルストーンと親子Issueの運用](#section-101)
+102. [公開準備とリリース手順](#section-102)
+103. [変更履歴](#section-103)
+104. [Apache License 2.0（原文）](#section-104)
 
 ---
 
@@ -453,6 +454,7 @@ v1.2のDocument Adapterは利用ガイド（`docs/document.md`）・ADR 0028（`
 | まず試す | 通常導入（`docs/getting-started.md`） → 9つの実行例（`docs/tutorials.md`） |
 | v1.0へ機能を接続する | 6契約（`docs/module-contracts.md`） → 移行手順（`docs/migration-v1.md`） → B00結果（`docs/validation/v1.0.md`） |
 | 機能を接続する | Architecture（`docs/architecture.md`） → Core API（`docs/core-api.md`） → 対象のRuntime／Registry／Connections／TaskManager／HybridのDocs |
+| アダプタの診断報告を設計する | Runtimeライブ診断のアダプタ契約案（`docs/adr/0039-runtime-live-diagnostics-adapter-contract.md`） → 報告形式・更新規則・受入試験 |
 | 開発する | 参加方針（`CONTRIBUTING.md`） → Issue運用（`docs/issue-workflow.md`） → 開発手順（`docs/development.md`） |
 | 問題を調べる | トラブルシューティング（`docs/troubleshooting.md`） → 対象機能のDocs・検証記録 |
 | 判断を追う | ADR索引（`docs/adr/README.md`） → 採用64項目（`docs/adr/0022-v0.7-v0.9-hybrid-and-completion.md`） → 証拠対応表（`docs/validation/core-coverage.md`） |
@@ -6726,6 +6728,10 @@ Memory原本とCognition学習の削除、睡眠活動の循環、人格の自�
 
 ADR 0038（`docs/adr/0038-v1.10-sleep-cycle-and-voice.md`）は親#20・子#163〜#168で先行記録した実装判断。睡眠活動と人格適用/照合、音声受信/ASR・同意・保持/削除・追加依存とB10を定義する。後続の#171で起動診断（D6）、#172で本文・IDを出さない明示実機検証（D7）を追加した。2026年11月28日のADR 0040（`docs/adr/0040-discord-bot-acceptance.md`）で、ユーザー指示により追加実機確認を不要とし、Discord Bot確認をクリアとした。実測履歴と受入判断は区別する。ADR 0033と別作業の0039は未採用のまま。
 
+### Runtimeライブ診断の仕様案
+
+ADR 0039（`docs/adr/0039-runtime-live-diagnostics-adapter-contract.md`）はアダプタの報告形式と更新規則の提案。後続版での採用判断は対応するロードマップと課題で追跡する。
+
 ---
 
 <a id="section-34"></a>
@@ -9742,6 +9748,139 @@ confはUTF-8のJSONオブジェクトで、標準保存先はWindowsでは`%LOCA
 
 <a id="section-72"></a>
 
+収録元 `docs/adr/0039-runtime-live-diagnostics-adapter-contract.md`
+
+## ADR 0039 NTK Runtime ライブ診断画面のアダプタ契約
+
+### 状態と適用範囲
+
+2026年11月27日のユーザー指示に基づく仕様案。アダプタ開発者が診断画面へ渡す情報を準備し、適合を確認するための契約を定める。画面の描画と配信は診断側で行い、Runtimeの追加負荷を抑える。以下の契約ID、形式、具体値、受入条件は本案で定義する。適用バージョンと実装課題は採用時に決定する。
+
+この段階の成果物は仕様書。既存アダプタの改修は各アダプタの対応時に扱う。診断向けの報告を実装していないアダプタは、公開済みの登録・配置・稼働情報のうち取得できる項目で表示する。天気情報の取得・処理は別途アダプタ等が担当し、この契約ではその表示用出力を受け取る。天気を使う受入試験は固定のサンプルデータで実施する。
+
+### 報告の登録と送信
+
+起動設定で報告を有効にするアダプタの `module_id`、受信先ID、一意な受信口ID `slot` を登録する。ランチャーは起動ごとに、ハイフンなしの32文字の小文字16進文字列 `run_id` を発行する。`slot` は `[a-z][a-z0-9_-]{0,31}` に一致する。ランチャーは `run_id`、受信先ID、`slot` を当該アダプタの診断設定に渡す。
+
+任意の診断契約は、受信口ごとに `ContractKey("ntk.diagnostics.report." + slot, "1")` を使い、非同期操作 `publish(report)` を提供する。受け口は、登録した受信口に対応する `module_id` を基準に報告を照合する。アダプタは起動設定で指定された相手へ、既存のCoreが許可する接続で報告する。入出力はJSON互換値で、配置が `LOCAL` と `PROCESS` のどちらでも同じ意味を持つ。診断報告により、稼働判定や接続先の選定、活動の判断を変えない。 直接通信の方針（`docs/adr/0015-core-authorized-direct-communication.md`）・v1 Core接続契約（`docs/adr/0026-v1.0-core-connection-contracts.md`）
+
+#### 報告オブジェクト
+
+1件の報告は、そのアダプタがいま公開する診断情報全体を表す。以降の表で「任意」としたキーは省略できる。各オブジェクトのキーは表に記載したものを使用する。新しい項目を加える場合は契約版を更新する。
+
+| キー | 型と制約 | 意味 |
+|---|---|---|
+| `version` | 整数 `1` | 報告形式の版 |
+| `module_id` | 文字列 | 起動設定で登録されたアダプタIDと完全一致 |
+| `run_id` | 文字列 | ランチャーから受け取った今回の起動ID |
+| `sequence` | 正の整数 | 起動IDとアダプタの組で1から始める報告番号 |
+| `reported_at` | UTC時刻 | アダプタが報告を組み立てた時刻 |
+| `condition` | オブジェクト、任意 | アダプタ固有のコンディション |
+| `processing` | オブジェクト、任意 | アダプタ全体の処理状況 |
+| `resources` | オブジェクト配列、最大16件 | アダプタが所有する資源の使用量 |
+| `outputs` | オブジェクト配列、最大16件 | 表示用の業務出力 |
+
+時刻は `YYYY-MM-DDTHH:MM:SS.sssZ` 形式とする。整数の絶対値の上限は `9007199254740991`。整数に真偽値は含めず、実数は有限値とする。配列内の各IDは `[a-z][a-z0-9_-]{0,63}` に一致し、同じ配列内で一意とする。表示名・説明・単位・出典は空白だけの値を避け、80文字以内のプレーンテキストとする。本文に相当する `content` のテキスト値と項目表の文字列値は1,024文字以内とする。報告単体を余分な空白を付けずUTF-8のJSONに直した大きさは16,384バイト以下とする。計測には `json.dumps(report, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode("utf-8")` を使える。通信フレーム側には別途既存の上限が適用される。
+
+#### 状態と資源
+
+| オブジェクト | キー | 値 |
+|---|---|---|
+| `condition` | `level`、`label` | `info`、`warning`、`error` のいずれかと、アダプタが選ぶ表示名 |
+| `processing` | `accepting`、`active`、`capacity` | 受付可否の真偽値と、処理中件数・同時処理上限の非負整数。上限が報告できない場合は `capacity` を省略 |
+| `resources[]` | `id`、`label`、`kind`、`unit`、`used`、`limit` | 種別 `disk` または `memory`、単位 `bytes` または `items`、使用量の非負整数。同じ単位の正の上限値 `limit` は任意 |
+
+処理状況が省略された場合は取得済みの公開 `Usage` を使う。受付可否と処理枠の空きは別に示し、`active >= capacity` は空き枠なしとして表示する。資源の `limit` が省略された場合は使用量だけを表示する。上限超過時は実測値を保持し、上限超過を明示する。状態未報告と0件を区別する。他機能へ保存を依頼する場合、他機能が所有するストレージ使用量を当該アダプタの値へ算入しない。
+
+#### 出力
+
+`outputs[]` の共通キーは `id`、`label`、`kind`、`observed_at`、`content`。任意キーは `source` と `expires_at`。外部取得情報では両方を指定し、`expires_at` は `observed_at` より後とする。アダプタが外部データから表示項目を選び、`source` に出典名を設定する。有効期限を過ぎた出力は、次の報告を待たず期限切れと表示する。
+
+| `kind` | `content` の形式 | 画面での扱い |
+|---|---|---|
+| `text` | 文字列 | テキストカード |
+| `items` | 1〜32件の `{label, value, unit?}`。値は文字列、有限数、真偽値のいずれか | 項目表またはカード |
+| `series` | `{unit, points}`。点は1〜120件の `{at, value}` で、時刻の昇順かつ重複なし。値は有限数 | 時刻と単位を付けた折れ線。点が1件なら値を表示 |
+
+表示用データの選別は提供側の責務とする。許可範囲は表示に必要な集計・項目に絞り、資格情報、音声、文字起こし、文書原文、業務パラメータ、例外本文を通常の診断報告に含めない。画面は文字列をテキストとして表示する。
+
+#### 報告例
+
+天気を提供する機能が取得済みの値をまとめた例。受信口IDが `weather` の場合、`ntk.diagnostics.report.weather/1` の `publish` に次のオブジェクトを渡す。
+
+```json
+{
+  "version": 1,
+  "module_id": "weather",
+  "run_id": "4e52faf504ad447da6e37f0915ce90a1",
+  "sequence": 4,
+  "reported_at": "2026-11-27T05:32:10.000Z",
+  "condition": {"level": "info", "label": "最新の予報を取得済み"},
+  "processing": {"accepting": true, "active": 0, "capacity": 1},
+  "resources": [],
+  "outputs": [
+    {
+      "id": "forecast",
+      "label": "天気情報",
+      "kind": "items",
+      "observed_at": "2026-11-27T05:32:04.000Z",
+      "source": "試験用の天気データ",
+      "expires_at": "2026-11-27T05:47:04.000Z",
+      "content": [
+        {"label": "地域", "value": "東京"},
+        {"label": "気温", "value": 21, "unit": "°C"},
+        {"label": "予報", "value": "晴れ時々くもり"}
+      ]
+    }
+  ]
+}
+```
+
+### 更新・失敗・負荷
+
+1. アダプタは有効化後の初回と、公開する状態・使用量・出力が変わったときに報告する。`sequence` と `reported_at` だけの変化では送らない。前回送信開始から単調時計で1,000 ms以上空ける。それまでに変化が重なった場合は保留1件を最新値へ置き換える。各アダプタの送信中は1件までとし、業務処理は送信や画面の更新を待たない。
+2. 受け口は登録、形式・大きさ、起動IDと報告番号の順に確認し、受理した報告で前の報告全体を置き換える。省略された任意項目や配列から外れたIDは、その報告で公開終了とする。`sequence` が前回受理値以下なら無視し、欠番の補完は待たない。送信時刻で順序を決めない。起動IDが変わったら旧起動の報告を現在値から外す。
+3. `publish` の応答は `{"status":"accepted","sequence":N}` または `{"status":"invalid_report"}`、`{"status":"stale_report"}`、`{"status":"not_available"}` のいずれか。旧起動、重複、逆順は `stale_report`。受信口が無効な場合は `not_available`。形式違反と、受信口に割り当てられた `module_id` との不一致は `invalid_report`。拒否で最後の有効値と受理番号を更新しない。`accepted` は診断用メモリへの受付を表す。表示・保存の完了は別である。
+4. 応答の期限切れや結果不明では同じ報告を再送しない。次に新しい観測があれば、その時点で用意できる最新の報告を次の番号で送る。診断プロセスの停止や配信の滞りは受け口で吸収し、外部の画面やプロセスを待たずに受付結果を返す。Coreの接続自体で障害が発生した場合は既存の連携エラー契約に従う。 Connectionsの失敗と中断（`docs/connections.md`）
+
+画面に必要なRuntime情報は、初期状態と既存の状態変化から取得する。診断側で通知キューを消費したり、定期ヘルス申請やアダプタへの定期照会を行ったりしない。親Runtime側に置く通常の報告枠は登録アダプタにつき最新1件。到着が集中しても、診断プロセスへは1秒ごとに変更があったアダプタの最新値だけを渡す。診断プロセスが状態変化を直近200件まで保持し、ブラウザーへ初回スナップショットとその後の差分を配信する。異常終了、Runtimeの確定終端、子の後処理未確認は通常の更新枠とは別に、起動中は対象ごとの最新値を保持する。通常のCore履歴保存とは独立した仕組みとする。
+
+診断プロセスの配信・集約はランチャーが管理し、Coreの機能用子プロセスの監視対象から外す。ブラウザーは構成図、活動の予定と実績の時間軸、使用量バー、出力カードを描画する。対象Runtimeのイベントループで1秒ごとに観測の心拍を更新する。確定終端に達する前に3秒間心拍が届かなければ、最後の値を残して「観測更新停止」と表示する。アダプタの出力期限、観測更新停止、Runtimeの確定終端を個別に示す。画面のタブ数に応じて収集や報告を増やさない。
+
+### 簡易コンソール
+
+起動設定でアダプタごとに表示名、操作ID、固定の接続先と公開契約ID・版、操作名、入力項目、画面に渡す応答項目を指定する。入力型は文字列、整数、有限数、真偽値。未登録のコンソールは表示しない。登録された操作はフォームまたはボタンで明示実行し、既存の呼び出し経路を使う。アダプタの元の入力検証と操作契約も適用する。
+
+画面の自動更新はコンソール操作を起動しない。操作ごとに受付、完了、業務エラー、結果不明を区別し、結果不明で自動再送しない。既存の結果照会がある場合は別の明示操作として設定できる。初版の受入用デモで公開する操作は副作用のない状態照会とする。
+
+### 受入試験
+
+同じ試験用アダプタと受け口で、各ケースの入力、受付応答、表示値を照合する。時刻と配信競合は制御時計または同期点で再現する。
+
+| ID | 実施条件と期待結果 |
+|---|---|
+| LD-01 | 同一の正常報告を `LOCAL` と `PROCESS` で送る。UTF-8の日本語、0件、数値・単位、項目表、系列の表示が一致する。診断未対応アダプタも基本状態を確認でき、未報告項目は0と表示されない。 |
+| LD-02 | 受理済みの有効報告に続けて、形式の版違い、重複ID、負の使用量、真偽値の件数、非有限数、順序違反の系列、無効な時刻、期限関係の違反を与える。形式違反は報告全体を拒否し、表示中の有効値を保持する。16,384バイトは受理可能で、16,385バイトは形式違反になることをUTF-8のバイト数で確認する。 |
+| LD-03 | 正しい受信口に報告番号1、3、2、3、4を送る。1・3・4だけを受理する。再起動後に旧起動の高い番号を送っても新起動の1を置き換えない。受信口と一致しないアダプタIDを入れた報告は、どちらの公開値も変更しない。 |
+| LD-04 | 連続変更と遅い受信を与える。送信中1件と保留の最新1件の範囲で推移し、送信開始間隔は1,000 msを下回らず、最終観測値が反映される。到着が集中しても直近の受理値だけが次の差分に残る。取り消した報告と結果不明になった報告は再送されない。 |
+| LD-05 | 有効な出力の直後にIDを除いた報告、状態を省略した報告、期限直前と期限到達時を与える。出力撤回、基本状態への復帰、期限切れを区別する。画面の読み直し後も現在の公開項目だけが表示される。 |
+| LD-06 | 通常の予定到達、接続確認中と失効、子の異常終了と後処理未確認を実Runtimeで発生させる。画面だけ停止した場合は業務が続くこと、Runtimeの心拍が止まった場合は観測更新停止になること、確定終端後も失敗の記録を確認できることを照合する。 |
+| LD-07 | 公開・許可済みの照会、許可外操作、不正入力、結果不明、再読み込みを試す。許可済みの明示操作だけが呼ばれ、応答は許可済みの項目だけ表示される。未知の結果で呼び出し回数は増えない。 |
+| LD-08 | 画面の図・グラフ・状態ラベルを照合する。アダプタ選択、履歴絞り込み、コンソール操作をキーボードで行え、狭い画面でも時刻・単位・状態を確認できる。色を除いても通常・確認中・失効・異常を区別できる。 |
+| LD-09 | 診断無効、有効1タブ、有効3タブで次項の負荷比較を行う。イベント収集頻度と報告数はタブ数によって増えず、診断キューの保持量は報告の上限内に収まる。 |
+
+#### 負荷比較の合格基準
+
+WindowsとLinuxで、同一マシン・Python・Core設定ごとに比較する。既存のハイブリッド負荷手順（`docs/validation/v0.8.md`）を基に、4配置を同じ業務RPC・活動・転送条件で動かし、30秒のウォームアップ後に5分測定する。各条件を3回実施して順番を入れ替え、反復ごとの値と3回の中央値、親RuntimeのCPU時間・RSS、報告数、キューの最大保持量を記録する。診断有効時には各配置で報告上限に合わせた変更を与える。業務RPCのp95は同じ測定区間と同じ集計方法で比較し、サンプリング窓を使った場合は窓長を記録する。
+
+受入の初期基準は、診断無効を基準として、各配置の業務RPCのp95増加が `max(基準値の5%, 0.25 ms)` 以内、業務RPCの完了件数毎秒の低下が5%以内。診断有効の1タブと3タブの両条件で満たす。診断プロセスを終了させても業務が継続し、通常のCore履歴受付と保存の契約を維持する。短いCIの統合試験はこの比較測定と別に記録する。
+
+実装着手前に、適用マイルストーン、親Issue、対応単位の子Issueを確定し、採用した版・具体値を記録する。適合結果にはケースID、対象コミット、OS・Python・配置、使用したデータ、実測値、未検証範囲を残す。 Issue運用（`docs/issue-workflow.md`）
+
+---
+
+<a id="section-73"></a>
+
 収録元 `docs/adr/0040-discord-bot-acceptance.md`
 
 ## ADR 0040 Discord Bot確認の受入クリア
@@ -9787,7 +9926,7 @@ README、音声ガイド、受入基準、ロードマップ、進捗、公開�
 
 ---
 
-<a id="section-73"></a>
+<a id="section-74"></a>
 
 収録元 `docs/roadmap.md`
 
@@ -10099,7 +10238,7 @@ R33の開発に続き、PR #116のレビュー・マージ・公開が指示さ�
 
 ---
 
-<a id="section-74"></a>
+<a id="section-75"></a>
 
 収録元 `docs/acceptance.md`
 
@@ -10508,7 +10647,7 @@ Discord Bot確認はスキップや回答待ちとせずクリアとして扱う
 
 ---
 
-<a id="section-75"></a>
+<a id="section-76"></a>
 
 収録元 `docs/validation/core-coverage.md`
 
@@ -10603,7 +10742,7 @@ v1.xの案、本番Subsystem/Adapter、分散実行や複製・移植・伝播�
 
 ---
 
-<a id="section-76"></a>
+<a id="section-77"></a>
 
 収録元 `docs/validation/customer-guide.md`
 
@@ -10677,7 +10816,7 @@ Agencyの初期判断・根拠・決定保存・実行との境界を18C節/図1
 
 ---
 
-<a id="section-77"></a>
+<a id="section-78"></a>
 
 収録元 `docs/validation/docs-current.md`
 
@@ -10734,7 +10873,7 @@ v1.3.0のレビュー・マージ・公開後確認は未完了。Cognitionの�
 
 ---
 
-<a id="section-78"></a>
+<a id="section-79"></a>
 
 収録元 `docs/validation/docs-onboarding.md`
 
@@ -10813,7 +10952,7 @@ git diff --check
 
 ---
 
-<a id="section-79"></a>
+<a id="section-80"></a>
 
 収録元 `docs/validation/v0.2.md`
 
@@ -10883,7 +11022,7 @@ Windows・Linuxの上記Python版以外、macOS、別Python実装、別プロセ
 
 ---
 
-<a id="section-80"></a>
+<a id="section-81"></a>
 
 収録元 `docs/validation/v0.3.md`
 
@@ -10954,7 +11093,7 @@ CIではWindows/Linux × CPython 3.12・3.13・3.14・3.15で同じ確認を行�
 
 ---
 
-<a id="section-81"></a>
+<a id="section-82"></a>
 
 収録元 `docs/validation/v0.4.md`
 
@@ -11033,7 +11172,7 @@ Windows 11（10.0.26200）・CPython 3.15.2、同一プロセスのechoダミー
 
 ---
 
-<a id="section-82"></a>
+<a id="section-83"></a>
 
 収録元 `docs/validation/v0.5.md`
 
@@ -11085,7 +11224,7 @@ Windows 11（10.0.26200）・CPython 3.15.2、同一プロセスのechoダミー
 
 ---
 
-<a id="section-83"></a>
+<a id="section-84"></a>
 
 収録元 `docs/validation/v0.6.md`
 
@@ -11146,7 +11285,7 @@ IPC、本番Subsystem/Adapter、稼働中の実体着脱、プロセスを越え
 
 ---
 
-<a id="section-84"></a>
+<a id="section-85"></a>
 
 収録元 `docs/validation/v0.7.md`
 
@@ -11207,7 +11346,7 @@ v0.8のA08（網羅的な障害の組合せ、性能・メモリ測定、長時�
 
 ---
 
-<a id="section-85"></a>
+<a id="section-86"></a>
 
 収録元 `docs/validation/v0.8.md`
 
@@ -11336,7 +11475,7 @@ R22時点ではv0.8.0タグ・Releaseを作成していなかった。後続R23�
 
 ---
 
-<a id="section-86"></a>
+<a id="section-87"></a>
 
 収録元 `docs/validation/v0.9.md`
 
@@ -11424,7 +11563,7 @@ Windows/Linux × CPython 3.12〜3.15の全8環境で、ソース・通常wheel�
 
 ---
 
-<a id="section-87"></a>
+<a id="section-88"></a>
 
 収録元 `docs/validation/v1.0.md`
 
@@ -11495,7 +11634,7 @@ PR #103のhead cc445daをレビューし、契約型と実体、検証の副作�
 
 ---
 
-<a id="section-88"></a>
+<a id="section-89"></a>
 
 収録元 `docs/validation/v1.1.md`
 
@@ -11567,7 +11706,7 @@ R32の公開指示により、[#110](https://github.com/Tao-pyth/nymph-toolkit/i
 
 ---
 
-<a id="section-89"></a>
+<a id="section-90"></a>
 
 収録元 `docs/validation/v1.10.md`
 
@@ -11748,7 +11887,7 @@ v1.9のCI 45414242583はWindows3.13のCognition終了確認で1件失敗。子#1
 
 ---
 
-<a id="section-90"></a>
+<a id="section-91"></a>
 
 収録元 `docs/validation/v1.2.md`
 
@@ -11821,7 +11960,7 @@ B02-01〜06の初期実装受入は合格。今回の実装判断、公開Core/M
 
 ---
 
-<a id="section-91"></a>
+<a id="section-92"></a>
 
 収録元 `docs/validation/v1.3.md`
 
@@ -11886,7 +12025,7 @@ B03-01〜06の初期実装受入は合格。今回の実装判断と未採用範
 
 ---
 
-<a id="section-92"></a>
+<a id="section-93"></a>
 
 収録元 `docs/validation/v1.4.md`
 
@@ -11941,7 +12080,7 @@ artifact 14914438438を取得し、clean対象SHA・132入力・Markdown/PDF/HTM
 
 ---
 
-<a id="section-93"></a>
+<a id="section-94"></a>
 
 収録元 `docs/validation/v1.5.md`
 
@@ -12000,7 +12139,7 @@ python tools/check_docs.py
 
 ---
 
-<a id="section-94"></a>
+<a id="section-95"></a>
 
 収録元 `docs/validation/v1.6.md`
 
@@ -12057,7 +12196,7 @@ PR #143 / d0f22ebe642b2601b98f2b1376640d404f7dba1eでB06-01〜06の採用範囲�
 
 ---
 
-<a id="section-95"></a>
+<a id="section-96"></a>
 
 収録元 `docs/validation/v1.7.md`
 
@@ -12119,7 +12258,7 @@ python tools/check_dist.py --dist-dir .git/v17-dist
 
 ---
 
-<a id="section-96"></a>
+<a id="section-97"></a>
 
 収録元 `docs/validation/v1.8.md`
 
@@ -12170,7 +12309,7 @@ PR [#156](https://github.com/Tao-pyth/nymph-toolkit/pull/156)、9d690ea001df6a1d
 
 ---
 
-<a id="section-97"></a>
+<a id="section-98"></a>
 
 収録元 `docs/validation/v1.9.md`
 
@@ -12252,7 +12391,7 @@ v1.9ブランチ限定のWindows/Python3.13診断ジョブで実行し、成否�
 
 ---
 
-<a id="section-98"></a>
+<a id="section-99"></a>
 
 収録元 `docs/validation/windows-shutdown.md`
 
@@ -12327,7 +12466,7 @@ PR初回pushで結果追記後の引継ぎ書生成が一時的なファイル�
 
 ---
 
-<a id="section-99"></a>
+<a id="section-100"></a>
 
 収録元 `docs/development.md`
 
@@ -12558,7 +12697,7 @@ v1.7時点の手順では`python -m pip install -e .`後に配布版1.7.0を確�
 
 ---
 
-<a id="section-100"></a>
+<a id="section-101"></a>
 
 収録元 `docs/issue-workflow.md`
 
@@ -12894,7 +13033,7 @@ v0.4着手指示に基づき、以下をすべて親Issue #4・マイルスト�
 
 ---
 
-<a id="section-101"></a>
+<a id="section-102"></a>
 
 収録元 `docs/release.md`
 
@@ -13173,7 +13312,7 @@ v1.4 PR #131へ積み重ねたAgencyの開発候補。親#15・子#132〜#136・
 
 ---
 
-<a id="section-102"></a>
+<a id="section-103"></a>
 
 収録元 `CHANGELOG.md`
 
@@ -13400,7 +13539,7 @@ v1.4 PR #131へ積み重ねたAgencyの開発候補。親#15・子#132〜#136・
 
 ---
 
-<a id="section-103"></a>
+<a id="section-104"></a>
 
 収録元 `LICENSE`
 
