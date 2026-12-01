@@ -42,7 +42,7 @@ v1.2のDocument Adapterは[利用ガイド](document.md)・[ADR 0028](adr/0028-v
 | [troubleshooting.md](troubleshooting.md) | 症状別の確認・対処・回復確認と報告方法 |
 | [validation/docs-onboarding.md](validation/docs-onboarding.md) | D01〜D04・D09の検証結果、対象版、確認範囲 |
 | [validation/docs-current.md](validation/docs-current.md) | v1.3候補までの実装・資料・公開状態の点検、訂正箇所と確認範囲 |
-| [sleep.md](sleep.md) | v1.9候補の統合根拠/忘却・夢・人格修正案と保存 |
+| [sleep.md](sleep.md) | v1.9の統合根拠/忘却・夢・人格修正案と保存 |
 | [sleep-activity.md](sleep-activity.md) | 睡眠活動・人格案適用・結果照合 |
 | [voice.md](voice.md) | 音声導入・同意・契約・保持/削除 |
 | [validation/v1.10.md](validation/v1.10.md) | B10の試験と未検証範囲 |
