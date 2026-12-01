@@ -115,6 +115,28 @@ B11は3種の教材の方式差し替え、出典・明示値・項目の由来�
 - **応答と停止**。通常の実連携では `content`、`kind`、`source_kind` の3キーを必須とし、追加キーを拒否する。`content` は非空文字列、区分提案は既存のMemory列挙値または `null` とする。`null` は提案なしとして共通検証へ渡す。明示値は維持し、採用に必要な区分は `needs_input` で要求側に確認する。資格情報不足、拒否、期限超過、接続・応答・隔離の失敗は例外本文なしの `failed`（`preparation` / `external_processing_failed`）。取消・停止では処理を中断し、所有する通信・子プロセスを回収して遅延結果を破棄する。
 - **検証**。通常CIはオフラインで4配置・両経路、3入力元、直接経路、既定値補完・模擬AI、失敗と後処理を確認する。実サービス比較は明示許可を得た合成教材で各ケースを各方式3回、方式名を伏せて採点する。全必須項目一致かつ重大な誤りなしを出力ごとの合格とし、設定値・条件・バージョンの誤った対応と、矛盾する値の断定を重大な誤りに数える。処理失敗、モデル、設定、応答時間は別に記録する。結果は#182へ合流する。
 
+<a id="ai-comparison"></a>
+
+### 実サービス比較の採点手順（#198）
+
+比較には[固定教材と比較ツール](../../tools/compare_input_ai.py)を使う。通常のオフラインCIでは、外部通信を模擬した公開契約経由の検証で、42回の割り当て、記録と採点を照合する。実サービスでの品質は別途測定する。
+
+```console
+python -I tools/compare_input_ai.py cases
+```
+
+実送信を明示許可した場合は、比較対象とする各方式のモデルID、隔離条件を満たすLinuxのCodex CLI絶対パスと、両方式の資格情報を用意する。設定は同じ `extract` ・設定版1・30秒期限を使う。次のコマンドは固定の合成技術文書だけを各方式へ21回送る。引数に資格情報は渡さない。
+
+```console
+python -I tools/compare_input_ai.py collect --confirm-synthetic-send --codex-model MODEL --responses-model MODEL --codex-path /absolute/path/to/codex --output .local/ai-comparison
+```
+
+採点者は `review-blind.json` の各結果を教材と照合する。各IDに対し、満たした必須項目の番号（先頭が1）を `matched` 配列、重大な誤りの数を `critical_errors` に記録する。採点が終わってから、方式とモデルを記録した `run-private.json` を使って集計する。未完了の比較は集計対象にしない。
+
+```console
+python -I tools/compare_input_ai.py summarize .local/ai-comparison/run-private.json .local/ai-comparison/scores.json
+```
+
 ### v1.12候補の導入と利用
 
 Responses APIを使う場合は、任意依存を `python -m pip install "nymph-toolkit[ai]"` または対象wheelに `[ai]` を指定して導入する。以下はアダプタに渡す設定例。モデルには利用者が選んだ対応モデルIDを使う。

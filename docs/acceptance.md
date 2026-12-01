@@ -411,6 +411,10 @@ Discord Bot確認はスキップや回答待ちとせずクリアとして扱う
 
 <a id="ld-runtime-diagnostics"></a>
 
+統合コミット76eb9aeの[最終候補CI](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/46576322014)は製品8環境、音声依存2環境、Customer Docsが成功。既定値補完型・模擬AI型と実Memoryの4配置をローカルでも再確認し、顧客資料37ページ・24図を照合した。正式公開と標準発効は[#179](https://github.com/Tao-pyth/nymph-toolkit/issues/179)で追跡する。
+
+公開後の導入・20例を確認し、共通標準はv1.11.0から適用する。[発効記録 #179](https://github.com/Tao-pyth/nymph-toolkit/issues/179)
+
 ## v1.12 Runtimeライブ診断（LD）
 
 [LD-01〜09](adr/0039-runtime-live-diagnostics-adapter-contract.md)を実Runtime・ローカルブラウザーとWindows/Linuxの負荷実測で照合する。公開後の標準発効は[#183](https://github.com/Tao-pyth/nymph-toolkit/issues/183)に記録する。
@@ -431,6 +435,8 @@ LD-09の初回 `dbfef2b` はWindows Server 2025とLinux、CPython 3.15.2で条�
 | Linux | 0.02682 ms（LOCAL/PROCESS・1タブ） | 0.984%（PROCESS/LOCAL・1タブ） |
 
 同じ候補で8環境のソース・通常wheelの各571回帰、sdist再構築、安定Core API 15件・Contracts 98件と採用64項目、音声依存2環境、Customer Docs CIを確認した。顧客Markdown/PDF/HTMLは38ページ・25図で照合した。 [受入CIと全配置の実測](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/46152926552)
+
+#198の[実AI比較手順](adr/0033-input-candidate-contract.md#ai-comparison)に、7つの合成教材・各方式3反復・方式を伏せた採点を定義する。承認された実サービス応答の比較結果はオフラインCIと区別し、[#198](https://github.com/Tao-pyth/nymph-toolkit/issues/198)に記録する。
 
 [ADR 0041](adr/0041-browser-runtime-launcher.md)の追加受入は、起動前から同じタブでRuntime起動、活動の中断・再開・終了、再読み込み時の指示回数、対象外と旧revisionの拒否、所有プロセスの回収を照合する。LD-09の診断有効条件には `--launcher` を付けて操作欄を表示し、同じ業務負荷・時間・閾値で測る。通常回帰と配置別負荷実測の結果は[#187](https://github.com/Tao-pyth/nymph-toolkit/issues/187)で追跡する。
 

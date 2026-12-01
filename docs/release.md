@@ -2,9 +2,9 @@
 
 GitHub公開をV0.1、Core機能完成をV0.9とする目標は確定している。2026年11月20日に初期資料・開発基盤のv0.1.0と、最小Runtimeのv0.2.0を公開した。v0.1.0欄は初回公開時の記録として保持する。
 
-公開版は[v1.8.0](https://github.com/Tao-pyth/nymph-toolkit/releases/tag/v1.8.0)。v1.3〜v1.7の実装成果を収録する。[公開課題 #201](https://github.com/Tao-pyth/nymph-toolkit/issues/201)に検証を記録する。
+公開版は[v1.11.0](https://github.com/Tao-pyth/nymph-toolkit/releases/tag/v1.11.0)。入力候補の共通契約を追加する。[公開課題 #179](https://github.com/Tao-pyth/nymph-toolkit/issues/179)に検証と標準発効を記録する。
 
-## v1.8.0の公開手順
+## v1.8.0の公開記録
 
 1. 実装受入済みの9d690eaを基点とし、B08、公開手順、引継ぎ書と顧客ガイドを照合する。
 2. PRの最終コミットとmainのマージコミットで、製品8環境とCustomer Docs CIの成功を確認する。
@@ -276,6 +276,14 @@ v1.4 PR #131へ積み重ねたAgencyの開発候補。親#15・子#132〜#136・
 
 公開版v1.8.0を基点とするv1.9候補を、B09、通常配布、17例、製品8環境とCustomer Docs、#169の終了回帰で確認する。マージ/タグ/Release・公開後確認・親/マイルストーン終了は別工程。
 
-## v1.10開発候補の公開前条件
+## v1.9.0正式公開
 
-公開v1.8.0とv1.10候補を区別する。B10全項目、先行#169、全回帰/通常配布/CI、顧客MD/PDF/HTMLの同期・全ページを確認する。Discord Bot確認は[ADR 0040](adr/0040-discord-bot-acceptance.md)のユーザー判断によりクリアし、追加実機確認を公開条件としない。実測履歴と受入判断は区別する。#169と音声以外の受入、主要Docs/CI、レビュー/公開は別工程である。今回のR37は実装・検証・レビュー用候補までで、タグ/Release作成や既存公開物の変更は別の指示で扱う。
+[公開課題 #203](https://github.com/Tao-pyth/nymph-toolkit/issues/203)で[候補 #162](https://github.com/Tao-pyth/nymph-toolkit/pull/162)のB09を引き継ぐ。対象となるmainとタグのSHA・CIを照合し、wheel・sdist・引継ぎ書・顧客ガイドMD/PDF/HTML/JSON・SHA256SUMSを公開後に匿名取得する。チェックサム、通常導入と17例、顧客資料と同版タグの一致を確認して、結果を公開課題に記録する。
+
+## v1.10.0正式公開
+
+[公開課題 #205](https://github.com/Tao-pyth/nymph-toolkit/issues/205)で[B10](validation/v1.10.md)と[PR #170](https://github.com/Tao-pyth/nymph-toolkit/pull/170)を引き継ぐ。v1.9.0の公開を確認してからmainとタグの対象SHA・CI、配布8添付、匿名取得・通常導入・同版sdistの19例と顧客資料を照合する。任意音声依存と実Discordの受入はB10に記録する。
+
+## v1.11.0正式公開と標準発効
+
+[公開課題 #179](https://github.com/Tao-pyth/nymph-toolkit/issues/179)で[B11](acceptance.md#b11-input-candidates)と[PR #185](https://github.com/Tao-pyth/nymph-toolkit/pull/185)を引き継ぐ。v1.10.0の公開後、対象SHA・製品CI・顧客資料、8添付の匿名取得、同版sdistの20例と共通準備契約を確認する。その結果を標準発効の記録とする。
