@@ -12,7 +12,7 @@ Nymph Toolkit（NTK）は、人間との継続的な交流や外部環境での�
 
 ## 現在使える機能と公開状態
 
-公開版は **[v1.9.0](https://github.com/Tao-pyth/nymph-toolkit/releases/tag/v1.9.0)** です。Cognition、Text/Web入力、Agency、Personaに加え、Sleepの経験統合・夢・人格修正案を収録しています。
+公開版は **[v1.10.0](https://github.com/Tao-pyth/nymph-toolkit/releases/tag/v1.10.0)** です。Sleepに睡眠活動の循環と、同意に基づくDiscord音声観測を追加しています。[B10](docs/validation/v1.10.md)に受入を記録しています。
 
 | 機能 | 実装した範囲・操作 | 利用できる版・資料 |
 |---|---|---|
@@ -24,15 +24,25 @@ Nymph Toolkit（NTK）は、人間との継続的な交流や外部環境での�
 | Web Adapter | 許可originのHTTP文章取得・HTML本文抽出・Memory保存 | v1.8.0に同梱。[入力・訂正ガイド](docs/interaction.md) |
 | Agency | 根拠と内部状態からの決定・保存、Coreへの適用と活動循環 | v1.8.0に同梱。[判断](docs/agency.md)・[実行](docs/agency-execution.md) |
 | Persona | 長期特性の参照、外部差分、現在値/修正履歴の原子的保存 | v1.8.0に同梱。[Persona](docs/persona.md) |
-| Sleep | 根拠の統合/減衰・現在夢の再結合/失効・人格修正案 | v1.9.0から同梱。[Sleep](docs/sleep.md) |
+| Sleep | 根拠の統合/減衰・現在夢の再結合/失効・人格修正案 | v1.9で追加。[Sleep](docs/sleep.md) |
+| 睡眠活動の実行側 | 周期・人格案適用・永続結果照合、協調中断/再開 | v1.10.0から同梱。[睡眠活動](docs/sleep-activity.md) |
+| Discord Voice | 明示同意の受信・ASR・音響特徴・期限付き観測。既存実測とユーザー判断によりBot確認はクリア | v1.10.0から同梱。[音声](docs/voice.md)・[受入判断](docs/adr/0040-discord-bot-acceptance.md) |
 
-Agencyの初期決定・保存・照会に加え、v1.6段階で活動登録・変更・中断再開・結果を使う継続判断を実装しています。Personaの保持・参照・外部修正をv1.7段階で追加しました。v1.8ではPersonaの特性をAgencyの選択へ反映します。睡眠活動の循環、Discord Voice、Desktop Adapterは後続です。v1.5の実装受入は[B05記録](docs/validation/v1.5.md)、v1.10までの残作業は[進捗](docs/implementation-progress.md)へ記録します。将来案と各段階の採用範囲は[ロードマップ](docs/roadmap.md)にあります。
+Agencyの初期決定・保存・照会に加え、v1.6段階で活動登録・変更・中断再開・結果を使う継続判断を実装しています。Personaの保持・参照・外部修正をv1.7段階で追加しました。v1.8ではPersonaの特性をAgencyの選択へ反映します。v1.10は睡眠活動の循環とDiscord Voiceを含みます。Desktop Adapterは後続です。v1.5の実装受入は[B05記録](docs/validation/v1.5.md)、v1.10までの残作業は[進捗](docs/implementation-progress.md)へ記録します。将来案と各段階の採用範囲は[ロードマップ](docs/roadmap.md)にあります。
 
-## v1.9.0 — Sleepの初期統合
+## v1.10.0 — 睡眠活動と音声観測
+
+Agencyの睡眠活動からSleep周期とPersona適用を接続し、結果不明を照会する実行側を追加しました。音声側は明示同意・期限付き観測・日本語ASR・所有helper/workerの後処理を実装しています。2026年11月28日の利用者提供ログで、実Discord受信と通常停止に加え、2件受信後の参加者変更停止・停止後の観測0件・Bot退出・後処理を確認しました。追加の実機確認は不要とするユーザー判断により、Discord Bot確認をクリアとしました。実測結果と受入判断は区別します。[各実行の結果と限界](docs/validation/v1.10.md#live-voice-followup)
+
+[睡眠活動](docs/sleep-activity.md)・[音声導入/契約](docs/voice.md)・[ADR 0038](docs/adr/0038-v1.10-sleep-cycle-and-voice.md)・[B10記録](docs/validation/v1.10.md)。音声は任意依存です。v1.9で見つかった終了確認の修正と先行受入も[#169](https://github.com/Tao-pyth/nymph-toolkit/issues/169)とB09の証拠へ記録します。
+
+2026年11月28日の明示指示を[ADR 0040](docs/adr/0040-discord-bot-acceptance.md)へ記録し、**Discord Bot確認はクリア**としました。追加の話者照合等を利用者へ依頼する必要はありません。[ケース別検証ツール](docs/voice.md#voice-live-acceptance)は任意の診断用として保持します。未実施の試験を実行済みとせず、製品の同意・保持・停止契約を維持します。
+
+## v1.9で追加 — Sleepの初期統合
 
 Memory原本とCognitionの教師注釈から根拠を統合し、使わない根拠を成功周期ごとに減衰させます。夢の再結合/失効と、初めて評価する実経験から小さな人格修正案を生成します。忘却対象はSleepの現在統合状態で、Memory原本/Cognitionの学習は保持します。Personaへの適用は利用側の明示操作です。
 
-[Sleepガイド](docs/sleep.md)・[ADR 0037](docs/adr/0037-v1.9-sleep.md)・[B09記録](docs/validation/v1.9.md)を参照してください。B09では4配置・両経路・再起動、508件の回帰、17の実行例、通常配布、Windows/Linuxの8環境と顧客資料を確認しました。
+[Sleepガイド](docs/sleep.md)・[ADR 0037](docs/adr/0037-v1.9-sleep.md)・[B09記録](docs/validation/v1.9.md)を参照してください。規則/保存/サービスと実4配置/両経路/再起動、17番目の実行例を確認。B09で全回帰・配布・CI・主要Docsを確認しました。
 
 ## v1.8.0 — PersonaとAgencyの連携
 
@@ -88,9 +98,9 @@ R31により経験・知識と出典の最小保存/取得を実装しました�
 
 CoreとSubsystem・Adapterをつなぐ6区分の[接続契約](docs/module-contracts.md)を整備しました。公開ContractsのProtocol、登録前検証、安定API基準、両種別・4配置の契約試験を提供します。v0.9から必要なAPI整理を含むため、[移行手順](docs/migration-v1.md)を確認してください。[ADR 0026](docs/adr/0026-v1.0-core-connection-contracts.md)に判断を記録しています。
 
-[v1.9.0 Release](https://github.com/Tao-pyth/nymph-toolkit/releases/tag/v1.9.0)にwheel、sdist、引継ぎ書、顧客ガイド一式とSHA256SUMSを用意しています。CPython 3.12以上で、実行時の外部Python依存はありません。公開後確認は[公開課題 #203](https://github.com/Tao-pyth/nymph-toolkit/issues/203)に記録します。
+[v1.10.0 Release](https://github.com/Tao-pyth/nymph-toolkit/releases/tag/v1.10.0)にwheel、sdist、引継ぎ書、顧客ガイド一式とSHA256SUMSを用意しています。CPython 3.12以上で、通常導入に外部Python依存はありません。音声接続には[任意依存と初期設定](docs/voice.md)が必要です。公開後確認は[公開課題 #205](https://github.com/Tao-pyth/nymph-toolkit/issues/205)に記録します。
 
-17の実行例で起動・接続・活動・別プロセス実行・文書取込・初期学習・対話入力・活動判断・人格特性連携・Sleepを試せます。Text例は明示指示を受けるJSON-linesモードも備えています。通常の実行例は後処理を終えると終了します。会話相手としてのNymph、常駐アプリ、GUIは将来の範囲です。
+19の実行例で起動・接続・活動・別プロセス実行・文書取込・初期学習・対話入力・活動判断・人格特性連携を試せます。Text例は明示指示を受けるJSON-linesモードも備えています。通常の実行例は後処理を終えると終了します。会話相手としてのNymph、常駐アプリ、GUIは将来の範囲です。
 
 | 実装済みの責務 | 主な機能 |
 |---|---|

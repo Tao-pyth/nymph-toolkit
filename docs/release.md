@@ -2,7 +2,7 @@
 
 GitHub公開をV0.1、Core機能完成をV0.9とする目標は確定している。2026年11月20日に初期資料・開発基盤のv0.1.0と、最小Runtimeのv0.2.0を公開した。v0.1.0欄は初回公開時の記録として保持する。
 
-公開版は[v1.9.0](https://github.com/Tao-pyth/nymph-toolkit/releases/tag/v1.9.0)。Sleepの初期統合を収録する。[公開課題 #203](https://github.com/Tao-pyth/nymph-toolkit/issues/203)に検証を記録する。
+公開版は[v1.10.0](https://github.com/Tao-pyth/nymph-toolkit/releases/tag/v1.10.0)。Sleep活動循環とDiscord音声観測を収録する。[公開課題 #205](https://github.com/Tao-pyth/nymph-toolkit/issues/205)に検証を記録する。
 
 ## v1.8.0の公開記録
 
@@ -279,3 +279,7 @@ v1.4 PR #131へ積み重ねたAgencyの開発候補。親#15・子#132〜#136・
 ## v1.9.0正式公開
 
 [公開課題 #203](https://github.com/Tao-pyth/nymph-toolkit/issues/203)で[候補 #162](https://github.com/Tao-pyth/nymph-toolkit/pull/162)のB09を引き継ぐ。対象となるmainとタグのSHA・CIを照合し、wheel・sdist・引継ぎ書・顧客ガイドMD/PDF/HTML/JSON・SHA256SUMSを公開後に匿名取得する。チェックサム、通常導入と17例、顧客資料と同版タグの一致を確認して、結果を公開課題に記録する。
+
+## v1.10.0正式公開
+
+[公開課題 #205](https://github.com/Tao-pyth/nymph-toolkit/issues/205)で[B10](validation/v1.10.md)と[PR #170](https://github.com/Tao-pyth/nymph-toolkit/pull/170)を引き継ぐ。v1.9.0の公開を確認してからmainとタグの対象SHA・CI、配布8添付、匿名取得・通常導入・同版sdistの19例と顧客資料を照合する。任意音声依存と実Discordの受入はB10に記録する。
