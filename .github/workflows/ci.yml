@@ -32,8 +32,8 @@ jobs:
         python: ["3.12", "3.13", "3.14", "3.15"]
     runs-on: ${{ matrix.os }}
     # Full source + wheel suites include real 4096-row durability tests twice.
-    # Windows 3.12 exceeded the former 20-minute job budget (issue #161).
-    timeout-minutes: 40
+    # Windows needs time for both retained suites and the 4096-entry sleep journal (#168).
+    timeout-minutes: ${{ matrix.os == 'windows-latest' && 60 || 40 }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
