@@ -24,9 +24,9 @@ from examples.cognition_requester import CONTROL_CONTRACT, CONTROL_KEY
 from tests.subsystems.test_cognition import record
 
 
-def group_at(root, learner=Placement.LOCAL, memory=Placement.LOCAL, config=None, *, probe=False):
+def group_at(root, learner=Placement.LOCAL, memory=Placement.LOCAL, config=None, *, probe=False, shutdown_timeout=3):
     store = FileStore(root/"core", root/"archive", retention=timedelta(days=1), batch_size=16, flush_interval=.05)
-    group = HybridGroup(HybridSettings(10, 3, 60, 65536, 32, 4), store)
+    group = HybridGroup(HybridSettings(10, shutdown_timeout, 60, 65536, 32, 4), store)
     for spec, version, contract, entry, settings, placement in (
         (ModuleSpec("memory", ModuleKind.SUBSYSTEM), "1.1.0", MEMORY_CONTRACT, "subsystems.memory", {"path": str(root/"memory.db")}, memory),
         (ModuleSpec("document", ModuleKind.ADAPTER, ("memory",)), "1.2.0", DOCUMENT_CONTRACT, "adapters.document", {"root": str(root), "memory_module_id": "memory"}, Placement.LOCAL),
@@ -138,7 +138,18 @@ class CognitionIntegrationTests(unittest.IsolatedAsyncioTestCase):
             for stopping in (False, True):
                 with self.subTest(learner=learner, stopping=stopping), tempfile.TemporaryDirectory() as directory:
                     root = Path(directory).resolve()
-                    group = group_at(root, learner, Placement.PROCESS, probe=True)
+                    # This scenario verifies cooperative shutdown and SQLite persistence.
+                    # Forced termination has its own controlled deadline tests.
+                    group = group_at(root, learner, Placement.PROCESS, probe=True, shutdown_timeout=15)
+                    stop_entered = asyncio.Event()
+                    cognition_service = group.modules["cognition"]
+                    original_stop = cognition_service.stop
+
+                    async def observed_stop():
+                        stop_entered.set()
+                        await original_stop()
+
+                    cognition_service.stop = observed_stop
                     runtime = Runtime(group)
                     await runtime.start()
                     lock = sqlite3.connect(root/"cognition.db", isolation_level=None)
@@ -150,9 +161,13 @@ class CognitionIntegrationTests(unittest.IsolatedAsyncioTestCase):
                         async with asyncio.timeout(3):
                             while not (root/"cognition.entered").exists():
                                 await asyncio.sleep(.001)
-                        if stopping: stop = asyncio.create_task(runtime.stop())
-                        else: pending.cancel()
-                        await asyncio.sleep(.03)
+                        if stopping:
+                            stop = asyncio.create_task(runtime.stop())
+                            await asyncio.wait_for(stop_entered.wait(), 10)
+                            self.assertFalse(stop.done())
+                        else:
+                            pending.cancel()
+                            await asyncio.sleep(0)
                         lock.rollback()
                         await asyncio.gather(pending, return_exceptions=True)
                         if not stopping:
@@ -166,6 +181,9 @@ class CognitionIntegrationTests(unittest.IsolatedAsyncioTestCase):
                         else: await runtime.stop()
                     snapshots = {n: group.process(n) for n in ("memory", "document", "cognition", "nymph")}
                     self.assertTrue(all(s.cleanup_confirmed for s in snapshots.values()), repr(snapshots))
+                    for snapshot in snapshots.values():
+                        if snapshot.placement is Placement.PROCESS:
+                            self.assertEqual(snapshot.returncode, 0, repr(snapshot))
                     with closing(sqlite3.connect(root/"cognition.db")) as db:
                         rows = db.execute("SELECT payload FROM samples").fetchall()
                     self.assertEqual([json.loads(r[0])["record_id"] for r in rows], ["one"])

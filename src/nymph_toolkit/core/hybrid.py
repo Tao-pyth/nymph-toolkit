@@ -36,6 +36,7 @@ class _Service:
         self.ready = self.finished = None
         self.port = None
         self.executors = {}
+        self._shutdown_deadline_exceeded = False
         self.snapshot = ProcessSnapshot(spec.module_id, placement, self.generation, "new")
 
     def observe(self, **changes):
@@ -101,15 +102,20 @@ class _Service:
         await self.invoke("run_start", None)
         return await asyncio.shield(self.finished)
 
+    def _force_shutdown(self):
+        if not self._shutdown_deadline_exceeded:
+            self._shutdown_deadline_exceeded = True
+            self.observe(state="forcing", reason="Core shutdown deadline exceeded; cleanup unconfirmed", cleanup_confirmed=False)
+        try:
+            self.process.kill()
+        except ProcessLookupError:
+            # The process can exit between checking its state and asking the OS to kill it.
+            pass
+
     async def force_after_deadline(self):
         await asyncio.sleep(self.hub.settings.shutdown_timeout)
         if self.process is not None and self.process.returncode is None:
-            self.observe(state="forcing", reason="Core shutdown deadline exceeded; cleanup unconfirmed", cleanup_confirmed=False)
-            try:
-                self.process.kill()
-            except ProcessLookupError:
-                # Exit can race this deadline or the service's own stop path.
-                pass
+            self._force_shutdown()
             await self.process.wait()
 
     async def stop(self):
@@ -121,9 +127,11 @@ class _Service:
         try:
             if self.peer is not None and not self.peer.closed.is_set():
                 await self.invoke("stop", None, timeout=self.hub.settings.shutdown_timeout)
-                self.observe(cleanup_confirmed=True)
+                if not self._shutdown_deadline_exceeded:
+                    self.observe(cleanup_confirmed=True)
         except Exception as exc:
-            self.observe(reason=f"Cleanup not confirmed: {exc}", cleanup_confirmed=False)
+            if not self._shutdown_deadline_exceeded:
+                self.observe(reason=f"Cleanup not confirmed: {exc}", cleanup_confirmed=False)
             if isinstance(exc, RemoteError) and exc.remote_type != "CancelledError":
                 cleanup_error = exc
         finally:
@@ -134,12 +142,7 @@ class _Service:
                     async with asyncio.timeout(self.hub.settings.shutdown_timeout):
                         await self.process.wait()
                 except TimeoutError:
-                    self.observe(reason="Core shutdown deadline exceeded; cleanup unconfirmed", cleanup_confirmed=False)
-                    try:
-                        self.process.kill()
-                    except ProcessLookupError:
-                        # Still reap and join the monitor before storage closes.
-                        pass
+                    self._force_shutdown()
                     await self.process.wait()
             if self.monitor is not None:
                 await self.monitor
