@@ -12,7 +12,7 @@ Nymph Toolkit（NTK）は、人間との継続的な交流や外部環境での�
 
 ## 現在使える機能と公開状態
 
-公開版は **[v1.10.0](https://github.com/Tao-pyth/nymph-toolkit/releases/tag/v1.10.0)** です。Sleepに睡眠活動の循環と、同意に基づくDiscord音声観測を追加しています。[B10](docs/validation/v1.10.md)に受入を記録しています。
+公開版は **[v1.11.0](https://github.com/Tao-pyth/nymph-toolkit/releases/tag/v1.11.0)** です。Web・文書・テキスト対話をMemory候補へ準備する共通契約を追加しています。[B11](docs/acceptance.md#b11-input-candidates)に受入を記録しています。
 
 | 機能 | 実装した範囲・操作 | 利用できる版・資料 |
 |---|---|---|
@@ -27,8 +27,13 @@ Nymph Toolkit（NTK）は、人間との継続的な交流や外部環境での�
 | Sleep | 根拠の統合/減衰・現在夢の再結合/失効・人格修正案 | v1.9で追加。[Sleep](docs/sleep.md) |
 | 睡眠活動の実行側 | 周期・人格案適用・永続結果照合、協調中断/再開 | v1.10.0から同梱。[睡眠活動](docs/sleep-activity.md) |
 | Discord Voice | 明示同意の受信・ASR・音響特徴・期限付き観測。既存実測とユーザー判断によりBot確認はクリア | v1.10.0から同梱。[音声](docs/voice.md)・[受入判断](docs/adr/0040-discord-bot-acceptance.md) |
+| 入力候補 | Web・文書・テキスト対話の共通準備、既定値補完・模擬AI、明示保存 | v1.11.0から同梱。[ADR 0033](docs/adr/0033-input-candidate-contract.md) |
 
-Agencyの初期決定・保存・照会に加え、v1.6段階で活動登録・変更・中断再開・結果を使う継続判断を実装しています。Personaの保持・参照・外部修正をv1.7段階で追加しました。v1.8ではPersonaの特性をAgencyの選択へ反映します。v1.10は睡眠活動の循環とDiscord Voiceを含みます。Desktop Adapterは後続です。v1.5の実装受入は[B05記録](docs/validation/v1.5.md)、v1.10までの残作業は[進捗](docs/implementation-progress.md)へ記録します。将来案と各段階の採用範囲は[ロードマップ](docs/roadmap.md)にあります。
+Agencyの初期決定・保存・照会に加え、v1.6段階で活動登録・変更・中断再開・結果を使う継続判断を実装しています。Personaの保持・参照・外部修正をv1.7段階で追加しました。v1.8ではPersonaの特性をAgencyの選択へ反映します。この候補は睡眠活動の循環とDiscord Voiceを含みます。Desktop Adapterは後続です。v1.5の実装受入は[B05記録](docs/validation/v1.5.md)、v1.10までの残作業は[進捗](docs/implementation-progress.md)へ記録します。将来案と各段階の採用範囲は[ロードマップ](docs/roadmap.md)にあります。
+
+## v1.11.0 — 入力候補の共通準備
+
+取得済みのWeb・文書・対話を、固定設定の既定値補完型または模擬AI型へ渡します。要求側は候補と出典を確認し、採用する内容をMemoryへ明示保存できます。実AI連携はv1.12で扱います。[準備契約](docs/adr/0033-input-candidate-contract.md)
 
 ## v1.10.0 — 睡眠活動と音声観測
 
@@ -98,9 +103,9 @@ R31により経験・知識と出典の最小保存/取得を実装しました�
 
 CoreとSubsystem・Adapterをつなぐ6区分の[接続契約](docs/module-contracts.md)を整備しました。公開ContractsのProtocol、登録前検証、安定API基準、両種別・4配置の契約試験を提供します。v0.9から必要なAPI整理を含むため、[移行手順](docs/migration-v1.md)を確認してください。[ADR 0026](docs/adr/0026-v1.0-core-connection-contracts.md)に判断を記録しています。
 
-[v1.10.0 Release](https://github.com/Tao-pyth/nymph-toolkit/releases/tag/v1.10.0)にwheel、sdist、引継ぎ書、顧客ガイド一式とSHA256SUMSを用意しています。CPython 3.12以上で、通常導入に外部Python依存はありません。音声接続には[任意依存と初期設定](docs/voice.md)が必要です。公開後確認は[公開課題 #205](https://github.com/Tao-pyth/nymph-toolkit/issues/205)に記録します。
+[v1.11.0 Release](https://github.com/Tao-pyth/nymph-toolkit/releases/tag/v1.11.0)にwheel、sdist、引継ぎ書、顧客ガイド一式とSHA256SUMSを用意しています。CPython 3.12以上で、通常導入に外部Python依存はありません。公開後確認は[公開課題 #179](https://github.com/Tao-pyth/nymph-toolkit/issues/179)に記録します。
 
-19の実行例で起動・接続・活動・別プロセス実行・文書取込・初期学習・対話入力・活動判断・人格特性連携を試せます。Text例は明示指示を受けるJSON-linesモードも備えています。通常の実行例は後処理を終えると終了します。会話相手としてのNymph、常駐アプリ、GUIは将来の範囲です。
+20の実行例で起動・接続・活動・別プロセス実行・文書取込・初期学習・対話入力・活動判断・人格特性連携を試せます。Text例は明示指示を受けるJSON-linesモードも備えています。通常の実行例は後処理を終えると終了します。会話相手としてのNymph、常駐アプリ、GUIは将来の範囲です。
 
 | 実装済みの責務 | 主な機能 |
 |---|---|

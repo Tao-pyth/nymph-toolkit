@@ -66,8 +66,8 @@ R37でv1.10まで実装・検証を反復する目標が指示された。v1.4�
 4. [Docsの読み方と根拠](#section-4)
 5. [NTK 契約・利用ガイド](#section-5)
 6. [顧客向け主要Docsの更新・同期・配布](#section-6)
-7. [v1.10.0のインストールと最初の実行](#section-7)
-8. [v1.10.0の19の実行例ガイド](#section-8)
+7. [v1.11.0のインストールと最初の実行](#section-7)
+8. [v1.11.0の20の実行例ガイド](#section-8)
 9. [v1.2.0のトラブルシューティング](#section-9)
 10. [Project Vision — 人工人格Nymphの最終到達目標](#section-10)
 11. [Architecture](#section-11)
@@ -185,7 +185,7 @@ Nymph Toolkit（NTK）は、人間との継続的な交流や外部環境での�
 
 ### 現在使える機能と公開状態
 
-公開版は **[v1.10.0](https://github.com/Tao-pyth/nymph-toolkit/releases/tag/v1.10.0)** です。Sleepに睡眠活動の循環と、同意に基づくDiscord音声観測を追加しています。B10（`docs/validation/v1.10.md`）に受入を記録しています。
+公開版は **[v1.11.0](https://github.com/Tao-pyth/nymph-toolkit/releases/tag/v1.11.0)** です。Web・文書・テキスト対話をMemory候補へ準備する共通契約を追加しています。B11（`docs/acceptance.md#b11-input-candidates`）に受入を記録しています。
 
 | 機能 | 実装した範囲・操作 | 利用できる版・資料 |
 |---|---|---|
@@ -200,8 +200,13 @@ Nymph Toolkit（NTK）は、人間との継続的な交流や外部環境での�
 | Sleep | 根拠の統合/減衰・現在夢の再結合/失効・人格修正案 | v1.9で追加。Sleep（`docs/sleep.md`） |
 | 睡眠活動の実行側 | 周期・人格案適用・永続結果照合、協調中断/再開 | v1.10.0から同梱。睡眠活動（`docs/sleep-activity.md`） |
 | Discord Voice | 明示同意の受信・ASR・音響特徴・期限付き観測。既存実測とユーザー判断によりBot確認はクリア | v1.10.0から同梱。音声（`docs/voice.md`）・受入判断（`docs/adr/0040-discord-bot-acceptance.md`） |
+| 入力候補 | Web・文書・テキスト対話の共通準備、既定値補完・模擬AI、明示保存 | v1.11.0から同梱。ADR 0033（`docs/adr/0033-input-candidate-contract.md`） |
 
-Agencyの初期決定・保存・照会に加え、v1.6段階で活動登録・変更・中断再開・結果を使う継続判断を実装しています。Personaの保持・参照・外部修正をv1.7段階で追加しました。v1.8ではPersonaの特性をAgencyの選択へ反映します。v1.10は睡眠活動の循環とDiscord Voiceを含みます。Desktop Adapterは後続です。v1.5の実装受入はB05記録（`docs/validation/v1.5.md`）、v1.10までの残作業は進捗（`docs/implementation-progress.md`）へ記録します。将来案と各段階の採用範囲はロードマップ（`docs/roadmap.md`）にあります。
+Agencyの初期決定・保存・照会に加え、v1.6段階で活動登録・変更・中断再開・結果を使う継続判断を実装しています。Personaの保持・参照・外部修正をv1.7段階で追加しました。v1.8ではPersonaの特性をAgencyの選択へ反映します。この候補は睡眠活動の循環とDiscord Voiceを含みます。Desktop Adapterは後続です。v1.5の実装受入はB05記録（`docs/validation/v1.5.md`）、v1.10までの残作業は進捗（`docs/implementation-progress.md`）へ記録します。将来案と各段階の採用範囲はロードマップ（`docs/roadmap.md`）にあります。
+
+### v1.11.0 — 入力候補の共通準備
+
+取得済みのWeb・文書・対話を、固定設定の既定値補完型または模擬AI型へ渡します。要求側は候補と出典を確認し、採用する内容をMemoryへ明示保存できます。実AI連携はv1.12で扱います。準備契約（`docs/adr/0033-input-candidate-contract.md`）
 
 ### v1.10.0 — 睡眠活動と音声観測
 
@@ -271,9 +276,9 @@ R31により経験・知識と出典の最小保存/取得を実装しました�
 
 CoreとSubsystem・Adapterをつなぐ6区分の接続契約（`docs/module-contracts.md`）を整備しました。公開ContractsのProtocol、登録前検証、安定API基準、両種別・4配置の契約試験を提供します。v0.9から必要なAPI整理を含むため、移行手順（`docs/migration-v1.md`）を確認してください。ADR 0026（`docs/adr/0026-v1.0-core-connection-contracts.md`）に判断を記録しています。
 
-[v1.10.0 Release](https://github.com/Tao-pyth/nymph-toolkit/releases/tag/v1.10.0)にwheel、sdist、引継ぎ書、顧客ガイド一式とSHA256SUMSを用意しています。CPython 3.12以上で、通常導入に外部Python依存はありません。音声接続には任意依存と初期設定（`docs/voice.md`）が必要です。公開後確認は[公開課題 #205](https://github.com/Tao-pyth/nymph-toolkit/issues/205)に記録します。
+[v1.11.0 Release](https://github.com/Tao-pyth/nymph-toolkit/releases/tag/v1.11.0)にwheel、sdist、引継ぎ書、顧客ガイド一式とSHA256SUMSを用意しています。CPython 3.12以上で、通常導入に外部Python依存はありません。公開後確認は[公開課題 #179](https://github.com/Tao-pyth/nymph-toolkit/issues/179)に記録します。
 
-19の実行例で起動・接続・活動・別プロセス実行・文書取込・初期学習・対話入力・活動判断・人格特性連携を試せます。Text例は明示指示を受けるJSON-linesモードも備えています。通常の実行例は後処理を終えると終了します。会話相手としてのNymph、常駐アプリ、GUIは将来の範囲です。
+20の実行例で起動・接続・活動・別プロセス実行・文書取込・初期学習・対話入力・活動判断・人格特性連携を試せます。Text例は明示指示を受けるJSON-linesモードも備えています。通常の実行例は後処理を終えると終了します。会話相手としてのNymph、常駐アプリ、GUIは将来の範囲です。
 
 | 実装済みの責務 | 主な機能 |
 |---|---|
@@ -437,7 +442,7 @@ v1.10はADR 0038（`docs/adr/0038-v1.10-sleep-cycle-and-voice.md`）。睡眠実
 
 ## Docsの読み方と根拠
 
-初稿の文書整備日は2026年11月19日。公開v1.8.0のCore・共通接続契約、Memory/Document、Cognition・Text/Web・注釈訂正・Agency判断/活動循環・Personaと、開発候補v1.10.0のSleep・睡眠活動・音声観測を扱う。公開機能の一覧（`README.md`）と公開手順（`docs/release.md`）を参照する。
+初稿の文書整備日は2026年11月19日。公開v1.8.0のCore・共通接続契約、Memory/Document、Cognition・Text/Web・注釈訂正・Agency判断/活動循環・Personaと、開発候補v1.11.0のSleep・睡眠活動・音声観測を扱う。公開機能の一覧（`README.md`）と公開手順（`docs/release.md`）を参照する。
 
 R31のv1.1 Memoryは利用ガイド（`docs/memory.md`）・ADR 0027（`docs/adr/0027-v1.1-memory.md`）・B01結果（`docs/validation/v1.1.md`）を参照する。v1.1.0の公開後確認は[#110](https://github.com/Tao-pyth/nymph-toolkit/issues/110)で追跡する。
 
@@ -707,7 +712,7 @@ v1.5は親#15・子#132〜#136を先行登録し、ADR 0032（`docs/adr/0032-v1.
 
 ### R37のv1.6具体化
 
-親#16と子#138〜#142を先に登録し、ADR 0034でAgencyの明示有効化・実行状態を使う継続判断・公開Coreへの適用とB06を具体化した。基点v1.5 PR #137は30f2639の全9ジョブCI・432テスト・顧客28ページ/17図を確認済み。v1.6自身の最終受入は検証記録（`docs/validation/v1.6.md`）へ分離する。ADR 0033は提案のまま保持する。
+親#16と子#138〜#142を先に登録し、ADR 0034でAgencyの明示有効化・実行状態を使う継続判断・公開Coreへの適用とB06を具体化した。基点v1.5 PR #137は30f2639の全9ジョブCI・432テスト・顧客28ページ/17図を確認済み。v1.6自身の最終受入は検証記録（`docs/validation/v1.6.md`）へ分離する。ADR 0033はこの時点では提案。後続v1.11で扱う。
 
 ### R37のv1.8具体化
 
@@ -721,6 +726,10 @@ v1.5は親#15・子#132〜#136を先行登録し、ADR 0032（`docs/adr/0032-v1.
 
 親#20・子#163〜#168をコード変更前に実親子関係付きで登録し、ADR 0038で睡眠活動・音声観測・依存/モデル識別・B10を具体化した。APIや数値はCodex判断として記録し、実装受入と個別ユーザー承認を区別する。2026年11月28日のユーザー指示をADR 0040（`docs/adr/0040-discord-bot-acceptance.md`）へ記録し、Discord Bot確認はクリア、追加実機確認は不要とした。実測履歴とこの受入判断を分け、先行#169と全体の最終確認は別途残す。睡眠活動・音声ガイド・新ADRを引継ぎ書へ全文収録する。
 
+### v1.11以降の標準化
+
+2026年11月28日の指示を根拠に、ロードマップ（`docs/roadmap.md`）にv1.11の入力候補とv1.12のRuntime診断報告を配分した。設計と標準化はADR 0033（`docs/adr/0033-input-candidate-contract.md`）・ADR 0039（`docs/adr/0039-runtime-live-diagnostics-adapter-contract.md`）および親#174/#175で追跡する。旧未確定事項の照合結果と版未割当の依存関係はロードマップに収録する。
+
 ---
 
 <a id="section-5"></a>
@@ -729,7 +738,7 @@ v1.5は親#15・子#132〜#136を先行登録し、ADR 0032（`docs/adr/0032-v1.
 
 ## NTK 契約・利用ガイド
 
-**Nymph Toolkit / 対象 v1.10.0（公開済み） / 公開版 v1.10.0 / 2026-12-01**
+**Nymph Toolkit / 対象 v1.11.0（公開済み） / 公開版 v1.11.0 / 2026-12-01**
 
 ### この資料で分かること
 
@@ -742,11 +751,11 @@ NTKは人工人格Nymphの成長を支えるPython基盤です。本書は導入
 | Coreの構成・配置・起動停止 | 01〜03 |
 | 登録・接続・操作・ストリーム | 04〜07 |
 | 活動・失敗・保存・再起動・設定 | 08〜13 |
-| 6区分の接続契約・実機能・睡眠活動・音声 | 14〜18J |
+| 6区分の接続契約・実機能・睡眠活動・音声 | 14〜18K |
 | 導入・実行例・開発者向けAPI | 19〜23 |
 | 適用範囲・検証・参照先 | 24 |
 
-**公開版v1.10.0**で19例を試せます。Sleep、睡眠活動と同意に基づくDiscord音声観測を含みます。**Discord Bot確認はクリア**。既存の実測とADR 0040（`docs/adr/0040-discord-bot-acceptance.md`）に基づきます。
+**公開版v1.11.0**で20例を試せます。Sleep、睡眠活動、同意に基づく音声観測、入力候補の共通準備を含みます。**Discord Bot確認はクリア**。ADR 0040（`docs/adr/0040-discord-bot-acceptance.md`）
 
 本書の「契約」はAPIの入力・結果・状態・失敗・責任分担を指します。v1.0で確立した6区分の共通契約を維持し、業務ごとの契約を追加しています。正確な署名はAPI一覧（`docs/api-reference.md`）、意味はCore API（`docs/core-api.md`）と各機能ガイドを参照してください。
 
@@ -776,7 +785,7 @@ flowchart TB
 | 活動の時刻監視、変更と状態通知 | 活動内容・優先度・終了・再開の判断 |
 | 保存と障害通知、後処理を待つ仕組み | 安全な中断点、所有する資源の解放 |
 
-v1.10.0はCore・Contracts、Memory、Document、Cognition、Text Interaction、Web、Agency、Persona、Sleep、睡眠活動とDiscord音声観測を同梱します。
+v1.11.0はCore・Contracts、Memory、Document、Cognition、Text Interaction、Web、Agency、Persona、Sleep、音声、入力候補を同梱します。
 
 <!-- pagebreak -->
 
@@ -1249,7 +1258,7 @@ root外・上位移動・不正文字コード・空白のみ/NUL本文は拒否
 
 ### 17 Cognition：注釈から初期の規則性を学ぶ
 
-v1.10.0に同梱するSubsystemです。ユーザー採用済みの初期方式として、Memoryの記録へ語の区切りと概念ラベルを与えます。空の語彙から頻度・隣接語順・ラベルの共起を蓄積します。
+**v1.3で追加し、v1.10候補にも含む**Subsystemです。ユーザー採用済みの初期方式として、Memoryの記録へ語の区切りと概念ラベルを与えます。空の語彙から頻度・隣接語順・ラベルの共起を蓄積します。
 
 ```mermaid
 flowchart TB
@@ -1607,13 +1616,35 @@ flowchart LR
 
 <!-- pagebreak -->
 
+### 18K 入力候補：準備・保存・学習
+
+v1.11.0では、取得済みのWeb・文書・テキスト対話を `ntk.input.prepare/1` に渡せます。共通入口 `prepare` は記録ID、本文、出典、取得処理、要求側の明示項目を受け取ります。候補を確認した要求側が、既存のMemory契約で明示保存します。
+
+```mermaid
+flowchart LR
+  A["取得済みの本文と出典"] --> B["前処理 prepare"]
+  B --> C["候補と項目の由来"]
+  C --> D["要求側が採用"]
+  D --> E["Memoryへ明示保存"]
+```
+
+| 応答 | 要求側の対応 |
+|---|---|
+| ready | 6項目の候補と由来を確認し、採用する場合に保存 |
+| needs_input | 不足項目を補い、新しい準備要求を作成 |
+| failed | 入力・許可・処理・上限の失敗段階とコードを確認 |
+
+既定値補完型は未指定の区分だけを補います。AI型は送信を明示した本文を模擬APIへ渡し、推定区分は確認用に返します。初版は実AIサービスに接続しません。Web・文書の既存取込と対話の既存操作も使えます。ADR 0033と設定（`docs/adr/0033-input-candidate-contract.md`）
+
+<!-- pagebreak -->
+
 ### 19 使い始める：公開版で動きを確認する
 
 CPython 3.12以上を用意します。現行版で検証済みなのはWindows／Linux × CPython 3.12〜3.15です。実行時の外部Python依存はありません。導入するwheelと実行例の版を揃えます。
 
-1. [v1.10.0 Release](https://github.com/Tao-pyth/nymph-toolkit/releases/tag/v1.10.0)からwheel・sdist・SHA256SUMSを取得し、ハッシュを照合します。
+1. [v1.11.0 Release](https://github.com/Tao-pyth/nymph-toolkit/releases/tag/v1.11.0)からwheel・sdist・SHA256SUMSを取得し、ハッシュを照合します。
 2. 新しいvenvへwheelを通常インストールします。wheelには実行例が含まれないため、同版sdistのexamplesを使います。
-3. 公開版が1.10.0、import元がvenvのsite-packagesであることを確認します。
+3. 公開版が1.11.0、import元がvenvのsite-packagesであることを確認します。
 4. Runtimeから順に例を実行し、出力と終了コードを確認します。
 
 コマンド一式は通常導入ガイド（`docs/getting-started.md`）にあります。開発用の`pip install -e .`は作業ツリーを読む方式で、公開wheelの通常導入とは分けます。
@@ -1635,7 +1666,7 @@ CPython 3.12以上を用意します。現行版で検証済みなのはWindows�
 
 ### 19A 学習・入力・活動判断を試す
 
-公開版v1.10.0の19例にはSleep、睡眠活動、合成PCMの例が含まれます。
+公開版v1.11.0の20例にはSleep、睡眠活動、合成PCM、入力候補の準備と明示保存の例が含まれます。
 
 | 実行例 | 確認できること |
 |---|---|
@@ -1649,6 +1680,7 @@ CPython 3.12以上を用意します。現行版で検証済みなのはWindows�
 | sleep_demo.py | 根拠統合・夢失効・人格案の明示適用・再起動 |
 | sleep_activity_demo.py | 休息活動から周期/人格適用・次判断まで |
 | voice_audio_demo.py | 外部接続なしの合成PCM特徴検証 |
+| input_candidate_demo.py | 2方式の準備・実Memoryへの明示保存 |
 
 例は説明用の明示教材・観測・特性を使います。自由会話や一般的意味理解の完成を示すものではありません。通常の例は後処理を終えて終了し、一時保存先も削除します。Textの対話モードは明示JSON指示を受け付けます。
 
@@ -1689,7 +1721,7 @@ asyncio.run(main())
 
 この例はイベントループをasyncio.runで作ります。既存のasyncioアプリに組み込む場合は、そのループ内からstart・wait・stopをawaitします。ブロッキングI/Oや長いCPU処理をそのままループへ置くと、他の処理の進行にも影響します。
 
-公開版は19例です。通常例は後処理後に終了します。Text例の対話モードは明示コマンドを受け付けますが、常駐する自律Nymphアプリではありません。機能を増やす段階ではRegistry（`docs/registry.md`）でGroupの構成を、Connections（`docs/connections.md`）で契約宣言と接続を確認します。別プロセス化する場合はHybridGroup（`docs/hybrid.md`）のfactoryと共有環境を使います。
+公開版は20例です。通常例は後処理後に終了します。Text例の対話モードは明示コマンドを受け付けますが、常駐する自律Nymphアプリではありません。機能を増やす段階ではRegistry（`docs/registry.md`）でGroupの構成を、Connections（`docs/connections.md`）で契約宣言と接続を確認します。別プロセス化する場合はHybridGroup（`docs/hybrid.md`）のfactoryと共有環境を使います。
 
 <!-- pagebreak -->
 
@@ -1764,7 +1796,7 @@ Registryの`available`、稼働報告の`state`、受付の`accepting`、接続�
 
 ### 24 適用範囲・検証状況・参照先
 
-公開v1.10.0は19例です。Discord Bot確認はクリア済み。実音声と受入判断はB10（`docs/validation/v1.10.md`）、終了回帰はB09（`docs/validation/v1.9.md`）、匿名取得と通常導入は[公開課題 #205](https://github.com/Tao-pyth/nymph-toolkit/issues/205)に記録します。
+公開v1.11.0は20例です。入力候補はB11（`docs/acceptance.md#b11-input-candidates`）、音声はB10（`docs/validation/v1.10.md`）、匿名取得・通常導入と標準発効は[公開課題 #179](https://github.com/Tao-pyth/nymph-toolkit/issues/179)に記録します。
 
 | 導入時に確認する点 | 現在の扱い |
 |---|---|
@@ -1786,7 +1818,7 @@ Registryの`available`、稼働報告の`state`、受付の`accepting`、接続�
 
 手順は導入（`docs/getting-started.md`）・実行例（`docs/tutorials.md`）・問題解決（`docs/troubleshooting.md`）、契約はCore API（`docs/core-api.md`）・API一覧（`docs/api-reference.md`）、判断はADR索引（`docs/adr/README.md`）、証拠はB00（`docs/validation/v1.0.md`）・B01（`docs/validation/v1.1.md`）・B02（`docs/validation/v1.2.md`）・B03（`docs/validation/v1.3.md`）・B04（`docs/validation/v1.4.md`）・B05（`docs/validation/v1.5.md`）・B06（`docs/validation/v1.6.md`）・B07（`docs/validation/v1.7.md`）・B08（`docs/validation/v1.8.md`）・B09（`docs/validation/v1.9.md`）・B10（`docs/validation/v1.10.md`）を参照してください。Windows終了時の修正は検証記録（`docs/validation/windows-shutdown.md`）にあります。
 
-本資料とNTKの自作コード・Contracts・設計文書にはApache-2.0（`LICENSE`）を適用します。第三者成果物とNymphの個体データは、それぞれの条件で扱います。本資料はv1.10.0の公開範囲を説明します。
+本資料とNTKの自作コード・Contracts・設計文書にはApache-2.0（`LICENSE`）を適用します。第三者成果物とNymphの個体データは、それぞれの条件で扱います。本資料はv1.11.0の公開範囲を説明します。
 
 ---
 
@@ -1796,7 +1828,7 @@ Registryの`available`、稼働報告の`state`、受付の`accepting`、接続�
 
 ## 顧客向け主要Docsの更新・同期・配布
 
-R36・ADR 0030（`docs/adr/0030-customer-docs-as-primary.md`）により、customer-guide.md（`docs/customer-guide.md`）・PDF・HTMLは主要Docsである。対象ブランチ/コミットの実装と同時に更新する。この資料は公開v1.10.0の実装と利用範囲を示す。読者は導入担当者・開発担当者の両方。
+R36・ADR 0030（`docs/adr/0030-customer-docs-as-primary.md`）により、customer-guide.md（`docs/customer-guide.md`）・PDF・HTMLは主要Docsである。対象ブランチ/コミットの実装と同時に更新する。この資料は公開v1.11.0の実装と利用範囲を示す。読者は導入担当者・開発担当者の両方。
 
 ### 正本と同期対象
 
@@ -1859,19 +1891,19 @@ CI環境の参考：[PlaywrightのCI手順](https://playwright.dev/docs/ci)、[G
 
 収録元 `docs/getting-started.md`
 
-## v1.10.0のインストールと最初の実行
+## v1.11.0のインストールと最初の実行
 
-対象は、公開済みのNTK Coreを初めて試す人。ここでは **v1.10.0のwheelを通常インストール**し、同じ版のsdistに含まれるダミー例を実行する。NTKはCore・Contracts、Memory・Document・Cognition・Text/Web・Agency・Persona・Sleep・Discord Voiceのライブラリであり、この版に常駐アプリ・GUI・会話相手としてのNymphは含まれない。例は処理と後処理を終えると終了する。同意付きのDiscord接続を使用するときは音声ガイドの任意依存と初期設定（`docs/voice.md`）を参照する。
+対象は、公開済みのNTK Coreを初めて試す人。ここでは **v1.11.0のwheelを通常インストール**し、同じ版のsdistに含まれるダミー例を実行する。NTKはCore・Contracts、Memory・Document・Cognition・Text/Web・Agency・Persona・Sleep・Discord Voice・入力候補のライブラリであり、この版に常駐アプリ・GUI・会話相手としてのNymphは含まれない。例は処理と後処理を終えると終了する。同意付きのDiscord接続を使用するときは音声ガイドの任意依存と初期設定（`docs/voice.md`）を参照する。
 
 ### 用意するもの
 
-- CPython 3.12以上。v1.10.0で検証済みの範囲はWindows／Linux × CPython 3.12〜3.15。下限の指定は、将来の全Python版を検証済みという意味ではない。
+- CPython 3.12以上。v1.11.0で検証済みの範囲はWindows／Linux × CPython 3.12〜3.15。下限の指定は、将来の全Python版を検証済みという意味ではない。
 - `venv`と`pip`を使えるPython、インターネット接続、書き込める作業フォルダ。Linuxではこの手順に`curl`・`sha256sum`・`tar`も使う。
 - Pythonが未導入なら[Python公式のダウンロード](https://www.python.org/downloads/)または利用OSの配布元から用意する。既存の古いPythonを上書きする必要はない。
 
 実行時の外部Python依存はない。MemoryにはCPythonのsqlite3モジュールが必要。Git、開発用ビルドツール、GitHub認証はこの導入には不要。Windowsで`python --version`が3.8などを示す場合は、用意した3.12以上の実行ファイルを指定するか、インストール済みなら`py -3.12`を使う。以下の最初の`python`を、そのコマンドへ置き換える。
 
-作業場所は任意。以下では現在のフォルダに新しい`ntk-v1.10.0`を作る。同名フォルダが既にある場合は別名を使い、既存環境へ混在させない。各段階で失敗したらトラブルシューティング（`docs/troubleshooting.md`）へ進む。
+作業場所は任意。以下では現在のフォルダに新しい`ntk-v1.11.0`を作る。同名フォルダが既にある場合は別名を使い、既存環境へ混在させない。各段階で失敗したらトラブルシューティング（`docs/troubleshooting.md`）へ進む。
 
 ### Windows / PowerShell
 
@@ -1879,8 +1911,8 @@ CI環境の参考：[PlaywrightのCI手順](https://playwright.dev/docs/ci)、[G
 
 ```powershell
 python --version
-New-Item -ItemType Directory -Path ntk-v1.10.0
-Set-Location -LiteralPath ntk-v1.10.0
+New-Item -ItemType Directory -Path ntk-v1.11.0
+Set-Location -LiteralPath ntk-v1.11.0
 python -m venv .venv
 if ($LASTEXITCODE -ne 0) { throw 'venv creation failed' }
 .\.venv\Scripts\python.exe --version
@@ -1891,12 +1923,12 @@ if ($LASTEXITCODE -ne 0) { throw 'venv creation failed' }
 
 #### 2. 公開ファイルを取得して照合
 
-[v1.10.0 Release](https://github.com/Tao-pyth/nymph-toolkit/releases/tag/v1.10.0)の添付から、wheel、sdist、`SHA256SUMS`を取得する。wheelに実行例は入っていないため、同版のsdistも用意する。GitHubが自動生成する「Source code」アーカイブと、ここで使う添付sdistは別のファイルである。
+[v1.11.0 Release](https://github.com/Tao-pyth/nymph-toolkit/releases/tag/v1.11.0)の添付から、wheel、sdist、`SHA256SUMS`を取得する。wheelに実行例は入っていないため、同版のsdistも用意する。GitHubが自動生成する「Source code」アーカイブと、ここで使う添付sdistは別のファイルである。
 
 ```powershell
 $ErrorActionPreference = 'Stop'
-$releaseUrl = 'https://github.com/Tao-pyth/nymph-toolkit/releases/download/v1.10.0'
-$packages = @('nymph_toolkit-1.10.0-py3-none-any.whl', 'nymph_toolkit-1.10.0.tar.gz')
+$releaseUrl = 'https://github.com/Tao-pyth/nymph-toolkit/releases/download/v1.11.0'
+$packages = @('nymph_toolkit-1.11.0-py3-none-any.whl', 'nymph_toolkit-1.11.0.tar.gz')
 foreach ($file in ($packages + @('SHA256SUMS'))) {
     Invoke-WebRequest -UseBasicParsing -Uri "$releaseUrl/$file" -OutFile $file
 }
@@ -1916,19 +1948,19 @@ foreach ($file in $packages) {
 #### 3. wheelを導入し、版とimport元を確認
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip install --no-index --no-deps .\nymph_toolkit-1.10.0-py3-none-any.whl
+.\.venv\Scripts\python.exe -m pip install --no-index --no-deps .\nymph_toolkit-1.11.0-py3-none-any.whl
 if ($LASTEXITCODE -ne 0) { throw 'wheel installation failed' }
 .\.venv\Scripts\python.exe -I -c "import sys, importlib.metadata as m, nymph_toolkit.core as c; print(sys.executable); print(m.version('nymph-toolkit')); print(c.__file__)"
-.\.venv\Scripts\python.exe -m tarfile -e .\nymph_toolkit-1.10.0.tar.gz .
+.\.venv\Scripts\python.exe -m tarfile -e .\nymph_toolkit-1.11.0.tar.gz .
 if ($LASTEXITCODE -ne 0) { throw 'sdist extraction failed' }
 ```
 
-表示される版は`1.10.0`、import元はこの環境の`.venv\Lib\site-packages\nymph_toolkit\core\__init__.py`となる。展開先は`nymph_toolkit-1.10.0`。sdistは例の取得に使い、その中の`src`をPythonの検索パスに加えない。
+表示される版は`1.11.0`、import元はこの環境の`.venv\Lib\site-packages\nymph_toolkit\core\__init__.py`となる。展開先は`nymph_toolkit-1.11.0`。sdistは例の取得に使い、その中の`src`をPythonの検索パスに加えない。
 
 #### 4. 最初の例を実行
 
 ```powershell
-.\.venv\Scripts\python.exe -I -W error .\nymph_toolkit-1.10.0\examples\runtime_demo.py
+.\.venv\Scripts\python.exe -I -W error .\nymph_toolkit-1.11.0\examples\runtime_demo.py
 if ($LASTEXITCODE -ne 0) { throw 'runtime demo failed' }
 ```
 
@@ -1939,25 +1971,25 @@ if ($LASTEXITCODE -ne 0) { throw 'runtime demo failed' }
 ```bash
 set -e
 python3 --version
-mkdir ntk-v1.10.0
-cd ntk-v1.10.0
+mkdir ntk-v1.11.0
+cd ntk-v1.11.0
 python3 -m venv .venv
 .venv/bin/python --version
 .venv/bin/python -m pip --version
 
-release_url='https://github.com/Tao-pyth/nymph-toolkit/releases/download/v1.10.0'
-for file in nymph_toolkit-1.10.0-py3-none-any.whl nymph_toolkit-1.10.0.tar.gz SHA256SUMS; do
+release_url='https://github.com/Tao-pyth/nymph-toolkit/releases/download/v1.11.0'
+for file in nymph_toolkit-1.11.0-py3-none-any.whl nymph_toolkit-1.11.0.tar.gz SHA256SUMS; do
     curl --fail --location "$release_url/$file" --output "$file"
 done
 sha256sum --check --ignore-missing SHA256SUMS
 
-.venv/bin/python -m pip install --no-index --no-deps ./nymph_toolkit-1.10.0-py3-none-any.whl
+.venv/bin/python -m pip install --no-index --no-deps ./nymph_toolkit-1.11.0-py3-none-any.whl
 .venv/bin/python -I -c "import sys, importlib.metadata as m, nymph_toolkit.core as c; print(sys.executable); print(m.version('nymph-toolkit')); print(c.__file__)"
-tar -xzf nymph_toolkit-1.10.0.tar.gz
-.venv/bin/python -I -W error nymph_toolkit-1.10.0/examples/runtime_demo.py
+tar -xzf nymph_toolkit-1.11.0.tar.gz
+.venv/bin/python -I -W error nymph_toolkit-1.11.0/examples/runtime_demo.py
 ```
 
-チェックサムでwheelとsdistの2件が`OK`になり、版が`1.10.0`、import元がこの`.venv/lib/python3.x/site-packages`配下になることを確認する。`--ignore-missing`は取得していない引継ぎ書を照合対象から外すために使う。2件のどちらかが表示されなければ取得を確認する。
+チェックサムでwheelとsdistの2件が`OK`になり、版が`1.11.0`、import元がこの`.venv/lib/python3.x/site-packages`配下になることを確認する。`--ignore-missing`は取得していない引継ぎ書を照合対象から外すために使う。2件のどちらかが表示されなければ取得を確認する。
 
 ### 正常終了の確認と次の手順
 
@@ -1979,23 +2011,23 @@ tar -xzf nymph_toolkit-1.10.0.tar.gz
 
 収録元 `docs/tutorials.md`
 
-## v1.10.0の19の実行例ガイド
+## v1.11.0の20の実行例ガイド
 
-対象はインストール手順（`docs/getting-started.md`）で導入したv1.10.0と同版sdistの実行例。1〜9でCore・Memory・文書取込を、10〜16で初期学習、対話/Web入力、AgencyとPersonaの連携を、17〜19でSleepの根拠統合、睡眠活動と合成PCMの特徴抽出を確認する。
+対象はインストール手順（`docs/getting-started.md`）で導入したv1.11.0と同版sdistの実行例。1〜9でCore・Memory・文書取込を、10〜16で初期学習、対話/Web入力、AgencyとPersonaの連携を、17〜19でSleepの根拠統合、睡眠活動と合成PCMの特徴抽出を、20で入力候補の準備と明示保存を確認する。
 
 ### 共通の前提と実行方法
 
-作業場所は導入手順で作った`ntk-v1.10.0`。`.venv`へwheelを通常インストール済みで、`nymph_toolkit-1.10.0/examples/`を展開していることを前提とする。外部サービスの認証やデータは不要。ハイブリッド例は同じPCのループバックTCPとCore所有の子プロセスを使う。
+作業場所は導入手順で作った`ntk-v1.11.0`。`.venv`へwheelを通常インストール済みで、`nymph_toolkit-1.11.0/examples/`を展開していることを前提とする。外部サービスの認証やデータは不要。ハイブリッド例は同じPCのループバックTCPとCore所有の子プロセスを使う。
 
-順に19例を実行し、標準出力と標準エラーを`logs/`へ保存する。失敗した例で止まり、原因を確認してから再実行する。既存の同名ログは上書きされるので、過去の結果を残す場合は先に別名で保管する。
+順に20例を実行し、標準出力と標準エラーを`logs/`へ保存する。失敗した例で止まり、原因を確認してから再実行する。既存の同名ログは上書きされるので、過去の結果を残す場合は先に別名で保管する。
 
 PowerShell:
 
 ```powershell
 New-Item -ItemType Directory -Path logs -Force | Out-Null
-$demos = @('runtime', 'registry', 'connections', 'task_manager', 'activity_changes', 'hybrid', 'module_contract', 'memory', 'document', 'cognition', 'text_interaction', 'web', 'agency', 'agency_execution', 'persona', 'persona_agency', 'sleep', 'sleep_activity', 'voice_audio')
+$demos = @('runtime', 'registry', 'connections', 'task_manager', 'activity_changes', 'hybrid', 'module_contract', 'memory', 'document', 'cognition', 'text_interaction', 'web', 'agency', 'agency_execution', 'persona', 'persona_agency', 'sleep', 'sleep_activity', 'voice_audio', 'input_candidate')
 foreach ($demo in $demos) {
-    & .\.venv\Scripts\python.exe -I -W error ".\nymph_toolkit-1.10.0\examples\${demo}_demo.py" 2>&1 |
+    & .\.venv\Scripts\python.exe -I -W error ".\nymph_toolkit-1.11.0\examples\${demo}_demo.py" 2>&1 |
         Tee-Object -FilePath ".\logs\${demo}.log"
     if ($LASTEXITCODE -ne 0) { throw "Demo failed: $demo" }
 }
@@ -2007,8 +2039,8 @@ Bash:
 set -e
 set -o pipefail
 mkdir -p logs
-for demo in runtime registry connections task_manager activity_changes hybrid module_contract memory document cognition text_interaction web agency agency_execution persona persona_agency sleep sleep_activity voice_audio; do
-    .venv/bin/python -I -W error "nymph_toolkit-1.10.0/examples/${demo}_demo.py" 2>&1 |
+for demo in runtime registry connections task_manager activity_changes hybrid module_contract memory document cognition text_interaction web agency agency_execution persona persona_agency sleep sleep_activity voice_audio input_candidate; do
+    .venv/bin/python -I -W error "nymph_toolkit-1.11.0/examples/${demo}_demo.py" 2>&1 |
         tee "logs/${demo}.log"
 done
 ```
@@ -2148,33 +2180,37 @@ PASS: Memory persistence, provenance, direct/Core RPC, restart, cleanup
 
 ### Text InteractionとWeb（11・12番目）
 
-`python -I -W error nymph_toolkit-1.10.0/examples/text_interaction_demo.py`は観測・教師入力・訂正・根拠照会、`python -I -W error nymph_toolkit-1.10.0/examples/web_demo.py`はローカルHTTPのHTML取得・出典保存・明示学習を行い、PASSと後処理確認で終了する。一時データを削除し、外部Webサイトには接続しない。`python -I -W error nymph_toolkit-1.10.0/examples/text_interaction_demo.py --interactive --data-dir .local/text-session`でJSON-lines入力と永続データを利用できる。5操作・入力形式・EOF・DB移行・制約は入力/訂正ガイド（`docs/interaction.md`）を参照する。
+`python -I -W error nymph_toolkit-1.11.0/examples/text_interaction_demo.py`は観測・教師入力・訂正・根拠照会、`python -I -W error nymph_toolkit-1.11.0/examples/web_demo.py`はローカルHTTPのHTML取得・出典保存・明示学習を行い、PASSと後処理確認で終了する。一時データを削除し、外部Webサイトには接続しない。`python -I -W error nymph_toolkit-1.11.0/examples/text_interaction_demo.py --interactive --data-dir .local/text-session`でJSON-lines入力と永続データを利用できる。5操作・入力形式・EOF・DB移行・制約は入力/訂正ガイド（`docs/interaction.md`）を参照する。
 
 ### Agencyの活動決定（13番目）
 
-`python -I -W error nymph_toolkit-1.10.0/examples/agency_demo.py`は実Memory/Cognitionへ接続し、未知語の調査→学習後の活用→睡眠圧による休息の決定を確認する。さらに再起動後、同じ決定IDから元の結果を読み、所有資源を回収して終了する。13番目の例。実行への適用循環はv1.6。契約・入力（`docs/agency.md`）を参照する。
+`python -I -W error nymph_toolkit-1.11.0/examples/agency_demo.py`は実Memory/Cognitionへ接続し、未知語の調査→学習後の活用→睡眠圧による休息の決定を確認する。さらに再起動後、同じ決定IDから元の結果を読み、所有資源を回収して終了する。13番目の例。実行への適用循環はv1.6。契約・入力（`docs/agency.md`）を参照する。
 
 ### Agencyの活動循環（14番目）
 
-14番目は`python -I -W error nymph_toolkit-1.10.0/examples/agency_execution_demo.py`。活動循環ガイド（`docs/agency-execution.md`）の契約で明示的に開始し、Agencyが選択したstudyでCognitionを学習させる。学習結果からapplyへ移り、睡眠圧の観測変更で休息へ切り替え、同じ活動を再開し、haltで安全に終了する。教材は教師情報付きで、一般的な会話やSleep本実装ではない。
+14番目は`python -I -W error nymph_toolkit-1.11.0/examples/agency_execution_demo.py`。活動循環ガイド（`docs/agency-execution.md`）の契約で明示的に開始し、Agencyが選択したstudyでCognitionを学習させる。学習結果からapplyへ移り、睡眠圧の観測変更で休息へ切り替え、同じ活動を再開し、haltで安全に終了する。教材は教師情報付きで、一般的な会話やSleep本実装ではない。
 
 ### Persona（15番目）
 
-`python -I -W error nymph_toolkit-1.10.0/examples/persona_demo.py`。初期curiosity=500/sociability=400を読み、外部差分で600/350へ更新し、両経路・同じIDの再要求・版競合・2回の起動で保存を確認する。最後にPASSを表示して後処理まで終了する。保存先は例の一時フォルダで、終了時に削除する。値と根拠は例の明示入力。契約と保存（`docs/persona.md`）、検証範囲（`docs/validation/v1.7.md`）を参照。
+`python -I -W error nymph_toolkit-1.11.0/examples/persona_demo.py`。初期curiosity=500/sociability=400を読み、外部差分で600/350へ更新し、両経路・同じIDの再要求・版競合・2回の起動で保存を確認する。最後にPASSを表示して後処理まで終了する。保存先は例の一時フォルダで、終了時に削除する。値と根拠は例の明示入力。契約と保存（`docs/persona.md`）、検証範囲（`docs/validation/v1.7.md`）を参照。
 
 ### PersonaとAgency（16番目）
 
-`python -I -W error nymph_toolkit-1.10.0/examples/persona_agency_demo.py`。実Cognitionの学習後、同じ観測・目標を維持し、休息への特性だけを500→1000→500と外部更新する。Agencyが知識活用→休息→同じ継続の再開を選び、Coreへ適用する。2回の起動で特性/判断履歴と活動非復元を確認し、PASSを表示して後処理まで終了する。一時保存先は正常終了時に削除する。連携と保存（`docs/persona-agency.md`）・検証範囲（`docs/validation/v1.8.md`）。
+`python -I -W error nymph_toolkit-1.11.0/examples/persona_agency_demo.py`。実Cognitionの学習後、同じ観測・目標を維持し、休息への特性だけを500→1000→500と外部更新する。Agencyが知識活用→休息→同じ継続の再開を選び、Coreへ適用する。2回の起動で特性/判断履歴と活動非復元を確認し、PASSを表示して後処理まで終了する。一時保存先は正常終了時に削除する。連携と保存（`docs/persona-agency.md`）・検証範囲（`docs/validation/v1.8.md`）。
 
 ### 17. Sleep：根拠統合・夢の失効・再起動
 
-`python -I -W error nymph_toolkit-1.10.0/examples/sleep_demo.py`。実Memory/Cognition/Personaから根拠を取得し、出典別の統合・減衰/忘却・夢の失効を照合する。人格案は利用側が明示適用し、原本/学習は維持する。2回の起動で状態/履歴を確認し、PASSを表示して後処理する。一時保存先は正常終了時に削除する。契約（`docs/sleep.md`）・検証（`docs/validation/v1.9.md`）。
+`python -I -W error nymph_toolkit-1.11.0/examples/sleep_demo.py`。実Memory/Cognition/Personaから根拠を取得し、出典別の統合・減衰/忘却・夢の失効を照合する。人格案は利用側が明示適用し、原本/学習は維持する。2回の起動で状態/履歴を確認し、PASSを表示して後処理する。一時保存先は正常終了時に削除する。契約（`docs/sleep.md`）・検証（`docs/validation/v1.9.md`）。
 
 ### 18・19. 睡眠活動と合成PCMの音響特徴
 
-続けて`python -I -W error nymph_toolkit-1.10.0/examples/sleep_activity_demo.py`と`python -I -W error nymph_toolkit-1.10.0/examples/voice_audio_demo.py`を実行する。前者はAgencyの休息→実Sleep→Persona適用→次判断、後者は外部接続なしの合成PCM特徴を確認する。
+続けて`python -I -W error nymph_toolkit-1.11.0/examples/sleep_activity_demo.py`と`python -I -W error nymph_toolkit-1.11.0/examples/voice_audio_demo.py`を実行する。前者はAgencyの休息→実Sleep→Persona適用→次判断、後者は外部接続なしの合成PCM特徴を確認する。
 
-`voice_capture.py`は告知/同意・資格情報・任意依存を用意して明示実行する別の接続例で、通常19例の一括実行には含めない。音声ガイド（`docs/voice.md`）の設定に従う。実モデル/実サービスの確認状況はB10（`docs/validation/v1.10.md`）。
+`voice_capture.py`は告知/同意・資格情報・任意依存を用意して明示実行する別の接続例で、通常20例の一括実行には含めない。音声ガイド（`docs/voice.md`）の設定に従う。実モデル/実サービスの確認状況はB10（`docs/validation/v1.10.md`）。
+
+### 20. 入力候補の準備と明示保存
+
+`python -I -W error nymph_toolkit-1.11.0/examples/input_candidate_demo.py` は、既定値補完型・模擬AI型でWeb・文書・対話由来の教材を準備し、候補の検証と実Memoryへの明示保存を実行する。呼出しと設定はADR 0033（`docs/adr/0033-input-candidate-contract.md`）を参照する。
 
 ---
 
@@ -2957,6 +2993,7 @@ nymph-toolkit/
 │     ├─ 0036-v1.8-persona-agency.md
 │     ├─ 0037-v1.9-sleep.md
 │     ├─ 0038-v1.10-sleep-cycle-and-voice.md
+│     ├─ 0039-runtime-live-diagnostics-adapter-contract.md
 │     └─ 0040-discord-bot-acceptance.md
 ├─ src/
 │  └─ nymph_toolkit/
@@ -4502,6 +4539,10 @@ R37（2026年11月24日）の目標は、既存ロードマップに沿ってv1.
 | v1.10 | 睡眠循環・Discord音声受信/ASR/音響特徴 | 親#20・子#163〜#168/#171/#172・ADR 0038、Draft PR #170/#173。721bcdd・9a779c0・21cc034の全560件/通常配布・8環境・音声依存2環境・顧客Docs CI成功。顧客36ページ/23図をWindows/Linuxで照合。11月28日の利用者ログで実受信/通常停止と、2件受信後の参加者変更停止・停止後観測0件・Bot退出を確認。**Discord Bot確認はADR 0040（`docs/adr/0040-discord-bot-acceptance.md`）によりクリア、追加実機確認は不要**。#169の修正・#190の資格情報登録を統合し、B10（`docs/validation/v1.10.md`）で検証し、正式公開と匿名取得は[#205](https://github.com/Tao-pyth/nymph-toolkit/issues/205)で追跡 |
 
 各段階で正常系だけでなく失敗・取消・停止・保存/再起動・契約互換性を確認する。顧客Markdown/PDF/HTMLと引継ぎ書も同時に更新する。テストや代替入力だけを、外部サービスで未確認の動作の証明に使わない。
+
+### v1.11・v1.12の候補
+
+v1.11の入力候補は親[#174](https://github.com/Tao-pyth/nymph-toolkit/issues/174)、契約実装#177、B11・配布・主要Docsは[#178](https://github.com/Tao-pyth/nymph-toolkit/issues/178)で追跡する。v1.12の診断は親[#175](https://github.com/Tao-pyth/nymph-toolkit/issues/175)で追跡する。標準は各版の公開後確認で発効する。
 
 ---
 
@@ -6689,7 +6730,7 @@ ADRは設計判断の根拠と履歴を保存する。初稿の記録日は2026�
 | 0030 顧客資料を主要Docsとして同期（`docs/adr/0030-customer-docs-as-primary.md`） | R36で採用。Markdown/PDF/HTMLの同時更新・同期検査・必須CI生成と公開条件 | R36・親#13・子#124/#125 |
 | 0031 v1.4対話・Web入力と注釈訂正（`docs/adr/0031-v1.4-text-web-and-correction.md`） | R37の委任に基づく実装判断。追加3契約・保存形式移行・上限・失敗/所有・B04。個別のユーザー承認と区別 | R37・親#14・子#126〜#130 |
 | 0032 v1.5 Agencyの活動決定（`docs/adr/0032-v1.5-agency-decisions.md`） | R37の実装判断。根拠付き規則、活動/変更案、決定保存/照会、B05。適用はv1.6 | 親#15・子#132〜#136 |
-| 0033 入力候補の共通契約と前処理アダプタ（`docs/adr/0033-input-candidate-contract.md`） | 提案。Web・文書・対話の入力候補と、既定値補完型・AI API連動型の差し替え条件 | 2026年11月24日のユーザー提案 |
+| 0033 入力候補の共通契約と前処理アダプタ（`docs/adr/0033-input-candidate-contract.md`） | v1.11の開発範囲を採用。Web・文書・対話の入力候補、既定値補完型と模擬APIによるAI型の適合。標準発効は公開後確認後 | 2026年11月24日のユーザー提案 |
 | 0034 v1.6 Agencyの活動循環（`docs/adr/0034-v1.6-agency-execution.md`） | R37の実装判断。明示有効化・観測/決定・Core適用・中断再開/結果不明・B06 | 親#16・子#138〜#142 |
 | 0035 v1.7 Personaの特性と外部修正（`docs/adr/0035-v1.7-persona.md`） | R37の実装判断。特性/差分・版/ID・原子的保存/履歴・B07 | 親#17・子#144〜#148 |
 | 0036 v1.8 PersonaとAgency（`docs/adr/0036-v1.8-persona-agency.md`） | R37の実装判断。任意参照/動機重み・保存互換/根拠・B08 | 親#18・子#151〜#155 |
@@ -6724,11 +6765,11 @@ Memory原本とCognition学習の削除、睡眠活動の循環、人格の自�
 
 ### v1.10の実装判断
 
-ADR 0038（`docs/adr/0038-v1.10-sleep-cycle-and-voice.md`）は親#20・子#163〜#168で先行記録した実装判断。睡眠活動と人格適用/照合、音声受信/ASR・同意・保持/削除・追加依存とB10を定義する。後続の#171で起動診断（D6）、#172で本文・IDを出さない明示実機検証（D7）を追加した。2026年11月28日のADR 0040（`docs/adr/0040-discord-bot-acceptance.md`）で、ユーザー指示により追加実機確認を不要とし、Discord Bot確認をクリアとした。実測履歴と受入判断は区別する。ADR 0033と別作業の0039は未採用のまま。
+ADR 0038（`docs/adr/0038-v1.10-sleep-cycle-and-voice.md`）は親#20・子#163〜#168で先行記録した実装判断。睡眠活動と人格適用/照合、音声受信/ASR・同意・保持/削除・追加依存とB10を定義する。後続の#171で起動診断（D6）、#172で本文・IDを出さない明示実機検証（D7）を追加した。2026年11月28日のADR 0040（`docs/adr/0040-discord-bot-acceptance.md`）で、ユーザー指示により追加実機確認を不要とし、Discord Bot確認をクリアとした。実測履歴と受入判断は区別する。後続の入力候補と診断報告の設計は次節を参照。
 
-### Runtimeライブ診断の仕様案
+### v1.11・v1.12の標準化
 
-ADR 0039（`docs/adr/0039-runtime-live-diagnostics-adapter-contract.md`）はアダプタの報告形式と更新規則の提案。後続版での採用判断は対応するロードマップと課題で追跡する。
+ADR 0033（`docs/adr/0033-input-candidate-contract.md`）とADR 0039（`docs/adr/0039-runtime-live-diagnostics-adapter-contract.md`）の段階・適用範囲をロードマップ（`docs/roadmap.md`）へ反映した。標準はその対象機能の新設・関連改修に適用する。設計採用、実装受入、公開後の発効は別の記録とする。
 
 ---
 
@@ -9241,7 +9282,7 @@ Agencyがconfigured提供先を候補/契約/稼働情報から確認し、Core�
 
 ### 状態
 
-提案（2026年11月24日）。適用バージョン、公開契約名、実装範囲は要決定。
+2026年11月24日の提案をもとに、2026年11月28日にv1.11.0の開発範囲と標準化方針を採用した。親[#174](https://github.com/Tao-pyth/nymph-toolkit/issues/174)、設計[#176](https://github.com/Tao-pyth/nymph-toolkit/issues/176)、実装[#177](https://github.com/Tao-pyth/nymph-toolkit/issues/177)。配布・受入・公開後確認は別に追跡する。
 
 ### 背景
 
@@ -9318,6 +9359,22 @@ Webと文書は取得元ごとに本文と出典を組み立て、対話の観�
 ### 根拠
 
 2026年11月24日のユーザー提案と、Web・文書・対話での共通化および既定値補完型・AI API連動型の差し替えを具体化する依頼に基づく。外部モデルの導入は現行v1.4の採用範囲より後の判断とする。ADR 0031（`docs/adr/0031-v1.4-text-web-and-correction.md`）
+
+### v1.11実装判断と受入
+
+公開識別子は `ntk.input.prepare/1`、操作は非同期の `prepare(request)`。新規入力入口として提供し、既存のWeb/文書 `ingest` と対話 `observe` は同じ結果と失敗契約を維持する。方式は起動時の固定設定とし、AI型の初版は許可された本文だけを非ネットワークの模擬APIに渡す。AIの操作は要約または抽出。模擬設定のモデルIDを結果に付け、応答全体の期限は設定した有限秒数で制限する。外部サービス・資格情報は扱わない。候補や変換前後の原文は応答の外に永続化しない。音声・保存・学習は扱わない。
+
+Memoryと同じ検証規則をContracts内部で共有し、候補が通るかを既存の正規化・4096 bytes判定で検査する。応答は明示時刻の表記を保ち、永続記録のUTC正規化はMemoryで行う。同じ接続を処理中に切り替えない。
+
+B11は3種の教材の方式差し替え、出典・明示値・項目の由来、時刻不足、明示許可なしのAI非呼出し、期限・不正応答、4096 bytes境界、保存前の取得失敗と実Memoryでの明示保存/競合、4配置と両経路、旧入口の回帰、通常配布および主要Docsを確認する。標準の発効は公開後確認[#179](https://github.com/Tao-pyth/nymph-toolkit/issues/179)で記録する。
+
+`ntk.input.prepare/1` の開発候補のB11結果は受入記録（`docs/acceptance.md#b11-input-candidates`）を参照する。新しい候補生成・利用と関連改修で本契約を適用し、現行入口の移行時は関連Issueで互換性と適用範囲を確認する。実AIサービス接続とDiscord音声の候補化は後続の判断とする。
+
+#### v1.11の追加インターフェイス
+
+方式の構成は `method`（`defaults` または `mock_ai`）と正の整数 `configuration_version` を共通とする。前者は入力種別別の区分設定、後者は模擬応答、モデルID、処理種別 `summarize` または `extract`、0秒超60秒以下の有限秒の期限を要求する。AI型の要求には `permission={"destination":"mock","fields":["content"]}` を明示する。模擬APIの呼出し引数は本文と処理種別に限定する。必須の取得情報・時刻が不足した場合は先に補完を求める。
+
+`ready` の `record` は既存の6項目、`provenance` は各項目の由来、`acquisition` は入力の取得処理である。`needs_input` は `missing`、`reason` と存在する場合のみ `proposals` を返す。`failed` は `stage`・`code` を返す。各応答で `method_id`・`configuration_version`、AI型では `model_id` も返す。設定・要求・応答の誤りを別に扱い、例外本文は外部応答失敗に含めない。
 
 ---
 
@@ -9752,9 +9809,9 @@ confはUTF-8のJSONオブジェクトで、標準保存先はWindowsでは`%LOCA
 
 ### 状態と適用範囲
 
-2026年11月27日のユーザー指示に基づく仕様案。アダプタ開発者が診断画面へ渡す情報を準備し、適合を確認するための契約を定める。画面の描画と配信は診断側で行い、Runtimeの追加負荷を抑える。以下の契約ID、形式、具体値、受入条件は本案で定義する。適用バージョンと実装課題は採用時に決定する。
+2026年11月27日のユーザー指示に基づく仕様案。アダプタ開発者が診断画面へ渡す情報を準備し、適合を確認するための契約を定める。画面の描画と配信は診断側で行い、Runtimeの追加負荷を抑える。以下の契約ID、形式、具体値、受入条件は本案で定義する。2026年11月28日にv1.12.0への配分と標準化方針を採用した。親[#175](https://github.com/Tao-pyth/nymph-toolkit/issues/175)、設計[#180](https://github.com/Tao-pyth/nymph-toolkit/issues/180)、実装[#181](https://github.com/Tao-pyth/nymph-toolkit/issues/181)、負荷と受入[#182](https://github.com/Tao-pyth/nymph-toolkit/issues/182)。以下の検証結果と適用版は公開後確認を経て確定する。
 
-この段階の成果物は仕様書。既存アダプタの改修は各アダプタの対応時に扱う。診断向けの報告を実装していないアダプタは、公開済みの登録・配置・稼働情報のうち取得できる項目で表示する。天気情報の取得・処理は別途アダプタ等が担当し、この契約ではその表示用出力を受け取る。天気を使う受入試験は固定のサンプルデータで実施する。
+2026年11月27日段階の成果物は仕様書。既存アダプタの改修は各アダプタの対応時に扱う。診断向けの報告を実装していないアダプタは、公開済みの登録・配置・稼働情報のうち取得できる項目で表示する。天気情報の取得・処理は別途アダプタ等が担当し、この契約ではその表示用出力を受け取る。天気を使う受入試験は固定のサンプルデータで実施する。
 
 ### 報告の登録と送信
 
@@ -9874,6 +9931,12 @@ WindowsとLinuxで、同一マシン・Python・Core設定ごとに比較する�
 受入の初期基準は、診断無効を基準として、各配置の業務RPCのp95増加が `max(基準値の5%, 0.25 ms)` 以内、業務RPCの完了件数毎秒の低下が5%以内。診断有効の1タブと3タブの両条件で満たす。診断プロセスを終了させても業務が継続し、通常のCore履歴受付と保存の契約を維持する。短いCIの統合試験はこの比較測定と別に記録する。
 
 実装着手前に、適用マイルストーン、親Issue、対応単位の子Issueを確定し、採用した版・具体値を記録する。適合結果にはケースID、対象コミット、OS・Python・配置、使用したデータ、実測値、未検証範囲を残す。 Issue運用（`docs/issue-workflow.md`）
+
+### v1.12の初版と標準適用
+
+起動時に明示有効化し、診断配信はローカルループバックに限定する。親Runtime内の報告受信モジュールから、ランチャー所有の別プロセスへ表示用スナップショットと差分を渡す。既存の履歴イベントから許可した項目のみ投影し、履歴受付と保存、通常の通知キュー、機能用子の監視を維持する。許可済みで副作用のない状態照会を簡易コンソールの初版の対象とする。
+
+対象機能の新設・関連改修に契約を適用し、現行アダプタには基本表示の経路がある。標準の発効と適合結果は公開後確認[#183](https://github.com/Tao-pyth/nymph-toolkit/issues/183)で記録する。
 
 ---
 
@@ -10233,6 +10296,29 @@ R33の開発に続き、PR #116のレビュー・マージ・公開が指示さ�
 - 成果物：睡眠活動（`docs/sleep-activity.md`）・音声ガイド（`docs/voice.md`）、追加Contracts/実装/19通常例と明示接続例。
 - 検証/完了：B10-01〜06、全回帰/配布/CI・主要Docs全形式・先行段階を含む要求監査。2026年11月28日のADR 0040（`docs/adr/0040-discord-bot-acceptance.md`）によりDiscord Bot確認は**クリア**、追加実機確認は不要。実測履歴と受入判断を分け、fixture成功を未実施の実測へ読み替えない。先行#169と全体の最終確認は別途残る。検証記録（`docs/validation/v1.10.md`）。
 - 後続：Desktop、自由会話・一般的意味理解・Nymph最終完成はこの段階の完了と同一視しない。
+
+### v1.11以降の標準化と未決課題
+
+2026年11月28日の指示により、v1.11に入力候補の共通契約、v1.12にRuntimeライブ診断画面を配分した。設計は並行できる。各版の受入と公開後確認が揃った時点で、検証済みの契約を、その対象機能の新設・関連改修から標準として適用する。v1.9の[#169](https://github.com/Tao-pyth/nymph-toolkit/issues/169)とv1.10の[#172](https://github.com/Tao-pyth/nymph-toolkit/issues/172)は元の段階で追跡する。
+
+| 段階 | 採用範囲と受入 | 追跡 |
+|---|---|---|
+| v1.11.0 | 取得済み入力の共通準備、既定値補完型と模擬APIのAI型、Memoryへの明示保存、既存入口の回帰 | ADR 0033（`docs/adr/0033-input-candidate-contract.md`）・[親 #174](https://github.com/Tao-pyth/nymph-toolkit/issues/174) |
+| v1.12.0 | 任意の診断報告、既存情報の基本表示、許可済み状態照会、実Runtimeでの表示と負荷実測 LD-01〜09 | ADR 0039（`docs/adr/0039-runtime-live-diagnostics-adapter-contract.md`）・[親 #175](https://github.com/Tao-pyth/nymph-toolkit/issues/175) |
+
+[11月22日の未確定事項一覧](https://chatgpt.com/space/page_40fc20a69a7c819188f5e2132e6d25d5)との照合では、次の初期範囲に後続判断がある。受入と公開状態は実装進捗（`docs/implementation-progress.md`）で追う。
+
+| 領域 | 後続判断で具体化した初期範囲 | 次に判断すること |
+|---|---|---|
+| 接続・配布 | 公開接続契約と互換性、単一配布と任意依存 | 個別分割の必要性と版の対応。独立導入が必要な対象から判断 |
+| Memory・Document | 出典付きSQLite記録、UTF-8 txt/mdの明示取込 | 意味検索と原本編集・忘却は版未割当。Memoryの出典付き記録契約とCognitionの参照を前提に、検索評価と改訂・削除時の参照整合性を決める。PDF・Office等の対応は出典とサイズ・失敗条件から判断 |
+| Cognition・Text・Web | 教師付き学習、注釈訂正、明示観測とWeb本文取込 | 未分割文からの学習・自由会話は版未割当。既存の教師付き学習、注釈訂正、明示観測を基点に、評価教材と観測方法を決める。実外部AI前処理はv1.11の契約受入後に提供元と送信条件を判断 |
+| Agency・Persona | 規則ベース判断、実行循環、外部差分適用、人格を使う判断 | 動機・情動・Self-Modelは版未割当。Agencyの判断根拠とPersonaの版付き状態を基点に、状態表現・観測方法・更新主体を決める。Coreは実行管理を担う |
+| Sleep・Discord Voice | Sleep内の統合・忘却・夢・人格案、睡眠活動、同意付き期限内観測。Discord Bot確認はADR 0040でクリア | 個体全体の発達状態の継続性、音声候補化の同意・保持・削除。音声候補化はv1.11の入力契約とv1.10の音声観測契約を前提に検討する |
+| Desktop | 版未割当 | 対象OSと観測範囲を先に定め、Coreの接続・活動契約と既存の取得経路を踏まえて操作権限・承認・失敗時の動作と受入条件を設計する |
+| 個体データ | 版未割当 | 記憶・発達状態の復元と、複製・移植・伝播に必要な同一性・由来・責務を決定 |
+
+版未割当の課題は、先行契約・検証法を具体化してから配分する。配分の変更は理由、依存関係、受入への影響をIssue・ADR・ロードマップへ記録する。
 
 ---
 
@@ -10642,6 +10728,20 @@ R37・ADR 0038、子#163〜#168。実装受入と公開を分ける。検証記�
 | B10-06 | 全回帰/通常wheel/sdist/CI、安定Core/Contractsと64判断、主要Docs/顧客全形式/全ページ、v1.10までの要求監査 |
 
 Discord Bot確認はスキップや回答待ちとせずクリアとして扱う。未実施のケースを実測合格とせず、受入判断と実施履歴を区別する。先行v1.9の#169、音声以外の受入、主要Docs/CI、レビューと公開は別途確認する。
+
+<a id="b11-input-candidates"></a>
+
+### v1.11 入力候補（B11）
+
+B11の採用条件（`docs/adr/0033-input-candidate-contract.md`）を、取得教材3種、既定値補完型・模擬AI型、4配置・両経路、実Memoryへの明示保存と旧入口の回帰で照合する。公開後の標準発効は[#179](https://github.com/Tao-pyth/nymph-toolkit/issues/179)に記録する。
+
+実装 `e00fa3c` の[CI](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/46140221447)で、Windows/Linux × CPython 3.12〜3.15の全8環境、音声依存2環境、Customer Docsが成功した。Windowsローカルでソースと通常wheelを各565テスト、20実行例、sdistからの同一wheel再生成で確認した。B11の出典・明示値・時刻不足、模擬APIの許可・期限・不正応答、正規化後の4096バイト境界、実MemoryのID競合と旧入口の回帰結果を[受入Issue #178](https://github.com/Tao-pyth/nymph-toolkit/issues/178#issuecomment-7239023240)に記録した。方式は起動時に選び、採用記録の保存と学習は呼び出し側の別操作とする。実AIサービス接続とDiscord音声の候補化は後続課題とする。
+
+統合コミット76eb9aeの[最終候補CI](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/46576322014)は製品8環境、音声依存2環境、Customer Docsが成功。既定値補完型・模擬AI型と実Memoryの4配置をローカルでも再確認し、顧客資料37ページ・24図を照合した。正式公開と標準発効は[#179](https://github.com/Tao-pyth/nymph-toolkit/issues/179)で追跡する。
+
+### v1.12 Runtimeライブ診断（LD）
+
+LD-01〜09（`docs/adr/0039-runtime-live-diagnostics-adapter-contract.md`）を実Runtime・ローカルブラウザーとWindows/Linuxの負荷実測で照合する。公開後の標準発効は[#183](https://github.com/Tao-pyth/nymph-toolkit/issues/183)に記録する。
 
 ---
 
@@ -12490,7 +12590,7 @@ PR初回pushで結果追記後の引継ぎ書生成が一時的なファイル�
 
 ## 開発準備とGit運用
 
-本書はコード・Docsを編集して検証する人向けの開発環境の手順である。公開v1.10.0を試す場合は通常導入（`docs/getting-started.md`）と実行例ガイド（`docs/tutorials.md`）を先に読む。このcheckoutの配布版はv1.10.0。開発用editable環境と公開wheelの確認環境を分け、版とimport元を記録する。
+本書はコード・Docsを編集して検証する人向けの開発環境の手順である。公開v1.11.0を試す場合は通常導入（`docs/getting-started.md`）と実行例ガイド（`docs/tutorials.md`）を先に読む。このcheckoutの配布版はv1.11.0。開発用editable環境と公開wheelの確認環境を分け、版とimport元を記録する。
 
 ### 公開準備時の環境
 
@@ -12535,7 +12635,7 @@ CIはWindowsとLinux、Python 3.12〜3.15で全テスト、Core/接続契約/Mem
 
 ### v0.9の完成監査（当時の手順）
 
-v0.9.0は公開済みで、[A09-04の公開後確認](https://github.com/Tao-pyth/nymph-toolkit/issues/88#issuecomment-7067230161)まで完了している。以下のコマンド、14＋92件・6例という件数はv0.9.0のcheckoutで使った当時の手順である。現在のcheckoutでは上の環境構築と末尾のv1.10節を使い、Core 15件・Contracts 98件・19例を照合する。現行の意味と証拠はCore API（`docs/core-api.md`）・証拠対応表（`docs/validation/core-coverage.md`）を参照する。
+v0.9.0は公開済みで、[A09-04の公開後確認](https://github.com/Tao-pyth/nymph-toolkit/issues/88#issuecomment-7067230161)まで完了している。以下のコマンド、14＋92件・6例という件数はv0.9.0のcheckoutで使った当時の手順である。現在のcheckoutでは上の環境構築と末尾のv1.11節を使い、Core 15件・Contracts 98件・20例を照合する。現行の意味と証拠はCore API（`docs/core-api.md`）・証拠対応表（`docs/validation/core-coverage.md`）を参照する。
 
 ```powershell
 .venv/Scripts/python.exe tools/check_api.py
@@ -12667,7 +12767,7 @@ Docs編集後は `python tools/build_handoff.py` で引継ぎ書を再生成し�
 
 ### v1.1 Memoryの開発・配布確認
 
-Memory（`docs/memory.md`）とADR 0027（`docs/adr/0027-v1.1-memory.md`）を読み、`python examples/memory_demo.py`、`python -W error -m unittest tests.subsystems.test_memory tests.subsystems.test_memory_integration -v`で確認する。Memoryは8番目の例。通常導入は公開版の導入ガイドに従い、開発環境の版とimport元を別途確認する。v1.1当時は`.git/v11-dist`を使ったが、現在の配布検査は末尾のv1.10節を使う。
+Memory（`docs/memory.md`）とADR 0027（`docs/adr/0027-v1.1-memory.md`）を読み、`python examples/memory_demo.py`、`python -W error -m unittest tests.subsystems.test_memory tests.subsystems.test_memory_integration -v`で確認する。Memoryは8番目の例。通常導入は公開版の導入ガイドに従い、開発環境の版とimport元を別途確認する。v1.1当時は`.git/v11-dist`を使ったが、現在の配布検査は末尾のv1.11節を使う。
 
 ### v1.2 Documentの開発確認
 
@@ -13049,6 +13149,10 @@ v0.4着手指示に基づき、以下をすべて親Issue #4・マイルスト�
 
 2026年11月28日の明示指示によるDiscord Bot確認のクリアをADR 0040（`docs/adr/0040-discord-bot-acceptance.md`）と関連Issueへ記録する。追加実機確認は不要とし、試験実施履歴と受入判断を区別する。文書と受入記録のみの変更であり、製品/試験コードは変更しない。#169、音声以外の受入、レビュー/マージ/公開の完了は別途判断する。
 
+### v1.11・v1.12の標準化
+
+[v1.11.0](https://github.com/Tao-pyth/nymph-toolkit/milestone/21)の親[#174](https://github.com/Tao-pyth/nymph-toolkit/issues/174)に#176（設計）・#177（実装）・#178（受入・配布）・#179（公開）、[v1.12.0](https://github.com/Tao-pyth/nymph-toolkit/milestone/22)の親[#175](https://github.com/Tao-pyth/nymph-toolkit/issues/175)に#180（設計）・#181（実装）・#182（実測・受入・配布）・#183（公開）を実sub-issueとして先行登録した。同じマイルストーンへの所属を確認済み。標準の発効は各版の検証・公開後確認で記録する。
+
 ---
 
 <a id="section-102"></a>
@@ -13059,7 +13163,7 @@ v0.4着手指示に基づき、以下をすべて親Issue #4・マイルスト�
 
 GitHub公開をV0.1、Core機能完成をV0.9とする目標は確定している。2026年11月20日に初期資料・開発基盤のv0.1.0と、最小Runtimeのv0.2.0を公開した。v0.1.0欄は初回公開時の記録として保持する。
 
-公開版は[v1.10.0](https://github.com/Tao-pyth/nymph-toolkit/releases/tag/v1.10.0)。Sleep活動循環とDiscord音声観測を収録する。[公開課題 #205](https://github.com/Tao-pyth/nymph-toolkit/issues/205)に検証を記録する。
+公開版は[v1.11.0](https://github.com/Tao-pyth/nymph-toolkit/releases/tag/v1.11.0)。入力候補の共通契約を追加する。[公開課題 #179](https://github.com/Tao-pyth/nymph-toolkit/issues/179)に検証と標準発効を記録する。
 
 ### v1.8.0の公開記録
 
@@ -13341,6 +13445,10 @@ v1.4 PR #131へ積み重ねたAgencyの開発候補。親#15・子#132〜#136・
 
 [公開課題 #205](https://github.com/Tao-pyth/nymph-toolkit/issues/205)でB10（`docs/validation/v1.10.md`）と[PR #170](https://github.com/Tao-pyth/nymph-toolkit/pull/170)を引き継ぐ。v1.9.0の公開を確認してからmainとタグの対象SHA・CI、配布8添付、匿名取得・通常導入・同版sdistの19例と顧客資料を照合する。任意音声依存と実Discordの受入はB10に記録する。
 
+### v1.11.0正式公開と標準発効
+
+[公開課題 #179](https://github.com/Tao-pyth/nymph-toolkit/issues/179)でB11（`docs/acceptance.md#b11-input-candidates`）と[PR #185](https://github.com/Tao-pyth/nymph-toolkit/pull/185)を引き継ぐ。v1.10.0の公開後、対象SHA・製品CI・顧客資料、8添付の匿名取得、同版sdistの20例と共通準備契約を確認する。その結果を標準発効の記録とする。
+
 ---
 
 <a id="section-103"></a>
@@ -13348,6 +13456,11 @@ v1.4 PR #131へ積み重ねたAgencyの開発候補。親#15・子#132〜#136・
 収録元 `CHANGELOG.md`
 
 ## 変更履歴
+
+### v1.11.0
+
+- 入力候補の共通 `prepare` と既定値補完型・模擬AI型。候補の由来を応答し、保存は要求側が既存Memory契約で明示実行する。
+- Web・文書・テキスト対話の教材、入力境界と4配置・両経路の実Memory統合。実AI接続は後続。通常導入と標準発効は[#179](https://github.com/Tao-pyth/nymph-toolkit/issues/179)に記録。
 
 ### v1.10.0
 

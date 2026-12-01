@@ -2,7 +2,7 @@
 
 ## 状態
 
-提案（2026年11月24日）。適用バージョン、公開契約名、実装範囲は要決定。
+2026年11月24日の提案をもとに、2026年11月28日にv1.11.0の開発範囲と標準化方針を採用した。親[#174](https://github.com/Tao-pyth/nymph-toolkit/issues/174)、設計[#176](https://github.com/Tao-pyth/nymph-toolkit/issues/176)、実装[#177](https://github.com/Tao-pyth/nymph-toolkit/issues/177)。配布・受入・公開後確認は別に追跡する。
 
 ## 背景
 
@@ -79,3 +79,19 @@ Webと文書は取得元ごとに本文と出典を組み立て、対話の観�
 ## 根拠
 
 2026年11月24日のユーザー提案と、Web・文書・対話での共通化および既定値補完型・AI API連動型の差し替えを具体化する依頼に基づく。外部モデルの導入は現行v1.4の採用範囲より後の判断とする。[ADR 0031](0031-v1.4-text-web-and-correction.md)
+
+## v1.11実装判断と受入
+
+公開識別子は `ntk.input.prepare/1`、操作は非同期の `prepare(request)`。新規入力入口として提供し、既存のWeb/文書 `ingest` と対話 `observe` は同じ結果と失敗契約を維持する。方式は起動時の固定設定とし、AI型の初版は許可された本文だけを非ネットワークの模擬APIに渡す。AIの操作は要約または抽出。模擬設定のモデルIDを結果に付け、応答全体の期限は設定した有限秒数で制限する。外部サービス・資格情報は扱わない。候補や変換前後の原文は応答の外に永続化しない。音声・保存・学習は扱わない。
+
+Memoryと同じ検証規則をContracts内部で共有し、候補が通るかを既存の正規化・4096 bytes判定で検査する。応答は明示時刻の表記を保ち、永続記録のUTC正規化はMemoryで行う。同じ接続を処理中に切り替えない。
+
+B11は3種の教材の方式差し替え、出典・明示値・項目の由来、時刻不足、明示許可なしのAI非呼出し、期限・不正応答、4096 bytes境界、保存前の取得失敗と実Memoryでの明示保存/競合、4配置と両経路、旧入口の回帰、通常配布および主要Docsを確認する。標準の発効は公開後確認[#179](https://github.com/Tao-pyth/nymph-toolkit/issues/179)で記録する。
+
+`ntk.input.prepare/1` の開発候補のB11結果は[受入記録](../acceptance.md#b11-input-candidates)を参照する。新しい候補生成・利用と関連改修で本契約を適用し、現行入口の移行時は関連Issueで互換性と適用範囲を確認する。実AIサービス接続とDiscord音声の候補化は後続の判断とする。
+
+### v1.11の追加インターフェイス
+
+方式の構成は `method`（`defaults` または `mock_ai`）と正の整数 `configuration_version` を共通とする。前者は入力種別別の区分設定、後者は模擬応答、モデルID、処理種別 `summarize` または `extract`、0秒超60秒以下の有限秒の期限を要求する。AI型の要求には `permission={"destination":"mock","fields":["content"]}` を明示する。模擬APIの呼出し引数は本文と処理種別に限定する。必須の取得情報・時刻が不足した場合は先に補完を求める。
+
+`ready` の `record` は既存の6項目、`provenance` は各項目の由来、`acquisition` は入力の取得処理である。`needs_input` は `missing`、`reason` と存在する場合のみ `proposals` を返す。`failed` は `stage`・`code` を返す。各応答で `method_id`・`configuration_version`、AI型では `model_id` も返す。設定・要求・応答の誤りを別に扱い、例外本文は外部応答失敗に含めない。
