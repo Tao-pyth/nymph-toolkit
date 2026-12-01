@@ -1,6 +1,6 @@
 """Repeat issue #169's exact test with parent-side lifecycle timing evidence.
 
-Diagnostic wrappers observe the existing test without changing its three-second
+Diagnostic wrappers observe the cooperative test without changing its configured
 shutdown deadline, storage, or assertions. Requires a source checkout's tests.
 """
 
@@ -29,16 +29,15 @@ def main():
     from tests.subsystems import test_cognition_integration as scenario
 
     original = scenario.group_at
-    report = dict(python=sys.version, platform=platform.platform(), shutdown_timeout=3,
+    report = dict(python=sys.version, platform=platform.platform(),
                   requested_attempts=args.attempts, completed_attempts=0, successful=True, cases=[])
     args.output.parent.mkdir(parents=True, exist_ok=True)
     attempt = 0
 
     def instrumented(*values, **options):
         group = original(*values, **options)
-        assert group.settings.shutdown_timeout == 3
         origin = time.monotonic()
-        case = dict(attempt=attempt, events=[], processes={}, stop_seconds=None)
+        case = dict(attempt=attempt, shutdown_timeout=group.settings.shutdown_timeout, events=[], processes={}, stop_seconds=None)
         report["cases"].append(case)
 
         def event(kind, **data):
