@@ -313,13 +313,27 @@ R33の開発に続き、PR #116のレビュー・マージ・公開が指示さ�
 | v1.11.0 | 取得済み入力の共通準備、既定値補完型と模擬APIのAI型、Memoryへの明示保存、既存入口の回帰 | [ADR 0033](adr/0033-input-candidate-contract.md)・[親 #174](https://github.com/Tao-pyth/nymph-toolkit/issues/174) |
 | v1.12.0 | 任意の診断報告、基本表示と状態照会、同一画面のRuntime起動・停止・再起動と既存活動の中断・再開・終了、実Runtimeでの表示と負荷実測 LD-01〜09 | [ADR 0039](adr/0039-runtime-live-diagnostics-adapter-contract.md)・[ADR 0041](adr/0041-browser-runtime-launcher.md)・[ADR 0042](adr/0042-browser-runtime-stop-and-restart.md)・[親 #175](https://github.com/Tao-pyth/nymph-toolkit/issues/175) |
 
+<a id="v112-adapter-integration"></a>
+
+### v1.12の資格情報設定・アダプタ管理と実AI前処理
+
+2026年11月29日の指示により、[ADR 0033](adr/0033-input-candidate-contract.md)の実AI連携を、v1.12の[資格情報設定 #191](https://github.com/Tao-pyth/nymph-toolkit/issues/191)・[アダプタ管理 #193](https://github.com/Tao-pyth/nymph-toolkit/issues/193)と並行して進め、同じ版の統合検証に合流させる。v1.11の共通契約・既定値補完・模擬AIを基点とする。v1.11自体の受入と公開後確認は[#178](https://github.com/Tao-pyth/nymph-toolkit/issues/178)・[#179](https://github.com/Tao-pyth/nymph-toolkit/issues/179)で追跡する。
+
+| 工程 | 既存作業との合流点 | 完了条件 |
+|---|---|---|
+| 仕様確定 [#196](https://github.com/Tao-pyth/nymph-toolkit/issues/196) | #191・#193の設定、資格情報、アダプタ管理項目の契約と照合。#195の明示呼出しの契約を適用する | v1.12.0・親#175配下に3件の子Issueを先行登録し、ADR 0033に呼び出し先、モデル設定、送信許可、期限、失敗時の扱いと検証方法を記録する |
+| 実装 [#197](https://github.com/Tao-pyth/nymph-toolkit/issues/197) | v1.11の `ntk.input.prepare/1` を再利用し、#191の資格情報経路と#193の管理項目に接続する | 一つのAI API連動型でCodexとResponses APIを設定で切り替える。要求側が選んだ設定を処理開始時に確定する。失敗後に別の呼び出し先を使う場合は新しい `prepare` 要求を行う |
+| 統合・受入 [#198](https://github.com/Tao-pyth/nymph-toolkit/issues/198) | [#182](https://github.com/Tao-pyth/nymph-toolkit/issues/182)と同じ配置・回帰・通常配布・CI・主要Docsの工程に組み込む。公開後確認は[#183](https://github.com/Tao-pyth/nymph-toolkit/issues/183)で追跡する | 直接経路と既定値補完型の互換性、呼び出し先の切替、送信許可、期限、不正応答、秘密値の非表示を確認する。Web・文書・テキスト対話の候補生成と明示保存を確認し、実サービスの品質比較は同じ7ケース・プロンプト・スキーマ・採点基準で実施し、模擬試験と区別して記録する |
+
+入力元アダプタからMemoryなどへの直接接続を標準運用とする。AI前処理は初期稼働時の学習を円滑にする任意の補助経路とし、候補の採用・保存・学習をそれぞれ明示操作とする。
+
 [11月22日の未確定事項一覧](https://chatgpt.com/space/page_40fc20a69a7c819188f5e2132e6d25d5)との照合では、次の初期範囲に後続判断がある。受入と公開状態は[実装進捗](implementation-progress.md)で追う。
 
 | 領域 | 後続判断で具体化した初期範囲 | 次に判断すること |
 |---|---|---|
 | 接続・配布 | 公開接続契約と互換性、単一配布と任意依存 | 個別分割の必要性と版の対応。独立導入が必要な対象から判断 |
 | Memory・Document | 出典付きSQLite記録、UTF-8 txt/mdの明示取込 | 意味検索と原本編集・忘却は版未割当。Memoryの出典付き記録契約とCognitionの参照を前提に、検索評価と改訂・削除時の参照整合性を決める。PDF・Office等の対応は出典とサイズ・失敗条件から判断 |
-| Cognition・Text・Web | 教師付き学習、注釈訂正、明示観測とWeb本文取込 | 未分割文からの学習・自由会話は版未割当。既存の教師付き学習、注釈訂正、明示観測を基点に、評価教材と観測方法を決める。実外部AI前処理はv1.11の契約受入後に提供元と送信条件を判断 |
+| Cognition・Text・Web | 教師付き学習、注釈訂正、明示観測とWeb本文取込 | 未分割文からの学習・自由会話は版未割当。既存の教師付き学習、注釈訂正、明示観測を基点に、評価教材と観測方法を決める。実外部AI前処理は[v1.12の設定・管理と並行する作業](#v112-adapter-integration)で扱う |
 | Agency・Persona | 規則ベース判断、実行循環、外部差分適用、人格を使う判断 | 動機・情動・Self-Modelは版未割当。Agencyの判断根拠とPersonaの版付き状態を基点に、状態表現・観測方法・更新主体を決める。Coreは実行管理を担う |
 | Sleep・Discord Voice | Sleep内の統合・忘却・夢・人格案、睡眠活動、同意付き期限内観測。Discord Bot確認はADR 0040でクリア | 個体全体の発達状態の継続性、音声候補化の同意・保持・削除。音声候補化はv1.11の入力契約とv1.10の音声観測契約を前提に検討する |
 | Desktop | 版未割当 | 対象OSと観測範囲を先に定め、Coreの接続・活動契約と既存の取得経路を踏まえて操作権限・承認・失敗時の動作と受入条件を設計する |

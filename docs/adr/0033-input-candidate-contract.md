@@ -95,3 +95,22 @@ B11は3種の教材の方式差し替え、出典・明示値・項目の由来�
 方式の構成は `method`（`defaults` または `mock_ai`）と正の整数 `configuration_version` を共通とする。前者は入力種別別の区分設定、後者は模擬応答、モデルID、処理種別 `summarize` または `extract`、0秒超60秒以下の有限秒の期限を要求する。AI型の要求には `permission={"destination":"mock","fields":["content"]}` を明示する。模擬APIの呼出し引数は本文と処理種別に限定する。必須の取得情報・時刻が不足した場合は先に補完を求める。
 
 `ready` の `record` は既存の6項目、`provenance` は各項目の由来、`acquisition` は入力の取得処理である。`needs_input` は `missing`、`reason` と存在する場合のみ `proposals` を返す。`failed` は `stage`・`code` を返す。各応答で `method_id`・`configuration_version`、AI型では `model_id` も返す。設定・要求・応答の誤りを別に扱い、例外本文は外部応答失敗に含めない。
+
+## v1.12の実AI連携計画
+
+2026年11月29日の指示に基づき、v1.12の資格情報設定・アダプタ管理と並行して実AI連携を進める。既定値補完型とAI API連動型は共通の `prepare(request)` 契約に従い、候補の組み立てと検証を共有する。実サービス向けのAI API連動型は一つとし、CodexとOpenAI Responses APIの呼び出し部を設定で差し替える。呼び出し部は許可された入力と変換指示を送り、応答または失敗を返す。
+
+補助経路を使う要求側が、原文を保持して区分を補う場合は既定値補完型、要約・抽出や区分提案を求める場合はAI API連動型の設定を選ぶ。AI設定には呼び出し先、モデル、処理内容、送信範囲、期限を含める。明示許可を確認し、方式・設定版・呼び出し先を処理開始時に確定する。失敗後に切り替える場合は要求側が設定を選び直し、新たな `prepare` を行う。実装の順序と受入は[v1.12の作業工程](../roadmap.md#v112-adapter-integration)で追跡する。
+
+実サービスの比較では、設定付き技術文書の7ケースを用いる。通常値・検証値・省略値、説明と例の同条件での矛盾、条件別の設定例、版境界で変わる既定値、移行構成の例外、版番号の不明、同じ版・条件での矛盾を確認する。両方式に同じ本文・指示と、`content` を必須文字列とする共通JSON Schemaを渡す。値と条件の対応、矛盾と確定不能の表記、原文にない値や版の追加を同じ採点表で確認する。
+
+### v1.12の実装前判断
+
+設計は[#196](https://github.com/Tao-pyth/nymph-toolkit/issues/196)、実装は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues/197)、統合検証は[#198](https://github.com/Tao-pyth/nymph-toolkit/issues/198)で追跡する。いずれも親#175・v1.12.0。直接取込を標準とし、既存の `defaults`・`mock_ai` と `ntk.input.prepare/1` の要求・結果の形を維持する。
+
+- **構成**。実連動型を `method: ai` とし、`configuration_version`、`provider`（`codex` / `responses`）、`model_id`、`operation`（`summarize` / `extract`）を必須とする。`timeout` は省略時30秒、指定時は有限の0秒超60秒以下。要求側が選んだ構成を起動時に固定する。同じ `prepare` 内の再送・別の呼び出し先への切替は行わない。構成が不正なら起動前に拒否する。
+- **送信許可**。`permission` は `destination` に設定済みの `provider`、`fields` に `["content"]` を指定する。欠落・過剰・不一致は `failed`（`permission` / `send_not_permitted`）。本文と変換指示だけを送信し、出典、保存ID、時刻、明示区分をローカルに保持する。送信前に本文のUTF-8を64 KiBまでとし、超過は `failed`（`validation` / `too_large`）。既存のMemory候補4096バイト検証も適用する。
+- **資格情報と管理画面**。Codexは `CODEX_API_KEY`、Responses APIは `OPENAI_API_KEY` を使う。環境変数を優先し、未設定・空なら #191 のユーザー別confから解決する。選択した呼び出し先の項目だけを #193 の管理項目として宣言し、画面は #195 の明示呼出しと既存の項目照合を用いる。キー値は候補、通常ログ、診断、履歴に含めない。起動や設定の表示・更新だけでは外部へ送信しない。
+- **呼び出し部**。Responses APIは公式の `POST /v1/responses` を `store: false`、同期・非ストリーミング、ツールなしで使う。Codexは明示設定した絶対パスのCLIで、新規の `codex exec` を使う。本文は標準入力、結果は `--output-schema` とイベント出力で扱い、セッションを保存しない。専用の空の作業領域とユーザー設定を読み込まない構成を使い、ワークスペース、個人ファイル、外部ツールを参照できない状態を検証する。隔離を成立させられない環境ではCodexを有効化せず、隔離違反またはツール実行イベントがあれば候補を返さない。[Codex非対話モード](https://learn.chatgpt.com/docs/non-interactive-mode)・[Responses APIのデータ制御](https://developers.openai.com/api/docs/guides/your-data)
+- **応答と停止**。通常の実連携では `content`、`kind`、`source_kind` の3キーを必須とし、追加キーを拒否する。`content` は非空文字列、区分提案は既存のMemory列挙値または `null` とする。`null` は提案なしとして共通検証へ渡す。明示値は維持し、採用に必要な区分は `needs_input` で要求側に確認する。資格情報不足、拒否、期限超過、接続・応答・隔離の失敗は例外本文なしの `failed`（`preparation` / `external_processing_failed`）。取消・停止では処理を中断し、所有する通信・子プロセスを回収して遅延結果を破棄する。
+- **検証**。通常CIはオフラインで4配置・両経路、3入力元、直接経路、既定値補完・模擬AI、失敗と後処理を確認する。実サービス比較は明示許可を得た合成教材で各ケースを各方式3回、方式名を伏せて採点する。全必須項目一致かつ重大な誤りなしを出力ごとの合格とし、設定値・条件・バージョンの誤った対応と、矛盾する値の断定を重大な誤りに数える。処理失敗、モデル、設定、応答時間は別に記録する。結果は#182へ合流する。

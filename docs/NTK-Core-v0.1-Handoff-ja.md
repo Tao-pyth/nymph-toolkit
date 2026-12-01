@@ -9433,6 +9433,25 @@ B11は3種の教材の方式差し替え、出典・明示値・項目の由来�
 
 `ready` の `record` は既存の6項目、`provenance` は各項目の由来、`acquisition` は入力の取得処理である。`needs_input` は `missing`、`reason` と存在する場合のみ `proposals` を返す。`failed` は `stage`・`code` を返す。各応答で `method_id`・`configuration_version`、AI型では `model_id` も返す。設定・要求・応答の誤りを別に扱い、例外本文は外部応答失敗に含めない。
 
+### v1.12の実AI連携計画
+
+2026年11月29日の指示に基づき、v1.12の資格情報設定・アダプタ管理と並行して実AI連携を進める。既定値補完型とAI API連動型は共通の `prepare(request)` 契約に従い、候補の組み立てと検証を共有する。実サービス向けのAI API連動型は一つとし、CodexとOpenAI Responses APIの呼び出し部を設定で差し替える。呼び出し部は許可された入力と変換指示を送り、応答または失敗を返す。
+
+補助経路を使う要求側が、原文を保持して区分を補う場合は既定値補完型、要約・抽出や区分提案を求める場合はAI API連動型の設定を選ぶ。AI設定には呼び出し先、モデル、処理内容、送信範囲、期限を含める。明示許可を確認し、方式・設定版・呼び出し先を処理開始時に確定する。失敗後に切り替える場合は要求側が設定を選び直し、新たな `prepare` を行う。実装の順序と受入はv1.12の作業工程（`docs/roadmap.md#v112-adapter-integration`）で追跡する。
+
+実サービスの比較では、設定付き技術文書の7ケースを用いる。通常値・検証値・省略値、説明と例の同条件での矛盾、条件別の設定例、版境界で変わる既定値、移行構成の例外、版番号の不明、同じ版・条件での矛盾を確認する。両方式に同じ本文・指示と、`content` を必須文字列とする共通JSON Schemaを渡す。値と条件の対応、矛盾と確定不能の表記、原文にない値や版の追加を同じ採点表で確認する。
+
+#### v1.12の実装前判断
+
+設計は[#196](https://github.com/Tao-pyth/nymph-toolkit/issues/196)、実装は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues/197)、統合検証は[#198](https://github.com/Tao-pyth/nymph-toolkit/issues/198)で追跡する。いずれも親#175・v1.12.0。直接取込を標準とし、既存の `defaults`・`mock_ai` と `ntk.input.prepare/1` の要求・結果の形を維持する。
+
+- **構成**。実連動型を `method: ai` とし、`configuration_version`、`provider`（`codex` / `responses`）、`model_id`、`operation`（`summarize` / `extract`）を必須とする。`timeout` は省略時30秒、指定時は有限の0秒超60秒以下。要求側が選んだ構成を起動時に固定する。同じ `prepare` 内の再送・別の呼び出し先への切替は行わない。構成が不正なら起動前に拒否する。
+- **送信許可**。`permission` は `destination` に設定済みの `provider`、`fields` に `["content"]` を指定する。欠落・過剰・不一致は `failed`（`permission` / `send_not_permitted`）。本文と変換指示だけを送信し、出典、保存ID、時刻、明示区分をローカルに保持する。送信前に本文のUTF-8を64 KiBまでとし、超過は `failed`（`validation` / `too_large`）。既存のMemory候補4096バイト検証も適用する。
+- **資格情報と管理画面**。Codexは `CODEX_API_KEY`、Responses APIは `OPENAI_API_KEY` を使う。環境変数を優先し、未設定・空なら #191 のユーザー別confから解決する。選択した呼び出し先の項目だけを #193 の管理項目として宣言し、画面は #195 の明示呼出しと既存の項目照合を用いる。キー値は候補、通常ログ、診断、履歴に含めない。起動や設定の表示・更新だけでは外部へ送信しない。
+- **呼び出し部**。Responses APIは公式の `POST /v1/responses` を `store: false`、同期・非ストリーミング、ツールなしで使う。Codexは明示設定した絶対パスのCLIで、新規の `codex exec` を使う。本文は標準入力、結果は `--output-schema` とイベント出力で扱い、セッションを保存しない。専用の空の作業領域とユーザー設定を読み込まない構成を使い、ワークスペース、個人ファイル、外部ツールを参照できない状態を検証する。隔離を成立させられない環境ではCodexを有効化せず、隔離違反またはツール実行イベントがあれば候補を返さない。[Codex非対話モード](https://learn.chatgpt.com/docs/non-interactive-mode)・[Responses APIのデータ制御](https://developers.openai.com/api/docs/guides/your-data)
+- **応答と停止**。通常の実連携では `content`、`kind`、`source_kind` の3キーを必須とし、追加キーを拒否する。`content` は非空文字列、区分提案は既存のMemory列挙値または `null` とする。`null` は提案なしとして共通検証へ渡す。明示値は維持し、採用に必要な区分は `needs_input` で要求側に確認する。資格情報不足、拒否、期限超過、接続・応答・隔離の失敗は例外本文なしの `failed`（`preparation` / `external_processing_failed`）。取消・停止では処理を中断し、所有する通信・子プロセスを回収して遅延結果を破棄する。
+- **検証**。通常CIはオフラインで4配置・両経路、3入力元、直接経路、既定値補完・模擬AI、失敗と後処理を確認する。実サービス比較は明示許可を得た合成教材で各ケースを各方式3回、方式名を伏せて採点する。全必須項目一致かつ重大な誤りなしを出力ごとの合格とし、設定値・条件・バージョンの誤った対応と、矛盾する値の断定を重大な誤りに数える。処理失敗、モデル、設定、応答時間は別に記録する。結果は#182へ合流する。
+
 ---
 
 <a id="section-67"></a>
@@ -10440,13 +10459,27 @@ R33の開発に続き、PR #116のレビュー・マージ・公開が指示さ�
 | v1.11.0 | 取得済み入力の共通準備、既定値補完型と模擬APIのAI型、Memoryへの明示保存、既存入口の回帰 | ADR 0033（`docs/adr/0033-input-candidate-contract.md`）・[親 #174](https://github.com/Tao-pyth/nymph-toolkit/issues/174) |
 | v1.12.0 | 任意の診断報告、基本表示と状態照会、同一画面のRuntime起動・停止・再起動と既存活動の中断・再開・終了、実Runtimeでの表示と負荷実測 LD-01〜09 | ADR 0039（`docs/adr/0039-runtime-live-diagnostics-adapter-contract.md`）・ADR 0041（`docs/adr/0041-browser-runtime-launcher.md`）・ADR 0042（`docs/adr/0042-browser-runtime-stop-and-restart.md`）・[親 #175](https://github.com/Tao-pyth/nymph-toolkit/issues/175) |
 
+<a id="v112-adapter-integration"></a>
+
+#### v1.12の資格情報設定・アダプタ管理と実AI前処理
+
+2026年11月29日の指示により、ADR 0033（`docs/adr/0033-input-candidate-contract.md`）の実AI連携を、v1.12の[資格情報設定 #191](https://github.com/Tao-pyth/nymph-toolkit/issues/191)・[アダプタ管理 #193](https://github.com/Tao-pyth/nymph-toolkit/issues/193)と並行して進め、同じ版の統合検証に合流させる。v1.11の共通契約・既定値補完・模擬AIを基点とする。v1.11自体の受入と公開後確認は[#178](https://github.com/Tao-pyth/nymph-toolkit/issues/178)・[#179](https://github.com/Tao-pyth/nymph-toolkit/issues/179)で追跡する。
+
+| 工程 | 既存作業との合流点 | 完了条件 |
+|---|---|---|
+| 仕様確定 [#196](https://github.com/Tao-pyth/nymph-toolkit/issues/196) | #191・#193の設定、資格情報、アダプタ管理項目の契約と照合。#195の明示呼出しの契約を適用する | v1.12.0・親#175配下に3件の子Issueを先行登録し、ADR 0033に呼び出し先、モデル設定、送信許可、期限、失敗時の扱いと検証方法を記録する |
+| 実装 [#197](https://github.com/Tao-pyth/nymph-toolkit/issues/197) | v1.11の `ntk.input.prepare/1` を再利用し、#191の資格情報経路と#193の管理項目に接続する | 一つのAI API連動型でCodexとResponses APIを設定で切り替える。要求側が選んだ設定を処理開始時に確定する。失敗後に別の呼び出し先を使う場合は新しい `prepare` 要求を行う |
+| 統合・受入 [#198](https://github.com/Tao-pyth/nymph-toolkit/issues/198) | [#182](https://github.com/Tao-pyth/nymph-toolkit/issues/182)と同じ配置・回帰・通常配布・CI・主要Docsの工程に組み込む。公開後確認は[#183](https://github.com/Tao-pyth/nymph-toolkit/issues/183)で追跡する | 直接経路と既定値補完型の互換性、呼び出し先の切替、送信許可、期限、不正応答、秘密値の非表示を確認する。Web・文書・テキスト対話の候補生成と明示保存を確認し、実サービスの品質比較は同じ7ケース・プロンプト・スキーマ・採点基準で実施し、模擬試験と区別して記録する |
+
+入力元アダプタからMemoryなどへの直接接続を標準運用とする。AI前処理は初期稼働時の学習を円滑にする任意の補助経路とし、候補の採用・保存・学習をそれぞれ明示操作とする。
+
 [11月22日の未確定事項一覧](https://chatgpt.com/space/page_40fc20a69a7c819188f5e2132e6d25d5)との照合では、次の初期範囲に後続判断がある。受入と公開状態は実装進捗（`docs/implementation-progress.md`）で追う。
 
 | 領域 | 後続判断で具体化した初期範囲 | 次に判断すること |
 |---|---|---|
 | 接続・配布 | 公開接続契約と互換性、単一配布と任意依存 | 個別分割の必要性と版の対応。独立導入が必要な対象から判断 |
 | Memory・Document | 出典付きSQLite記録、UTF-8 txt/mdの明示取込 | 意味検索と原本編集・忘却は版未割当。Memoryの出典付き記録契約とCognitionの参照を前提に、検索評価と改訂・削除時の参照整合性を決める。PDF・Office等の対応は出典とサイズ・失敗条件から判断 |
-| Cognition・Text・Web | 教師付き学習、注釈訂正、明示観測とWeb本文取込 | 未分割文からの学習・自由会話は版未割当。既存の教師付き学習、注釈訂正、明示観測を基点に、評価教材と観測方法を決める。実外部AI前処理はv1.11の契約受入後に提供元と送信条件を判断 |
+| Cognition・Text・Web | 教師付き学習、注釈訂正、明示観測とWeb本文取込 | 未分割文からの学習・自由会話は版未割当。既存の教師付き学習、注釈訂正、明示観測を基点に、評価教材と観測方法を決める。実外部AI前処理は[v1.12の設定・管理と並行する作業](#v112-adapter-integration)で扱う |
 | Agency・Persona | 規則ベース判断、実行循環、外部差分適用、人格を使う判断 | 動機・情動・Self-Modelは版未割当。Agencyの判断根拠とPersonaの版付き状態を基点に、状態表現・観測方法・更新主体を決める。Coreは実行管理を担う |
 | Sleep・Discord Voice | Sleep内の統合・忘却・夢・人格案、睡眠活動、同意付き期限内観測。Discord Bot確認はADR 0040でクリア | 個体全体の発達状態の継続性、音声候補化の同意・保持・削除。音声候補化はv1.11の入力契約とv1.10の音声観測契約を前提に検討する |
 | Desktop | 版未割当 | 対象OSと観測範囲を先に定め、Coreの接続・活動契約と既存の取得経路を踏まえて操作権限・承認・失敗時の動作と受入条件を設計する |
