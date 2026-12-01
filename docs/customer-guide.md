@@ -896,7 +896,9 @@ flowchart LR
 | needs_input | 不足項目を補い、新しい準備要求を作成 |
 | failed | 入力・許可・処理・上限の失敗段階とコードを確認 |
 
-既定値補完型と模擬AIは従来どおり使えます。v1.12候補の実AI方式では、明示許可した本文だけを設定済みのResponses APIまたは隔離済みCodexへ渡します。出典・記録ID・時刻・明示区分はローカルに保持します。実サービス受入は検証中です。[ADR 0033と設定](adr/0033-input-candidate-contract.md)
+既定値補完型と模擬AIは従来どおり使えます。v1.12候補の実AI方式では、明示許可した本文だけを設定済みのResponses APIまたは隔離済みCodexへ渡します。出典・記録ID・時刻・明示区分はローカルに保持します。
+
+Responses APIの単独実測はWindowsでも可能です。両方式の受入は検証中です。[ADR 0033と設定](adr/0033-input-candidate-contract.md)
 
 <!-- pagebreak -->
 

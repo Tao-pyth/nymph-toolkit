@@ -1639,7 +1639,9 @@ flowchart LR
 | needs_input | 不足項目を補い、新しい準備要求を作成 |
 | failed | 入力・許可・処理・上限の失敗段階とコードを確認 |
 
-既定値補完型と模擬AIは従来どおり使えます。v1.12候補の実AI方式では、明示許可した本文だけを設定済みのResponses APIまたは隔離済みCodexへ渡します。出典・記録ID・時刻・明示区分はローカルに保持します。実サービス受入は検証中です。ADR 0033と設定（`docs/adr/0033-input-candidate-contract.md`）
+既定値補完型と模擬AIは従来どおり使えます。v1.12候補の実AI方式では、明示許可した本文だけを設定済みのResponses APIまたは隔離済みCodexへ渡します。出典・記録ID・時刻・明示区分はローカルに保持します。
+
+Responses APIの単独実測はWindowsでも可能です。両方式の受入は検証中です。ADR 0033と設定（`docs/adr/0033-input-candidate-contract.md`）
 
 <!-- pagebreak -->
 
@@ -9476,6 +9478,14 @@ python -I tools/compare_input_ai.py cases
 ```console
 python -I tools/compare_input_ai.py collect --confirm-synthetic-send --codex-model MODEL --responses-model MODEL --codex-path /absolute/path/to/codex --output .local/ai-comparison
 ```
+
+Responses API側だけを先に実測するときは、Windowsでも `OPENAI_API_KEY` と対応モデルIDを使って21回を収集できる。こちらも合成教材の実送信を明示許可した場合に実行する。
+
+```console
+python -I tools/compare_input_ai.py collect --provider responses --confirm-synthetic-send --responses-model MODEL --output .local/ai-comparison-responses
+```
+
+集計の `comparison_complete` は両方式の収集と採点が揃った場合に真になる。Responses API単独の結果は偽として出力し、#198の両方式比較は引き続き追跡する。
 
 採点者は `review-blind.json` の各結果を教材と照合する。各IDに対し、満たした必須項目の番号（先頭が1）を `matched` 配列、重大な誤りの数を `critical_errors` に記録する。採点が終わってから、方式とモデルを記録した `run-private.json` を使って集計する。未完了の比較は集計対象にしない。
 
