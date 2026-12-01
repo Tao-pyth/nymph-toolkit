@@ -211,7 +211,7 @@ Agencyの初期決定・保存・照会に加え、v1.6段階で活動登録・�
 
 ### v1.11.0 — 入力候補の共通準備
 
-取得済みのWeb・文書・対話を、固定設定の既定値補完型または模擬AI型へ渡します。要求側は候補と出典を確認し、採用する内容をMemoryへ明示保存できます。v1.12候補はResponses APIと隔離したCodexを選択できます。実サービスの比較は検証中です。準備契約（`docs/adr/0033-input-candidate-contract.md`）
+取得済みのWeb・文書・対話を、固定設定の既定値補完型または模擬AI型へ渡します。要求側は候補と出典を確認し、採用する内容をMemoryへ明示保存できます。v1.12候補はResponses APIを使った実AI前処理を追加します。実サービス受入は検証中です。準備契約（`docs/adr/0033-input-candidate-contract.md`）
 
 ### v1.10.0 — 睡眠活動と音声観測
 
@@ -1639,9 +1639,9 @@ flowchart LR
 | needs_input | 不足項目を補い、新しい準備要求を作成 |
 | failed | 入力・許可・処理・上限の失敗段階とコードを確認 |
 
-既定値補完型と模擬AIは従来どおり使えます。v1.12候補の実AI方式では、明示許可した本文だけを設定済みのResponses APIまたは隔離済みCodexへ渡します。出典・記録ID・時刻・明示区分はローカルに保持します。
+既定値補完型と模擬AIも使えます。v1.12候補の実AI方式は、明示許可した本文だけを設定済みのResponses APIへ渡します。出典・記録ID・時刻・明示区分はローカルに保持します。
 
-要約・抽出では、同じ条件の矛盾を明記し、両方の記述と条件を残すようAIに指示します。保存前に候補を原文と照合してください。WindowsでもResponses APIを単独測定できます。両方式の受入は検証中です。ADR 0033と設定（`docs/adr/0033-input-candidate-contract.md`）
+要約・抽出では、同じ条件の矛盾を一文で明記し、両方の記述と条件を残すようAIに指示します。保存前に候補を原文と照合してください。Responses APIの実サービス受入は検証中です。ADR 0033と設定（`docs/adr/0033-input-candidate-contract.md`）
 
 <!-- pagebreak -->
 
@@ -1830,7 +1830,7 @@ Registryの`available`、稼働報告の`state`、受付の`accepting`、接続�
 
 ### 24 適用範囲・検証状況・参照先
 
-公開v1.11.0は20例、v1.12候補は21例です。実AI方式はオフライン検証と実サービス比較を分けます。[受入 #198](https://github.com/Tao-pyth/nymph-toolkit/issues/198)・Runtime診断（`docs/acceptance.md#ld-runtime-diagnostics`）
+公開v1.11.0は20例、v1.12候補は21例です。Responses APIの実測結果は受入Issueで確認できます。[受入 #198](https://github.com/Tao-pyth/nymph-toolkit/issues/198)・Runtime診断（`docs/acceptance.md#ld-runtime-diagnostics`）
 
 | 導入時に確認する点 | 現在の扱い |
 |---|---|
@@ -4607,8 +4607,8 @@ v1.12の任意報告とローカル画面は親[#175](https://github.com/Tao-pyt
 同一タブのRuntime起動と既存活動の中断・再開・終了はADR 0041（`docs/adr/0041-browser-runtime-launcher.md`）で追加した。実装・受入の対象と現行CIは[#187](https://github.com/Tao-pyth/nymph-toolkit/issues/187)で追跡する。
 Runtime停止と再起動はADR 0042（`docs/adr/0042-browser-runtime-stop-and-restart.md`）で採用し、同一画面での切替と検証を[#188](https://github.com/Tao-pyth/nymph-toolkit/issues/188)で追跡する。
 
-v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues/197)に実装、[#198](https://github.com/Tao-pyth/nymph-toolkit/issues/198)に統合検証と実サービス比較を記録する。
-候補 `119b8e3` の[Responses API単独実測](https://github.com/Tao-pyth/nymph-toolkit/issues/198#issuecomment-7315520565)は15/21件合格。矛盾する両値を保持した6件で、矛盾の明記が欠けた。[#206](https://github.com/Tao-pyth/nymph-toolkit/issues/206)で共通指示を修正し、修正後の出力品質とCodex CLI側の実測は #198 へ残す。
+v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues/197)に実装した。[#208](https://github.com/Tao-pyth/nymph-toolkit/issues/208)でResponses APIを公開範囲に採用し、Codex CLIを[後続 #207](https://github.com/Tao-pyth/nymph-toolkit/issues/207)へ移した。
+[Responses APIの追加実測](https://github.com/Tao-pyth/nymph-toolkit/issues/198#issuecomment-7329417444)は候補 `4280312` で15/21件合格。矛盾する両値を保持した6件で、矛盾の明記が欠けた。[#209](https://github.com/Tao-pyth/nymph-toolkit/issues/209)で同条件の食い違いを示す出力例を追加し、修正後の品質は[#198](https://github.com/Tao-pyth/nymph-toolkit/issues/198)で追跡する。
 
 ---
 
@@ -9445,70 +9445,50 @@ B11は3種の教材の方式差し替え、出典・明示値・項目の由来�
 
 `ready` の `record` は既存の6項目、`provenance` は各項目の由来、`acquisition` は入力の取得処理である。`needs_input` は `missing`、`reason` と存在する場合のみ `proposals` を返す。`failed` は `stage`・`code` を返す。各応答で `method_id`・`configuration_version`、AI型では `model_id` も返す。設定・要求・応答の誤りを別に扱い、例外本文は外部応答失敗に含めない。
 
-### v1.12の実AI連携計画
+### v1.12の実AI連携
 
-2026年11月29日の指示に基づき、v1.12の資格情報設定・アダプタ管理と並行して実AI連携を進める。既定値補完型とAI API連動型は共通の `prepare(request)` 契約に従い、候補の組み立てと検証を共有する。実サービス向けのAI API連動型は一つとし、CodexとOpenAI Responses APIの呼び出し部を設定で差し替える。呼び出し部は許可された入力と変換指示を送り、応答または失敗を返す。
+2026年11月29日の計画では、資格情報設定・アダプタ管理と並行して実AI連携を進め、Codex CLIとResponses APIを比較する方針を採用した。[設計 #196](https://github.com/Tao-pyth/nymph-toolkit/issues/196)・[初期実装 #197](https://github.com/Tao-pyth/nymph-toolkit/issues/197)。
 
-補助経路を使う要求側が、原文を保持して区分を補う場合は既定値補完型、要約・抽出や区分提案を求める場合はAI API連動型の設定を選ぶ。AI設定には呼び出し先、モデル、処理内容、送信範囲、期限を含める。明示許可を確認し、方式・設定版・呼び出し先を処理開始時に確定する。失敗後に切り替える場合は要求側が設定を選び直し、新たな `prepare` を行う。実装の順序と受入はv1.12の作業工程（`docs/roadmap.md#v112-adapter-integration`）で追跡する。
+2026年12月2日の利用者指示で、**v1.12.0の実AI方式はResponses API**とした。Codex CLIの実装・Linux隔離・実測を[後続 #207](https://github.com/Tao-pyth/nymph-toolkit/issues/207)に移し、[初期の両方式候補 `4280312`](https://github.com/Tao-pyth/nymph-toolkit/commit/4280312a4ea9ea41636945e017fccf0ef840b502)を引継ぎ元とする。公開範囲の反映は[#208](https://github.com/Tao-pyth/nymph-toolkit/issues/208)、実測は[#198](https://github.com/Tao-pyth/nymph-toolkit/issues/198)、公開は[#183](https://github.com/Tao-pyth/nymph-toolkit/issues/183)で追跡する。
 
-実サービスの比較では、設定付き技術文書の7ケースを用いる。通常値・検証値・省略値、説明と例の同条件での矛盾、条件別の設定例、版境界で変わる既定値、移行構成の例外、版番号の不明、同じ版・条件での矛盾を確認する。両方式に同じ本文・指示と、`content` を必須文字列とする共通JSON Schemaを渡す。値と条件の対応、矛盾と確定不能の表記、原文にない値や版の追加を同じ採点表で確認する。
+- **構成**。実連動型は `method: ai`、`configuration_version`、`provider: responses`、`model_id`、`operation`（`summarize` / `extract`）を使用する。 `timeout` は省略時30秒、指定時は有限の0秒超60秒以下。起動時に構成を検証・固定する。直接取込、既定値補完型と模擬AI型も利用できる。
+- **送信許可**。 `permission` の `destination` を `responses`、`fields` を `["content"]` にする。欠落・過剰・不一致は `failed`（`permission` / `send_not_permitted`）。許可した本文と変換指示を送信し、出典・保存ID・時刻・明示区分はローカルに保持する。本文はUTF-8で64 KiBまで受理する。超過は `failed`（`validation` / `too_large`）。既存のMemory候補4096バイト検証も適用する。
+- **資格情報と管理画面**。 `OPENAI_API_KEY` の環境変数を優先し、未設定・空なら #191 のユーザー別confから解決する。 #193 の管理項目と #195 の明示呼出しを使う。キー値の取扱いは既存の管理項目契約に従う。外部送信は許可を照合した候補準備でのみ実行する。
+- **通信と結果**。 `POST /v1/responses` を `store: false`、同期・非ストリーミング、ツールなしで使う。応答の3キーは `content`、`kind`、`source_kind`。 `content` は非空文字列、区分提案は既存のMemory列挙値または `null`。明示値を保持し、採用に必要な区分は `needs_input` で要求側に確認する。資格情報不足・拒否・期限超過・接続や応答の失敗は例外本文なしの `failed`（`preparation` / `external_processing_failed`）。取消・停止時は通信を回収し、遅延結果を破棄する。[Responses APIのデータ制御](https://developers.openai.com/api/docs/guides/your-data)
 
-#### v1.12の実装前判断
-
-設計は[#196](https://github.com/Tao-pyth/nymph-toolkit/issues/196)、実装は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues/197)、統合検証は[#198](https://github.com/Tao-pyth/nymph-toolkit/issues/198)で追跡する。いずれも親#175・v1.12.0。直接取込を標準とし、既存の `defaults`・`mock_ai` と `ntk.input.prepare/1` の要求・結果の形を維持する。
-
-- **構成**。実連動型を `method: ai` とし、`configuration_version`、`provider`（`codex` / `responses`）、`model_id`、`operation`（`summarize` / `extract`）を必須とする。`timeout` は省略時30秒、指定時は有限の0秒超60秒以下。要求側が選んだ構成を起動時に固定する。同じ `prepare` 内の再送・別の呼び出し先への切替は行わない。構成が不正なら起動前に拒否する。
-- **送信許可**。`permission` は `destination` に設定済みの `provider`、`fields` に `["content"]` を指定する。欠落・過剰・不一致は `failed`（`permission` / `send_not_permitted`）。本文と変換指示だけを送信し、出典、保存ID、時刻、明示区分をローカルに保持する。送信前に本文のUTF-8を64 KiBまでとし、超過は `failed`（`validation` / `too_large`）。既存のMemory候補4096バイト検証も適用する。
-- **資格情報と管理画面**。Codexは `CODEX_API_KEY`、Responses APIは `OPENAI_API_KEY` を使う。環境変数を優先し、未設定・空なら #191 のユーザー別confから解決する。選択した呼び出し先の項目だけを #193 の管理項目として宣言し、画面は #195 の明示呼出しと既存の項目照合を用いる。キー値は候補、通常ログ、診断、履歴に含めない。起動や設定の表示・更新だけでは外部へ送信しない。
-- **呼び出し部**。Responses APIは公式の `POST /v1/responses` を `store: false`、同期・非ストリーミング、ツールなしで使う。Codexは明示設定した絶対パスのCLIで、新規の `codex exec` を使う。本文は標準入力、結果は `--output-schema` とイベント出力で扱い、セッションを保存しない。専用の空の作業領域とユーザー設定を読み込まない構成を使い、ワークスペース、個人ファイル、外部ツールを参照できない状態を検証する。隔離を成立させられない環境ではCodexを有効化せず、隔離違反またはツール実行イベントがあれば候補を返さない。[Codex非対話モード](https://learn.chatgpt.com/docs/non-interactive-mode)・[Responses APIのデータ制御](https://developers.openai.com/api/docs/guides/your-data)
-- **応答と停止**。通常の実連携では `content`、`kind`、`source_kind` の3キーを必須とし、追加キーを拒否する。`content` は非空文字列、区分提案は既存のMemory列挙値または `null` とする。`null` は提案なしとして共通検証へ渡す。明示値は維持し、採用に必要な区分は `needs_input` で要求側に確認する。資格情報不足、拒否、期限超過、接続・応答・隔離の失敗は例外本文なしの `failed`（`preparation` / `external_processing_failed`）。取消・停止では処理を中断し、所有する通信・子プロセスを回収して遅延結果を破棄する。
-- **検証**。通常CIはオフラインで4配置・両経路、3入力元、直接経路、既定値補完・模擬AI、失敗と後処理を確認する。実サービス比較は明示許可を得た合成教材で各ケースを各方式3回、方式名を伏せて採点する。全必須項目一致かつ重大な誤りなしを出力ごとの合格とし、設定値・条件・バージョンの誤った対応と、矛盾する値の断定を重大な誤りに数える。処理失敗、モデル、設定、応答時間は別に記録する。結果は#182へ合流する。
-
-2026年12月2日の[Responses API実測](https://github.com/Tao-pyth/nymph-toolkit/issues/198#issuecomment-7315520565)では、同じ版・条件の両値を保持した6件で矛盾の明記が欠けた。[#206](https://github.com/Tao-pyth/nymph-toolkit/issues/206)では、要約と抽出の共通指示に、同一条件の矛盾を `content` に明記し、競合する記述と原文上の条件を保持するよう追記した。実測の15/21件合格は、変更前の候補 `119b8e3` の結果である。修正後の出力品質は #198 で追跡する。
+[初回実測 `119b8e3`](https://github.com/Tao-pyth/nymph-toolkit/issues/198#issuecomment-7315520565)と[追加実測 `4280312`](https://github.com/Tao-pyth/nymph-toolkit/issues/198#issuecomment-7329417444)はいずれも15/21件合格だった。各回とも2種類の矛盾ケース各3件で両値と条件が保持され、矛盾の明記が欠けた。[#206](https://github.com/Tao-pyth/nymph-toolkit/issues/206)では共通指示に矛盾の明記を加えた。[#209](https://github.com/Tao-pyth/nymph-toolkit/issues/209)では同条件の食い違いを一文で示すよう出力を指定し、独立した書式例を加える。#209の出力品質は追加送信の明示許可後に測定する。
 
 <a id="ai-comparison"></a>
 
-#### 実サービス比較の採点手順（#198）
+#### Responses API実測の採点手順（#198）
 
-比較には固定教材と比較ツール（`tools/compare_input_ai.py`）を使う。通常のオフラインCIでは、外部通信を模擬した公開契約経由の検証で、42回の割り当て、記録と採点を照合する。実サービスでの品質は別途測定する。
+固定教材と測定ツール（`tools/compare_input_ai.py`）を使う。通常値・検証値・省略値、本文と例の矛盾、条件別設定、版境界、移行例外、版不明、同条件の表の矛盾という7ケースを各3回実施する。通常CIは外部通信を模擬し、4配置・両経路、3入力元、通常取込、各方式の候補準備と失敗時の後処理を確認する。
 
 ```console
 python -I tools/compare_input_ai.py cases
 ```
 
-実送信を明示許可した場合は、比較対象とする各方式のモデルID、隔離条件を満たすLinuxのCodex CLI絶対パスと、両方式の資格情報を用意する。設定は同じ `extract` ・設定版1・30秒期限を使う。次のコマンドは固定の合成技術文書だけを各方式へ21回送る。引数に資格情報は渡さない。
-
-```console
-python -I tools/compare_input_ai.py collect --confirm-synthetic-send --codex-model MODEL --responses-model MODEL --codex-path /absolute/path/to/codex --output .local/ai-comparison
-```
-
-Responses API側だけを先に実測するときは、Windowsでも `OPENAI_API_KEY` と対応モデルIDを使って21回を収集できる。こちらも合成教材の実送信を明示許可した場合に実行する。
+実送信を明示許可した場合に、 `OPENAI_API_KEY` と対象モデルIDを用意する。Windowsでも実行できる。固定教材だけを `extract`・設定版1・30秒期限で21回送る。資格情報には既存の登録経路を使う。
 
 ```console
 python -I tools/compare_input_ai.py collect --provider responses --confirm-synthetic-send --responses-model MODEL --output .local/ai-comparison-responses
 ```
 
-集計の `comparison_complete` は両方式の収集と採点が揃った場合に真になる。Responses API単独の結果は偽として出力し、#198の両方式比較は引き続き追跡する。
-
-採点者は `review-blind.json` の各結果を教材と照合する。各IDに対し、満たした必須項目の番号（先頭が1）を `matched` 配列、重大な誤りの数を `critical_errors` に記録する。採点が終わってから、方式とモデルを記録した `run-private.json` を使って集計する。未完了の比較は集計対象にしない。
+採点者は `review-blind.json` を教材と照合する。各IDごとに満たした必須項目の番号（先頭は1）を `matched`、重大な誤りの数を `critical_errors` へ記録する。値・条件・版の誤った対応、矛盾値の断定、原文にない値や版を重大な誤りとする。全必須項目を満たし、重大な誤りが0件の出力を合格とする。モデル、設定、処理失敗、所要時間も記録する。Responses API単独の集計は `comparison_complete: false` とし、両方式比較の記録を後続 #207 で扱う。
 
 ```console
-python -I tools/compare_input_ai.py summarize .local/ai-comparison/run-private.json .local/ai-comparison/scores.json
+python -I tools/compare_input_ai.py summarize .local/ai-comparison-responses/run-private.json .local/ai-comparison-responses/scores.json
 ```
 
 #### v1.12候補の導入と利用
 
-Responses APIを使う場合は、任意依存を `python -m pip install "nymph-toolkit[ai]"` または対象wheelに `[ai]` を指定して導入する。以下はアダプタに渡す設定例。モデルには利用者が選んだ対応モデルIDを使う。
+`python -m pip install "nymph-toolkit[ai]"` または対象wheelに `[ai]` を指定して任意依存を導入する。下記の `model_id` には対応モデルIDを設定する。
 
 ```json
 {"method":"ai","configuration_version":1,"provider":"responses","model_id":"<対応モデルID>","operation":"extract"}
 ```
 
-要求には `permission: {"destination":"responses","fields":["content"]}` を明示する。Codexではproviderとdestinationを `codex` にし、設定に実行可能なCLIの絶対パス `codex_path` を追加する。CLIはLinux（WSL上のLinuxを含む）と `/usr/bin/bwrap` が利用できる場合に、隔離の確認後に実行する。本文やキーを渡す前に、隔離領域内のファイルが読めることと、外の検証ファイルが見えないことを確かめる。確認が通らない環境では候補生成を失敗として返す。ローカル試験はこの失敗経路とイベント判定を含む。
-
-管理画面には設定済みの呼び出し先のキーだけを表示する。環境変数を優先し、未設定・空なら既存のユーザー別 `credentials.conf` を参照する。通常の画面操作だけでは外部処理を開始しない。推定区分は候補への明示指定を置き換えない。
-
-取消、停止または期限切れでは、この呼出しで使った接続・子プロセスを後処理し、遅着した候補を採用しない。オフライン試験の結果と、実サービスの比較は[#198](https://github.com/Tao-pyth/nymph-toolkit/issues/198)で区別する。
+要求に `permission: {"destination":"responses","fields":["content"]}` を明示する。保存前に候補本文と出典を原文に照合する。保存と学習は要求側が既存契約で個別に実行する。
 
 ---
 
@@ -10526,8 +10506,8 @@ R33の開発に続き、PR #116のレビュー・マージ・公開が指示さ�
 | 工程 | 既存作業との合流点 | 完了条件 |
 |---|---|---|
 | 仕様確定 [#196](https://github.com/Tao-pyth/nymph-toolkit/issues/196) | #191・#193の設定、資格情報、アダプタ管理項目の契約と照合。#195の明示呼出しの契約を適用する | v1.12.0・親#175配下に3件の子Issueを先行登録し、ADR 0033に呼び出し先、モデル設定、送信許可、期限、失敗時の扱いと検証方法を記録する |
-| 実装 [#197](https://github.com/Tao-pyth/nymph-toolkit/issues/197) | v1.11の `ntk.input.prepare/1` を再利用し、#191の資格情報経路と#193の管理項目に接続する | 一つのAI API連動型でCodexとResponses APIを設定で切り替える。要求側が選んだ設定を処理開始時に確定する。失敗後に別の呼び出し先を使う場合は新しい `prepare` 要求を行う |
-| 統合・受入 [#198](https://github.com/Tao-pyth/nymph-toolkit/issues/198) | [#182](https://github.com/Tao-pyth/nymph-toolkit/issues/182)と同じ配置・回帰・通常配布・CI・主要Docsの工程に組み込む。公開後確認は[#183](https://github.com/Tao-pyth/nymph-toolkit/issues/183)で追跡する | 直接経路と既定値補完型の互換性、呼び出し先の切替、送信許可、期限、不正応答、秘密値の非表示を確認する。Web・文書・テキスト対話の候補生成と明示保存を確認し、実サービスの品質比較は同じ7ケース・プロンプト・スキーマ・採点基準で実施し、模擬試験と区別して記録する |
+| 実装 [#197](https://github.com/Tao-pyth/nymph-toolkit/issues/197)・[#208](https://github.com/Tao-pyth/nymph-toolkit/issues/208) | v1.11の `ntk.input.prepare/1` を再利用し、#191の資格情報経路と#193の管理項目に接続する | v1.12ではResponses APIを使う。モデル・操作・期限を起動時に確定し、要求ごとに明示送信許可を確認する。Codex CLIは[後続 #207](https://github.com/Tao-pyth/nymph-toolkit/issues/207)へ移す |
+| 統合・受入 [#198](https://github.com/Tao-pyth/nymph-toolkit/issues/198) | [#182](https://github.com/Tao-pyth/nymph-toolkit/issues/182)と同じ配置・回帰・通常配布・CI・主要Docsの工程に組み込む。公開後確認は[#183](https://github.com/Tao-pyth/nymph-toolkit/issues/183)で追跡する | 直接経路と既定値補完型の互換性、送信許可、期限、不正応答、秘密値の非表示を確認する。Web・文書・テキスト対話の候補生成と明示保存を確認する。固定7ケース各3回でResponses APIを実測し、模擬試験と区別して記録する |
 
 入力元アダプタからMemoryなどへの直接接続を標準運用とする。AI前処理は初期稼働時の学習を円滑にする任意の補助経路とし、候補の採用・保存・学習をそれぞれ明示操作とする。
 
@@ -11097,6 +11077,12 @@ v1.xの案、本番Subsystem/Adapter、分散実行や複製・移植・伝播�
 収録元 `docs/validation/customer-guide.md`
 
 ## 顧客向け契約・利用ガイドの検証記録
+
+### v1.12候補の公開範囲と矛盾の記載（#208・#209）
+
+18Kと24を[公開範囲 #208](https://github.com/Tao-pyth/nymph-toolkit/issues/208)と[共通指示 #209](https://github.com/Tao-pyth/nymph-toolkit/issues/209)に照合した。Responses APIへの明示送信と原文照合を説明し、図24は候補準備から明示保存までを示す。公開v1.11.0と開発候補v1.12.0を確認した。
+
+2026年12月2日にWindowsとEdgeで原稿・PDF・HTMLを照合し、38ページ・25図の全ページの表示と配置を確認した。30・38ページは拡大表示を確認し、その他36ページのレンダリング結果は前回と一致した。実サービス品質の確認は[受入 #198](https://github.com/Tao-pyth/nymph-toolkit/issues/198)で追跡する。
 
 ### v1.12候補の実AI前処理（#206）
 
@@ -13725,7 +13711,7 @@ v1.4 PR #131へ積み重ねたAgencyの開発候補。親#15・子#132〜#136・
 - 同じ画面でRuntimeの協調停止と、明示構成に基づく再起動を指示できる。
 - LD-01〜09をADR 0039で追跡。標準発効は公開後確認に記録する。
 
-- 送信を明示許可した本文に対し、Responses APIまたは隔離済みCodexを選択する実AI前処理を追加。実サービス比較は受入中。
+- 送信を明示許可した本文をResponses APIで要約・抽出する実AI前処理を追加。実サービス受入は[#198](https://github.com/Tao-pyth/nymph-toolkit/issues/198)、Codex CLIは[後続 #207](https://github.com/Tao-pyth/nymph-toolkit/issues/207)で追跡する。
 
 ### v1.11.0
 

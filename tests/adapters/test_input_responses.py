@@ -86,6 +86,10 @@ class ResponsesTransportTests(unittest.IsolatedAsyncioTestCase):
                 instructions = transport.calls[0][2]["json"]["instructions"]
                 self.assertIn("explicitly state the conflict in content", instructions)
                 self.assertIn("preserve the alternatives and their stated contexts", instructions)
+                self.assertIn("Listing the values alone is insufficient", instructions)
+                self.assertIn("Keep values for different conditions or versions separate", instructions)
+                self.assertIn("両者は矛盾しています。", instructions)
+                self.assertEqual(transport.calls[0][2]["json"]["input"], "Synthetic input")
 
     async def test_rejects_incomplete_refused_duplicate_and_oversize_output(self):
         for body in (_body("{}", status="incomplete"), _body("{}", part="refusal"),

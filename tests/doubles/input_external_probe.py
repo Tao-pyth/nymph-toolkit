@@ -15,12 +15,10 @@ class OfflinePreparation(input_candidate._Preparation):
         async def simulate(**values):
             assert values["key"] == "fixture-key"
             assert values["model_id"] == "fixture"
-            assert set(values) == {"content", "operation", "model_id", "key"} | (
-                {"binary"} if self.provider == "codex" else set())
+            assert set(values) == {"content", "operation", "model_id", "key"}
             return {"content": f"抽出: {values['content']}", "kind": "knowledge", "source_kind": None}
 
-        selected = "prepare_with_codex" if self.provider == "codex" else "prepare_with_responses"
-        with patch.object(input_candidate, selected, simulate), patch.object(
+        with patch.object(input_candidate, "prepare_with_responses", simulate), patch.object(
                 input_candidate, "lookup_secret", return_value="fixture-key"):
             return await super()._call_external(content)
 

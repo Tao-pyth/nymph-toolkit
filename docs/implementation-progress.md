@@ -24,5 +24,5 @@ v1.12の任意報告とローカル画面は親[#175](https://github.com/Tao-pyt
 同一タブのRuntime起動と既存活動の中断・再開・終了は[ADR 0041](adr/0041-browser-runtime-launcher.md)で追加した。実装・受入の対象と現行CIは[#187](https://github.com/Tao-pyth/nymph-toolkit/issues/187)で追跡する。
 Runtime停止と再起動は[ADR 0042](adr/0042-browser-runtime-stop-and-restart.md)で採用し、同一画面での切替と検証を[#188](https://github.com/Tao-pyth/nymph-toolkit/issues/188)で追跡する。
 
-v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues/197)に実装、[#198](https://github.com/Tao-pyth/nymph-toolkit/issues/198)に統合検証と実サービス比較を記録する。
-候補 `119b8e3` の[Responses API単独実測](https://github.com/Tao-pyth/nymph-toolkit/issues/198#issuecomment-7315520565)は15/21件合格。矛盾する両値を保持した6件で、矛盾の明記が欠けた。[#206](https://github.com/Tao-pyth/nymph-toolkit/issues/206)で共通指示を修正し、修正後の出力品質とCodex CLI側の実測は #198 へ残す。
+v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues/197)に実装した。[#208](https://github.com/Tao-pyth/nymph-toolkit/issues/208)でResponses APIを公開範囲に採用し、Codex CLIを[後続 #207](https://github.com/Tao-pyth/nymph-toolkit/issues/207)へ移した。
+[Responses APIの追加実測](https://github.com/Tao-pyth/nymph-toolkit/issues/198#issuecomment-7329417444)は候補 `4280312` で15/21件合格。矛盾する両値を保持した6件で、矛盾の明記が欠けた。[#209](https://github.com/Tao-pyth/nymph-toolkit/issues/209)で同条件の食い違いを示す出力例を追加し、修正後の品質は[#198](https://github.com/Tao-pyth/nymph-toolkit/issues/198)で追跡する。

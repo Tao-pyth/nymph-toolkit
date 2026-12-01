@@ -7,7 +7,7 @@
 - 同じ画面でRuntimeの協調停止と、明示構成に基づく再起動を指示できる。
 - LD-01〜09をADR 0039で追跡。標準発効は公開後確認に記録する。
 
-- 送信を明示許可した本文に対し、Responses APIまたは隔離済みCodexを選択する実AI前処理を追加。実サービス比較は受入中。
+- 送信を明示許可した本文をResponses APIで要約・抽出する実AI前処理を追加。実サービス受入は[#198](https://github.com/Tao-pyth/nymph-toolkit/issues/198)、Codex CLIは[後続 #207](https://github.com/Tao-pyth/nymph-toolkit/issues/207)で追跡する。
 
 ## v1.11.0
 

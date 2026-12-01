@@ -3,7 +3,6 @@
 # SPDX-License-Identifier: Apache-2.0
 import asyncio
 import math
-from pathlib import Path
 
 from nymph_toolkit.contracts import ModuleContextProtocol, RuntimeService
 from nymph_toolkit.contracts._memory_record import KINDS, SOURCES, RecordTooLarge, canonical, identifier, timestamp
@@ -12,7 +11,6 @@ from nymph_toolkit.contracts.input_candidate import INPUT_CANDIDATE_CONTRACT
 
 from .._credentials import default_file, lookup_secret
 from .._interaction import InputAdapter, snapshot
-from ._codex import prepare_with_codex
 from ._responses import prepare_with_responses
 
 __all__ = ["factory"]
@@ -20,8 +18,8 @@ __all__ = ["factory"]
 _INPUT_FIELDS = ("input_type", "content", "source", "acquisition")
 _LABELS = {"kind": KINDS, "source_kind": SOURCES}
 _INPUT_TYPES = ("web", "document", "conversation")
-_PROVIDERS = {"codex": ("CODEX_API_KEY", "Codex APIキー"),
-              "responses": ("OPENAI_API_KEY", "OpenAI APIキー")}
+_PROVIDER = "responses"
+_API_KEY = "OPENAI_API_KEY"
 _MAX_EXTERNAL_BYTES = 64 * 1024
 
 
@@ -49,12 +47,9 @@ class _LocalMockAPI:
 
 
 def _external_settings(config):
-    provider = config.get("provider")
-    if type(provider) is not str or provider not in _PROVIDERS:
+    if config.get("provider") != _PROVIDER:
         raise ValueError("Unknown AI preparation provider")
     required = {"method", "configuration_version", "provider", "model_id", "operation"}
-    if provider == "codex":
-        required.add("codex_path")
     if not required <= config.keys() or config.keys() - (required | {"timeout"}):
         raise ValueError("Invalid AI preparation settings")
     _text(config["model_id"])
@@ -63,13 +58,7 @@ def _external_settings(config):
     timeout = config.get("timeout", 30)
     if type(timeout) not in (int, float) or not 0 < timeout <= 60 or not math.isfinite(timeout):
         raise ValueError("timeout must be in (0, 60] seconds")
-    binary = None
-    if provider == "codex":
-        _text(config["codex_path"])
-        binary = Path(config["codex_path"])
-        if not binary.is_absolute() or not binary.name or "\x00" in str(binary):
-            raise ValueError("codex_path must be the absolute path to the executable")
-    return provider, timeout, binary
+    return timeout
 
 
 class _Preparation(InputAdapter):
@@ -104,7 +93,7 @@ class _Preparation(InputAdapter):
             self.operation, self.timeout = config["operation"], timeout
             self.mock_api = _LocalMockAPI(config["response"]) if mock_api is None else mock_api
         elif self.method == "ai":
-            self.provider, self.timeout, self.codex_path = _external_settings(config)
+            self.timeout = _external_settings(config)
             self.operation = config["operation"]
             self.metadata["model_id"] = config["model_id"]
             self.credentials_path = default_file()
@@ -150,13 +139,11 @@ class _Preparation(InputAdapter):
         return await self.submit(self._prepare, request, acquired, fields, cancel_operation=self.method == "ai")
 
     async def _call_external(self, content):
-        key = lookup_secret(self.credentials_path, _PROVIDERS[self.provider][0])
+        key = lookup_secret(self.credentials_path, _API_KEY)
         if key is None:
             raise ValueError("Credential missing or invalid")
-        options = {"content": content, "operation": self.operation, "model_id": self.metadata["model_id"], "key": key}
-        if self.provider == "codex":
-            return await prepare_with_codex(binary=self.codex_path, **options)
-        return await prepare_with_responses(**options)
+        return await prepare_with_responses(content=content, operation=self.operation,
+                                            model_id=self.metadata["model_id"], key=key)
 
     async def _close(self):
         if self.method == "ai" and self.active is not None and not self.active.done() and not self.active.cancelling():
@@ -175,7 +162,7 @@ class _Preparation(InputAdapter):
                     provenance[key] = "default"
         else:
             external = self.method == "ai"
-            permission = {"destination": self.provider if external else "mock", "fields": ["content"]}
+            permission = {"destination": _PROVIDER if external else "mock", "fields": ["content"]}
             if request.get("permission") != permission:
                 return self._failed("permission", "send_not_permitted")
             content = acquired["content"]
@@ -222,9 +209,8 @@ def factory(context: ModuleContextProtocol, config: object) -> RuntimeService[ob
 def _management_fields(config):
     if type(config) is not dict or config.get("method") != "ai":
         return ()
-    provider, _, _ = _external_settings(config)
-    key, label = _PROVIDERS[provider]
-    return (CredentialField("api-key", label, default_file(), key),)
+    _external_settings(config)
+    return (CredentialField("api-key", "OpenAI APIキー", default_file(), _API_KEY),)
 
 
 factory.management_fields = _management_fields

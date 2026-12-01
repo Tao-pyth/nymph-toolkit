@@ -53,9 +53,9 @@ def main() -> None:
                      "adapters/discord_voice/node/pnpm-lock.yaml"):
             assert "nymph_toolkit/" + path in names
         for path in ("contracts/input_candidate.py", "contracts/_memory_record.py", "adapters/input_candidate/__init__.py",
-                     "adapters/_credentials.py", "adapters/input_candidate/_codex.py",
-                     "adapters/input_candidate/_responses.py"):
+                     "adapters/_credentials.py", "adapters/input_candidate/_responses.py"):
             assert "nymph_toolkit/" + path in names
+        assert "nymph_toolkit/adapters/input_candidate/_codex.py" not in names
         for path in ("contracts/diagnostics.py", "diagnostics/__init__.py", "diagnostics/_session.py",
                      "diagnostics/_viewer.py", "diagnostics/_publisher.py", "diagnostics/_launcher.py",
                      "diagnostics/viewer.css", "diagnostics/viewer.html", "diagnostics/viewer.js"):
@@ -165,6 +165,7 @@ def main() -> None:
         directories = list(source.iterdir())
         assert len(directories) == 1 and directories[0].is_dir()
         assert (directories[0] / "LICENSE").read_bytes() == (root / "LICENSE").read_bytes()
+        assert not (directories[0] / "src/nymph_toolkit/adapters/input_candidate/_codex.py").exists()
         rebuilt = work / "rebuilt"
         subprocess.run(
             [sys.executable, "-m", "build", "--wheel", "--outdir", str(rebuilt), str(directories[0])],

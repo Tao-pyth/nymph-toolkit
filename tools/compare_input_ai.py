@@ -1,10 +1,10 @@
-"""Collect and score the ADR 0033 comparison on fixed synthetic documents."""
+"""Collect and score Responses API candidates on the ADR 0033 synthetic documents."""
 
 # SPDX-License-Identifier: Apache-2.0
 import argparse
 import asyncio
 from collections import Counter
-from contextlib import AsyncExitStack, asynccontextmanager
+from contextlib import asynccontextmanager
 from datetime import timedelta
 import json
 from pathlib import Path
@@ -15,7 +15,6 @@ from tempfile import TemporaryDirectory
 import time
 
 from nymph_toolkit.adapters._credentials import default_file, lookup_secret
-from nymph_toolkit.adapters.input_candidate._codex import _verify_isolation
 from nymph_toolkit.adapters.input_candidate._responses import OUTPUT_SCHEMA, instructions
 from nymph_toolkit.contracts import (
     HybridSettings, ModuleAdvertisement, ModuleKind, ModuleSpec, OperatingState, Placement, Usage,
@@ -23,7 +22,10 @@ from nymph_toolkit.contracts import (
 from nymph_toolkit.contracts.input_candidate import INPUT_CANDIDATE_CONTRACT, INPUT_CANDIDATE_KEY
 from nymph_toolkit.core import FileStore, HybridGroup, Runtime
 
-_PROVIDERS = {"codex": "CODEX_API_KEY", "responses": "OPENAI_API_KEY"}
+_PROVIDER = "responses"
+_API_KEY = "OPENAI_API_KEY"
+_ADAPTER = "candidate-responses"
+_REQUESTER = "probe-responses"
 _OPERATION = "extract"
 _TIMEOUT = 30
 _REPEATS = 3
@@ -89,7 +91,7 @@ def requester_factory(context, config):
     return _Requester(context)
 
 
-def _request(provider, identifier, case):
+def _request(identifier, case):
     return {
         "record_id": identifier,
         "input": {
@@ -97,7 +99,7 @@ def _request(provider, identifier, case):
             "source": f"synthetic:{case}", "acquisition": "adr-0033-comparison/1",
         },
         "fields": {"kind": "knowledge", "source_kind": "reported", "occurred_at": "2000-01-01T00:00:00Z"},
-        "permission": {"destination": provider, "fields": ["content"]},
+        "permission": {"destination": _PROVIDER, "fields": ["content"]},
     }
 
 
@@ -114,15 +116,14 @@ def _blind(rows):
             "candidates": sorted(candidates, key=lambda row: row["id"])}
 
 
-def _plan(providers):
-    return [(provider, case, repeat) for provider in providers for case in _CASES
-            for repeat in range(1, _REPEATS + 1)]
+def _plan():
+    return [(case, repeat) for case in _CASES for repeat in range(1, _REPEATS + 1)]
 
 
-async def _collect(directory, models, codex_path, credentials):
+async def _collect(directory, model, credential):
     directory.mkdir(mode=0o700)
     report = {
-        "format": "ntk.input-ai-comparison.v1", "complete": False, "models": models,
+        "format": "ntk.input-ai-comparison.v1", "complete": False, "models": {_PROVIDER: model},
         "operation": _OPERATION, "timeout_seconds": _TIMEOUT, "configuration_version": 1,
         "repetitions_per_case_per_provider": _REPEATS,
         "instructions": instructions(_OPERATION), "schema": OUTPUT_SCHEMA,
@@ -137,36 +138,30 @@ async def _collect(directory, models, codex_path, credentials):
             store = FileStore(root / "core", root / "archive", retention=timedelta(days=1),
                               batch_size=16, flush_interval=.05)
             group = HybridGroup(HybridSettings(10, 15, 30, 65536, 32, 4), store)
-            for provider, model in models.items():
-                adapter = "candidate-" + provider
-                requester = "probe-" + provider
-                config = {"method": "ai", "configuration_version": 1, "provider": provider,
-                          "model_id": model, "operation": _OPERATION, "timeout": _TIMEOUT}
-                if provider == "codex":
-                    config["codex_path"] = str(codex_path)
-                group.register_module(ModuleSpec(adapter, ModuleKind.ADAPTER, ()),
-                                      ModuleAdvertisement(adapter, "comparison-1", (INPUT_CANDIDATE_CONTRACT,)),
-                                      "nymph_toolkit.adapters.input_candidate:factory", config, Placement.LOCAL)
-                group.register_module(ModuleSpec(requester, ModuleKind.SUBSYSTEM, ()),
-                                      ModuleAdvertisement(requester, "comparison-1", ()),
-                                      f"{__name__}:requester_factory", {}, Placement.LOCAL)
-            runtime = Runtime(group)
-            schedule = _plan(models)
+            config = {"method": "ai", "configuration_version": 1, "provider": _PROVIDER,
+                      "model_id": model, "operation": _OPERATION, "timeout": _TIMEOUT}
+            group.register_module(ModuleSpec(_ADAPTER, ModuleKind.ADAPTER, ()),
+                                  ModuleAdvertisement(_ADAPTER, "comparison-1", (INPUT_CANDIDATE_CONTRACT,)),
+                                  "nymph_toolkit.adapters.input_candidate:factory", config, Placement.LOCAL)
+            group.register_module(ModuleSpec(_REQUESTER, ModuleKind.SUBSYSTEM, ()),
+                                  ModuleAdvertisement(_REQUESTER, "comparison-1", ()),
+                                  f"{__name__}:requester_factory", {}, Placement.LOCAL)
+            schedule = _plan()
             secrets.SystemRandom().shuffle(schedule)
-            async with _running(runtime, group, models) as links:
-                for provider, case, repeat in schedule:
+            async with _running(Runtime(group), group) as link:
+                for case, repeat in schedule:
                     identifier = secrets.token_hex(12)
-                    supplied = _request(provider, identifier, case)
+                    supplied = _request(identifier, case)
                     start = time.perf_counter()
                     try:
-                        result = await links[provider].acall("prepare", supplied, timeout=_TIMEOUT + 10)
+                        result = await link.acall("prepare", supplied, timeout=_TIMEOUT + 10)
                     except TimeoutError:
                         result = None
-                    row = {"provider": provider, "case": case, "repeat": repeat, "id": identifier,
+                    row = {"provider": _PROVIDER, "case": case, "repeat": repeat, "id": identifier,
                            "seconds": round(time.perf_counter() - start, 6), "status": "processing_failure"}
                     if isinstance(result, dict) and result.get("status") == "ready":
                         content = result["record"]["content"]
-                        if not any(credential in content for credential in credentials):
+                        if credential not in content:
                             row.update(status="ready", content=content)
                     rows.append(row)
                     _write(private, report)
@@ -177,76 +172,55 @@ async def _collect(directory, models, codex_path, credentials):
 
 
 @asynccontextmanager
-async def _running(runtime, group, models):
+async def _running(runtime, group):
     await runtime.start()
     try:
-        async with AsyncExitStack() as stack:
-            links = {}
-            for provider in models:
-                client = group.client("probe-" + provider)
-                await client.bind(INPUT_CANDIDATE_KEY, "candidate-" + provider, timeout=15)
-                links[provider] = await client.prepare(INPUT_CANDIDATE_KEY, timeout=15)
-                stack.push_async_callback(links[provider].close)
-            yield links
+        client = group.client(_REQUESTER)
+        await client.bind(INPUT_CANDIDATE_KEY, _ADAPTER, timeout=15)
+        link = await client.prepare(INPUT_CANDIDATE_KEY, timeout=15)
+        try:
+            yield link
+        finally:
+            await link.close()
     finally:
         await runtime.stop()
 
 
 def _summarize(report, scores):
     models = report.get("models")
-    if not isinstance(models, dict) or models.keys() not in (_PROVIDERS.keys(), {"responses"}):
-        raise ValueError("Expected both providers or a Responses-only run")
+    if not isinstance(models, dict) or models.keys() != {_PROVIDER}:
+        raise ValueError("Expected a Responses API run")
     rows = report["results"]
     if (report.get("format") != "ntk.input-ai-comparison.v1" or report.get("complete") is not True
-            or Counter((r["provider"], r["case"], r["repeat"]) for r in rows) != Counter(_plan(models))
-            or len({r["id"] for r in rows}) != len(rows)
-            or any(r["status"] not in ("ready", "processing_failure") for r in rows)):
-        raise ValueError("A complete run with one result per selected attempt is required")
+            or Counter((row["case"], row["repeat"]) for row in rows) != Counter(_plan())
+            or len({row["id"] for row in rows}) != len(rows)
+            or any(row["provider"] != _PROVIDER or row["status"] not in ("ready", "processing_failure")
+                   for row in rows)):
+        raise ValueError("A complete run with one result per planned attempt is required")
     ready = {row["id"] for row in rows if row["status"] == "ready"}
     if not isinstance(scores, dict) or scores.keys() != ready:
         raise ValueError("Submit exactly one score for every ready result")
-    providers = {}
-    for provider in models:
-        attempts = [row for row in rows if row["provider"] == provider]
-        counts = {"attempts": len(attempts), "passed": 0, "critical_errors": 0, "processing_failures": 0}
-        for row in attempts:
-            if row["status"] == "processing_failure":
-                counts["processing_failures"] += 1
-                continue
-            score = scores[row["id"]]
-            if type(score) is not dict or score.keys() != {"matched", "critical_errors"}:
-                raise ValueError("Invalid score for " + row["id"])
-            matched, errors = score["matched"], score["critical_errors"]
-            required = set(range(1, len(_CASES[row["case"]]["required"]) + 1))
-            if (type(matched) is not list or any(type(item) is not int for item in matched)
-                    or len(set(matched)) != len(matched) or not set(matched) <= required
-                    or type(errors) is not int or errors < 0):
-                raise ValueError("Invalid score for " + row["id"])
-            counts["passed"] += set(matched) == required and errors == 0
-            counts["critical_errors"] += errors
-        durations = [row["seconds"] for row in attempts]
-        providers[provider] = dict(counts, model=models[provider],
-                                   median_seconds=median(durations), max_seconds=max(durations))
-    return {"comparison_complete": models.keys() == _PROVIDERS.keys(),
-            "operation": report["operation"], "timeout_seconds": report["timeout_seconds"],
-            "configuration_version": report["configuration_version"], "providers": providers}
-
-
-async def _collect_live(directory, models, codex_path, credentials):
-    if "codex" in models:
-        with TemporaryDirectory(prefix="ntk-isolation-check-") as temporary:
-            root = Path(temporary)
-            work = root / "work"
-            work.mkdir(mode=0o700)
-            (work / "probe").write_bytes(b"inside")
-            outside = root / "outside"
-            outside.write_bytes(b"outside")
-            try:
-                async with asyncio.timeout(_TIMEOUT):
-                    await _verify_isolation(work, outside)
-            except (ValueError, OSError, TimeoutError):
-                raise SystemExit("Codex isolation preflight failed") from None
-    await _collect(directory, models, codex_path, credentials)
+    counts = {"attempts": len(rows), "passed": 0, "critical_errors": 0, "processing_failures": 0}
+    for row in rows:
+        if row["status"] == "processing_failure":
+            counts["processing_failures"] += 1
+            continue
+        score = scores[row["id"]]
+        if type(score) is not dict or score.keys() != {"matched", "critical_errors"}:
+            raise ValueError("Invalid score for " + row["id"])
+        matched, errors = score["matched"], score["critical_errors"]
+        required = set(range(1, len(_CASES[row["case"]]["required"]) + 1))
+        if (type(matched) is not list or any(type(item) is not int for item in matched)
+                or len(set(matched)) != len(matched) or not set(matched) <= required
+                or type(errors) is not int or errors < 0):
+            raise ValueError("Invalid score for " + row["id"])
+        counts["passed"] += set(matched) == required and errors == 0
+        counts["critical_errors"] += errors
+    durations = [row["seconds"] for row in rows]
+    provider = dict(counts, model=models[_PROVIDER], median_seconds=median(durations), max_seconds=max(durations))
+    return {"comparison_complete": False, "operation": report["operation"],
+            "timeout_seconds": report["timeout_seconds"], "configuration_version": report["configuration_version"],
+            "providers": {_PROVIDER: provider}}
 
 
 def main():
@@ -255,11 +229,8 @@ def main():
     sub.add_parser("cases", help="Display the synthetic documents and scoring criteria without sending")
     live = sub.add_parser("collect", help="Run the explicitly authorized synthetic comparison")
     live.add_argument("--confirm-synthetic-send", action="store_true")
-    live.add_argument("--provider", choices=("both", "responses"), default="both",
-                      help="Collect both providers or only the Responses API")
-    live.add_argument("--codex-model")
+    live.add_argument("--provider", choices=(_PROVIDER,), default=_PROVIDER)
     live.add_argument("--responses-model", required=True)
-    live.add_argument("--codex-path", type=Path)
     live.add_argument("--output", type=Path, required=True, help="New local directory for results")
     score = sub.add_parser("summarize", help="Aggregate a complete run after blind scoring")
     score.add_argument("run", type=Path)
@@ -273,24 +244,10 @@ def main():
     else:
         if not args.confirm_synthetic_send:
             parser.error("collect requires explicit permission to transmit the fixed synthetic cases")
-        models = {"responses": args.responses_model}
-        if args.provider == "both":
-            if not args.codex_model or args.codex_path is None:
-                parser.error("both providers require --codex-model and --codex-path")
-            if (platform.system() != "Linux" or not Path("/usr/bin/bwrap").is_file()
-                    or not args.codex_path.is_absolute() or not args.codex_path.is_file()):
-                parser.error("Codex requires Linux, bubblewrap and an absolute executable path")
-            models["codex"] = args.codex_model
-        elif args.codex_model is not None or args.codex_path is not None:
-            parser.error("omit Codex options with --provider responses")
-        credentials = []
-        for provider in models:
-            key = _PROVIDERS[provider]
-            credential = lookup_secret(default_file(), key)
-            if credential is None:
-                parser.error(f"configure {key} before collecting")
-            credentials.append(credential)
-        asyncio.run(_collect_live(args.output, models, args.codex_path, credentials))
+        credential = lookup_secret(default_file(), _API_KEY)
+        if credential is None:
+            parser.error(f"configure {_API_KEY} before collecting")
+        asyncio.run(_collect(args.output, args.responses_model, credential))
 
 
 if __name__ == "__main__":

@@ -2,7 +2,6 @@
 
 # SPDX-License-Identifier: Apache-2.0
 import asyncio
-import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -10,8 +9,6 @@ from unittest.mock import AsyncMock, patch
 
 from examples.input_candidate_demo import request
 from nymph_toolkit.adapters.input_candidate import _Preparation, factory
-from nymph_toolkit.adapters.input_candidate._codex import _candidate_from_events, prepare_with_codex
-from nymph_toolkit.adapters.input_candidate._responses import instructions
 from tests.adapters.test_input_candidate import Context
 
 
@@ -66,21 +63,15 @@ class ExternalPreparationTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(asked["proposals"], {"kind": "knowledge"})
             self.assertEqual(asked["missing"], ["kind", "source_kind"])
 
-    async def test_selected_codex_is_dispatched_without_fallback(self):
-        with TemporaryDirectory() as root:
-            binary = Path(root) / "codex"
-            service = await self.service(provider="codex", codex_path=str(binary))
-            value = _request("codex")
-            with patch(f"{MODULE}.lookup_secret", return_value="dummy") as secret, patch(
-                    f"{MODULE}.prepare_with_codex", AsyncMock(side_effect=ValueError("do not leak"))) as codex, patch(
-                    f"{MODULE}.prepare_with_responses", AsyncMock()) as responses:
-                answer = await service.prepare(value)
-                secret.assert_called_once_with(service.credentials_path, "CODEX_API_KEY")
-                codex.assert_awaited_once_with(binary=binary, content=value["input"]["content"], operation="extract",
-                                              model_id="fixture", key="dummy")
-                responses.assert_not_called()
-                self.assertEqual(answer["code"], "external_processing_failed")
-                self.assertNotIn("do not leak", repr(answer))
+    async def test_backend_failure_is_reported_without_repeating_or_leaking(self):
+        service = await self.service()
+        with patch(f"{MODULE}.lookup_secret", return_value="dummy") as secret, patch(
+                f"{MODULE}.prepare_with_responses", AsyncMock(side_effect=ValueError("do not leak"))) as backend:
+            answer = await service.prepare(_request())
+            secret.assert_called_once_with(service.credentials_path, "OPENAI_API_KEY")
+            backend.assert_awaited_once()
+            self.assertEqual(answer["code"], "external_processing_failed")
+            self.assertNotIn("do not leak", repr(answer))
 
     async def test_missing_fields_and_large_output_do_not_create_candidates(self):
         service = await self.service()
@@ -124,60 +115,20 @@ class ExternalPreparationTests(unittest.IsolatedAsyncioTestCase):
     def test_config_requires_fixed_valid_provider_and_manages_only_its_key(self):
         field, = factory.management_fields(CONFIG)
         self.assertEqual((field.id, field.key), ("api-key", "OPENAI_API_KEY"))
-        field, = factory.management_fields(dict(CONFIG, provider="codex", codex_path=str(Path.cwd() / "codex")))
-        self.assertEqual(field.key, "CODEX_API_KEY")
         self.assertEqual(factory.management_fields({"method": "mock_ai"}), ())
         for config in (dict(CONFIG, provider="other"), dict(CONFIG, provider="codex"),
-                       dict(CONFIG, provider="codex", codex_path="relative"), dict(CONFIG, timeout=True),
+                       dict(CONFIG, provider="codex", codex_path=str(Path.cwd() / "codex")),
+                       dict(CONFIG, codex_path=str(Path.cwd() / "codex")), dict(CONFIG, timeout=True),
                        dict(CONFIG, timeout=61), dict(CONFIG, provider=[]), dict(CONFIG, token="dummy")):
-            with self.assertRaises(ValueError):
-                factory(Context(), config)
-
-
-def _event_output(item):
-    events = [{"type": "thread.started"}, {"type": "turn.started"},
-              {"type": "item.completed", "item": item}, {"type": "turn.completed"}]
-    return "\n".join(map(json.dumps, events)).encode()
-
-
-class CodexTransportTests(unittest.IsolatedAsyncioTestCase):
-    def test_tool_events_and_partial_turn_are_refused(self):
-        output = _event_output({"type": "agent_message", "text": json.dumps(RESPONSE)})
-        self.assertEqual(_candidate_from_events(output), RESPONSE)
-        for kind in ("command_execution", "mcp_tool_call", "file_change", "web_search"):
-            with self.assertRaises(ValueError):
-                _candidate_from_events(_event_output({"type": kind, "text": json.dumps(RESPONSE)}))
-        with self.assertRaises(ValueError):
-            _candidate_from_events(output.rsplit(b"\n", 1)[0])
-
-    async def test_failed_isolation_never_receives_content_or_secret(self):
-        transport = f"{MODULE}._codex"
-        with patch(f"{transport}._verify_isolation", AsyncMock(side_effect=ValueError("sandbox failed"))), patch(
-                f"{transport}._collect", AsyncMock()) as collect:
-            with self.assertRaises(ValueError):
-                await prepare_with_codex(binary=Path.cwd() / "codex", key="dummy", model_id="fixture",
-                                         operation="extract", content="local only")
-            collect.assert_not_called()
-
-    async def test_both_operations_pass_the_shared_conflict_instructions(self):
-        transport = f"{MODULE}._codex"
-        output = _event_output({"type": "agent_message", "text": json.dumps(RESPONSE)})
-        for operation in ("extract", "summarize"):
-            with self.subTest(operation=operation), patch(f"{transport}._verify_isolation", AsyncMock()), patch(
-                    f"{transport}._sandbox", return_value=[]), patch(
-                    f"{transport}._collect", AsyncMock(return_value=(0, output))) as collect:
-                candidate = await prepare_with_codex(binary=Path.cwd() / "codex", key="dummy", model_id="fixture",
-                                                     operation=operation, content="Synthetic input")
-                self.assertEqual(candidate, RESPONSE)
-                collect.assert_awaited_once()
-                sent = collect.await_args.args[0][-1]
-                self.assertEqual(sent, instructions(operation))
-                self.assertIn("explicitly state the conflict in content", sent)
-                self.assertIn("preserve the alternatives and their stated contexts", sent)
+            with self.subTest(config=config):
+                with self.assertRaises(ValueError):
+                    factory(Context(), config)
+                with self.assertRaises(ValueError):
+                    factory.management_fields(config)
 
 
 class ExternalRoutingTests(unittest.IsolatedAsyncioTestCase):
-    async def test_three_input_types_both_backends_and_paths_in_each_placement(self):
+    async def test_three_input_types_on_both_paths_in_each_placement(self):
         from datetime import timedelta
         from itertools import product
 
@@ -187,21 +138,18 @@ class ExternalRoutingTests(unittest.IsolatedAsyncioTestCase):
         from nymph_toolkit.contracts.memory import MEMORY_CONTRACT
         from nymph_toolkit.core import FileStore, HybridGroup, Runtime
 
-        for backend, requester, provider in product(("codex", "responses"), Placement, Placement):
-            with self.subTest(backend=backend, requester=requester, provider=provider), TemporaryDirectory() as temp:
+        for requester, provider in product(Placement, Placement):
+            with self.subTest(requester=requester, provider=provider), TemporaryDirectory() as temp:
                 root = Path(temp).resolve()
                 store = FileStore(root / "core", root / "archive", retention=timedelta(days=1),
                                   batch_size=16, flush_interval=.05)
                 group = HybridGroup(HybridSettings(10, 15, 30, 65536, 32, 4), store)
-                settings = dict(CONFIG, provider=backend)
-                if backend == "codex":
-                    settings["codex_path"] = str(root / "codex")
 
                 modules = (
                     ("memory", ModuleKind.SUBSYSTEM, (MEMORY_CONTRACT,), "nymph_toolkit.subsystems.memory:factory",
                      {"path": str(root / "memory.db")}, provider),
                     ("candidate", ModuleKind.ADAPTER, (INPUT_CANDIDATE_CONTRACT,),
-                     "tests.doubles.input_external_probe:candidate_factory", settings, provider),
+                     "tests.doubles.input_external_probe:candidate_factory", CONFIG, provider),
                     ("requester", ModuleKind.SUBSYSTEM, (_CONTROL,),
                      "tests.doubles.input_external_probe:requester_factory", {}, requester),
                     ("driver", ModuleKind.SUBSYSTEM, (), "examples.interaction_setup:requester_factory", {},
@@ -215,8 +163,8 @@ class ExternalRoutingTests(unittest.IsolatedAsyncioTestCase):
                 try:
                     client = group.client("driver")
                     await client.bind(_CONTROL.key, "requester", timeout=5)
-                    self.assertEqual(await client.invoke(_CONTROL.key, "exercise", backend, timeout=20),
-                                     {"provider": backend, "saved": 3})
+                    self.assertEqual(await client.invoke(_CONTROL.key, "exercise", "responses", timeout=20),
+                                     {"provider": "responses", "saved": 3})
                 finally:
                     await runtime.stop()
                 self.assertTrue(all(group.process(name).cleanup_confirmed for name, *_ in modules))

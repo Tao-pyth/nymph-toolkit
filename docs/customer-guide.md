@@ -896,9 +896,9 @@ flowchart LR
 | needs_input | 不足項目を補い、新しい準備要求を作成 |
 | failed | 入力・許可・処理・上限の失敗段階とコードを確認 |
 
-既定値補完型と模擬AIは従来どおり使えます。v1.12候補の実AI方式では、明示許可した本文だけを設定済みのResponses APIまたは隔離済みCodexへ渡します。出典・記録ID・時刻・明示区分はローカルに保持します。
+既定値補完型と模擬AIも使えます。v1.12候補の実AI方式は、明示許可した本文だけを設定済みのResponses APIへ渡します。出典・記録ID・時刻・明示区分はローカルに保持します。
 
-要約・抽出では、同じ条件の矛盾を明記し、両方の記述と条件を残すようAIに指示します。保存前に候補を原文と照合してください。WindowsでもResponses APIを単独測定できます。両方式の受入は検証中です。[ADR 0033と設定](adr/0033-input-candidate-contract.md)
+要約・抽出では、同じ条件の矛盾を一文で明記し、両方の記述と条件を残すようAIに指示します。保存前に候補を原文と照合してください。Responses APIの実サービス受入は検証中です。[ADR 0033と設定](adr/0033-input-candidate-contract.md)
 
 <!-- pagebreak -->
 
@@ -1087,7 +1087,7 @@ Registryの`available`、稼働報告の`state`、受付の`accepting`、接続�
 
 ## 24 適用範囲・検証状況・参照先
 
-公開v1.11.0は20例、v1.12候補は21例です。実AI方式はオフライン検証と実サービス比較を分けます。[受入 #198](https://github.com/Tao-pyth/nymph-toolkit/issues/198)・[Runtime診断](acceptance.md#ld-runtime-diagnostics)
+公開v1.11.0は20例、v1.12候補は21例です。Responses APIの実測結果は受入Issueで確認できます。[受入 #198](https://github.com/Tao-pyth/nymph-toolkit/issues/198)・[Runtime診断](acceptance.md#ld-runtime-diagnostics)
 
 | 導入時に確認する点 | 現在の扱い |
 |---|---|
