@@ -83,3 +83,7 @@ R37・[ADR 0031](0031-v1.4-text-web-and-correction.md)でText Interaction・Web�
 ## v1.10で具体化した睡眠活動と音声
 
 [ADR 0038](0038-v1.10-sleep-cycle-and-voice.md)により、Nymph側の睡眠実行機能が公開Sleep/Persona契約を接続する。Coreは価値判断をしない。音声AdapterはローカルASRで観測を返し、Memory保存やCognition学習を自動投入しない。初期音声/同意/保持の範囲を具体化し、Desktop等の将来案は維持する。
+
+## v1.14候補のカレンダー参照
+
+[ADR 0043](0043-calendar-roadmap.md)に、ユーザー予定を読み取るアダプタをv1.14の段階に含める計画判断を記録した。取得した時間帯を使った活動選択はNymph側、選んだ活動の実行管理はCoreが担う。
