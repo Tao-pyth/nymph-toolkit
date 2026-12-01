@@ -275,3 +275,7 @@ v1.4 PR #131へ積み重ねたAgencyの開発候補。親#15・子#132〜#136・
 ## v1.9候補の確認
 
 公開版v1.8.0を基点とするv1.9候補を、B09、通常配布、17例、製品8環境とCustomer Docs、#169の終了回帰で確認する。マージ/タグ/Release・公開後確認・親/マイルストーン終了は別工程。
+
+## v1.9.0正式公開
+
+[公開課題 #203](https://github.com/Tao-pyth/nymph-toolkit/issues/203)で[候補 #162](https://github.com/Tao-pyth/nymph-toolkit/pull/162)のB09を引き継ぐ。対象となるmainとタグのSHA・CIを照合し、wheel・sdist・引継ぎ書・顧客ガイドMD/PDF/HTML/JSON・SHA256SUMSを公開後に匿名取得する。チェックサム、通常導入と17例、顧客資料と同版タグの一致を確認して、結果を公開課題に記録する。

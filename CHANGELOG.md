@@ -1,5 +1,12 @@
 # 変更履歴
 
+## v1.9.0
+
+- Sleep consolidation/1のcycle/get/state/inspect、出典付き根拠の統合/減衰・現在夢の再結合と失効・人格修正案を追加。
+- 周期/根拠/現在状態を原子的に保存し、同ID再要求・版/上限・rollback・再起動を検証。Memory原本と既存Cognition学習を維持。
+- 17番目の例、実3機能/4配置/両経路の連携、ADR 0037/B09と主要Docsを追加。[B09](docs/validation/v1.9.md)で508件・17例・製品8環境と顧客資料を確認。
+- Core停止の強制終了後に遅着応答や通信エラーが届いても、期限超過と後処理未確認の記録を保持（#169）。
+
 ## v1.8.0
 
 - v1.2.0以降のCognition初期学習、Text/Web入力、注釈訂正、Agencyの判断・活動循環、Personaの保存とAgency連携を一つのReleaseへ収録。
@@ -207,9 +214,3 @@
 - Agencyの任意persona設定とutility-persona-v1で、人格特性を活動選択へ反映し、根拠の版・値・基礎点・倍率を記録。
 - 旧設定/形式1を維持し、有効時は形式2の専用Agency DBへ保存。過去判断の再要求・再起動・原子性を確認。
 - 実Persona/Memory/Cognitionとの4配置・両経路、中断/切替/同じ継続再開、容量/障害を検証。16番目の例、ADR 0036、B08と主要Docsを追加。最終受入はvalidation/v1.8で追跡。
-
-## v1.9.0開発候補（未リリース）
-
-- Sleep consolidation/1のcycle/get/state/inspect、出典付き根拠の統合/減衰・現在夢の再結合と失効・人格修正案を追加。
-- 周期/根拠/現在状態を原子的に保存し、同ID再要求・版/上限・rollback・再起動を検証。Memory原本と既存Cognition学習を維持。
-- 17番目の例、実3機能/4配置/両経路の連携、ADR 0037/B09と主要Docsを追加。最終受入はvalidation/v1.9で追跡。
