@@ -2,9 +2,9 @@
 
 GitHub公開をV0.1、Core機能完成をV0.9とする目標は確定している。2026年11月20日に初期資料・開発基盤のv0.1.0と、最小Runtimeのv0.2.0を公開した。v0.1.0欄は初回公開時の記録として保持する。
 
-公開版は[v1.8.0](https://github.com/Tao-pyth/nymph-toolkit/releases/tag/v1.8.0)。v1.3〜v1.7の実装成果を収録する。[公開課題 #201](https://github.com/Tao-pyth/nymph-toolkit/issues/201)に検証を記録する。
+公開版は[v1.9.0](https://github.com/Tao-pyth/nymph-toolkit/releases/tag/v1.9.0)。Sleepの初期統合を収録する。[公開課題 #203](https://github.com/Tao-pyth/nymph-toolkit/issues/203)に検証を記録する。
 
-## v1.8.0の公開手順
+## v1.8.0の公開記録
 
 1. 実装受入済みの9d690eaを基点とし、B08、公開手順、引継ぎ書と顧客ガイドを照合する。
 2. PRの最終コミットとmainのマージコミットで、製品8環境とCustomer Docs CIの成功を確認する。
