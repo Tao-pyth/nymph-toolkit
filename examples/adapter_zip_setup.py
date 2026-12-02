@@ -1,6 +1,7 @@
 """Prepare verified official ZIPs in example-only temporary configurations."""
 
 # SPDX-License-Identifier: Apache-2.0
+from hashlib import sha256
 import json
 from pathlib import Path
 import shutil
@@ -11,9 +12,12 @@ from nymph_toolkit.adapter_packages import AdapterCatalog
 def stage_official(catalog, archive, package):
     catalog.inbox.mkdir(parents=True, exist_ok=True)
     archive = Path(archive)
-    shutil.copyfile(archive, catalog.inbox / archive.name)
+    target = catalog.inbox / archive.name
+    if archive.resolve() != target.resolve():
+        shutil.copyfile(archive, target)
+    digest = sha256(target.read_bytes()).hexdigest()
     selected = [item for item in catalog.refresh()[0]
-                if (item.manifest.package, item.manifest.source) == (package, "official")]
+                if (item.manifest.package, item.manifest.source, item.sha256) == (package, "official", digest)]
     if len(selected) != 1:
         raise ValueError(f"Provide the verified official {package} adapter ZIP")
     return selected[0]

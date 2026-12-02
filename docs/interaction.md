@@ -1,6 +1,6 @@
 # Text Interaction・Web入力と学習訂正
 
-R37・[ADR 0031](adr/0031-v1.4-text-web-and-correction.md)でText/Web入力と注釈訂正を実装し、v1.8.0へ同梱した。v1.18開発候補のWebは[個別ZIP](#web-adapter-zip)で導入する。初期の検証範囲は[B04記録](validation/v1.4.md)、後続の進捗は[実装記録](implementation-progress.md)を参照する。
+R37・[ADR 0031](adr/0031-v1.4-text-web-and-correction.md)でText/Web入力と注釈訂正を実装し、v1.8.0へ同梱した。v1.18開発候補では[Text Interaction](#text-interaction-zip)と[Web](#web-adapter-zip)を個別ZIPで導入する。初期の検証範囲は[B04記録](validation/v1.4.md)、後続の進捗は[実装記録](implementation-progress.md)を参照する。
 
 ## 観測から訂正まで
 
@@ -20,7 +20,7 @@ flowchart LR
 
 | 機能 | factory | 設定 | 提供する契約 |
 |---|---|---|---|
-| Text Interaction | `nymph_toolkit.adapters.text_interaction:factory` | `memory_module_id`・`cognition_module_id` | `ntk.text.interaction/1` |
+| Text Interaction | `nymph_toolkit_text_interaction:factory`（開発候補のZIP） | `memory_module_id`・`cognition_module_id` | `ntk.text.interaction/1` |
 | Web | `nymph_toolkit_web:factory`（開発候補のZIP） | `memory_module_id`・`allowed_origins` | `ntk.web.import/1` |
 | Cognitionの訂正 | `nymph_toolkit.subsystems.cognition:factory` | 既存設定に`enable_revision: true` | 既存learning/1に加え`ntk.cognition.revision/1` |
 
@@ -39,6 +39,26 @@ Contractsはそれぞれ`nymph_toolkit.contracts.text_interaction`、`.web`、`.
 | correct | `record_id, *, command_id, expected_revision, tokens, concepts` | 訂正命令のreceipt |
 
 入力はJSON値。受付時に複製し、ローカル呼出側の後からの変更を取り込まない。各提供先の入力検証と業務エラーを維持し、保存成功を学習成功とは扱わない。これはAPIの利用窓口であり、活動の価値判断をしない。
+
+<a id="text-interaction-zip"></a>
+
+### Text Interactionの個別ZIPと従来設定の移行
+
+公式 `ntk-text-interaction-1.18.0.zip` を構成ルートのinboxへ置き、以前の `nymph_toolkit.adapters.text_interaction:factory` 登録で使ったモジュールIDを引き継ぎます。Memory・CognitionのDBパスと接続先IDを維持し、Cognitionで注釈の訂正契約を有効にします。
+
+```toml
+[adapters.text]
+package = "ntk.text_interaction"
+source = "official"
+version = "1.18.0"
+placement = "local"
+
+[adapters.text.dependencies]
+memory_module_id = "memory"
+cognition_module_id = "cognition"
+```
+
+Text Interactionのみを選ぶ構成で、文章観測、明示学習、注釈の訂正と照会を使えます。Webも選ぶと取得した文書を同じMemoryに保存し、任意の時点で学習を指示できます。[起動構成](adapter-zip.md#adapter-configuration)・[個別配布の判断](adr/0071-v1.18-official-text-interaction-zip.md)
 
 ## 訂正契約と保存形式
 
@@ -104,13 +124,13 @@ LinkFailureでは窓口close、要求元の中断完了報告、対象のhealth�
 
 ## 実行例とJSON-linesコンソール
 
-開発候補の例は本体を導入し、同版のsdistにあるソースからWeb ZIPを生成して使う。公開版v1.12.0の実行例は[公開版の手順](tutorials.md)を参照する。
+開発候補の例は本体を導入し、同版のsdistにあるソースからZIPを生成して使う。公開版v1.12.0の実行例は[公開版の手順](tutorials.md)を参照する。
 
 ```powershell
-python examples/text_interaction_demo.py
-python tools/build_adapter_zip.py web --out-dir dist/adapters
-python examples/web_demo.py --adapter-zip dist/adapters/ntk-web-1.18.0.zip
-python examples/text_interaction_demo.py --interactive --data-dir .local/text-session
+python tools/build_adapter_zip.py text-interaction web --out-dir dist/adapters
+python examples/text_interaction_demo.py --adapter-zip dist/adapters/ntk-text-interaction-1.18.0.zip
+python examples/web_demo.py --adapter-zip dist/adapters/ntk-web-1.18.0.zip --text-adapter-zip dist/adapters/ntk-text-interaction-1.18.0.zip
+python examples/text_interaction_demo.py --adapter-zip dist/adapters/ntk-text-interaction-1.18.0.zip --interactive --data-dir .local/text-session
 ```
 
 最初の2例は一時データを使いPASSで終了する。Web例は所有するローカルHTTPサーバーを使用し、インターネットへ接続しない。対話モードは1行1JSON指示・1行1JSON結果で、EOFで後処理して終了する。Windows端末はCtrl+Z→Enter、通常のUnix端末はCtrl+D。Ctrl+CもRuntimeの停止を待つ。`--data-dir`は対話モード専用で、未指定は終了時にデータを削除する。
@@ -146,7 +166,7 @@ Teacher Input Adapterは、利用者の教示、訂正、分節、根拠照会�
 python examples/teacher_input_demo.py
 ```
 
-対話モードは、既存の `memory.db` を使う明示フォルダーで起動します。先に `text_interaction_demo.py --interactive --data-dir lesson-work` で原文を登録して終了します。同じフォルダーは一度に一つのRuntimeで開いてください。
+対話モードは、既存の `memory.db` を使う明示フォルダーで起動します。先に[Text InteractionのJSON Lines例](#text-interaction-zip)を動かし、同じ `--data-dir` に原文を登録して終了します。同じフォルダーは一度に一つのRuntimeで開いてください。
 
 ```powershell
 python examples/teacher_input_demo.py --interactive --data-dir lesson-work

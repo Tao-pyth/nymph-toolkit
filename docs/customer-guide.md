@@ -600,7 +600,7 @@ flowchart LR
 
 訂正は`enable_revision=true`と`ntk.cognition.revision/1`の宣言で明示有効化します。保存形式1を検証して2へ原子的に移行するため、**有効化前に停止したDBのバックアップを取得します。形式2を旧v1.3バイナリでは読めません。** 最大256学習例とは別に訂正履歴を管理します。
 
-`python examples/text_interaction_demo.py --interactive --data-dir .local/text-session`で1行1JSONの操作と結果を試せます。EOFで後処理して終了します。入力待ちでもCoreは動作を継続します。コマンド形式・5操作・失敗は[入力・訂正ガイド](interaction.md)へ。自然な自由会話や自律的な教師情報生成の完成を示す機能ではありません。
+開発候補では、公式Text Interaction ZIPを選んで1行1JSONの観測・学習・訂正・照会を試せます。入力待ちでもCoreは動作を継続し、EOFで後処理します。[Text ZIPの導入と移行](interaction.md#text-interaction-zip)
 
 <!-- pagebreak -->
 
@@ -1256,7 +1256,7 @@ flowchart LR
 
 初期化に成功した構成を `ntk.lock` に記録します。前回と同じ版・ハッシュのZIPから起動し直す場合にも使えます。
 
-公式DocumentとWebはそれぞれのZIPを同じ構成で選べます。従来のモジュールID、Memoryの接続先とDB、入力設定を移行後も使えます。
+公式Document・Web・Text InteractionはそれぞれのZIPを同じ構成で選べます。従来のモジュールID、接続先とDB、入力設定を移行後も使えます。
 
 指定した配布元から、許可したアダプタの互換版を次の起動に備えます。新しい版で初期化に失敗した場合は、前回成功した構成を明示起動できます。
 

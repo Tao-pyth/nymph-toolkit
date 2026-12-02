@@ -15,6 +15,10 @@ from ._manifest import _FACTORY
 
 def _package(root, item):
     manifest = item.manifest
+    dependencies = {role: {"id": key.contract_id, "version": key.version}
+                    for role, key in manifest.dependencies}
+    for role, key in manifest.additional_dependencies:
+        dependencies[role].setdefault("also", []).append({"id": key.contract_id, "version": key.version})
     return {
         "package": manifest.package, "version": manifest.version, "source": manifest.source,
         "sha256": item.sha256, "directory": item.directory.relative_to(root).as_posix(),
@@ -25,8 +29,7 @@ def _package(root, item):
              "when": provided.when}
             for provided in manifest.provides
         ],
-        "dependencies": {role: {"id": contract.contract_id, "version": contract.version}
-                         for role, contract in manifest.dependencies},
+        "dependencies": dependencies,
         "config": {name: {"type": field.kind, "required": field.required} for name, field in manifest.config},
         "python_requirements": [{"name": row.name, "version": row.version, "when": row.when}
                                 for row in manifest.python_requirements],

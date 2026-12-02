@@ -41,11 +41,12 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: python -m pip install -r requirements-dev.txt
       - run: python -m pip install -e .
-      - run: python tools/build_adapter_zip.py document web --out-dir dist/adapters --index
+      - run: python tools/build_adapter_zip.py document web text-interaction --out-dir dist/adapters --index
       - run: python examples/document_demo.py --adapter-zip dist/adapters/ntk-document-1.18.0.zip
       - run: python examples/cognition_demo.py --adapter-zip dist/adapters/ntk-document-1.18.0.zip
-      - run: python examples/web_demo.py --adapter-zip dist/adapters/ntk-web-1.18.0.zip
-      - run: python -m pip install --no-deps ./packages/document ./packages/web
+      - run: python examples/text_interaction_demo.py --adapter-zip dist/adapters/ntk-text-interaction-1.18.0.zip
+      - run: python examples/web_demo.py --adapter-zip dist/adapters/ntk-web-1.18.0.zip --text-adapter-zip dist/adapters/ntk-text-interaction-1.18.0.zip
+      - run: python -m pip install --no-deps ./packages/document ./packages/web ./packages/text-interaction
       - run: python -W error -m unittest discover -s tests -t . -v
       - run: python examples/runtime_demo.py
       - run: python examples/registry_demo.py
@@ -55,7 +56,6 @@ jobs:
       - run: python examples/hybrid_demo.py
       - run: python examples/module_contract_demo.py
       - run: python examples/memory_demo.py
-      - run: python examples/text_interaction_demo.py
       - run: python examples/teacher_input_demo.py
       - run: python examples/calendar_demo.py
       - run: python examples/agency_demo.py

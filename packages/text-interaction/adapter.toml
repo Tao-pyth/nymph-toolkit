@@ -1,0 +1,24 @@
+schema_version = 1
+package = "ntk.text_interaction"
+version = "1.18.0"
+source = "official"
+factory = "nymph_toolkit_text_interaction:factory"
+
+[compatibility]
+ntk = ["1.18.0"]
+python = ["3.12", "3.13", "3.14", "3.15"]
+platforms = ["win32", "linux"]
+
+[[provides]]
+id = "ntk.text.interaction"
+version = "1"
+operations = { observe = "async", learn = "async", inspect = "async", correct = "async", get_revision = "async" }
+
+[dependencies.memory_module_id]
+id = "ntk.memory.records"
+version = "1"
+
+[dependencies.cognition_module_id]
+id = "ntk.cognition.learning"
+version = "1"
+also = [{id = "ntk.cognition.revision", version = "1"}]

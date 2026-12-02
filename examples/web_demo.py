@@ -36,17 +36,22 @@ class Page(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
 
-async def main(base, archive):
+async def main(base, archive, text_archive):
     with tempfile.TemporaryDirectory(prefix="ntk-web-demo-") as directory:
         root = Path(directory).resolve()
         catalog = AdapterCatalog(root / "composition")
         web = stage_official(catalog, archive, "ntk.web")
-        write_configuration(catalog, adapter_selection(
-            "web", web, Placement.PROCESS, dependencies={"memory_module_id": "memory"},
-            settings={"allowed_origins": [base]},
-        ))
+        text = stage_official(catalog, text_archive, "ntk.text_interaction")
+        write_configuration(
+            catalog, adapter_selection("web", web, Placement.PROCESS,
+                                       dependencies={"memory_module_id": "memory"},
+                                       settings={"allowed_origins": [base]}),
+            adapter_selection("text", text, Placement.PROCESS,
+                              dependencies={"memory_module_id": "memory", "cognition_module_id": "cognition"},
+                              settings={}),
+        )
         def make_group():
-            return group_at(root, inputs=Placement.PROCESS, storage=Placement.LOCAL, web_from_zip=True)
+            return group_at(root, inputs=Placement.PROCESS, storage=Placement.LOCAL, web_from_zip=True, text_from_zip=True)
         async with start_configuration(catalog, make_group) as active:
             group = active.group
             client = group.client("requester")
@@ -70,10 +75,11 @@ async def main(base, archive):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--adapter-zip", type=Path, required=True, help="Official Web ZIP")
+    parser.add_argument("--text-adapter-zip", type=Path, required=True, help="Official Text Interaction ZIP")
     args = parser.parse_args()
     server = ThreadingHTTPServer(("127.0.0.1",0),Page)
     runner = threading.Thread(target=server.serve_forever,kwargs={"poll_interval":.01})
     runner.start()
-    try: asyncio.run(main("http://127.0.0.1:"+str(server.server_port), args.adapter_zip))
+    try: asyncio.run(main("http://127.0.0.1:"+str(server.server_port), args.adapter_zip, args.text_adapter_zip))
     finally:
         server.shutdown(); server.server_close(); runner.join()

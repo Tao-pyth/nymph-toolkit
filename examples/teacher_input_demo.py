@@ -34,7 +34,7 @@ SCHEMAS = {
 
 
 async def run_demo(root):
-    group = group_at(root, enable_teacher=True)
+    group = group_at(root, enable_teacher=True, enable_text=False)
     runtime = Runtime(group)
     await runtime.start()
     try:
@@ -79,7 +79,7 @@ async def run_demo(root):
 def interactive(root):
     root.mkdir(parents=True, exist_ok=True)
     with ConsoleHost(
-        root, create_group=partial(group_at, enable_teacher=True),
+        root, create_group=partial(group_at, enable_teacher=True, enable_text=False),
         contract_key=TEACHER_INPUT_KEY, module_id="teacher",
         decoder=partial(decode_json_command, schema=SCHEMAS),
     ) as host:

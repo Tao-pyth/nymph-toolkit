@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import unittest
 
 from nymph_toolkit import adapter_support as _interaction
-from nymph_toolkit.adapters.text_interaction import factory
+from nymph_toolkit_text_interaction import factory
 from nymph_toolkit.contracts import (
     BindingKey, LinkFailure, OperatingState, OperationFailure, OutcomeUnknown,
     ProtocolError, TemporaryUnavailable, Usage,

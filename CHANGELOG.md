@@ -7,6 +7,7 @@
 - 選んだ公開Release配布元で、対象のアダプタZIPの互換版を検証して準備する。[ADR 0068](docs/adr/0068-v1.18-adapter-release-index.md)
 - 準備済みの互換版を次回起動で選び、成功した版と取得元を記録する。[ADR 0069](docs/adr/0069-v1.18-apply-prepared-adapters.md)
 - Web実装を個別ZIPへ移し、Documentと共通の導入・索引・更新を利用する。[ADR 0070](docs/adr/0070-v1.18-official-web-zip.md)
+- Text Interaction実装を個別ZIPへ移し、Cognitionの学習と訂正契約を同じ接続先で確認する。[ADR 0071](docs/adr/0071-v1.18-official-text-interaction-zip.md)
 
 ## v1.17.0（開発候補）
 
