@@ -497,3 +497,5 @@ Windowsの独立レジストリキーと実プロセスで、自動起動の登�
 ## B17-05・06 利用者構成と差分の照合
 
 Documentと自作Calendarを指定して、接続先の契約、依存順、設定、版とハッシュを確認する。前回の固定構成を用意し、設定変更と削除、依存元が残る削除や循環を照合する。[構成計画の検証](validation/v1.17-adapter-composition-plan.md)
+
+選択したZIPのLOCALとPROCESSのアダプタを起動し、既存契約で照合する。初期化失敗後のロック保持、別ディレクトリでの前回の再現、ZIP不足とハッシュの食い違いを試す。[起動と復元の検証](validation/v1.17-adapter-composition-start.md)

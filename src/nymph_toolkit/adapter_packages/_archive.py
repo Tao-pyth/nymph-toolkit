@@ -126,6 +126,26 @@ def _match_extracted(package, entries, directory):
             raise AdapterArchiveError("integrity", "The stored adapter differs from its verified archive")
 
 
+def _extract(archive, entries, directory):
+    for name, item in entries.items():
+        output = _inside(directory / name, directory)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_bytes(archive.read(item))
+
+
+def extract_selected(item, directory):
+    """Stage source from the pinned archive, rather than the mutable installed tree."""
+    snapshot = _read_bounded(item.archive, MAX_ZIP_BYTES)
+    if sha256(snapshot).hexdigest() != item.sha256:
+        raise AdapterArchiveError("integrity", "The selected adapter ZIP has changed")
+    directory.mkdir()
+    with zipfile.ZipFile(BytesIO(snapshot)) as archive:
+        manifest, entries = _inspect(archive)
+        if manifest != item.manifest:
+            raise AdapterArchiveError("integrity", "The selected adapter manifest has changed")
+        _extract(archive, entries, directory)
+
+
 class AdapterCatalog:
     """Refresh ZIPs without loading adapter implementations."""
 
@@ -159,10 +179,7 @@ class AdapterCatalog:
             with TemporaryDirectory(dir=self.storage, prefix=".stage-") as temporary:
                 stage = _inside(Path(temporary) / "content", self.storage)
                 stage.mkdir()
-                for name, item in entries.items():
-                    output = _inside(stage / name, stage)
-                    output.parent.mkdir(parents=True, exist_ok=True)
-                    output.write_bytes(archive.read(item))
+                _extract(archive, entries, stage)
                 (stage / "adapter.zip").write_bytes(snapshot)
                 try:
                     stage.rename(target)

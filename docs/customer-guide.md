@@ -1250,7 +1250,9 @@ flowchart LR
 
 `ntk.toml` でモジュールID、配布物、版、配置、依存先を選びます。起動前に設定と接続契約、前回との差分を確認できます。
 
-[導入方法と作者向けの定義](adapter-zip.md)・[利用者構成](adapter-zip.md#adapter-configuration)
+初期化に成功した構成を `ntk.lock` に記録します。前回と同じ版・ハッシュのZIPから起動し直す場合にも使えます。
+
+[導入と構成](adapter-zip.md)・[起動と再現](adapter-zip.md#adapter-start)
 
 <!-- pagebreak -->
 
