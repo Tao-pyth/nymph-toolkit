@@ -1641,7 +1641,7 @@ flowchart LR
 
 既定値補完型と模擬AIも使えます。v1.12候補の実AI方式は、明示許可した本文だけを設定済みのResponses APIへ渡します。出典・記録ID・時刻・明示区分はローカルに保持します。
 
-要約・抽出では、同じ条件の矛盾を一文で明記し、両方の記述と条件を残すようAIに指示します。保存前に候補を原文と照合してください。Responses APIの実サービス受入は検証中です。ADR 0033と設定（`docs/adr/0033-input-candidate-contract.md`）
+要約・抽出では、同じ条件の矛盾を一文で明記し、例外は適用条件とともに残すようAIに指示します。保存前に候補を原文と照合してください。実サービス受入は検証中です。ADR 0033と設定（`docs/adr/0033-input-candidate-contract.md`）
 
 <!-- pagebreak -->
 
@@ -4608,7 +4608,7 @@ v1.12の任意報告とローカル画面は親[#175](https://github.com/Tao-pyt
 Runtime停止と再起動はADR 0042（`docs/adr/0042-browser-runtime-stop-and-restart.md`）で採用し、同一画面での切替と検証を[#188](https://github.com/Tao-pyth/nymph-toolkit/issues/188)で追跡する。
 
 v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues/197)に実装した。[#208](https://github.com/Tao-pyth/nymph-toolkit/issues/208)でResponses APIを公開範囲に採用し、Codex CLIを[後続 #207](https://github.com/Tao-pyth/nymph-toolkit/issues/207)へ移した。
-[Responses APIの追加実測](https://github.com/Tao-pyth/nymph-toolkit/issues/198#issuecomment-7329417444)は候補 `4280312` で15/21件合格。矛盾する両値を保持した6件で、矛盾の明記が欠けた。[#209](https://github.com/Tao-pyth/nymph-toolkit/issues/209)で同条件の食い違いを示す出力例を追加し、修正後の品質は[#198](https://github.com/Tao-pyth/nymph-toolkit/issues/198)で追跡する。
+[Responses APIの追加実測](https://github.com/Tao-pyth/nymph-toolkit/issues/198#issuecomment-7329417444)は候補 `4280312` で15/21件合格。同条件の矛盾を一文で示す例を加えた `e9114e8` の[実測](https://github.com/Tao-pyth/nymph-toolkit/issues/198#issuecomment-7330375808)は20/21件合格で、移行時だけ適用される例外を1件で矛盾と判定した。[#209](https://github.com/Tao-pyth/nymph-toolkit/issues/209)で全条件と明示例外を照合する指示を加え、追加実測を[#198](https://github.com/Tao-pyth/nymph-toolkit/issues/198)で追跡する。
 
 ---
 
@@ -9456,7 +9456,9 @@ B11は3種の教材の方式差し替え、出典・明示値・項目の由来�
 - **資格情報と管理画面**。 `OPENAI_API_KEY` の環境変数を優先し、未設定・空なら #191 のユーザー別confから解決する。 #193 の管理項目と #195 の明示呼出しを使う。キー値の取扱いは既存の管理項目契約に従う。外部送信は許可を照合した候補準備でのみ実行する。
 - **通信と結果**。 `POST /v1/responses` を `store: false`、同期・非ストリーミング、ツールなしで使う。応答の3キーは `content`、`kind`、`source_kind`。 `content` は非空文字列、区分提案は既存のMemory列挙値または `null`。明示値を保持し、採用に必要な区分は `needs_input` で要求側に確認する。資格情報不足・拒否・期限超過・接続や応答の失敗は例外本文なしの `failed`（`preparation` / `external_processing_failed`）。取消・停止時は通信を回収し、遅延結果を破棄する。[Responses APIのデータ制御](https://developers.openai.com/api/docs/guides/your-data)
 
-[初回実測 `119b8e3`](https://github.com/Tao-pyth/nymph-toolkit/issues/198#issuecomment-7315520565)と[追加実測 `4280312`](https://github.com/Tao-pyth/nymph-toolkit/issues/198#issuecomment-7329417444)はいずれも15/21件合格だった。各回とも2種類の矛盾ケース各3件で両値と条件が保持され、矛盾の明記が欠けた。[#206](https://github.com/Tao-pyth/nymph-toolkit/issues/206)では共通指示に矛盾の明記を加えた。[#209](https://github.com/Tao-pyth/nymph-toolkit/issues/209)では同条件の食い違いを一文で示すよう出力を指定し、独立した書式例を加える。#209の出力品質は追加送信の明示許可後に測定する。
+[初回実測 `119b8e3`](https://github.com/Tao-pyth/nymph-toolkit/issues/198#issuecomment-7315520565)と[追加実測 `4280312`](https://github.com/Tao-pyth/nymph-toolkit/issues/198#issuecomment-7329417444)はいずれも15/21件合格だった。各回とも2種類の矛盾ケース各3件で両値と条件が保持され、矛盾の明記が欠けた。[#206](https://github.com/Tao-pyth/nymph-toolkit/issues/206)では共通指示に矛盾の明記を加えた。
+
+独立した書式例を加えた[再測定 `e9114e8`](https://github.com/Tao-pyth/nymph-toolkit/issues/198#issuecomment-7330375808)は20/21件合格だった。移行例外を同条件の矛盾と判定した1件を重大な誤りとした。[#209](https://github.com/Tao-pyth/nymph-toolkit/issues/209)では、全条件を照合し、明示された例外と優先関係を適用条件とともに保持する指示と例を加えた。結果は追加送信の明示許可後に測定する。
 
 <a id="ai-comparison"></a>
 
@@ -11077,6 +11079,10 @@ v1.xの案、本番Subsystem/Adapter、分散実行や複製・移植・伝播�
 収録元 `docs/validation/customer-guide.md`
 
 ## 顧客向け契約・利用ガイドの検証記録
+
+### v1.12候補の明示例外の扱い（#209）
+
+18Kを、同一条件の矛盾を明記し、明示された例外を適用条件とともに保持する共通指示に照合した。WindowsとEdgeで原稿・PDF・HTMLの一致を確認した。PDF全38ページを再描画し、30ページの本文・図・余白を目視した。他の37ページは検証済み表示と一致した。[実測と検証状況 #198](https://github.com/Tao-pyth/nymph-toolkit/issues/198)
 
 ### v1.12候補の公開範囲と矛盾の記載（#208・#209）
 
