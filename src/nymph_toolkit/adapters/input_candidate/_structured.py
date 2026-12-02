@@ -99,6 +99,7 @@ class _Evidence:
         self.text = text
         self.compact = None
         self.clause_bounds = None
+        self.statement_bounds = None
 
     def find(self, value, *, bounded=False):
         if type(value) is not str or not (value := value.strip()):
@@ -129,6 +130,11 @@ class _Evidence:
         if self.clause_bounds is None:
             self.clause_bounds = _boundaries(self.text, _CLAUSE_END)
         return _Evidence(_part(self.text, self.clause_bounds, offset))
+
+    def statement(self, offset):
+        if self.statement_bounds is None:
+            self.statement_bounds = _boundaries(self.text, _SENTENCE_END)
+        return _part(self.text, self.statement_bounds, offset).strip()
 
 
 def _boundaries(text, separator):
@@ -186,13 +192,12 @@ def _read_value(item, original):
 def _resolve_repeated_claims(groups, locations, original):
     if not any(offset is not None and len(placements) > 1 for (_, offset), placements in locations.items()):
         return
-    boundaries = _boundaries(original, _SENTENCE_END)
     disputed = set()
     corroborated = set()
     for (_, offset), placements in locations.items():
         supported = set()
         if offset is not None and len(placements) > 1:
-            sentence = _part(original, boundaries, offset)
+            sentence = original.statement(offset)
             if _EXCLUSIVE_SCOPE.search(sentence):
                 supported = {key for key in placements
                              if key[2] and all(c in sentence for c in groups[key]["conditions"])}
@@ -222,12 +227,14 @@ def _read_settings(items, original):
         if type(item["values"]) is not list or not item["values"]:
             raise StructuredOutputError("setting_values")
         group = groups.setdefault(key, {"name": name, "version": version, "conditions": conditions,
-                                        "values": {}, "priorities": {}, "unverified_source": False})
+                                        "values": {}, "positions": {}, "priorities": {}, "unverified_source": False})
         for value in item["values"]:
             display, comparison, offset, unverified_source = _read_value(value, original)
             if group["values"].setdefault(display, comparison) != comparison:
                 raise StructuredOutputError("value_kind_conflict")
             locations.setdefault((key[:2], offset), {}).setdefault(key, set()).add(display)
+            if not conditions:
+                group["positions"].setdefault(display, set()).add(offset)
             group["unverified_source"] |= unverified_source
         if item["priority"] is not None:
             priority = item["priority"]
@@ -235,11 +242,11 @@ def _read_settings(items, original):
             quote = original.excerpt(priority["quote"], "priority_quote")
             preferred = _Evidence(quote).excerpt(priority["source"], "priority_source")
             group["priorities"].setdefault(preferred, {})[quote] = None
-    _resolve_repeated_claims(groups, locations, original.text)
+    _resolve_repeated_claims(groups, locations, original)
     return (group for group in groups.values() if group["values"])
 
 
-def _render_group(group, japanese):
+def _render_group(group, japanese, original):
     name, version, conditions = group["name"], group["version"], group["conditions"]
     values, priorities = group["values"], group["priorities"]
     if japanese and version and version[0].isdigit():
@@ -252,6 +259,17 @@ def _render_group(group, japanese):
     qualifier = "・".join(scope) if japanese else ", ".join(scope)
     lines = []
     for value, source in values:
+        if version is not None and not conditions and len(values) == 1:
+            positions = group["positions"].get((value, source), ())
+            if len(positions) == 1 and None not in positions:
+                statement = original.statement(next(iter(positions)))
+                if name in statement and (source is None or source in statement):
+                    # Preserve an explicit condition in the source even if it was omitted from the fields.
+                    if conditions is None or group["version"] not in statement:
+                        statement = (f"{qualifier}。原文「{statement}」" if japanese else
+                                     f"{qualifier}. Source: “{statement}”")
+                    lines.append(statement)
+                    continue
         if japanese:
             origin = f"{source}の" if source else ""
             lines.append(f"{qualifier}。{origin}{name} は {value}。")
@@ -295,7 +313,7 @@ def candidate_from_structure(result, original):
     evidence = _Evidence(original)
     omitted_source = False
     for group in _read_settings(items, evidence):
-        lines.extend(_render_group(group, japanese))
+        lines.extend(_render_group(group, japanese, evidence))
         omitted_source |= group["unverified_source"]
     omitted_note = False
     for note in notes:
@@ -314,4 +332,4 @@ def candidate_from_structure(result, original):
     if omitted_source:
         lines.append("原文と照合できない記載箇所があります。原文を確認してください。" if japanese else
                      "Some source labels could not be verified. Check the original text.")
-    return {"content": "\n".join(lines), "kind": result["kind"], "source_kind": result["source_kind"]}
+    return {"content": "\n".join(dict.fromkeys(lines)), "kind": result["kind"], "source_kind": result["source_kind"]}

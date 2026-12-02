@@ -278,6 +278,21 @@ class ResponsesTransportTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("supplemental details could not be verified", content)
         self.assertNotIn("Explicit values are not allowed.", content)
 
+    async def test_source_statement_preserves_a_condition_omitted_by_extraction(self):
+        normal = "版7.2の電池保全構成では wait_time は6分です。"
+        exception = "外部電源を使用している場合のみ、版7.2の wait_time は18分です。"
+        for omitted in ([], None):
+            with self.subTest(conditions=omitted):
+                content = await self.candidate(
+                    normal + exception,
+                    _setting("wait_time", "7.2", omitted, _claim("6分", None, "wait_time は6分")),
+                    _setting("wait_time", "7.2", ["外部電源を使用している場合のみ"], _claim("18分", None, exception)),
+                )
+                self.assertIn(normal, content)
+                self.assertIn("外部電源を使用している場合のみ。wait_time は 18分", content)
+                self.assertNotIn("版7.2。wait_time は 6分", content)
+                self.assertNotIn("矛盾", content)
+
     async def test_explicit_numeric_looking_literals_are_compared_as_tokens(self):
         original = "Version 3 reports profile 01 in the handbook and profile 1 in the example."
         content = await self.candidate(
