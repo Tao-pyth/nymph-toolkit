@@ -487,7 +487,7 @@ B13-03〜04の引継ぎには、第三者が使ったソース配置と雛形、
 
 ### B14-03 ローカル予定表の基盤（#220）
 
-この節は[#220](https://github.com/Tao-pyth/nymph-toolkit/issues/220)の基盤受入を扱う。利用者側の登録とNymph側の読取契約で、時間帯、同じ時点の別オフセット、再起動、無効入力と障害を照合する。[基盤の検証](validation/v1.14-calendar.md)。画面からの登録とNymphの活動選択・TaskManager実行を含む統合受入は[#228](https://github.com/Tao-pyth/nymph-toolkit/issues/228)で確認する。
+この節は[#220](https://github.com/Tao-pyth/nymph-toolkit/issues/220)の基盤受入を扱う。利用者側の登録とNymph側の読取契約で、時間帯、同じ時点の別オフセット、再起動、無効入力と障害を照合する。[基盤の検証](validation/v1.14-calendar.md)。[#222](https://github.com/Tao-pyth/nymph-toolkit/issues/222)で実装した画面と活動選択の記録は[入力画面・活動選択の検証](validation/v1.14-calendar-input.md)にまとめる。画面からの登録とNymphの活動選択・TaskManager実行を含む統合受入は[#228](https://github.com/Tao-pyth/nymph-toolkit/issues/228)で確認する。
 
 <a id="follow-up-acceptance"></a>
 
