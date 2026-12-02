@@ -60,3 +60,7 @@ v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues
 [#232](https://github.com/Tao-pyth/nymph-toolkit/issues/232)で候補の出典付き登録、教師の承認と却下、承認と教材の原子的な更新を実装した。候補・教材の容量と状態を独立に確認する。比較評価・配布受入は [親 #231](https://github.com/Tao-pyth/nymph-toolkit/issues/231) で追跡する。[候補と容量の検証](validation/v1.16-japanese-review.md)
 
 [#234](https://github.com/Tao-pyth/nymph-toolkit/issues/234)で固定評価版1を実行した。訂正の効果を、訂正対象と学習外の類似例でそれぞれ観測した。既習と却下対照の結果は変わらず、再起動後も評価と候補を照合できた。[評価の条件と結果](validation/v1.16-review-evaluation.md)
+
+## v1.17の入力候補台帳
+
+[#238](https://github.com/Tao-pyth/nymph-toolkit/issues/238)で文書・対話入力の候補期限、明示採用、出典とモデルの来歴、結果不明時の読取照会を実装した。文書形式の追加や常駐・個別配布は各対応単位で進める。[受入](validation/v1.17-candidate-ledger.md)・[親 #237](https://github.com/Tao-pyth/nymph-toolkit/issues/237)
