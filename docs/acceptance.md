@@ -441,3 +441,7 @@ LD-09の初回 `dbfef2b` はWindows Server 2025とLinux、CPython 3.15.2で条�
 [ADR 0041](adr/0041-browser-runtime-launcher.md)の追加受入は、起動前から同じタブでRuntime起動、活動の中断・再開・終了、再読み込み時の指示回数、対象外と旧revisionの拒否、所有プロセスの回収を照合する。LD-09の診断有効条件には `--launcher` を付けて操作欄を表示し、同じ業務負荷・時間・閾値で測る。通常回帰と配置別負荷実測の結果は[#187](https://github.com/Tao-pyth/nymph-toolkit/issues/187)で追跡する。
 
 [ADR 0042](adr/0042-browser-runtime-stop-and-restart.md)では同じURLでRuntimeを停止・再起動し、旧起動の操作拒否、表示の切替と旧活動の非復元、異常時の回収を照合する。ランチャー有効の負荷測定には再起動可能な構成を使用する。 [実装・受入 #188](https://github.com/Tao-pyth/nymph-toolkit/issues/188)
+
+## B13-01 日本語教材と分節
+
+[教材版1と基準値](validation/v1.13-curriculum.md)の独立10文で、空の語彙、教師学習後、訂正後の境界・基本形・未知語を比較する。訂正後に許容した分節と全項目を照合し、教示・訂正で原文と根拠を追えることを確認する。[分節の受入](validation/v1.13-segmentation.md)・[教師入力を含む親課題](https://github.com/Tao-pyth/nymph-toolkit/issues/210)

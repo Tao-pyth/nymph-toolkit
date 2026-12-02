@@ -14,6 +14,9 @@ MAX_CORRECTIONS = 4096
 
 
 class Store:
+    application_id = APPLICATION_ID
+    _validate_sample = staticmethod(validate_sample)
+
     def __init__(self, path, provider, enable_revision=False):
         if type(path) is not str or not path or not Path(path).is_absolute():
             raise ValueError("Cognition path must be an absolute file path")
@@ -33,11 +36,11 @@ class Store:
                 connection.execute(SCHEMA)
                 connection.execute("CREATE TABLE metadata (provider TEXT NOT NULL)")
                 connection.execute("INSERT INTO metadata VALUES (?)", (self.provider,))
-                connection.execute(f"PRAGMA application_id={APPLICATION_ID}")
+                connection.execute(f"PRAGMA application_id={self.application_id}")
                 connection.execute("PRAGMA user_version=1")
                 connection.commit()
                 version = 1
-            elif identity != APPLICATION_ID or version not in (1, 2):
+            elif identity != self.application_id or version not in (1, 2):
                 raise ValueError("Unsupported Cognition database identity/version; file left intact")
             expected = [("sequence", "INTEGER"), ("record_id", "TEXT"), ("payload", "TEXT")]
             if ([(r[1], r[2]) for r in connection.execute("PRAGMA table_info(samples)")] != expected
@@ -82,7 +85,8 @@ class Store:
             for command, key, expected, before, after, encoded_result in commands:
                 identifier(command)
                 before, after, result = json.loads(before), json.loads(after), json.loads(encoded_result)
-                validate_sample(before); validate_sample(after)
+                self._validate_sample(before)
+                self._validate_sample(after)
                 if (key not in samples or before["record_id"] != key or after["record_id"] != key
                         or before["fingerprint"] != after["fingerprint"] or before["source_kind"] != after["source_kind"]
                         or type(expected) is not int or expected != counts.get(key, 0)
@@ -99,12 +103,11 @@ class Store:
         except (ValueError, TypeError, KeyError) as error:
             raise sqlite3.DatabaseError("Invalid saved correction history") from error
 
-    @staticmethod
-    def _row(row):
+    def _row(self, row):
         try:
             sequence, key, payload = row
             sample = json.loads(payload)
-            validate_sample(sample)
+            self._validate_sample(sample)
             if type(sequence) is not int or not 1 <= sequence <= 2**63 - 1 or key != sample["record_id"]:
                 raise ValueError("Invalid saved identity")
         except (ValueError, TypeError, OverflowError) as error:

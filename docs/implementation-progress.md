@@ -34,3 +34,5 @@ v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues
 ## v1.13の日本語教材
 
 [#212](https://github.com/Tao-pyth/nymph-toolkit/issues/212)でB13-01の教材版1と独立評価の基準を用意した。既存のMemory・Cognitionで学習12文、訂正2文と原文照合を確認し、独立評価10文の期待値を固定した。日本語の分節機能と教師入力は親[#210](https://github.com/Tao-pyth/nymph-toolkit/issues/210)で追跡する。[ADR 0046](adr/0046-v1.13-japanese-curriculum.md)・[教材の基準結果](validation/v1.13-curriculum.md)
+
+[#214](https://github.com/Tao-pyth/nymph-toolkit/issues/214)で任意の日本語分節契約を実装し、学習・訂正による語彙の変化を比較した。固定評価10文では、訂正後に境界22/22、基本形28/28、未知語4/4が一致した。[分節の検証](validation/v1.13-segmentation.md)

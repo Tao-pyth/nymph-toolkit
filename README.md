@@ -32,6 +32,10 @@ Nymph Toolkit（NTK）は、人間との継続的な交流や外部環境での�
 
 Agencyの初期決定・保存・照会に加え、v1.6段階で活動登録・変更・中断再開・結果を使う継続判断を実装しています。Personaの保持・参照・外部修正をv1.7段階で追加しました。v1.8ではPersonaの特性をAgencyの選択へ反映します。睡眠活動の循環とDiscord Voiceはv1.10で追加しました。Desktop Adapterは後続です。v1.5の実装受入は[B05記録](docs/validation/v1.5.md)、各版の検証状況は[進捗](docs/implementation-progress.md)へ記録します。将来案と各段階の採用範囲は[ロードマップ](docs/roadmap.md)にあります。
 
+## v1.13.0開発候補 — 日本語教材と分節
+
+版付き教材で学習・訂正・独立評価を分け、Cognitionが教師語彙を使って短文の候補、基本形、未知範囲、原文の根拠を照会できるようにしました。教師入力アダプターと統合検証はv1.13の親Issueで追跡します。[利用ガイド](docs/cognition.md#japanese-segmentation)・[親Issue #210](https://github.com/Tao-pyth/nymph-toolkit/issues/210)
+
 ## v1.12.0 — Runtimeライブ診断と実AI前処理
 
 ローカル画面で構成、活動、接続、アダプタを確認し、明示設定した操作を実行できます。入力候補の任意の実AI方式では、要求側が送信を許可した本文をResponses APIで要約・抽出します。固定の合成文書7ケースの抽出は、GPT-5.4で各3回、21件すべて合格しました。[Runtime診断](docs/acceptance.md#ld-runtime-diagnostics)・[実測 #198](https://github.com/Tao-pyth/nymph-toolkit/issues/198#issuecomment-7350527593)

@@ -1,19 +1,19 @@
 # NTK 契約・利用ガイド
 
-**Nymph Toolkit / 対象 v1.12.0（公開済み） / 公開版 v1.12.0 / 2026-12-03**
+**Nymph Toolkit / 対象 v1.13.0（開発候補） / 公開版 v1.12.0 / 2026-12-03**
 
 ## この資料で分かること
 
 NTKは人工人格Nymphの成長を支えるPython基盤です。本書は導入担当者と開発担当者に向けて、Core・接続契約・Memory・Document・Cognition・Text/Web・Agency・Persona・Sleep・睡眠活動・音声観測の実装、使い方、制約をまとめます。
 
-**Nymphが活動を決め、Coreが実行を管理します。** Agencyの活動循環・特性反映とSleepの初期統合を含みます。自然な会話や人格を備えたNymph全体は未完成です。Cognitionは区切りと概念ラベルを与える初期学習であり、一般的な意味理解の完成を示しません。
+**Nymphが活動を決め、Coreが実行を管理します。** Agencyの活動循環・特性反映とSleepの初期統合を含みます。自然な会話や人格を備えたNymph全体は未完成です。Cognitionは注釈付きの例から学びます。v1.13開発候補の日本語分節は、教師が与える語の区切りと基本形を使います。
 
 | 読みたい内容 | 章 |
 |---|---|
 | Coreの構成・配置・起動停止 | 01〜03 |
 | 登録・接続・操作・ストリーム | 04〜07 |
 | 活動・失敗・保存・再起動・設定 | 08〜13 |
-| 6区分の接続契約・実機能・睡眠活動・音声 | 14〜18L |
+| 6区分の接続契約・実機能・睡眠活動・音声 | 14〜18M |
 | 導入・実行例・開発者向けAPI | 19〜23 |
 | 適用範囲・検証・参照先 | 24 |
 
@@ -542,7 +542,7 @@ flowchart TB
 | concepts / support_ratio | 語とラベルを共に含む例の割合。真偽・理解の確率ではない |
 | source_counts / evidence | 出典区分、Memory ID・fingerprint・学習sequence |
 
-語の区切りと概念ラベルは教師情報です。自律的な分節・概念形成、完全な構文/意味理解、会話生成を実現したものではありません。LLM・外部モデルを使いません。[Cognitionガイド](cognition.md)
+この学習方式では語の区切りと概念ラベルを教師情報として渡します。v1.13開発候補の日本語分節は18Mを参照してください。[Cognitionガイド](cognition.md)
 
 <!-- pagebreak -->
 
@@ -928,6 +928,34 @@ Windowsのサインイン時にサンプル画面を開くには、ランチャ�
 
 <!-- pagebreak -->
 
+## 18M Cognitionで日本語の短文を区切る
+
+v1.13の開発候補では、要求側がMemoryに保存した短文を使って、日本語の表層形と基本形を教えられます。
+
+```mermaid
+flowchart LR
+    U["要求側<br/>教示・照会"] -->|"原文ID・語の注釈"| C["Cognition<br/>日本語契約"]
+    C -->|"原文IDを照合"| M["Memory<br/>出典付き原文"]
+    C -->|"注釈・版・履歴を保存"| D[("日本語学習DB")]
+    D -->|"語の支持と根拠"| C
+    C -->|"分節候補・根拠"| U
+```
+
+図26では、要求側が教示し、Cognitionが原文を照合して学びます。Coreは接続と実行を管理します。
+
+| 操作 | 確認する内容 |
+|---|---|
+| teach / correct | 原文の復元、表層形と基本形、命令IDと版、確定済みの受領結果 |
+| get_annotation | 現在の版・教師注釈・原文ID・fingerprint |
+| segment | 64 UTF-8バイト以内の短文。上位3候補、位置、基本形、未知範囲、支持数 |
+| inspect_form | 表層形と基本形を一緒に教えた原文IDと出典区分 |
+
+Cognitionに別ファイルの `japanese_path` を設定し、`ntk.cognition.japanese/1` を広告します。教師例は256件、訂正命令は4096件までです。付けた基本形を再利用し、未登録の表層形は未知範囲として扱います。
+
+[日本語分節の設定と利用手順](cognition.md#japanese-segmentation)
+
+<!-- pagebreak -->
+
 ## 19 使い始める：公開版で動きを確認する
 
 CPython 3.12以上を用意します。現行版で検証済みなのはWindows／Linux × CPython 3.12〜3.15です。実行時の外部Python依存はありません。導入するwheelと実行例の版を揃えます。
@@ -1109,4 +1137,4 @@ Registryの`available`、稼働報告の`state`、受付の`accepting`、接続�
 
 手順は[導入](getting-started.md)・[実行例](tutorials.md)・[問題解決](troubleshooting.md)、契約は[Core API](core-api.md)・[API一覧](api-reference.md)、判断は[ADR索引](adr/README.md)、証拠は[B00](validation/v1.0.md)・[B01](validation/v1.1.md)・[B02](validation/v1.2.md)・[B03](validation/v1.3.md)・[B04](validation/v1.4.md)・[B05](validation/v1.5.md)・[B06](validation/v1.6.md)・[B07](validation/v1.7.md)・[B08](validation/v1.8.md)・[B09](validation/v1.9.md)・[B10](validation/v1.10.md)を参照してください。Windows終了時の修正は[検証記録](validation/windows-shutdown.md)にあります。
 
-本資料とNTKの自作コード・Contracts・設計文書には[Apache-2.0](../LICENSE)を適用します。第三者成果物とNymphの個体データは、それぞれの条件で扱います。本資料はv1.12.0の配布内容を説明します。
+本資料とNTKの自作コード・Contracts・設計文書には[Apache-2.0](../LICENSE)を適用します。第三者成果物とNymphの個体データは、それぞれの条件で扱います。本資料はv1.12.0の配布内容とv1.13.0開発候補の日本語分節を説明します。
