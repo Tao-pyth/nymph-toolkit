@@ -13,7 +13,7 @@ NTKは人工人格Nymphの成長を支えるPython基盤です。本書は導入
 | Coreの構成・配置・起動停止 | 01〜03 |
 | 登録・接続・操作・ストリーム | 04〜07 |
 | 活動・失敗・保存・再起動・設定 | 08〜13 |
-| 6区分の接続契約・実機能・睡眠活動・音声 | 14〜18M |
+| 6区分の接続契約・実機能・睡眠活動・音声 | 14〜18N |
 | 導入・実行例・開発者向けAPI | 19〜23 |
 | 適用範囲・検証・参照先 | 24 |
 
@@ -956,6 +956,33 @@ Cognitionに別ファイルの `japanese_path` を設定し、`ntk.cognition.jap
 
 <!-- pagebreak -->
 
+## 18N 原文IDで教師注釈を送る
+
+Teacher Input Adapterは、利用者が指定した原文IDで日本語の教示、訂正、照会を受け付けます。
+
+```mermaid
+flowchart TB
+    U["教師の明示操作"] -->|"原文ID・注釈・版"| T["Teacher Input"]
+    T -->|"日本語の公開契約"| C["Cognition<br/>注釈・根拠・改訂"]
+    C -->|"記録IDで照合"| M["Memory<br/>原文と出典"]
+    C -->|"受領結果・注釈"| T
+    T --> U
+```
+
+図27では、教師の入力と受領結果を、同じ原文IDで結び付けます。
+
+| 手順 | 操作 |
+|---|---|
+| 原文を用意 | Text Interactionのobserveで原文と出典を登録 |
+| 教示・訂正 | teach / correctに原文IDと注釈を渡し、訂正は命令IDと版を指定 |
+| 結果を照会 | get_annotationで現在版を取得し、segment / inspect_formで読み方と根拠を確認 |
+
+`ntk.teacher.input/1` を登録し、`cognition_module_id` に接続する機能を指定します。22番目の実行例は、一時領域の原文を使って教示と訂正を試せます。JSON Lines対話モードでは、既存の原文を含むデータフォルダーを指定します。
+
+[実行例とJSON Linesの操作](interaction.md#japanese-teacher-input)
+
+<!-- pagebreak -->
+
 ## 19 使い始める：公開版で動きを確認する
 
 CPython 3.12以上を用意します。現行版で検証済みなのはWindows／Linux × CPython 3.12〜3.15です。実行時の外部Python依存はありません。導入するwheelと実行例の版を揃えます。
@@ -1137,4 +1164,4 @@ Registryの`available`、稼働報告の`state`、受付の`accepting`、接続�
 
 手順は[導入](getting-started.md)・[実行例](tutorials.md)・[問題解決](troubleshooting.md)、契約は[Core API](core-api.md)・[API一覧](api-reference.md)、判断は[ADR索引](adr/README.md)、証拠は[B00](validation/v1.0.md)・[B01](validation/v1.1.md)・[B02](validation/v1.2.md)・[B03](validation/v1.3.md)・[B04](validation/v1.4.md)・[B05](validation/v1.5.md)・[B06](validation/v1.6.md)・[B07](validation/v1.7.md)・[B08](validation/v1.8.md)・[B09](validation/v1.9.md)・[B10](validation/v1.10.md)を参照してください。Windows終了時の修正は[検証記録](validation/windows-shutdown.md)にあります。
 
-本資料とNTKの自作コード・Contracts・設計文書には[Apache-2.0](../LICENSE)を適用します。第三者成果物とNymphの個体データは、それぞれの条件で扱います。本資料はv1.12.0の配布内容とv1.13.0開発候補の日本語分節を説明します。
+本資料とNTKの自作コード・Contracts・設計文書には[Apache-2.0](../LICENSE)を適用します。第三者成果物とNymphの個体データは、それぞれの条件で扱います。本資料はv1.12.0の配布内容とv1.13.0開発候補の日本語分節と教師入力を説明します。

@@ -34,7 +34,7 @@ Agencyの初期決定・保存・照会に加え、v1.6段階で活動登録・�
 
 ## v1.13.0開発候補 — 日本語教材と分節
 
-版付き教材で学習・訂正・独立評価を分け、Cognitionが教師語彙を使って短文の候補、基本形、未知範囲、原文の根拠を照会できるようにしました。教師入力アダプターと統合検証はv1.13の親Issueで追跡します。[利用ガイド](docs/cognition.md#japanese-segmentation)・[親Issue #210](https://github.com/Tao-pyth/nymph-toolkit/issues/210)
+版付き教材で学習・訂正・独立評価を分け、Cognitionが教師語彙を使って短文の候補、基本形、未知範囲、原文の根拠を照会できるようにしました。教師入力アダプターでは、原文IDを指定して注釈・訂正・根拠を照会できます。統合検証はv1.13の親Issueで追跡します。[利用ガイド](docs/cognition.md#japanese-segmentation)・[親Issue #210](https://github.com/Tao-pyth/nymph-toolkit/issues/210)
 
 ## v1.12.0 — Runtimeライブ診断と実AI前処理
 
