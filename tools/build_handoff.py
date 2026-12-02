@@ -78,7 +78,7 @@ def sources():
         "docs/getting-started.md", "docs/tutorials.md", "docs/troubleshooting.md",
         "docs/vision.md", "docs/architecture.md", "docs/runtime.md", "docs/registry.md",
         "docs/connections.md", "docs/task-manager.md", "docs/local-calendar.md", "docs/hybrid.md",
-        "docs/sleep-activity.md", "docs/voice.md", "docs/sleep.md", "docs/persona-agency.md", "docs/persona.md", "docs/agency-execution.md", "docs/agency.md", "docs/interaction.md", "docs/event-alignment.md", "docs/text-dialogue.md", "docs/japanese-review.md", "docs/implementation-progress.md", "docs/cognition.md", "docs/document.md", "docs/memory.md", "docs/core-api.md", "docs/api-reference.md", "docs/module-contracts.md", "docs/migration-v1.md", "docs/adr/README.md",
+        "docs/sleep-activity.md", "docs/voice.md", "docs/sleep.md", "docs/persona-agency.md", "docs/persona.md", "docs/agency-execution.md", "docs/agency.md", "docs/interaction.md", "docs/event-alignment.md", "docs/text-dialogue.md", "docs/japanese-review.md", "docs/candidate-ledger.md", "docs/implementation-progress.md", "docs/cognition.md", "docs/document.md", "docs/memory.md", "docs/core-api.md", "docs/api-reference.md", "docs/module-contracts.md", "docs/migration-v1.md", "docs/adr/README.md",
     ]
     result += [p.relative_to(ROOT).as_posix() for p in sorted((ROOT / "docs/adr").glob("[0-9]*.md"))]
     result += ["docs/roadmap.md", "docs/acceptance.md"]
