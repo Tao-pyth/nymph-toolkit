@@ -75,106 +75,109 @@ R37でv1.10まで実装・検証を反復する目標が指示された。v1.4�
 13. [RegistryとModuleGroup](#section-13)
 14. [Connectionsの操作契約（v0.4）](#section-14)
 15. [TaskManagerの操作契約と活動履歴](#section-15)
-16. [v0.7 ハイブリッド実行と通信](#section-16)
-17. [睡眠活動と人格更新の循環（v1.10）](#section-17)
-18. [Discord音声観測とローカルASR（v1.10）](#section-18)
-19. [Sleep：根拠の統合・忘却・夢と人格修正案（v1.9）](#section-19)
-20. [PersonaとAgency：人格特性を活動選択へ反映する（v1.8.0）](#section-20)
-21. [Persona：人格特性の参照と外部修正（v1.7候補）](#section-21)
-22. [Agencyの活動実行と継続判断（v1.6候補）](#section-22)
-23. [Agency：根拠と内部状態から活動を決める](#section-23)
-24. [Text Interaction・Web入力と学習訂正（v1.8.0）](#section-24)
-25. [v1.10.0までの実装・検証の進捗](#section-25)
-26. [Cognition Subsystem — v1.3の初期学習](#section-26)
-27. [Document Adapter — v1.2の文書入力とMemory連携](#section-27)
-28. [Memory Subsystem v1.1](#section-28)
-29. [Core APIと利用上の契約](#section-29)
-30. [公開APIの実装一覧](#section-30)
-31. [v1.0 Core接続契約](#section-31)
-32. [v0.9からv1.0への移行](#section-32)
-33. [ADR索引と更新方法](#section-33)
-34. [ADR 0001 Coreと統合リポジトリ](#section-34)
-35. [ADR 0002 実行モデル](#section-35)
-36. [ADR 0003 通信経路](#section-36)
-37. [ADR 0004 活動の決定権](#section-37)
-38. [ADR 0005 初期実装の範囲](#section-38)
-39. [ADR 0006 v1.0.0のCore接続契約](#section-39)
-40. [ADR 0007 v1.x以降のリリース運用と開発順序](#section-40)
-41. [ADR 0008 v1.xのSubsystem・Adapter責務案](#section-41)
-42. [ADR 0009 単一リポジトリと段階的な配布パッケージ分割](#section-42)
-43. [ADR 0010 Nymphの最終ビジョンと実装範囲の区別](#section-43)
-44. [ADR 0011 自作コード・Contracts・設計文書へのApache-2.0適用](#section-44)
-45. [ADR 0012 個人アカウントでのv0.1.0公開と参加方針](#section-45)
-46. [ADR 0013 マイルストーン・親子Issueを前提とするコード変更](#section-46)
-47. [ADR 0014 v0.2の開発環境と最小Runtime](#section-47)
-48. [ADR 0015 Coreが許可する直接通信の採用](#section-48)
-49. [ADR 0016 v0.3のRegistryと複数対象のライフサイクル](#section-49)
-50. [ADR 0017 接続先の選定・固定とヘルスチェック](#section-50)
-51. [ADR 0018 要求側の接続選定・稼働管理・履歴保存と救命措置](#section-51)
-52. [ADR 0019 v0.4のConnections実装判断](#section-52)
-53. [ADR 0020 v0.5のTaskManager基本機能と活動判断の境界](#section-53)
-54. [ADR 0021 v0.6の活動変更の採用範囲と詳細設計](#section-54)
-55. [ADR 0022 v0.9までのハイブリッド実行・ストリーム・Core完成条件](#section-55)
-56. [ADR 0023 v0.7の実装契約](#section-56)
-57. [ADR 0024 v0.8の統合・障害・負荷検証条件](#section-57)
-58. [ADR 0025 v0.9のCore完成監査と配布前判定](#section-58)
-59. [ADR 0026 v1.0のCore接続契約と互換性境界](#section-59)
-60. [ADR 0027 v1.1 Memoryの最小保存・取得](#section-60)
-61. [ADR 0028 v1.2 Document AdapterとMemory連携](#section-61)
-62. [ADR 0029 v1.3 Cognitionの初期学習とMemory連携](#section-62)
-63. [ADR 0030 顧客向けMarkdown・PDF・HTMLを主要Docsとして同期する](#section-63)
-64. [ADR 0031 v1.4 対話・Web入力と学習注釈の訂正](#section-64)
-65. [ADR 0032 v1.5 Agencyの根拠付き活動決定](#section-65)
-66. [ADR 0033 入力候補の共通契約と前処理アダプタ](#section-66)
-67. [ADR 0034 v1.6 Agencyの活動循環とTaskManager適用](#section-67)
-68. [ADR 0035 v1.7 Personaの人格特性・外部修正・履歴](#section-68)
-69. [ADR 0036 v1.8 Personaを根拠にしたAgencyの選択](#section-69)
-70. [ADR 0037 v1.9 Sleepの初期統合・忘却・夢・人格修正案](#section-70)
-71. [ADR 0038 v1.10 睡眠活動循環と音声観測](#section-71)
-72. [ADR 0039 NTK Runtime ライブ診断画面のアダプタ契約](#section-72)
-73. [ADR 0040 Discord Bot確認の受入クリア](#section-73)
-74. [ADR 0041 v1.12のブラウザーランチャー](#section-74)
-75. [ADR 0042 ブラウザーからのRuntime停止・再起動](#section-75)
-76. [ADR 0043 v1.14のローカル予定表と共通ユーザープロフィール](#section-76)
-77. [ADR 0044 常駐運転のロードマップ配分](#section-77)
-78. [ADR 0045 利用者が選ぶアダプタ構成とZIP配布](#section-78)
-79. [ADR 0046 v1.13の固定日本語教材と独立評価](#section-79)
-80. [ADR 0047 v1.13の日本語分節と教師語彙](#section-80)
-81. [ADR 0048 v1.13の教師入力アダプター](#section-81)
-82. [NTK開発ロードマップ](#section-82)
-83. [受入基準・検討案と検証記録](#section-83)
-84. [Core採用事項と検証証拠の対応](#section-84)
-85. [顧客向け契約・利用ガイドの検証記録](#section-85)
-86. [v1.3候補までの実装機能と資料の整合点検](#section-86)
-87. [v0.9.0利用者向けDocsの検証記録](#section-87)
-88. [v0.2 Runtime受入記録](#section-88)
-89. [v0.3受入記録](#section-89)
-90. [v0.4の受入記録](#section-90)
-91. [v0.5の受入確認と検証経過](#section-91)
-92. [v0.6の受入確認と検証経過](#section-92)
-93. [v0.7の受入確認と検証経過](#section-93)
-94. [v0.8 統合・障害・負荷検証記録](#section-94)
-95. [v0.9 Core機能完成の検証記録](#section-95)
-96. [v1.0 Core接続契約の検証](#section-96)
-97. [v1.1 Memoryの受入記録](#section-97)
-98. [v1.10 睡眠活動・音声観測の検証記録](#section-98)
-99. [B13-01 固定教材の基準結果](#section-99)
-100. [B13-01 日本語分節の検証](#section-100)
-101. [B13-02 教師入力の検証](#section-101)
-102. [v1.2 Document Adapterの受入・検証記録](#section-102)
-103. [v1.3 Cognitionの受入・検証記録](#section-103)
-104. [v1.4 B04実装・検証記録](#section-104)
-105. [v1.5 Agencyの検証記録](#section-105)
-106. [v1.6 Agency活動循環の検証記録](#section-106)
-107. [v1.7 Personaの検証記録](#section-107)
-108. [v1.8 Persona連携の検証記録](#section-108)
-109. [v1.9 Sleep初期機能の検証記録](#section-109)
-110. [WindowsのTCP終了処理の修正・検証（#94）](#section-110)
-111. [開発準備とGit運用](#section-111)
-112. [マイルストーンと親子Issueの運用](#section-112)
-113. [公開準備とリリース手順](#section-113)
-114. [変更履歴](#section-114)
-115. [Apache License 2.0（原文）](#section-115)
+16. [ローカル予定表（v1.14の開発候補）](#section-16)
+17. [v0.7 ハイブリッド実行と通信](#section-17)
+18. [睡眠活動と人格更新の循環（v1.10）](#section-18)
+19. [Discord音声観測とローカルASR（v1.10）](#section-19)
+20. [Sleep：根拠の統合・忘却・夢と人格修正案（v1.9）](#section-20)
+21. [PersonaとAgency：人格特性を活動選択へ反映する（v1.8.0）](#section-21)
+22. [Persona：人格特性の参照と外部修正（v1.7候補）](#section-22)
+23. [Agencyの活動実行と継続判断（v1.6候補）](#section-23)
+24. [Agency：根拠と内部状態から活動を決める](#section-24)
+25. [Text Interaction・Web入力と学習訂正（v1.8.0）](#section-25)
+26. [v1.10.0までの実装・検証の進捗](#section-26)
+27. [Cognition Subsystem — v1.3の初期学習](#section-27)
+28. [Document Adapter — v1.2の文書入力とMemory連携](#section-28)
+29. [Memory Subsystem v1.1](#section-29)
+30. [Core APIと利用上の契約](#section-30)
+31. [公開APIの実装一覧](#section-31)
+32. [v1.0 Core接続契約](#section-32)
+33. [v0.9からv1.0への移行](#section-33)
+34. [ADR索引と更新方法](#section-34)
+35. [ADR 0001 Coreと統合リポジトリ](#section-35)
+36. [ADR 0002 実行モデル](#section-36)
+37. [ADR 0003 通信経路](#section-37)
+38. [ADR 0004 活動の決定権](#section-38)
+39. [ADR 0005 初期実装の範囲](#section-39)
+40. [ADR 0006 v1.0.0のCore接続契約](#section-40)
+41. [ADR 0007 v1.x以降のリリース運用と開発順序](#section-41)
+42. [ADR 0008 v1.xのSubsystem・Adapter責務案](#section-42)
+43. [ADR 0009 単一リポジトリと段階的な配布パッケージ分割](#section-43)
+44. [ADR 0010 Nymphの最終ビジョンと実装範囲の区別](#section-44)
+45. [ADR 0011 自作コード・Contracts・設計文書へのApache-2.0適用](#section-45)
+46. [ADR 0012 個人アカウントでのv0.1.0公開と参加方針](#section-46)
+47. [ADR 0013 マイルストーン・親子Issueを前提とするコード変更](#section-47)
+48. [ADR 0014 v0.2の開発環境と最小Runtime](#section-48)
+49. [ADR 0015 Coreが許可する直接通信の採用](#section-49)
+50. [ADR 0016 v0.3のRegistryと複数対象のライフサイクル](#section-50)
+51. [ADR 0017 接続先の選定・固定とヘルスチェック](#section-51)
+52. [ADR 0018 要求側の接続選定・稼働管理・履歴保存と救命措置](#section-52)
+53. [ADR 0019 v0.4のConnections実装判断](#section-53)
+54. [ADR 0020 v0.5のTaskManager基本機能と活動判断の境界](#section-54)
+55. [ADR 0021 v0.6の活動変更の採用範囲と詳細設計](#section-55)
+56. [ADR 0022 v0.9までのハイブリッド実行・ストリーム・Core完成条件](#section-56)
+57. [ADR 0023 v0.7の実装契約](#section-57)
+58. [ADR 0024 v0.8の統合・障害・負荷検証条件](#section-58)
+59. [ADR 0025 v0.9のCore完成監査と配布前判定](#section-59)
+60. [ADR 0026 v1.0のCore接続契約と互換性境界](#section-60)
+61. [ADR 0027 v1.1 Memoryの最小保存・取得](#section-61)
+62. [ADR 0028 v1.2 Document AdapterとMemory連携](#section-62)
+63. [ADR 0029 v1.3 Cognitionの初期学習とMemory連携](#section-63)
+64. [ADR 0030 顧客向けMarkdown・PDF・HTMLを主要Docsとして同期する](#section-64)
+65. [ADR 0031 v1.4 対話・Web入力と学習注釈の訂正](#section-65)
+66. [ADR 0032 v1.5 Agencyの根拠付き活動決定](#section-66)
+67. [ADR 0033 入力候補の共通契約と前処理アダプタ](#section-67)
+68. [ADR 0034 v1.6 Agencyの活動循環とTaskManager適用](#section-68)
+69. [ADR 0035 v1.7 Personaの人格特性・外部修正・履歴](#section-69)
+70. [ADR 0036 v1.8 Personaを根拠にしたAgencyの選択](#section-70)
+71. [ADR 0037 v1.9 Sleepの初期統合・忘却・夢・人格修正案](#section-71)
+72. [ADR 0038 v1.10 睡眠活動循環と音声観測](#section-72)
+73. [ADR 0039 NTK Runtime ライブ診断画面のアダプタ契約](#section-73)
+74. [ADR 0040 Discord Bot確認の受入クリア](#section-74)
+75. [ADR 0041 v1.12のブラウザーランチャー](#section-75)
+76. [ADR 0042 ブラウザーからのRuntime停止・再起動](#section-76)
+77. [ADR 0043 v1.14のローカル予定表と共通ユーザープロフィール](#section-77)
+78. [ADR 0044 常駐運転のロードマップ配分](#section-78)
+79. [ADR 0045 利用者が選ぶアダプタ構成とZIP配布](#section-79)
+80. [ADR 0046 v1.13の固定日本語教材と独立評価](#section-80)
+81. [ADR 0047 v1.13の日本語分節と教師語彙](#section-81)
+82. [ADR 0048 v1.13の教師入力アダプター](#section-82)
+83. [ADR 0049 ローカル予定表の保存と期間照会](#section-83)
+84. [NTK開発ロードマップ](#section-84)
+85. [受入基準・検討案と検証記録](#section-85)
+86. [Core採用事項と検証証拠の対応](#section-86)
+87. [顧客向け契約・利用ガイドの検証記録](#section-87)
+88. [v1.3候補までの実装機能と資料の整合点検](#section-88)
+89. [v0.9.0利用者向けDocsの検証記録](#section-89)
+90. [v0.2 Runtime受入記録](#section-90)
+91. [v0.3受入記録](#section-91)
+92. [v0.4の受入記録](#section-92)
+93. [v0.5の受入確認と検証経過](#section-93)
+94. [v0.6の受入確認と検証経過](#section-94)
+95. [v0.7の受入確認と検証経過](#section-95)
+96. [v0.8 統合・障害・負荷検証記録](#section-96)
+97. [v0.9 Core機能完成の検証記録](#section-97)
+98. [v1.0 Core接続契約の検証](#section-98)
+99. [v1.1 Memoryの受入記録](#section-99)
+100. [v1.10 睡眠活動・音声観測の検証記録](#section-100)
+101. [B13-01 固定教材の基準結果](#section-101)
+102. [B13-01 日本語分節の検証](#section-102)
+103. [B13-02 教師入力の検証](#section-103)
+104. [B14-03 予定表の保存・照会の検証](#section-104)
+105. [v1.2 Document Adapterの受入・検証記録](#section-105)
+106. [v1.3 Cognitionの受入・検証記録](#section-106)
+107. [v1.4 B04実装・検証記録](#section-107)
+108. [v1.5 Agencyの検証記録](#section-108)
+109. [v1.6 Agency活動循環の検証記録](#section-109)
+110. [v1.7 Personaの検証記録](#section-110)
+111. [v1.8 Persona連携の検証記録](#section-111)
+112. [v1.9 Sleep初期機能の検証記録](#section-112)
+113. [WindowsのTCP終了処理の修正・検証（#94）](#section-113)
+114. [開発準備とGit運用](#section-114)
+115. [マイルストーンと親子Issueの運用](#section-115)
+116. [公開準備とリリース手順](#section-116)
+117. [変更履歴](#section-117)
+118. [Apache License 2.0（原文）](#section-118)
 
 ---
 
@@ -215,6 +218,10 @@ Nymph Toolkit（NTK）は、人間との継続的な交流や外部環境での�
 | Runtimeライブ診断 | 実行状態、任意報告、状態照会。同じローカル画面からRuntime起動・停止・再起動と既存活動の中断・再開・終了 | v1.12.0から同梱。ランチャー（`docs/adr/0041-browser-runtime-launcher.md`）・停止と再起動（`docs/adr/0042-browser-runtime-stop-and-restart.md`） |
 
 Agencyの初期決定・保存・照会に加え、v1.6段階で活動登録・変更・中断再開・結果を使う継続判断を実装しています。Personaの保持・参照・外部修正をv1.7段階で追加しました。v1.8ではPersonaの特性をAgencyの選択へ反映します。睡眠活動の循環とDiscord Voiceはv1.10で追加しました。Desktop Adapterは後続です。v1.5の実装受入はB05記録（`docs/validation/v1.5.md`）、各版の検証状況は進捗（`docs/implementation-progress.md`）へ記録します。将来案と各段階の採用範囲はロードマップ（`docs/roadmap.md`）にあります。
+
+### v1.14.0開発候補 — ローカル予定表の保存と期間照会
+
+Calendarが予定の開始・終了時刻をUTCで保存し、再起動後も指定期間と重なる予定を照会できるようにしました。利用者側の登録とNymph側の読み取りは別の契約です。予定入力画面と活動選択は親Issueで追跡します。予定表（`docs/local-calendar.md`）・[親Issue #219](https://github.com/Tao-pyth/nymph-toolkit/issues/219)
 
 ### v1.13.0開発候補 — 日本語教材と分節
 
@@ -761,7 +768,7 @@ v1.5は親#15・子#132〜#136を先行登録し、ADR 0032（`docs/adr/0032-v1.
 
 ## NTK 契約・利用ガイド
 
-**Nymph Toolkit / 対象 v1.13.0（開発候補） / 公開版 v1.12.0 / 2026-12-03**
+**Nymph Toolkit / 対象 v1.14.0（開発候補） / 公開版 v1.12.0 / 2026-12-03**
 
 ### この資料で分かること
 
@@ -774,7 +781,7 @@ NTKは人工人格Nymphの成長を支えるPython基盤です。本書は導入
 | Coreの構成・配置・起動停止 | 01〜03 |
 | 登録・接続・操作・ストリーム | 04〜07 |
 | 活動・失敗・保存・再起動・設定 | 08〜13 |
-| 6区分の接続契約・実機能・睡眠活動・音声 | 14〜18N |
+| 6区分の接続契約・実機能・睡眠活動・音声 | 14〜18O |
 | 導入・実行例・開発者向けAPI | 19〜23 |
 | 適用範囲・検証・参照先 | 24 |
 
@@ -1744,6 +1751,32 @@ flowchart TB
 
 <!-- pagebreak -->
 
+### 18O ローカル予定表の登録と照会
+
+v1.14の開発候補は、利用者が指定した予定の開始・終了時刻をローカルのSQLiteに保存します。
+
+```mermaid
+flowchart LR
+    U["利用者側"] -->|"登録契約"| C["Calendar"]
+    C -->|"原子的に保存"| D[("予定表DB")]
+    N["Nymph側"] -->|"読取契約"| C
+    C -->|"期間内の予定"| N
+```
+
+図28では、利用者側の登録とNymph側の読み取りに別の契約を使います。
+
+| 操作 | 内容 |
+|---|---|
+| register | 予定ID・開始・終了を指定。UTCへ変換して保存 |
+| query | 開始・終了の範囲に重なる予定を保存順で照会 |
+| 結果の区別 | 予定なしは空の一覧。読取障害は `calendar.storage` |
+
+時刻は秒とタイムゾーン付きで指定します。再起動後も同じ時点を照会でき、同じIDと同じ区間は既存の結果を返します。利用者の入力画面と、Nymphが読み取った時間帯の活動への反映は後続の作業です。
+
+予定表の設定と公開契約（`docs/local-calendar.md`）
+
+<!-- pagebreak -->
+
 ### 19 使い始める：公開版で動きを確認する
 
 CPython 3.12以上を用意します。現行版で検証済みなのはWindows／Linux × CPython 3.12〜3.15です。実行時の外部Python依存はありません。導入するwheelと実行例の版を揃えます。
@@ -1927,7 +1960,7 @@ Registryの`available`、稼働報告の`state`、受付の`accepting`、接続�
 
 手順は導入（`docs/getting-started.md`）・実行例（`docs/tutorials.md`）・問題解決（`docs/troubleshooting.md`）、契約はCore API（`docs/core-api.md`）・API一覧（`docs/api-reference.md`）、判断はADR索引（`docs/adr/README.md`）、証拠はB00（`docs/validation/v1.0.md`）・B01（`docs/validation/v1.1.md`）・B02（`docs/validation/v1.2.md`）・B03（`docs/validation/v1.3.md`）・B04（`docs/validation/v1.4.md`）・B05（`docs/validation/v1.5.md`）・B06（`docs/validation/v1.6.md`）・B07（`docs/validation/v1.7.md`）・B08（`docs/validation/v1.8.md`）・B09（`docs/validation/v1.9.md`）・B10（`docs/validation/v1.10.md`）を参照してください。Windows終了時の修正は検証記録（`docs/validation/windows-shutdown.md`）にあります。
 
-本資料とNTKの自作コード・Contracts・設計文書にはApache-2.0（`LICENSE`）を適用します。第三者成果物とNymphの個体データは、それぞれの条件で扱います。本資料はv1.12.0の配布内容とv1.13.0開発候補の日本語分節と教師入力を説明します。
+本資料とNTKの自作コード・Contracts・設計文書にはApache-2.0（`LICENSE`）を適用します。第三者成果物とNymphの個体データは、それぞれの条件で扱います。本資料はv1.12.0の配布内容と、開発中の日本語分節、教師入力、ローカル予定表を説明します。
 
 ---
 
@@ -1937,7 +1970,7 @@ Registryの`available`、稼働報告の`state`、受付の`accepting`、接続�
 
 ## 顧客向け主要Docsの更新・同期・配布
 
-R36・ADR 0030（`docs/adr/0030-customer-docs-as-primary.md`）により、customer-guide.md（`docs/customer-guide.md`）・PDF・HTMLは主要Docsである。対象ブランチ/コミットの実装と同時に更新する。この資料は公開版v1.12.0と、v1.13.0開発候補の機能を説明する。読者は導入担当者・開発担当者の両方。
+R36・ADR 0030（`docs/adr/0030-customer-docs-as-primary.md`）により、customer-guide.md（`docs/customer-guide.md`）・PDF・HTMLは主要Docsである。対象ブランチ/コミットの実装と同時に更新する。この資料は公開版v1.12.0と、v1.14.0開発候補の機能を説明する。読者は導入担当者・開発担当者の両方。
 
 ### 正本と同期対象
 
@@ -3671,6 +3704,47 @@ v0.6実行例（`examples/activity_changes_demo.py`）は開始の繰上げ、�
 
 <a id="section-16"></a>
 
+収録元 `docs/local-calendar.md`
+
+## ローカル予定表（v1.14の開発候補）
+
+Calendar Subsystemは、利用者が明示した開始・終了時刻を予定IDとともにSQLiteへ保存します。利用者側は登録契約を使い、Nymph側の参照には読み取り契約を使います。予定はCalendarに保存し、活動登録と実行はCoreのTaskManagerが担当します。ADR 0049（`docs/adr/0049-v1.14-local-calendar.md`）
+
+### 登録
+
+`nymph_toolkit.subsystems.calendar:factory` を `ModuleKind.SUBSYSTEM` として登録します。設定は専用SQLiteファイルへの絶対パス `path` です。親フォルダーを先に用意してください。一つのDBファイルは一つの稼働モジュールが所有し、`max_frame_bytes` は65536以上とします。
+
+`nymph_toolkit.contracts.calendar` の `CALENDAR_READ_CONTRACT` と `CALENDAR_WRITE_CONTRACT` を広告し、利用者側とNymph側はそれぞれ選んだ契約に接続します。以下は接続を準備したときの例です。
+
+```python
+registered = await writer.acall(
+    "register", "meeting-01",
+    start="2026-12-03T09:00:00+09:00",
+    end="2026-12-03T10:00:00+09:00",
+    timeout=5,
+)
+window = await reader.acall(
+    "query", "2026-12-03T00:00:00Z", "2026-12-03T01:00:00Z",
+    after=0, limit=32, timeout=5,
+)
+```
+
+IDは非空で128 UTF-8バイト以内です。前後空白やNULを含むIDは入力エラーになります。時刻はタイムゾーン付きRFC 3339で、開始より後に終了を指定します。結果はUTCの小数秒6桁で返ります。同じIDと同じ時点の登録は既存結果を返します。照会は半開区間が重なる予定を保存順で返し、続きの有無は `has_more` で確認します。続くページには同じ期間と戻り値の `after` を渡します。
+
+| 結果 | 意味 |
+|---|---|
+| 空の `schedules` | その期間・ページに対象予定がない |
+| `calendar.invalid` | 時刻、ID、期間、ページ条件が範囲外 |
+| `calendar.conflict` | 同じIDが異なる区間で保存済み |
+| `calendar.storage` | 保存または参照がSQLiteで失敗 |
+| `TemporaryUnavailable` | 停止中または同時に別の操作を処理中 |
+
+期限切れや通信取消後は同じ予定IDで照合します。入力画面、予定を使う活動選択、共通プロフィールは親課題の関連事項です。検証（`docs/validation/v1.14-calendar.md`）・[親Issue #219](https://github.com/Tao-pyth/nymph-toolkit/issues/219)
+
+---
+
+<a id="section-17"></a>
+
 収録元 `docs/hybrid.md`
 
 ## v0.7 ハイブリッド実行と通信
@@ -3768,7 +3842,7 @@ runの正常復帰だけでは子を終了せず、stopまで提供窓口を保�
 
 ---
 
-<a id="section-17"></a>
+<a id="section-18"></a>
 
 収録元 `docs/sleep-activity.md`
 
@@ -3843,7 +3917,7 @@ v1.10.0を導入して`python examples/sleep_activity_demo.py`を実行する。
 
 ---
 
-<a id="section-18"></a>
+<a id="section-19"></a>
 
 収録元 `docs/voice.md`
 
@@ -4036,7 +4110,7 @@ python tools/validate_voice_live.py --config .local/voice-validation/config.json
 
 ---
 
-<a id="section-19"></a>
+<a id="section-20"></a>
 
 収録元 `docs/sleep.md`
 
@@ -4139,7 +4213,7 @@ proposalはPersona.apply用のcommand_id・expected_revision・deltas・reason�
 
 ---
 
-<a id="section-20"></a>
+<a id="section-21"></a>
 
 収録元 `docs/persona-agency.md`
 
@@ -4226,7 +4300,7 @@ python -W error -m unittest tests.subsystems.test_agency_persona tests.subsystem
 
 ---
 
-<a id="section-21"></a>
+<a id="section-22"></a>
 
 収録元 `docs/persona.md`
 
@@ -4320,7 +4394,7 @@ Agencyの選択への反映はv1.8連携ガイド（`docs/persona-agency.md`）�
 
 ---
 
-<a id="section-22"></a>
+<a id="section-23"></a>
 
 収録元 `docs/agency-execution.md`
 
@@ -4423,7 +4497,7 @@ python examples/agency_execution_demo.py
 
 ---
 
-<a id="section-23"></a>
+<a id="section-24"></a>
 
 収録元 `docs/agency.md`
 
@@ -4556,7 +4630,7 @@ persona設定を指定しなければ旧utility-v1を維持する。任意person
 
 ---
 
-<a id="section-24"></a>
+<a id="section-25"></a>
 
 収録元 `docs/interaction.md`
 
@@ -4707,7 +4781,7 @@ UTF-8のJSONを一行ずつ送ります。下の行は `dog-ran` が原文「犬
 
 ---
 
-<a id="section-25"></a>
+<a id="section-26"></a>
 
 収録元 `docs/implementation-progress.md`
 
@@ -4752,9 +4826,13 @@ v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues
 
 [#216](https://github.com/Tao-pyth/nymph-toolkit/issues/216)で原文ID付きの教師入力、訂正、照会とJSON Linesの実行例を追加した。既存のText Interactionと同じ原文を利用し、両方の注釈を照合できる。教師入力の検証（`docs/validation/v1.13-teacher-input.md`）
 
+### v1.14のローカル予定表
+
+[#220](https://github.com/Tao-pyth/nymph-toolkit/issues/220)でローカル予定表の登録、UTC時刻の保存、期間照会を用意した。入力画面と活動への反映、日本語文の解釈と観測の照合は [親 #219](https://github.com/Tao-pyth/nymph-toolkit/issues/219) で追跡する。検証（`docs/validation/v1.14-calendar.md`）
+
 ---
 
-<a id="section-26"></a>
+<a id="section-27"></a>
 
 収録元 `docs/cognition.md`
 
@@ -4921,7 +4999,7 @@ evidence = await japanese.acall("inspect_form", "走った", "走る", limit=8, 
 
 ---
 
-<a id="section-27"></a>
+<a id="section-28"></a>
 
 収録元 `docs/document.md`
 
@@ -5027,7 +5105,7 @@ B02検証記録（`docs/validation/v1.2.md`）に条件と結果を記載する�
 
 ---
 
-<a id="section-28"></a>
+<a id="section-29"></a>
 
 収録元 `docs/memory.md`
 
@@ -5170,7 +5248,7 @@ v1.9 Sleep（`docs/sleep.md`）は記録を読み、独自の統合状態と周�
 
 ---
 
-<a id="section-29"></a>
+<a id="section-30"></a>
 
 収録元 `docs/core-api.md`
 
@@ -5273,7 +5351,7 @@ ActivityStateはPENDING、STARTING（遠隔の実開始待ち）、RUNNING、PAU
 
 ---
 
-<a id="section-30"></a>
+<a id="section-31"></a>
 
 収録元 `docs/api-reference.md`
 
@@ -6803,7 +6881,7 @@ Usage(state: nymph_toolkit.contracts.connections.OperatingState = <OperatingStat
 
 ---
 
-<a id="section-31"></a>
+<a id="section-32"></a>
 
 収録元 `docs/module-contracts.md`
 
@@ -6897,7 +6975,7 @@ python tools/check_contracts.py
 
 ---
 
-<a id="section-32"></a>
+<a id="section-33"></a>
 
 収録元 `docs/migration-v1.md`
 
@@ -6920,7 +6998,7 @@ R29で「必要な破壊的API整理も今回に含める」と明示された�
 
 ---
 
-<a id="section-33"></a>
+<a id="section-34"></a>
 
 収録元 `docs/adr/README.md`
 
@@ -7017,9 +7095,13 @@ ADR 0047（`docs/adr/0047-v1.13-japanese-segmentation.md`）は、Cognitionの�
 
 ADR 0048（`docs/adr/0048-v1.13-teacher-input.md`）は、教師入力の公開入口とJSON Linesの扱いを [#216](https://github.com/Tao-pyth/nymph-toolkit/issues/216) で具体化した。
 
+### v1.14のローカル予定表
+
+ADR 0049（`docs/adr/0049-v1.14-local-calendar.md`）は、ローカル予定表の書込・読取契約と時刻・保存を [#220](https://github.com/Tao-pyth/nymph-toolkit/issues/220) で具体化した。
+
 ---
 
-<a id="section-34"></a>
+<a id="section-35"></a>
 
 収録元 `docs/adr/0001-core-and-repository.md`
 
@@ -7073,7 +7155,7 @@ R2の確定事項と統合リポジトリの指定、R3の文書・配置計画�
 
 ---
 
-<a id="section-35"></a>
+<a id="section-36"></a>
 
 収録元 `docs/adr/0002-execution-model.md`
 
@@ -7111,7 +7193,7 @@ R2のハイブリッド実行と技術の方向性、R5の接続契約整備の�
 
 ---
 
-<a id="section-36"></a>
+<a id="section-37"></a>
 
 収録元 `docs/adr/0003-communication-routing.md`
 
@@ -7174,7 +7256,7 @@ R2に記載された正式採用と後発提案の関係、R4の通信方式の�
 
 ---
 
-<a id="section-37"></a>
+<a id="section-38"></a>
 
 収録元 `docs/adr/0004-activity-authority.md`
 
@@ -7241,7 +7323,7 @@ ADR 0032（`docs/adr/0032-v1.5-agency-decisions.md`）で、Agencyの初期の�
 
 ---
 
-<a id="section-38"></a>
+<a id="section-39"></a>
 
 収録元 `docs/adr/0005-initial-scope.md`
 
@@ -7277,7 +7359,7 @@ R2の初期スコープ、R3のバージョン目標、R5のv1.x計画との適�
 
 ---
 
-<a id="section-39"></a>
+<a id="section-40"></a>
 
 収録元 `docs/adr/0006-core-connection-contracts.md`
 
@@ -7328,7 +7410,7 @@ R5「Codex編集依頼書：NTK v1.0.0以降の開発ロードマップ案」の
 
 ---
 
-<a id="section-40"></a>
+<a id="section-41"></a>
 
 収録元 `docs/adr/0007-v1-release-roadmap.md`
 
@@ -7375,7 +7457,7 @@ R5のリリース運用案、推奨ロードマップ、実装順序とAdapter�
 
 ---
 
-<a id="section-41"></a>
+<a id="section-42"></a>
 
 収録元 `docs/adr/0008-subsystem-adapter-boundaries.md`
 
@@ -7471,7 +7553,7 @@ ADR 0043（`docs/adr/0043-calendar-roadmap.md`）に、ユーザーが登録す�
 
 ---
 
-<a id="section-42"></a>
+<a id="section-43"></a>
 
 収録元 `docs/adr/0009-package-distribution.md`
 
@@ -7536,7 +7618,7 @@ ADR 0045（`docs/adr/0045-user-adapter-composition.md`）に、公式・自作�
 
 ---
 
-<a id="section-43"></a>
+<a id="section-44"></a>
 
 収録元 `docs/adr/0010-project-vision.md`
 
@@ -7589,7 +7671,7 @@ R7の添付「Project Vision — 人工人格Nymphの最終到達目標」と、
 
 ---
 
-<a id="section-44"></a>
+<a id="section-45"></a>
 
 収録元 `docs/adr/0011-apache-2.0-license.md`
 
@@ -7643,7 +7725,7 @@ R8の「Apache-2.0で進めてください。自作コード・Contracts・設�
 
 ---
 
-<a id="section-45"></a>
+<a id="section-46"></a>
 
 収録元 `docs/adr/0012-v0.1-publication.md`
 
@@ -7683,7 +7765,7 @@ R9の「個人アカウント配下で、現在の資料を中心にpublic公開
 
 ---
 
-<a id="section-46"></a>
+<a id="section-47"></a>
 
 収録元 `docs/adr/0013-milestone-issue-workflow.md`
 
@@ -7726,7 +7808,7 @@ R10の「コードの修正を行うような変更」には「各バージョ�
 
 ---
 
-<a id="section-47"></a>
+<a id="section-48"></a>
 
 収録元 `docs/adr/0014-v0.2-runtime.md`
 
@@ -7795,7 +7877,7 @@ R11の実施指示、ロードマップV0.2、Issue #22〜#25。技術的な参�
 
 ---
 
-<a id="section-48"></a>
+<a id="section-49"></a>
 
 収録元 `docs/adr/0015-core-authorized-direct-communication.md`
 
@@ -7866,7 +7948,7 @@ R12の明示的な採用指示、R4の「Coreが許可した直接通信」と�
 
 ---
 
-<a id="section-49"></a>
+<a id="section-50"></a>
 
 収録元 `docs/adr/0016-v0.3-registry.md`
 
@@ -7944,7 +8026,7 @@ Runtimeの開始待機・停止待機が取消された場合もADR 0014の後�
 
 ---
 
-<a id="section-50"></a>
+<a id="section-51"></a>
 
 収録元 `docs/adr/0017-connection-binding-and-health.md`
 
@@ -8017,7 +8099,7 @@ ADR 0015の直接通信採用とADR 0016のRegistry・ModuleGroupを前提とす
 
 ---
 
-<a id="section-51"></a>
+<a id="section-52"></a>
 
 収録元 `docs/adr/0018-connection-selection-health-and-recovery.md`
 
@@ -8141,7 +8223,7 @@ R15：Docsの根拠一覧（`docs/README.md`）に記録した、本チャット
 
 ---
 
-<a id="section-52"></a>
+<a id="section-53"></a>
 
 収録元 `docs/adr/0019-v0.4-connections.md`
 
@@ -8266,7 +8348,7 @@ R16は本チャットのv0.4着手指示。R15の採用方針はADR 0018、既�
 
 ---
 
-<a id="section-53"></a>
+<a id="section-54"></a>
 
 収録元 `docs/adr/0020-v0.5-task-manager.md`
 
@@ -8435,7 +8517,7 @@ Docsの根拠表（`docs/README.md`）のR2・R4・R10・R16・R17。R17はv0.5�
 
 ---
 
-<a id="section-54"></a>
+<a id="section-55"></a>
 
 収録元 `docs/adr/0021-v0.6-activity-changes.md`
 
@@ -8617,7 +8699,7 @@ Docs根拠表（`docs/README.md`）のR18、ロードマップ（`docs/roadmap.m
 
 ---
 
-<a id="section-55"></a>
+<a id="section-56"></a>
 
 収録元 `docs/adr/0022-v0.7-v0.9-hybrid-and-completion.md`
 
@@ -8788,7 +8870,7 @@ R19：v0.9までの一問一答、確認事項1〜64の一覧、ユーザーに�
 
 ---
 
-<a id="section-56"></a>
+<a id="section-57"></a>
 
 収録元 `docs/adr/0023-v0.7-implementation-contracts.md`
 
@@ -8882,7 +8964,7 @@ A07-01〜14に対応する実TCP・実子プロセスの検証を行う。ロー
 
 ---
 
-<a id="section-57"></a>
+<a id="section-58"></a>
 
 収録元 `docs/adr/0024-v0.8-integration-validation.md`
 
@@ -8955,7 +9037,7 @@ Windows/Linux × CPython 3.12〜3.15で、ソース、通常wheelインストー
 
 ---
 
-<a id="section-58"></a>
+<a id="section-59"></a>
 
 収録元 `docs/adr/0025-v0.9-core-completion.md`
 
@@ -9013,7 +9095,7 @@ R25でユーザーがPR #86のレビュー、問題解消後のマージとv0.9.
 
 ---
 
-<a id="section-59"></a>
+<a id="section-60"></a>
 
 収録元 `docs/adr/0026-v1.0-core-connection-contracts.md`
 
@@ -9115,7 +9197,7 @@ Core/Contractsの明示exportと、module-contractsに記す利用者向けメ�
 
 ---
 
-<a id="section-60"></a>
+<a id="section-61"></a>
 
 収録元 `docs/adr/0027-v1.1-memory.md`
 
@@ -9201,7 +9283,7 @@ ADR 0029（`docs/adr/0029-v1.3-cognition-learning.md`）のCognitionがrecords/1
 
 ---
 
-<a id="section-61"></a>
+<a id="section-62"></a>
 
 収録元 `docs/adr/0028-v1.2-document-adapter.md`
 
@@ -9268,7 +9350,7 @@ PR #116のレビュー・マージ・v1.2.0公開指示により、公開確認�
 
 ---
 
-<a id="section-62"></a>
+<a id="section-63"></a>
 
 収録元 `docs/adr/0029-v1.3-cognition-learning.md`
 
@@ -9342,7 +9424,7 @@ learn/inspect共通で同時受付1件。追加要求はTemporaryUnavailable。S
 
 ---
 
-<a id="section-63"></a>
+<a id="section-64"></a>
 
 収録元 `docs/adr/0030-customer-docs-as-primary.md`
 
@@ -9380,7 +9462,7 @@ Node・pnpm・Chromium・日本語フォント・PDF検査ライブラリは文�
 
 ---
 
-<a id="section-64"></a>
+<a id="section-65"></a>
 
 収録元 `docs/adr/0031-v1.4-text-web-and-correction.md`
 
@@ -9450,7 +9532,7 @@ Adapterの共有補助は新規Adapter内部に閉じ、Coreや別Subsystemのpr
 
 ---
 
-<a id="section-65"></a>
+<a id="section-66"></a>
 
 収録元 `docs/adr/0032-v1.5-agency-decisions.md`
 
@@ -9546,7 +9628,7 @@ Agencyがconfigured提供先を候補/契約/稼働情報から確認し、Core�
 
 ---
 
-<a id="section-66"></a>
+<a id="section-67"></a>
 
 収録元 `docs/adr/0033-input-candidate-contract.md`
 
@@ -9715,7 +9797,7 @@ python -I tools/compare_input_ai.py summarize .local/ai-comparison-responses/run
 
 ---
 
-<a id="section-67"></a>
+<a id="section-68"></a>
 
 収録元 `docs/adr/0034-v1.6-agency-execution.md`
 
@@ -9794,7 +9876,7 @@ statusはafter（0〜128）/limit（1〜16、既定8）で登録順の活動要�
 
 ---
 
-<a id="section-68"></a>
+<a id="section-69"></a>
 
 収録元 `docs/adr/0035-v1.7-persona.md`
 
@@ -9864,7 +9946,7 @@ SQLiteエラーはpersona.storage。適用途中の失敗はrollbackし、過去
 
 ---
 
-<a id="section-69"></a>
+<a id="section-70"></a>
 
 収録元 `docs/adr/0036-v1.8-persona-agency.md`
 
@@ -9929,7 +10011,7 @@ Personaの業務失敗・TemporaryUnavailable・LinkFailure/結果不明はMemor
 
 ---
 
-<a id="section-70"></a>
+<a id="section-71"></a>
 
 収録元 `docs/adr/0037-v1.9-sleep.md`
 
@@ -10017,7 +10099,7 @@ Sleep v1.9は修正案を生成・保存するだけで、Persona.applyを呼ば
 
 ---
 
-<a id="section-71"></a>
+<a id="section-72"></a>
 
 収録元 `docs/adr/0038-v1.10-sleep-cycle-and-voice.md`
 
@@ -10140,7 +10222,7 @@ confはUTF-8のJSONオブジェクトで、標準保存先はWindowsでは`%LOCA
 
 ---
 
-<a id="section-72"></a>
+<a id="section-73"></a>
 
 収録元 `docs/adr/0039-runtime-live-diagnostics-adapter-contract.md`
 
@@ -10291,7 +10373,7 @@ WindowsとLinuxで、同一マシン・Python・Core設定ごとに比較する�
 
 ---
 
-<a id="section-73"></a>
+<a id="section-74"></a>
 
 収録元 `docs/adr/0040-discord-bot-acceptance.md`
 
@@ -10338,7 +10420,7 @@ README、音声ガイド、受入基準、ロードマップ、進捗、公開�
 
 ---
 
-<a id="section-74"></a>
+<a id="section-75"></a>
 
 収録元 `docs/adr/0041-browser-runtime-launcher.md`
 
@@ -10377,7 +10459,7 @@ ADR 0042（`docs/adr/0042-browser-runtime-stop-and-restart.md`）で、同じラ
 
 ---
 
-<a id="section-75"></a>
+<a id="section-76"></a>
 
 収録元 `docs/adr/0042-browser-runtime-stop-and-restart.md`
 
@@ -10401,7 +10483,7 @@ ADR 0042（`docs/adr/0042-browser-runtime-stop-and-restart.md`）で、同じラ
 
 ---
 
-<a id="section-76"></a>
+<a id="section-77"></a>
 
 収録元 `docs/adr/0043-calendar-roadmap.md`
 
@@ -10438,7 +10520,7 @@ Nymphがユーザーの都合に合わせて活動を選ぶには、予定の時
 
 ---
 
-<a id="section-77"></a>
+<a id="section-78"></a>
 
 収録元 `docs/adr/0044-resident-runtime-roadmap.md`
 
@@ -10465,7 +10547,7 @@ Project Visionでは、活動履歴と内部状態を持つPCアシスタント�
 
 ---
 
-<a id="section-78"></a>
+<a id="section-79"></a>
 
 収録元 `docs/adr/0045-user-adapter-composition.md`
 
@@ -10558,7 +10640,7 @@ placement = "process"
 
 ---
 
-<a id="section-79"></a>
+<a id="section-80"></a>
 
 収録元 `docs/adr/0046-v1.13-japanese-curriculum.md`
 
@@ -10584,7 +10666,7 @@ UTF-8 JSONで、学習用、訂正用、評価用の区分を固定する。各�
 
 ---
 
-<a id="section-80"></a>
+<a id="section-81"></a>
 
 収録元 `docs/adr/0047-v1.13-japanese-segmentation.md`
 
@@ -10620,7 +10702,7 @@ Cognitionの任意設定 `japanese_path` は既存の `path` と異なる絶対�
 
 ---
 
-<a id="section-81"></a>
+<a id="section-82"></a>
 
 収録元 `docs/adr/0048-v1.13-teacher-input.md`
 
@@ -10644,7 +10726,38 @@ Memoryは原文を保存し、Cognitionは教師語彙と履歴を保存する�
 
 ---
 
-<a id="section-82"></a>
+<a id="section-83"></a>
+
+収録元 `docs/adr/0049-v1.14-local-calendar.md`
+
+## ADR 0049 ローカル予定表の保存と期間照会
+
+状態は、ローカル予定表の採用判断を記録した[計画ADR 0043](https://github.com/Tao-pyth/nymph-toolkit/blob/db8dcc7465a509644ab1840fecb510d0ea258a05/docs/adr/0043-calendar-roadmap.md)と、実装子[#220](https://github.com/Tao-pyth/nymph-toolkit/issues/220) に基づく。利用者の画面とNymphの活動選択は[親 #219](https://github.com/Tao-pyth/nymph-toolkit/issues/219) の後続で扱う。
+
+### 公開契約と設定
+
+Calendar Subsystemを `nymph_toolkit.subsystems.calendar:factory` で登録し、設定 `path` に予定表専用の絶対ファイルパスを指定する。単一ローカル構成で使用する。書き込む利用者側と時間帯を参照するNymphが、Coreでそれぞれの許可済み契約を使う。
+
+| 契約 | ASYNC操作 |
+|---|---|
+| `ntk.calendar.write/1` | `register(schedule_id, *, start, end)`。予定ID、UTC開始・終了、保存順を返す。同じIDと時点の再要求は既存受領結果、違う区間は `calendar.conflict`。 |
+| `ntk.calendar.read/1` | `query(start, end, *, after=0, limit=32)`。半開区間 `[start, end)` が重なる予定を保存順で取得する。続きは `after` と `has_more`。 |
+
+予定IDは非空・前後空白なし・NULなしで128 UTF-8バイト以内。時刻は年・月・日、秒、`Z` または明示オフセットを持つRFC 3339を使い、小数秒は6桁までとする。保存と応答のUTC表記は小数秒6桁。開始より後の終了時刻を指定する。カーソルは0〜2^63−1、limitは1〜64。入力違反は `calendar.invalid`。有効な期間に重複する予定がなければ空の `schedules` を返す。
+
+### 保存、容量と停止
+
+SQLiteの初期化は空のDBで行い、識別子 `0x4e544b54` と形式1を使う。既存DBの識別子、版、必要な列、整合性を起動時に照合する。競合照合と新規登録は一つのトランザクションで行い、commit後に受領結果を返す。照会は読み取り専用で開き、読み書きに失敗した場合は `calendar.storage` として返す。予定の保存は明示登録で行い、現在の範囲では自動削除を持たない。
+
+同時に1件を処理する。稼働情報は変更時に通知し、容量不足は即時に返す。処理中の取消は登録が取り消されたことを保証しない。結果は同じIDで照合し、停止は受付済みの処理完了を待つ。Calendarは予定の時刻を保持し、Nymphが活動を選んでCoreの既存TaskManagerに登録する。共通利用者プロフィールは別の採用判断に従う。
+
+### 検証
+
+タイムゾーンが異なる同時点の再登録、無効な区間、半開区間の境界、予定が存在しない照会、SQLite読取障害、保存順ページ、再起動、LOCAL/PROCESSを公開契約で確認する。
+
+---
+
+<a id="section-84"></a>
 
 収録元 `docs/roadmap.md`
 
@@ -11091,7 +11204,7 @@ v1.18では単一Runtimeの24時間連続運転と、スリープ復帰・協調
 
 ---
 
-<a id="section-83"></a>
+<a id="section-85"></a>
 
 収録元 `docs/acceptance.md`
 
@@ -11551,7 +11664,7 @@ ADR 0042（`docs/adr/0042-browser-runtime-stop-and-restart.md`）では同じURL
 | B13-02 | 教師入力経由で原文IDを指定して注釈と訂正を提出し、同じ要求と古い版も試す。既存Text Interactionの5操作を回帰確認する。 | 原文と訂正前後の結果を照合できる。二重反映や古い版での上書きを防ぎ、既存入口の挙動を保つ。 |
 | B14-01 | 助詞で行為者と対象が入れ替わる文、否定・過去、未学習の語の組み合わせを与える。 | 行為者・対象・行為・否定・時制を独立した期待値と照合できる。 |
 | B14-02 | 固定の出来事を独立した観測入力経由で渡し、教師入力経由で文と記録IDの対応を提出する。対応する観測、食い違う観測、観測なしを試す。 | 解釈が参照した観測IDと出典を辿れる。食い違いと根拠不足を区別する。固定データの成功は実機取得の検証と区別する。 |
-| B14-03 | ユーザーがNTK内の予定表に開始・終了を入力し、再起動後に会議前後の期間を照会する。同じ時刻の異なるタイムゾーン表現、終了が開始以前の入力、予定なし、読取失敗も試す。 | 登録した予定を取得でき、無効な時刻を保存せず、読取失敗を空き時間と判定しない。Nymphは読み取り権限で予定を照会して活動を選び、Coreが既存契約で登録・実行する。 |
+| [B14-03](#b14-03-calendar-foundation) | ユーザーがNTK内の予定表に開始・終了を入力し、再起動後に会議前後の期間を照会する。同じ時刻の異なるタイムゾーン表現、終了が開始以前の入力、予定なし、読取失敗も試す。 | 登録した予定を取得でき、無効な時刻を保存せず、読取失敗を空き時間と判定しない。Nymphは読み取り権限で予定を照会して活動を選び、Coreが既存契約で登録・実行する。基盤は[#220](https://github.com/Tao-pyth/nymph-toolkit/issues/220)、画面と活動選択を含む統合受入は[#228](https://github.com/Tao-pyth/nymph-toolkit/issues/228)で追跡する。 |
 | B14-04（プロフィール案） | ローカルのプロフィール1件で予定を登録する。再起動とタイムゾーン設定変更後に同じ予定を照会する。テスト用の別の利用者IDから、共有されていない予定の取得を試す。 | 所有者IDと登録済み予定の開始・終了の時点が一貫し、許可された利用者だけがアクセスできる。 |
 | B15-01 | 対話アダプタで、指示対象が一意の場合、候補が複数の場合、確認への返答を含む会話を実行する。別の会話IDでも試す。 | 一意なら応答し、曖昧なら聞き返す。確認後の応答で行為者・対象・否定・時制を保ち、別の会話の文脈を持ち込まない。 |
 | B16-01 | 教師入力経由で候補を承認・却下し、訂正例、未学習の類似例、既習例を同じ評価条件で比較する。 | 承認した候補だけが学習に反映される。訂正した例の変化、類似例への反映、既習例の成績変化を個別に確認できる。 |
@@ -11579,6 +11692,12 @@ v1.13候補の開発支援案（`docs/roadmap.md#adapter-development-roadmap`）
 | B13-04 | 現行例を基に組む場合と雛形から組む場合を、同じ2種の入力・公開wheel・適合試験で比較する。初回保存の照合までの時間、取得元固有の処理を除く手書き行数を測る。 | 2例それぞれの測定値と差を記録し、雛形が減らせた作業と残る重複を特定する。ZIP内の配布記述の試作では、対応環境・契約・依存・設定を両例で表せることを確認する。効果と適合結果から、後続への適用範囲と共通ライブラリの要否を判断できる。 |
 
 B13-03〜04の引継ぎには、第三者が使ったソース配置と雛形、2例の `adapter.toml`、適合試験と測定結果を添える。試案の受付場所に置いたZIPから、コードを実行せずに定義を読めるかを確認する。全作者に必要な項目、入力元固有の項目、配置・形式の未決点を記録し、v1.17の初版を判断する材料とする。 試作する配置案（`docs/adr/0045-user-adapter-composition.md#adapter-standard-decisions`）
+
+<a id="b14-03-calendar-foundation"></a>
+
+#### B14-03 ローカル予定表の基盤（#220）
+
+この節は[#220](https://github.com/Tao-pyth/nymph-toolkit/issues/220)の基盤受入を扱う。利用者側の登録とNymph側の読取契約で、時間帯、同じ時点の別オフセット、再起動、無効入力と障害を照合する。基盤の検証（`docs/validation/v1.14-calendar.md`）。画面からの登録とNymphの活動選択・TaskManager実行を含む統合受入は[#228](https://github.com/Tao-pyth/nymph-toolkit/issues/228)で確認する。
 
 <a id="follow-up-acceptance"></a>
 
@@ -11644,7 +11763,7 @@ B19-01〜02では、各開発ガイドに従って資格情報と追加資産を
 
 ---
 
-<a id="section-84"></a>
+<a id="section-86"></a>
 
 収録元 `docs/validation/core-coverage.md`
 
@@ -11739,7 +11858,7 @@ v1.xの案、本番Subsystem/Adapter、分散実行や複製・移植・伝播�
 
 ---
 
-<a id="section-85"></a>
+<a id="section-87"></a>
 
 収録元 `docs/validation/customer-guide.md`
 
@@ -11849,7 +11968,7 @@ Agencyの初期判断・根拠・決定保存・実行との境界を18C節/図1
 
 ---
 
-<a id="section-86"></a>
+<a id="section-88"></a>
 
 収録元 `docs/validation/docs-current.md`
 
@@ -11906,7 +12025,7 @@ v1.3.0のレビュー・マージ・公開後確認は未完了。Cognitionの�
 
 ---
 
-<a id="section-87"></a>
+<a id="section-89"></a>
 
 収録元 `docs/validation/docs-onboarding.md`
 
@@ -11985,7 +12104,7 @@ git diff --check
 
 ---
 
-<a id="section-88"></a>
+<a id="section-90"></a>
 
 収録元 `docs/validation/v0.2.md`
 
@@ -12055,7 +12174,7 @@ Windows・Linuxの上記Python版以外、macOS、別Python実装、別プロセ
 
 ---
 
-<a id="section-89"></a>
+<a id="section-91"></a>
 
 収録元 `docs/validation/v0.3.md`
 
@@ -12126,7 +12245,7 @@ CIではWindows/Linux × CPython 3.12・3.13・3.14・3.15で同じ確認を行�
 
 ---
 
-<a id="section-90"></a>
+<a id="section-92"></a>
 
 収録元 `docs/validation/v0.4.md`
 
@@ -12205,7 +12324,7 @@ Windows 11（10.0.26200）・CPython 3.15.2、同一プロセスのechoダミー
 
 ---
 
-<a id="section-91"></a>
+<a id="section-93"></a>
 
 収録元 `docs/validation/v0.5.md`
 
@@ -12257,7 +12376,7 @@ Windows 11（10.0.26200）・CPython 3.15.2、同一プロセスのechoダミー
 
 ---
 
-<a id="section-92"></a>
+<a id="section-94"></a>
 
 収録元 `docs/validation/v0.6.md`
 
@@ -12318,7 +12437,7 @@ IPC、本番Subsystem/Adapter、稼働中の実体着脱、プロセスを越え
 
 ---
 
-<a id="section-93"></a>
+<a id="section-95"></a>
 
 収録元 `docs/validation/v0.7.md`
 
@@ -12379,7 +12498,7 @@ v0.8のA08（網羅的な障害の組合せ、性能・メモリ測定、長時�
 
 ---
 
-<a id="section-94"></a>
+<a id="section-96"></a>
 
 収録元 `docs/validation/v0.8.md`
 
@@ -12508,7 +12627,7 @@ R22時点ではv0.8.0タグ・Releaseを作成していなかった。後続R23�
 
 ---
 
-<a id="section-95"></a>
+<a id="section-97"></a>
 
 収録元 `docs/validation/v0.9.md`
 
@@ -12596,7 +12715,7 @@ Windows/Linux × CPython 3.12〜3.15の全8環境で、ソース・通常wheel�
 
 ---
 
-<a id="section-96"></a>
+<a id="section-98"></a>
 
 収録元 `docs/validation/v1.0.md`
 
@@ -12667,7 +12786,7 @@ PR #103のhead cc445daをレビューし、契約型と実体、検証の副作�
 
 ---
 
-<a id="section-97"></a>
+<a id="section-99"></a>
 
 収録元 `docs/validation/v1.1.md`
 
@@ -12739,7 +12858,7 @@ R32の公開指示により、[#110](https://github.com/Tao-pyth/nymph-toolkit/i
 
 ---
 
-<a id="section-98"></a>
+<a id="section-100"></a>
 
 収録元 `docs/validation/v1.10.md`
 
@@ -12930,7 +13049,7 @@ v1.9のCI 45414242583はWindows3.13のCognition終了確認で1件失敗。子#1
 
 ---
 
-<a id="section-99"></a>
+<a id="section-101"></a>
 
 収録元 `docs/validation/v1.13-curriculum.md`
 
@@ -12962,7 +13081,7 @@ python -W error -m unittest tests.subsystems.test_japanese_curriculum -v
 
 ---
 
-<a id="section-100"></a>
+<a id="section-102"></a>
 
 収録元 `docs/validation/v1.13-segmentation.md`
 
@@ -12986,7 +13105,7 @@ python -W error -m unittest tests.subsystems.test_japanese_curriculum tests.subs
 
 ---
 
-<a id="section-101"></a>
+<a id="section-103"></a>
 
 収録元 `docs/validation/v1.13-teacher-input.md`
 
@@ -13008,7 +13127,25 @@ python examples/teacher_input_demo.py
 
 ---
 
-<a id="section-102"></a>
+<a id="section-104"></a>
+
+収録元 `docs/validation/v1.14-calendar.md`
+
+## B14-03 予定表の保存・照会の検証
+
+対象は [#220](https://github.com/Tao-pyth/nymph-toolkit/issues/220) と ADR 0049（`docs/adr/0049-v1.14-local-calendar.md`） で定める。公開契約でLOCAL/PROCESS、書込のCore経由、読取のDirectLink、再起動を確認した。
+
+同時点を異なるオフセットで登録し、同じ受領結果を取得した。開始と終了の大小、明示オフセット、半開区間の境界、ページ、競合、予定がない照会、読取障害を確認した。受付済みの書込は呼出側の取消後も完了まで止まらず、Runtimeの停止処理が待つ。
+
+```powershell
+python -W error -m unittest tests.subsystems.test_calendar -v
+```
+
+利用者が予定を登録する画面と、予定照会結果を使ったNymphの活動選択・TaskManager実行は、[統合受入 #228](https://github.com/Tao-pyth/nymph-toolkit/issues/228)で確認する。これは[親Issue #219](https://github.com/Tao-pyth/nymph-toolkit/issues/219)の統合範囲であり、基盤Issue #220の受入とは分ける。試験コード（`tests/subsystems/test_calendar.py`）
+
+---
+
+<a id="section-105"></a>
 
 収録元 `docs/validation/v1.2.md`
 
@@ -13081,7 +13218,7 @@ B02-01〜06の初期実装受入は合格。今回の実装判断、公開Core/M
 
 ---
 
-<a id="section-103"></a>
+<a id="section-106"></a>
 
 収録元 `docs/validation/v1.3.md`
 
@@ -13146,7 +13283,7 @@ B03-01〜06の初期実装受入は合格。今回の実装判断と未採用範
 
 ---
 
-<a id="section-104"></a>
+<a id="section-107"></a>
 
 収録元 `docs/validation/v1.4.md`
 
@@ -13201,7 +13338,7 @@ artifact 14914438438を取得し、clean対象SHA・132入力・Markdown/PDF/HTM
 
 ---
 
-<a id="section-105"></a>
+<a id="section-108"></a>
 
 収録元 `docs/validation/v1.5.md`
 
@@ -13260,7 +13397,7 @@ python tools/check_docs.py
 
 ---
 
-<a id="section-106"></a>
+<a id="section-109"></a>
 
 収録元 `docs/validation/v1.6.md`
 
@@ -13317,7 +13454,7 @@ PR #143 / d0f22ebe642b2601b98f2b1376640d404f7dba1eでB06-01〜06の採用範囲�
 
 ---
 
-<a id="section-107"></a>
+<a id="section-110"></a>
 
 収録元 `docs/validation/v1.7.md`
 
@@ -13379,7 +13516,7 @@ python tools/check_dist.py --dist-dir .git/v17-dist
 
 ---
 
-<a id="section-108"></a>
+<a id="section-111"></a>
 
 収録元 `docs/validation/v1.8.md`
 
@@ -13434,7 +13571,7 @@ PR [#156](https://github.com/Tao-pyth/nymph-toolkit/pull/156)、9d690ea001df6a1d
 
 ---
 
-<a id="section-109"></a>
+<a id="section-112"></a>
 
 収録元 `docs/validation/v1.9.md`
 
@@ -13522,7 +13659,7 @@ v1.9ブランチ限定のWindows/Python3.13診断ジョブで実行し、成否�
 
 ---
 
-<a id="section-110"></a>
+<a id="section-113"></a>
 
 収録元 `docs/validation/windows-shutdown.md`
 
@@ -13597,7 +13734,7 @@ PR初回pushで結果追記後の引継ぎ書生成が一時的なファイル�
 
 ---
 
-<a id="section-111"></a>
+<a id="section-114"></a>
 
 収録元 `docs/development.md`
 
@@ -13828,7 +13965,7 @@ v1.7時点の手順では`python -m pip install -e .`後に配布版1.7.0を確�
 
 ---
 
-<a id="section-112"></a>
+<a id="section-115"></a>
 
 収録元 `docs/issue-workflow.md`
 
@@ -14173,7 +14310,7 @@ Runtime停止・再起動は同じ親とマイルストーンの[#188](https://g
 
 ---
 
-<a id="section-113"></a>
+<a id="section-116"></a>
 
 収録元 `docs/release.md`
 
@@ -14497,11 +14634,15 @@ v1.4 PR #131へ積み重ねたAgencyの開発候補。親#15・子#132〜#136・
 
 ---
 
-<a id="section-114"></a>
+<a id="section-117"></a>
 
 収録元 `CHANGELOG.md`
 
 ## 変更履歴
+
+### v1.14.0（開発候補）
+
+- ローカル予定表の登録、期間照会、SQLite保存と再起動後の参照を追加。ADR 0049（`docs/adr/0049-v1.14-local-calendar.md`）
 
 ### v1.13.0（開発候補）
 
@@ -14750,7 +14891,7 @@ v1.4 PR #131へ積み重ねたAgencyの開発候補。親#15・子#132〜#136・
 
 ---
 
-<a id="section-115"></a>
+<a id="section-118"></a>
 
 収録元 `LICENSE`
 

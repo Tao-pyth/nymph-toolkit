@@ -90,3 +90,7 @@ Memory原本とCognition学習の削除、睡眠活動の循環、人格の自�
 [ADR 0047](0047-v1.13-japanese-segmentation.md)は、Cognitionの日本語教師注釈、分節候補と根拠照会、任意設定と保存形式を [#214](https://github.com/Tao-pyth/nymph-toolkit/issues/214) で具体化した。
 
 [ADR 0048](0048-v1.13-teacher-input.md)は、教師入力の公開入口とJSON Linesの扱いを [#216](https://github.com/Tao-pyth/nymph-toolkit/issues/216) で具体化した。
+
+## v1.14のローカル予定表
+
+[ADR 0049](0049-v1.14-local-calendar.md)は、ローカル予定表の書込・読取契約と時刻・保存を [#220](https://github.com/Tao-pyth/nymph-toolkit/issues/220) で具体化した。

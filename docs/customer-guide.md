@@ -1,6 +1,6 @@
 # NTK 契約・利用ガイド
 
-**Nymph Toolkit / 対象 v1.13.0（開発候補） / 公開版 v1.12.0 / 2026-12-03**
+**Nymph Toolkit / 対象 v1.14.0（開発候補） / 公開版 v1.12.0 / 2026-12-03**
 
 ## この資料で分かること
 
@@ -13,7 +13,7 @@ NTKは人工人格Nymphの成長を支えるPython基盤です。本書は導入
 | Coreの構成・配置・起動停止 | 01〜03 |
 | 登録・接続・操作・ストリーム | 04〜07 |
 | 活動・失敗・保存・再起動・設定 | 08〜13 |
-| 6区分の接続契約・実機能・睡眠活動・音声 | 14〜18N |
+| 6区分の接続契約・実機能・睡眠活動・音声 | 14〜18O |
 | 導入・実行例・開発者向けAPI | 19〜23 |
 | 適用範囲・検証・参照先 | 24 |
 
@@ -983,6 +983,32 @@ flowchart TB
 
 <!-- pagebreak -->
 
+## 18O ローカル予定表の登録と照会
+
+v1.14の開発候補は、利用者が指定した予定の開始・終了時刻をローカルのSQLiteに保存します。
+
+```mermaid
+flowchart LR
+    U["利用者側"] -->|"登録契約"| C["Calendar"]
+    C -->|"原子的に保存"| D[("予定表DB")]
+    N["Nymph側"] -->|"読取契約"| C
+    C -->|"期間内の予定"| N
+```
+
+図28では、利用者側の登録とNymph側の読み取りに別の契約を使います。
+
+| 操作 | 内容 |
+|---|---|
+| register | 予定ID・開始・終了を指定。UTCへ変換して保存 |
+| query | 開始・終了の範囲に重なる予定を保存順で照会 |
+| 結果の区別 | 予定なしは空の一覧。読取障害は `calendar.storage` |
+
+時刻は秒とタイムゾーン付きで指定します。再起動後も同じ時点を照会でき、同じIDと同じ区間は既存の結果を返します。利用者の入力画面と、Nymphが読み取った時間帯の活動への反映は後続の作業です。
+
+[予定表の設定と公開契約](local-calendar.md)
+
+<!-- pagebreak -->
+
 ## 19 使い始める：公開版で動きを確認する
 
 CPython 3.12以上を用意します。現行版で検証済みなのはWindows／Linux × CPython 3.12〜3.15です。実行時の外部Python依存はありません。導入するwheelと実行例の版を揃えます。
@@ -1166,4 +1192,4 @@ Registryの`available`、稼働報告の`state`、受付の`accepting`、接続�
 
 手順は[導入](getting-started.md)・[実行例](tutorials.md)・[問題解決](troubleshooting.md)、契約は[Core API](core-api.md)・[API一覧](api-reference.md)、判断は[ADR索引](adr/README.md)、証拠は[B00](validation/v1.0.md)・[B01](validation/v1.1.md)・[B02](validation/v1.2.md)・[B03](validation/v1.3.md)・[B04](validation/v1.4.md)・[B05](validation/v1.5.md)・[B06](validation/v1.6.md)・[B07](validation/v1.7.md)・[B08](validation/v1.8.md)・[B09](validation/v1.9.md)・[B10](validation/v1.10.md)を参照してください。Windows終了時の修正は[検証記録](validation/windows-shutdown.md)にあります。
 
-本資料とNTKの自作コード・Contracts・設計文書には[Apache-2.0](../LICENSE)を適用します。第三者成果物とNymphの個体データは、それぞれの条件で扱います。本資料はv1.12.0の配布内容とv1.13.0開発候補の日本語分節と教師入力を説明します。
+本資料とNTKの自作コード・Contracts・設計文書には[Apache-2.0](../LICENSE)を適用します。第三者成果物とNymphの個体データは、それぞれの条件で扱います。本資料はv1.12.0の配布内容と、開発中の日本語分節、教師入力、ローカル予定表を説明します。
