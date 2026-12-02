@@ -54,3 +54,7 @@ v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues
 ## v1.15の文脈付きの短い日本語対話
 
 [#230](https://github.com/Tao-pyth/nymph-toolkit/issues/230)で、会話ID、短文の引用に基づく応答、複数候補の聞き返しを実装した。固定の学習外発話で、行為者・対象・時制・否定と会話の分離を照合する。配布と受入の進捗は [親 #229](https://github.com/Tao-pyth/nymph-toolkit/issues/229) で追跡する。[B15-01の検証](validation/v1.15-text-dialogue.md)
+
+## v1.16の教師による継続学習
+
+[#232](https://github.com/Tao-pyth/nymph-toolkit/issues/232)で候補の出典付き登録、教師の承認と却下、承認と教材の原子的な更新を実装した。候補・教材の容量と状態を独立に確認する。比較評価・配布受入は [親 #231](https://github.com/Tao-pyth/nymph-toolkit/issues/231) で追跡する。[候補と容量の検証](validation/v1.16-japanese-review.md)

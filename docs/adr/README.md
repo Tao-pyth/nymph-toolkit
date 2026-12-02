@@ -103,3 +103,7 @@ Memory原本とCognition学習の削除、睡眠活動の循環、人格の自�
 ## v1.15の短い日本語対話
 
 [ADR 0053](0053-v1.15-japanese-dialogue.md)は、会話別の発話、根拠の参照、確認の手順を [#230](https://github.com/Tao-pyth/nymph-toolkit/issues/230) で具体化した。
+
+## v1.16の教材候補
+
+[ADR 0054](0054-v1.16-japanese-review.md)は、候補の提出と出典、教師の決定と教材更新、容量の扱いを [#232](https://github.com/Tao-pyth/nymph-toolkit/issues/232) で具体化した。
