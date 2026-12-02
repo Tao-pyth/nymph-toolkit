@@ -13,7 +13,7 @@ from unittest.mock import patch
 from uuid import uuid4
 
 from nymph_toolkit.diagnostics import BrowserLauncher
-from nymph_toolkit.resident import _signin
+from nymph_toolkit.resident import _control, _signin
 from tests.doubles.scenario import make_group
 
 _SIGNIN_SCRIPT = (
@@ -31,6 +31,30 @@ def resident_fixture():
 
 @unittest.skipUnless(sys.platform == "win32", "requires Windows resident profiles")
 class ResidentSigninTests(unittest.IsolatedAsyncioTestCase):
+    def test_control_replaces_and_withdraws_after_readers_release_the_file(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            control = _control.Control(root)
+            control.announce("current", {"delivery": "available", "url": "http://127.0.0.1:1234"})
+            owner = root / "owner.json"
+            with owner.open("rb") as reader, patch.object(_control, "sleep") as wait:
+                with self.assertRaises(PermissionError) as conflict:
+                    control.announce("current", {"delivery": "stopped", "url": None})
+                self.assertIn(conflict.exception.winerror, (5, 32))
+                self.assertEqual(wait.call_count, 5)
+                self.assertEqual(json.load(reader)["delivery"], "available")
+                self.assertEqual(list(root.iterdir()), [owner])
+            with owner.open("rb") as reader, patch.object(_control, "sleep", side_effect=lambda _: reader.close()) as wait:
+                control.announce("current", {"delivery": "stopped", "url": None})
+                wait.assert_called_once()
+            self.assertEqual(json.loads(owner.read_bytes())["delivery"], "stopped")
+            control.withdraw("previous")
+            self.assertTrue(owner.is_file())
+            with owner.open("rb") as reader, patch.object(_control, "sleep", side_effect=lambda _: reader.close()) as wait:
+                control.withdraw("current")
+                wait.assert_called_once()
+            self.assertFalse(owner.exists())
+
     async def test_isolated_registration_and_process_controls(self):
         import winreg
 
@@ -58,13 +82,13 @@ class ResidentSigninTests(unittest.IsolatedAsyncioTestCase):
                 async with asyncio.timeout(12):
                     while True:
                         reply = await command("status")
-                        self.assertEqual(reply.returncode, 0, reply.stdout)
+                        self.assertEqual(reply.returncode, 0, (reply.stdout, reply.stderr))
                         value = json.loads(reply.stdout)
                         if predicate(value):
                             return value
                         if process is not None and process.poll() is not None:
-                            _, errors = process.communicate()
-                            self.fail(f"The sign-in launch ended early: {process.returncode}, {errors!r}")
+                            output, errors = process.communicate()
+                            self.fail(f"The sign-in launch ended early: {process.returncode}, {output!r}, {errors!r}")
                         await asyncio.sleep(.05)
 
             signin_argv = [str(launcher), "-c", _SIGNIN_SCRIPT, registry, "--profile", str(profile), "run", "--signin"]
@@ -76,7 +100,7 @@ class ResidentSigninTests(unittest.IsolatedAsyncioTestCase):
                 ):
                     self.assertEqual(_signin.registration(profile, "status"), "disabled")
                     disabled = await asyncio.to_thread(subprocess.run, signin_argv, env=env, capture_output=True, timeout=10)
-                    self.assertEqual(disabled.returncode, 4, disabled.stderr)
+                    self.assertEqual(disabled.returncode, 4, (disabled.stdout, disabled.stderr))
                     self.assertFalse((root / "profile").exists())
                     self.assertEqual(_signin.registration(profile, "enable"), "enabled")
                     self.assertEqual(_signin.registration(profile, "enable"), "enabled")
@@ -107,8 +131,8 @@ class ResidentSigninTests(unittest.IsolatedAsyncioTestCase):
                     self.assertEqual(on["run"]["run_id"], run_id)
                     self.assertEqual(on["run"]["pid"], owner_pid)
                     self.assertEqual((await command("stop")).returncode, 0)
-                    _, errors = await asyncio.to_thread(process.communicate, timeout=12)
-                    self.assertEqual(process.returncode, 0, errors)
+                    output, errors = await asyncio.to_thread(process.communicate, timeout=12)
+                    self.assertEqual(process.returncode, 0, (output, errors))
                     stopped = json.loads((await command("status")).stdout)
                     self.assertEqual((stopped["owned"], stopped["run"]["status"]), (False, "stopped"))
 
@@ -117,7 +141,7 @@ class ResidentSigninTests(unittest.IsolatedAsyncioTestCase):
                     with winreg.OpenKey(winreg.HKEY_CURRENT_USER, registry) as key:
                         self.assertEqual(winreg.QueryValueEx(key, "unrelated")[0], "preserve")
                     result = await asyncio.to_thread(subprocess.run, signin_argv, env=env, capture_output=True, timeout=10)
-                    self.assertEqual(result.returncode, 4, result.stderr)
+                    self.assertEqual(result.returncode, 4, (result.stdout, result.stderr))
                     self.assertEqual(json.loads((await command("status")).stdout)["run"]["run_id"], run_id)
                     process = subprocess.Popen([
                         sys.executable, "-m", "nymph_toolkit.resident", "--profile", str(profile), "run",
@@ -126,8 +150,8 @@ class ResidentSigninTests(unittest.IsolatedAsyncioTestCase):
                     self.assertNotEqual(manual["run"]["run_id"], run_id)
                     self.assertEqual(manual["run"]["status"], "running")
                     self.assertEqual((await command("stop")).returncode, 0)
-                    _, errors = await asyncio.to_thread(process.communicate, timeout=12)
-                    self.assertEqual(process.returncode, 0, errors)
+                    output, errors = await asyncio.to_thread(process.communicate, timeout=12)
+                    self.assertEqual(process.returncode, 0, (output, errors))
             finally:
                 if process is not None and process.poll() is None:
                     await command("stop")

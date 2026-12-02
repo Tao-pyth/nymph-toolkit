@@ -56,3 +56,5 @@ python -m nymph_toolkit.resident --profile 'D:/ntk-data/profile.json' stop
 Windowsのサインイン時に起動するには `autostart enable`、設定の照会には `autostart status`、解除には `autostart disable` を指定します。同じユーザーに別のプロファイルが登録されていると競合を返します。Runの260文字制限を超える場合は、Python環境またはプロファイルを短いパスにします。
 
 サインイン時の処理に使う登録照会と起動経路はWindowsの隔離環境で確認済みです。実際のサインインでの起動は受入記録で追跡します。[操作の判断](adr/0060-v1.17-resident-signin.md)・[検証](validation/v1.17-resident-signin.md)
+
+状態照会と制御ファイルの置換・撤回が競合した場合、ファイル操作を短い上限付きで再試行します。競合が続く場合は失敗を返し、Runtime起動や命令を再実行するかは要求側が判断します。[共有競合の再現](adr/0065-v1.17-resident-control-sharing.md)

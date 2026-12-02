@@ -5,12 +5,14 @@ import json
 import os
 from pathlib import Path
 from tempfile import NamedTemporaryFile
+from time import sleep
 from uuid import uuid4
 
 from ._journal import RunJournal
 from ._lease import ResidentBusy, acquire_lease
 
 _LIMIT = 32768
+_SHARING_DELAYS = (.005, .010, .020, .040, .080)
 
 
 def _active_process(pid):
@@ -44,6 +46,18 @@ def _read(path):
     return value if type(value) is dict else None
 
 
+def _update_file(action, *args, **kwargs):
+    # Windows briefly denies replacement or deletion while another command reads.
+    for delay in _SHARING_DELAYS:
+        try:
+            return action(*args, **kwargs)
+        except PermissionError as error:
+            if os.name != "nt" or error.winerror not in (5, 32):
+                raise
+            sleep(delay)
+    return action(*args, **kwargs)
+
+
 def _write(path, value):
     temporary = None
     try:
@@ -52,7 +66,7 @@ def _write(path, value):
             json.dump(value, file, ensure_ascii=False, allow_nan=False)
             file.flush()
             os.fsync(file.fileno())
-        temporary.replace(path)
+        _update_file(temporary.replace, path)
     finally:
         if temporary is not None:
             temporary.unlink(missing_ok=True)
@@ -105,7 +119,7 @@ class Control:
         path = self.directory / "owner.json"
         owner = _read(path)
         if owner is not None and owner.get("generation") == generation:
-            path.unlink(missing_ok=True)
+            _update_file(path.unlink, missing_ok=True)
 
     def request(self, action, *, enabled=None):
         if action not in ("diagnostics", "stop") or (action == "diagnostics" and type(enabled) is not bool):
