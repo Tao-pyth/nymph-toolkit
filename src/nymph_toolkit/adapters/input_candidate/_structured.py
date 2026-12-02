@@ -38,10 +38,19 @@ _NUMBER = re.compile(r"(?<![A-Za-z0-9_])[+-]?(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)
 _JAPANESE = re.compile(r"[\u3041-\u3096\u30a1-\u30fa]")
 _CJK = re.compile(r"[\u3000-\u30ff\u3400-\u9fff]")
 _LAYOUT = re.compile(r"\s+|\S")
-_VERSION_PREFIX = re.compile(r"^(?:版\s*|version\s+|v)(?=[0-9])", re.I)
+_VERSION_PREFIX = re.compile(r"^(?:版\s*|バージョン\s*|version\s+|release\s+|v)(?=[0-9])", re.I)
+_VERSION_CONTEXT = r"(?:版|バージョン|\bversion\b|\brelease\b)\s*(?:[:：=はが]\s*|is\s+)?"
+_VERSION_LABEL = re.compile(r"^(?:" + _VERSION_CONTEXT + r"|v(?=[0-9]))", re.I)
+_VERSION_TOKEN = (r"(?:(?=[A-Za-z0-9._+]*[0-9])[A-Za-z0-9][A-Za-z0-9._+]*(?:-[A-Za-z]+[A-Za-z0-9.]*)?"
+                  r"|alpha|beta|rc|preview|stable|lts|“[^”]+”|「[^」]+」|\"[^\"]+\")")
+_VERSION_ID = re.compile(
+    _VERSION_TOKEN + r"(?:\s*(?:未満|以下|以上|以降|以前|以後|より前|より後|\bor\s+(?:earlier|later)\b)"
+    r"|\s*(?:[-–—〜～]|から|\bto\b|\bthrough\b)\s*" + _VERSION_TOKEN + r"(?:\s*まで)?)?", re.I,
+)
 _SENTENCE_END = re.compile(r"[。！？；;\r\n]|[.!?](?=\s|$)")
 _CLAUSE_END = re.compile(_SENTENCE_END.pattern + r"|、|,(?![0-9])")
 _EXCLUSIVE_SCOPE = re.compile(r"(?:場合|とき|時|構成|条件)に?(?:のみ|だけ)|\bonly\s+(?:if|when|in|for|under)\b", re.I)
+_AMOUNT_LINK = re.compile(r"\s*(?:[:=：＝]|as|is|of|in|は|を|が|で)?\s*", re.I)
 
 
 class StructuredOutputError(ValueError):
@@ -170,17 +179,71 @@ def _comparison(value, kind):
     return kind, None, _normalize(value)
 
 
-def _read_value(item, original):
+def _read_version(value, original):
+    if value is None:
+        return None, False
+    version = original.excerpt(value, "scope_version", bounded=True)
+    label = _VERSION_LABEL.match(version)
+    if label:
+        return (version, False) if _VERSION_ID.fullmatch(version[label.end():]) else (None, True)
+    if re.fullmatch(r"[0-9A-Za-z._-]+(?:年)?版", version):
+        return version, False
+    if not _VERSION_ID.fullmatch(version):
+        return None, True
+    literal = re.escape(version)
+    if re.search(_VERSION_CONTEXT + literal + r"(?![A-Za-z0-9_]|\.[0-9])", original.text, re.I):
+        return version, False
+    if re.search(literal + r"\s*版(?![0-9])", original.text):
+        return version, False
+    return None, True
+
+
+def _adjacent_amount(clause, quote, proposed):
+    value = clause.find(proposed, bounded=True)
+    if value is None:
+        return None
+    quote_start = clause.text.find(quote)
+    if quote_start < 0:
+        return None
+    quote_end = quote_start + len(quote)
+    start, end = _span(clause.text, value, True)
+    if quote_end <= start:
+        link = clause.text[quote_end:start]
+    elif end <= quote_start:
+        link = clause.text[end:quote_start]
+    else:
+        link = ""
+    if _AMOUNT_LINK.fullmatch(link) is None:
+        return None
+    amounts = [number for number in _NUMBER.finditer(clause.text)
+               if (start <= number.start() < end or
+                   number.start() < quote_start or number.end() > quote_end)]
+    if len(amounts) != 1 or not start <= amounts[0].start() < end:
+        return None
+    return value
+
+
+def _read_value(item, original, name):
     _check_object(item, _VALUE)
-    quote = _Evidence(original.excerpt(item["quote"], "claim_quote"))
-    value = quote.excerpt(item["value"], "claim_value", bounded=True)
     label = item["source"]
     kind = item["value_kind"]
     if kind not in _VALUE_KINDS or (label is not None and type(label) is not str):
         raise StructuredOutputError("shape")
-    start, _ = _span(quote.text, value, True)
+    quote = _Evidence(original.excerpt(item["quote"], "claim_quote"))
+    value = quote.find(item["value"], bounded=True)
     quote_start = original.text.index(quote.text)
     distinct_quote = original.text.find(quote.text, quote_start + 1) == -1
+    if value is None and distinct_quote:
+        if quote.find(name, bounded=True) or quote.find(label, bounded=True):
+            clause = original.clause(quote_start)
+            value = _adjacent_amount(clause, quote.text, item["value"])
+            if value is not None:
+                quote = clause
+                quote_start = original.text.index(quote.text)
+                distinct_quote = original.text.find(quote.text, quote_start + 1) == -1
+    if value is None:
+        raise StructuredOutputError("claim_value")
+    start, _ = _span(quote.text, value, True)
     distinct_value = quote.text.find(value, start + 1) == -1
     offset = quote_start + start if distinct_quote and distinct_value else None
     source = quote.find(label, bounded=True)
@@ -216,7 +279,7 @@ def _read_settings(items, original):
     for item in items:
         _check_object(item, _SETTING)
         name = original.excerpt(item["name"], "scope_name")
-        version = original.optional(item["version"], "scope_version")
+        version, unverified_version = _read_version(item["version"], original)
         conditions = item["conditions"]
         if conditions is not None:
             if type(conditions) is not list:
@@ -227,14 +290,15 @@ def _read_settings(items, original):
         if type(item["values"]) is not list or not item["values"]:
             raise StructuredOutputError("setting_values")
         group = groups.setdefault(key, {"name": name, "version": version, "conditions": conditions,
-                                        "values": {}, "positions": {}, "priorities": {}, "unverified_source": False})
+                                        "values": {}, "positions": {}, "priorities": {},
+                                        "unverified_source": False, "unverified_version": False})
+        group["unverified_version"] |= unverified_version
         for value in item["values"]:
-            display, comparison, offset, unverified_source = _read_value(value, original)
+            display, comparison, offset, unverified_source = _read_value(value, original, name)
             if group["values"].setdefault(display, comparison) != comparison:
                 raise StructuredOutputError("value_kind_conflict")
             locations.setdefault((key[:2], offset), {}).setdefault(key, set()).add(display)
-            if not conditions:
-                group["positions"].setdefault(display, set()).add(offset)
+            group["positions"].setdefault(display, set()).add(offset)
             group["unverified_source"] |= unverified_source
         if item["priority"] is not None:
             priority = item["priority"]
@@ -258,11 +322,21 @@ def _render_group(group, japanese, original):
         scope.extend(conditions)
     qualifier = "・".join(scope) if japanese else ", ".join(scope)
     lines = []
+    if group["unverified_version"]:
+        lines.append("版は特定できません。" if japanese else "The version could not be verified.")
     for value, source in values:
-        if version is not None and not conditions and len(values) == 1:
+        original_scope = group["unverified_version"] or (
+            version is not None and ((not conditions and len(values) == 1) or (len(values) > 1 and source is None))
+        )
+        if original_scope:
             positions = group["positions"].get((value, source), ())
             if len(positions) == 1 and None not in positions:
                 statement = original.statement(next(iter(positions)))
+                if group["unverified_version"]:
+                    if name not in statement:
+                        statement = f"{name} の原文「{statement}」" if japanese else f"{name}. Source: “{statement}”"
+                    lines.append(statement)
+                    continue
                 if name in statement and (source is None or source in statement):
                     # Preserve an explicit condition in the source even if it was omitted from the fields.
                     if conditions is None or group["version"] not in statement:
@@ -270,6 +344,10 @@ def _render_group(group, japanese, original):
                                      f"{qualifier}. Source: “{statement}”")
                     lines.append(statement)
                     continue
+        if group["unverified_version"]:
+            lines.append(f"{name} の記載値は {value}。適用条件は原文を確認してください。" if japanese else
+                         f"{name} is recorded as {value}. Check the original for its applicability.")
+            continue
         if japanese:
             origin = f"{source}の" if source else ""
             lines.append(f"{qualifier}。{origin}{name} は {value}。")

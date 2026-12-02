@@ -293,6 +293,82 @@ class ResponsesTransportTests(unittest.IsolatedAsyncioTestCase):
                 self.assertNotIn("版7.2。wait_time は 6分", content)
                 self.assertNotIn("矛盾", content)
 
+    async def test_profile_name_does_not_establish_a_version_or_merge_the_defaults(self):
+        regular = "常時モードの period は13秒。"
+        test_mode = "点検モードは5秒。"
+        default = "どちらのモードも period の指定を省略すると19秒を使う。"
+        default_claim = _claim("19秒", None, default)
+        content = await self.candidate(
+            regular + test_mode + default,
+            _setting("period", "常時モード", [], _claim("13秒", None, regular), default_claim),
+            _setting("period", "点検モード", [], _claim("5秒", None, test_mode), default_claim),
+        )
+        for statement in (regular, test_mode, default, "版は特定できません"):
+            self.assertIn(statement, content)
+        self.assertNotIn("矛盾", content)
+
+    async def test_retains_source_statement_when_source_label_was_omitted(self):
+        main = "ガイド本文では、版6.0の保全モードの period は13秒です。"
+        example = "付属例では、同じ版6.0の保全モードの period は19秒です。"
+        content = await self.candidate(
+            main + example,
+            _setting("period", "版6.0", ["保全モード"], _claim("13秒", None, "period は13秒"),
+                     _claim("19秒", "付属例", example)),
+        )
+        self.assertIn(main, content)
+        self.assertIn("付属例のperiod は 19秒", content)
+        self.assertIn("矛盾", content)
+
+    async def test_looks_for_the_value_just_outside_a_quote_within_the_same_clause(self):
+        original = "Version 3. Table A lists quota as 4 MB, Table B lists quota as 8 MB."
+        content = await self.candidate(
+            original,
+            _setting("quota", "Version 3", [], _claim("4 MB", "Table A", "Table A lists quota"),
+                     _claim("8 MB", "Table B", "Table B lists quota")),
+        )
+        self.assertIn("quota (Table A) is 4 MB", content)
+        self.assertIn("quota (Table B) is 8 MB", content)
+        self.assertIn("conflict under the same conditions", content)
+        with self.assertRaises(ValueError):
+            await self.candidate(
+                original, _setting("quota", "Version 3", [], _claim("4 MB", "Table B", "Table B lists quota")),
+            )
+        with self.assertRaises(ValueError):
+            await self.candidate(
+                "Version 3. Table A lists quota and identifies burst as 8 MB.",
+                _setting("quota", "Version 3", [], _claim("8 MB", "Table A", "Table A lists quota")),
+            )
+
+    async def test_missing_version_indications_do_not_become_versions(self):
+        original = ("Version unknown. The version is not specified. Release notes. "
+                    "The version is stable under load. Limit is 7.")
+        for version in ("Version unknown", "not specified", "Release notes", "stable under load"):
+            with self.subTest(version=version):
+                content = await self.candidate(
+                    original, _setting("Limit", version, [], _claim("7", None, "Limit is 7")),
+                )
+                self.assertIn("The version could not be verified", content)
+                self.assertIn("Limit is 7.", content)
+
+    async def test_preserves_an_explicit_version_range(self):
+        original = "Version 3.4 or later uses a quota of 7 MB."
+        content = await self.candidate(
+            original, _setting("quota", "3.4 or later", [], _claim("7 MB", None, "quota of 7 MB")),
+        )
+        self.assertIn("Version 3.4 or later", content)
+        self.assertNotIn("version could not be verified", content)
+
+    async def test_quantity_immediately_after_named_source_and_scope_clause(self):
+        original = "版5.4。表Aは duty を6秒、表Bは同じ条件で8秒とする。"
+        content = await self.candidate(
+            original,
+            _setting("duty", "版5.4", [], _claim("6秒", "表A", "表Aは duty"),
+                     _claim("8秒", "表B", "表Bは同じ条件")),
+        )
+        self.assertIn("表Aのduty は 6秒", content)
+        self.assertIn("表Bのduty は 8秒", content)
+        self.assertIn("矛盾", content)
+
     async def test_explicit_numeric_looking_literals_are_compared_as_tokens(self):
         original = "Version 3 reports profile 01 in the handbook and profile 1 in the example."
         content = await self.candidate(
