@@ -1,0 +1,39 @@
+# 文脈付きの短い日本語対話
+
+v1.15の開発候補では、テキスト対話アダプタが入力を受け、設定で選んだCognitionが同じ会話内の発話から根拠を選びます。Cognitionには教師が教えた分節語彙と述語の基本形・時制・否定を用意します。[短文構造の設定](cognition.md#japanese-structure)・[教師入力](interaction.md)
+
+## 構成と呼出し
+
+1. Cognitionの既存設定に `japanese_path`、`japanese_predicates`、`enable_japanese_dialogue: true` を設定し、提供の広告に `COGNITION_DIALOGUE_CONTRACT` を加えます。
+2. Adapterのファクトリに `nymph_toolkit.adapters.text_dialogue:factory` を指定します。設定は `{"cognition_module_id": "cognition"}`、広告は `TEXT_DIALOGUE_CONTRACT`、依存先には選定したCognitionのIDを設定します。両契約は `nymph_toolkit.contracts.text_dialogue` から取得できます。
+3. 運用側のモジュールがAdapterの `TEXT_DIALOGUE_KEY` を選んで接続します。会話IDとターン番号は運用側が指定します。
+
+```python
+await client.bind(TEXT_DIALOGUE_KEY, "dialogue", timeout=5)
+link = await client.prepare(TEXT_DIALOGUE_KEY, timeout=5)
+try:
+    first = await link.acall(
+        "submit_turn", "session-1", turn=1, text="虫を猫が食べた", timeout=10,
+    )
+    answer = await link.acall(
+        "submit_turn", "session-1", turn=2, text="何をした？", timeout=10,
+    )
+finally:
+    await link.close()
+```
+
+この例で発話を解釈できる構成では、`first["status"]` は `acknowledged`、`answer["status"]` は `answered` です。 `evidence` は原文、元のターン番号、行為者・対象・行為・否定・時制を含みます。
+
+## 入力と応答
+
+| 入力 | 応答 |
+|---|---|
+| 「何をした？」「何をする？」 | 同じ会話の過去・非過去に該当する発話を参照 |
+| 「その人は何をした？」「誰がそれをした？」 | 直近で確定した行為者または対象に絞って参照 |
+| 該当する発話が複数 | `clarify` で番号・行為者・対象・原文を返し、確認を待つ |
+| 「2番」などの確認 | `answered` で選ばれた発話の原文と根拠を返す |
+| 未知語・対応外の構造・根拠なし | `insufficient_evidence` と理由を返す |
+
+対象は4種類の質問と番号による確認です。会話IDは128 UTF-8バイト以内、本文は空白なしの64 UTF-8バイト以内です。1起動につき64会話、1会話につき24ターンで、ターンは1から連続します。停止・再起動すると会話を開始し直します。教師語彙は既存の保管を利用します。
+
+受理済みの最終ターンと同じ番号・本文を送ると同じ結果を取得できます。古い番号、同じ番号の異なる本文、番号の飛びは `dialogue.turn_conflict`、会話数の上限は `dialogue.capacity`、入力値の不正は `dialogue.invalid` です。通信エラー時は既存の接続停止と結果照会に従います。[判断と検証](adr/0053-v1.15-japanese-dialogue.md)
