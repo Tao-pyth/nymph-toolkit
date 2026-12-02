@@ -109,7 +109,7 @@ B11は3種の教材の方式差し替え、出典・明示値・項目の由来�
 
 [初回実測 `119b8e3`](https://github.com/Tao-pyth/nymph-toolkit/issues/198#issuecomment-7315520565)と[追加実測 `4280312`](https://github.com/Tao-pyth/nymph-toolkit/issues/198#issuecomment-7329417444)はいずれも15/21件合格だった。各回とも2種類の矛盾ケース各3件で両値と条件が保持され、矛盾の明記が欠けた。[#206](https://github.com/Tao-pyth/nymph-toolkit/issues/206)では共通指示に矛盾の明記を加えた。
 
-独立した書式例を加えた[再測定 `e9114e8`](https://github.com/Tao-pyth/nymph-toolkit/issues/198#issuecomment-7330375808)は20/21件合格だった。移行例外を同条件の矛盾と判定した1件を重大な誤りとした。[#209](https://github.com/Tao-pyth/nymph-toolkit/issues/209)では、全条件を照合し、明示された例外と優先関係を適用条件とともに保持する指示と例を加えた。結果は追加送信の明示許可後に測定する。
+独立した書式例を加えた[再測定 `e9114e8`](https://github.com/Tao-pyth/nymph-toolkit/issues/198#issuecomment-7330375808)は20/21件合格だった。移行例外を同条件の矛盾と判定した1件を重大な誤りとした。[#209](https://github.com/Tao-pyth/nymph-toolkit/issues/209)では、版・モード・構成を含む適用条件全体の照合と、明示された例外・優先関係の保持を共通指示に加えた。矛盾例と例外例を併記して、適用条件によって成立する値の表記を示す。実測は[#198](https://github.com/Tao-pyth/nymph-toolkit/issues/198)で追跡する。
 
 <a id="ai-comparison"></a>
 
