@@ -127,7 +127,7 @@ python -W error -m unittest tests.subsystems.test_memory tests.subsystems.test_m
 
 例は一時ディレクトリ内でMemoryを別プロセス、要求側ダミーをLOCALに置き、直接/Core通信・最大ページ・失敗・再起動取得を確認して終了する。`PASS: Memory persistence, provenance, direct/Core RPC, restart, cleanup`が最後の出力。例のデータは終了時に削除される。実利用では保持する絶対パスを指定する。
 
-編集・削除・忘却と派生記録の参照整合はB18-02で扱う。夢区分は記録の出典分類に使う。Working/Procedural Memory、記憶の統合・学習、複製・移植・伝播は後続範囲。
+開発候補は[明示改訂と論理忘却](#memory-lifecycle)を扱う。夢区分は記録の出典分類に使う。Working/Procedural Memory、記憶の統合・学習、複製・移植・伝播は後続範囲。
 
 Document連携はv1.2・ADR 0028、Cognitionによるgetと初期学習は開発段階v1.3・[ADR 0029](adr/0029-v1.3-cognition-learning.md)で具体化した。Memoryの保存/取得契約は変更しない。
 
@@ -151,3 +151,20 @@ result = await context.core.invoke(
 各グループ内の言い換えは要求側が指定します。すべてのグループに本文が一致する記録から、先頭語の一致数が多い順、同点は保存順で返します。英字大小、互換文字、空白を正規化します。 `matches` の各要素は原本ID、出典と区分、保存順、一致語と先頭語の一致数を含みます。必要な原本は既存の `get` で取得します。
 
 任意の `kind` または `source_kind` で検索対象を絞れます。1〜4グループ・各1〜6語句（語句ごとに最大64文字）、最大8結果です。検索対象が4096記録を超えた場合は `memory.search_capacity` が返ります。保存形式は既存のままです。[契約の判断と評価](adr/0066-v1.18-memory-search.md)
+
+<a id="memory-lifecycle"></a>
+
+## v1.18開発候補の明示改訂と論理忘却
+
+Memory設定で `enable_lifecycle = true` を指定し、 `MEMORY_LIFECYCLE_CONTRACT` を広告します。**既存データに対して有効化する前に、停止済みのDBをバックアップします。** 明示有効化で保存形式1を2へ移行します。旧コードで開く場合は移行前のDBを使います。
+
+| 操作 | 結果 |
+|---|---|
+| `supersede(command_id, record_id, replacement)` | 新しいIDを持つ完全な記録と、旧IDの置換状態を同時に保存する |
+| `forget(command_id, record_id)` | 有効なIDを論理的に失効する。本文は内部に保持する |
+| `get_change(command_id)` | 命令IDと元ID、状態、置換先ID、確定時刻を照会する |
+| `references(record_ids)` | 最大256個のIDの現在状態を入力順で照会する |
+
+失効したIDの `get` と `put` は `memory.inactive` を返し、 `query` と `search` には現れません。再起動で命令の広告を外しても失効状態は適用されます。置換先への切替をする場合は参照照会からIDを取得し、呼出側が明示します。
+
+同じ命令IDと入力は同じ受領結果を返します。命令IDの使い回し、解決済みの原本、既存の置換先IDは拒否します。上限4096件に到達すると新しい命令を拒否します。通信で結果が不明な場合は命令IDで照会します。[保存と参照の判断](adr/0072-v1.18-memory-record-lifecycle.md)

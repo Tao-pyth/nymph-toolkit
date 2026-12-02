@@ -96,3 +96,5 @@ v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues
 [#266](https://github.com/Tao-pyth/nymph-toolkit/issues/266)で公式Webを個別ZIPへ移し、Documentと同じ構成で動かす。ZIPを2件添えた索引からWebだけを更新し、許可originからの取込と非許可originの拒否を照合する。[Web個別配布の検証](validation/v1.18-official-web-zip.md)
 
 [#268](https://github.com/Tao-pyth/nymph-toolkit/issues/268)で公式Text Interactionを個別ZIPへ移す。Webを選ばない構成で観測・学習・訂正・再照会を行い、同じCognitionへの必須契約も起動前に照合する。[Text個別配布の検証](validation/v1.18-official-text-zip.md)
+
+[#269](https://github.com/Tao-pyth/nymph-toolkit/issues/269)でMemory原本の明示置換と論理失効を追加した。従来の取得・検索に有効状態を反映し、変更命令を再起動後も照会する。学習・Sleepの派生参照は[#271](https://github.com/Tao-pyth/nymph-toolkit/issues/271)で扱う。[原本変更の検証](validation/v1.18-memory-lifecycle.md)
