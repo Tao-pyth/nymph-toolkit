@@ -12,12 +12,13 @@ from nymph_toolkit.contracts import (
 )
 from nymph_toolkit.contracts.cognition import COGNITION_CONTRACT, COGNITION_KEY
 from nymph_toolkit.contracts.cognition_japanese import COGNITION_JAPANESE_CONTRACT, COGNITION_JAPANESE_KEY
+from nymph_toolkit.contracts.cognition_structure import COGNITION_STRUCTURE_CONTRACT
 from nymph_toolkit.contracts.memory import MEMORY_CONTRACT, MEMORY_KEY
 from nymph_toolkit.core import FileStore, HybridGroup, Runtime
 from tests.subsystems.test_japanese_curriculum import load_curriculum, score_evaluation
 
 
-def group_at(root, placement):
+def group_at(root, placement, *, predicates=None):
     store = FileStore(root / "core", root / "archive", retention=timedelta(days=1),
                       batch_size=16, flush_interval=.05)
     group = HybridGroup(HybridSettings(10, 3, 30, 65536, 32, 4), store)
@@ -27,13 +28,16 @@ def group_at(root, placement):
         "nymph_toolkit.subsystems.memory:factory",
         {"path": str(root / "memory.db")}, placement,
     )
+    cognition_config = {"path": str(root / "model.db"), "japanese_path": str(root / "japanese.db"),
+                        "memory_module_id": "memory"}
+    contracts = (COGNITION_CONTRACT, COGNITION_JAPANESE_CONTRACT)
+    if predicates is not None:
+        cognition_config["japanese_predicates"] = predicates
+        contracts += (COGNITION_STRUCTURE_CONTRACT,)
     group.register_module(
         ModuleSpec("cognition", ModuleKind.SUBSYSTEM, ("memory",)),
-        ModuleAdvertisement("cognition", "1.13.0", (COGNITION_CONTRACT, COGNITION_JAPANESE_CONTRACT)),
-        "nymph_toolkit.subsystems.cognition:factory",
-        {"path": str(root / "model.db"), "japanese_path": str(root / "japanese.db"),
-         "memory_module_id": "memory"},
-        placement,
+        ModuleAdvertisement("cognition", "1.14.0" if predicates is not None else "1.13.0", contracts),
+        "nymph_toolkit.subsystems.cognition:factory", cognition_config, placement,
     )
     group.register_module(
         ModuleSpec("requester", ModuleKind.SUBSYSTEM, ("cognition",)),

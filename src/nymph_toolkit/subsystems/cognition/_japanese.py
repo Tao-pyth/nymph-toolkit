@@ -6,6 +6,7 @@ from dataclasses import asdict, dataclass
 
 from ._model import atom, query, validate_sample
 from ._store import Store
+from ._structure import interpret
 
 
 def parse_annotation(annotation):
@@ -139,6 +140,9 @@ class JapaneseStore(Store):
 
     def _segment(self, text, limit):
         return segment(self._samples(), text, limit)
+
+    def _interpret(self, text, predicates):
+        return interpret(self._segment(text, 1), predicates)
 
     def _inspect_form(self, surface, base_form, after, limit):
         supports = [(sequence, sample) for sequence, sample in self._samples()

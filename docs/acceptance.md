@@ -453,3 +453,7 @@ LD-09の初回 `dbfef2b` はWindows Server 2025とLinux、CPython 3.15.2で条�
 ## B14-03 ローカル予定表の基盤
 
 利用者側の登録とNymph側の読取契約で、時間帯、同じ時点の別オフセット、再起動、無効入力と障害を照合する。画面から登録・照会し、Nymph役は固定の合成予定を照合して、選んだ時間帯で既存TaskManagerの活動を実行する。[画面と活動選択の検証](validation/v1.14-calendar-input.md)[基盤の検証](validation/v1.14-calendar.md)
+
+## B14-01 日本語短文の構造
+
+教示と評価の原文を分け、主語・対象の語順、時制、否定、原文範囲を独立の期待値で照合する。分節の曖昧さ、未知語、文型の範囲外を確認する。[短文構造の受入](validation/v1.14-japanese-structure.md)

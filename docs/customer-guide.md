@@ -13,7 +13,7 @@ NTKは人工人格Nymphの成長を支えるPython基盤です。本書は導入
 | Coreの構成・配置・起動停止 | 01〜03 |
 | 登録・接続・操作・ストリーム | 04〜07 |
 | 活動・失敗・保存・再起動・設定 | 08〜13 |
-| 6区分の接続契約・実機能・睡眠活動・音声 | 14〜18O |
+| 6区分の接続契約・実機能・睡眠活動・音声 | 14〜18P |
 | 導入・実行例・開発者向けAPI | 19〜23 |
 | 適用範囲・検証・参照先 | 24 |
 
@@ -1009,6 +1009,33 @@ flowchart LR
 
 <!-- pagebreak -->
 
+## 18P 教師語彙と助詞から短文の構造を読む
+
+v1.14開発候補は、教師の語彙と明示した述語情報を使い、短文の行為者、対象、行為、時制、否定を照会できます。
+
+```mermaid
+flowchart LR
+    T["入力短文"] --> S["教師語彙で分節"]
+    S --> C["助詞で役割を判定"]
+    V["教師が設定した時制と否定"] --> C
+    C --> O["行為者・対象・行為<br/>時制と否定"]
+```
+
+図29では、「犬が魚を食べた」と「魚を犬が食べた」を助詞から同じ役割として判定します。
+
+| 結果 | 内容 |
+|---|---|
+| interpreted | 行為者・対象の原文範囲と助詞、行為の基本形・支持件数、時制・否定 |
+| ambiguous | 分節の最高順位が並ぶ |
+| insufficient_evidence | 語彙の根拠が不足 |
+| unsupported_structure | 助詞、文末述語、対象とする一節の条件が合わない |
+
+Cognitionに `japanese_predicates` を設定し、`ntk.cognition.japanese.structure/1` を広告します。短文の構造の検証は独立した合成例で行います。
+
+[設定と解釈結果](cognition.md#japanese-structure)
+
+<!-- pagebreak -->
+
 ## 19 使い始める：公開版で動きを確認する
 
 CPython 3.12以上を用意します。現行版で検証済みなのはWindows／Linux × CPython 3.12〜3.15です。実行時の外部Python依存はありません。導入するwheelと実行例の版を揃えます。
@@ -1190,4 +1217,4 @@ Registryの`available`、稼働報告の`state`、受付の`accepting`、接続�
 
 手順は[導入](getting-started.md)・[実行例](tutorials.md)・[問題解決](troubleshooting.md)、契約は[Core API](core-api.md)・[API一覧](api-reference.md)、判断は[ADR索引](adr/README.md)、証拠は[B00](validation/v1.0.md)・[B01](validation/v1.1.md)・[B02](validation/v1.2.md)・[B03](validation/v1.3.md)・[B04](validation/v1.4.md)・[B05](validation/v1.5.md)・[B06](validation/v1.6.md)・[B07](validation/v1.7.md)・[B08](validation/v1.8.md)・[B09](validation/v1.9.md)・[B10](validation/v1.10.md)を参照してください。Windows終了時の修正は[検証記録](validation/windows-shutdown.md)にあります。
 
-本資料とNTKの自作コード・Contracts・設計文書には[Apache-2.0](../LICENSE)を適用します。第三者成果物とNymphの個体データは、それぞれの条件で扱います。本資料はv1.12.0の配布内容と、開発中の日本語分節、教師入力、ローカル予定表を説明します。
+本資料とNTKの自作コード・Contracts・設計文書には[Apache-2.0](../LICENSE)を適用します。第三者成果物とNymphの個体データは、それぞれの条件で扱います。本資料はv1.12.0の配布内容と、開発中の日本語分節、教師入力、短文構造、ローカル予定表を説明します。
