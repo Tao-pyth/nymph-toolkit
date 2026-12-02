@@ -57,7 +57,7 @@ Windowsのサインイン時に起動するには `autostart enable`、設定の
 
 サインイン時の処理に使う登録照会と起動経路はWindowsの隔離環境で確認済みです。実際のサインインでの起動は受入記録で追跡します。[操作の判断](adr/0060-v1.17-resident-signin.md)・[検証](validation/v1.17-resident-signin.md)
 
-状態照会と制御ファイルの置換・撤回が競合した場合、ファイル操作を短い上限付きで再試行します。競合が続く場合は失敗を返し、Runtime起動や命令を再実行するかは要求側が判断します。[共有競合の再現](adr/0065-v1.17-resident-control-sharing.md)
+Windowsで状態照会または制御ファイルの置換・撤回が共有競合に遭った場合、JSONの読込と対象ファイル操作に限り、WinError 5・32を短い上限付きで再試行します。競合が続く読込はアクセスエラーとして返し、所有者不在・停止中へ読み替えません。Runtime起動や命令を再実行することもありません。[共有競合の判断と検証](adr/0065-v1.17-resident-control-sharing.md)・[検証記録](validation/v1.17-resident-control-sharing.md)
 
 ## v1.18の長時間計測
 
