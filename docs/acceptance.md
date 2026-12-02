@@ -479,3 +479,7 @@ LD-09の初回 `dbfef2b` はWindows Server 2025とLinux、CPython 3.15.2で条�
 ## B17-02 テキストPDFのページ取得
 
 複数ページの合成PDFを選んで取得し、位置・本文・ファイルの指紋を候補台帳とMemoryに照合する。無効位置、破損、暗号化、文字層なし、上限超過を試し、既存のtxt/md取込を確認する。[PDFの検証](validation/v1.17-document-pdf.md)
+
+## B17-03 診断配信の停止と再接続
+
+活動中のRuntimeを維持したまま診断用HTTP子を止める。配信を止めている間に活動の中断と報告を行い、同じ起動IDで新しい配信に現在状態が反映されることを確認する。診断用HTTP子の異常終了後も試す。[配信の検証](validation/v1.17-diagnostic-reconnect.md)

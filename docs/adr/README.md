@@ -115,3 +115,5 @@ Memory原本とCognition学習の削除、睡眠活動の循環、人格の自�
 [ADR 0056](0056-v1.17-input-candidate-ledger.md)は、既存の準備契約を使う台帳で期限・明示採用・来歴を [#238](https://github.com/Tao-pyth/nymph-toolkit/issues/238) で具体化した。
 
 [ADR 0057](0057-v1.17-document-pdf.md)は、テキストPDFのページ出典、抽出、明示取込を [#239](https://github.com/Tao-pyth/nymph-toolkit/issues/239) で具体化した。
+
+[ADR 0058](0058-v1.17-diagnostic-reconnect.md)は、常駐運転に向けた診断配信の独立停止、途絶、再接続を [#242](https://github.com/Tao-pyth/nymph-toolkit/issues/242) で具体化した。

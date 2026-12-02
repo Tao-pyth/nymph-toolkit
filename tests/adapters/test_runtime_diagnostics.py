@@ -182,6 +182,65 @@ class BrowserLauncherTests(unittest.IsolatedAsyncioTestCase):
                 await launcher.close()
             self.assertTrue(session.group.process("provider").cleanup_confirmed)
 
+    async def test_reconnectable_viewer_preserves_running_runtime_and_latest_state(self):
+        with TemporaryDirectory() as directory:
+            group, _ = make_group(Path(directory), Placement.LOCAL, Placement.PROCESS)
+            launcher = BrowserLauncher(
+                group, owner_id="requester", slots={"weather": "weather"}, reconnectable=True,
+            )
+            session, runtime = launcher.diagnostics, launcher.runtime
+            run_id = session.run_id
+            try:
+                self.assertIsNotNone(await launcher.open())
+                self.assertEqual(launcher._command("start_runtime", {"run_id": run_id}), {"status": "accepted"})
+                await asyncio.wait_for(launcher._job, 10)
+                key = ActivityKey("requester", "reconnect")
+                group.activities.submit_remote(
+                    ActivityRequest(key, "reconnect", None, timedelta(seconds=30)), "provider", "work",
+                )
+                await until(lambda: group.activities.snapshot(key).state == ActivityState.RUNNING)
+                start = group.activities.snapshot(key).started_at
+                first = session._process
+                await launcher.stop_delivery()
+                self.assertIsNotNone(first.returncode)
+                self.assertIsNone(session.url)
+                self.assertEqual(runtime.state.value, "running")
+                self.assertEqual(session.accept_report("weather", report(run_id, sequence=2))["status"], "accepted")
+                group.activities.request_pause(
+                    key, command_id="paused-without-viewer", expected_revision=group.activities.snapshot(key).revision,
+                )
+                await until(lambda: group.activities.snapshot(key).state == ActivityState.PAUSED)
+
+                async def check_delivery(url):
+                    async with asyncio.timeout(8):
+                        while True:
+                            snapshot = await fetch(url + "api/snapshot")
+                            changes = snapshot["changes"]
+                            activities = changes.get("activities", {})
+                            weather = changes.get("reports", {}).get("weather")
+                            if activities and weather:
+                                break
+                            await asyncio.sleep(.1)
+                    self.assertEqual((snapshot["run_id"], snapshot["state"]), (run_id, "running"))
+                    self.assertEqual(next(iter(activities.values()))["state"], "paused")
+                    self.assertEqual(weather["sequence"], 2)
+                    self.assertIs(launcher.runtime, runtime)
+                    self.assertEqual(group.activities.snapshot(key).started_at, start)
+
+                await check_delivery(await launcher.open())
+                second = session._process
+                self.assertIsNot(second, first)
+                second.kill()
+                await asyncio.wait_for(second.wait(), 5)
+                await until(lambda: session.url is None)
+                await check_delivery(await launcher.open())
+                self.assertIsNot(session._process, second)
+                self.assertEqual(group.activities.snapshot(key).state, ActivityState.PAUSED)
+            finally:
+                await launcher.close()
+            self.assertEqual(runtime.state.value, "stopped")
+            self.assertTrue(group.process("provider").cleanup_confirmed)
+
     async def test_failed_stop_refuses_new_runtime(self):
         with TemporaryDirectory() as directory:
             group, _ = make_group(Path(directory), provider_config={"stop_failure": True})
