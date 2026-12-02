@@ -16,8 +16,8 @@ python -m venv .venv
 .venv/Scripts/python.exe -m pip install -r requirements-dev.txt
 .venv/Scripts/python.exe -m pip install -e .
 .venv/Scripts/python.exe tools/build_adapter_zip.py document --out-dir dist/adapters
-.venv/Scripts/python.exe examples/document_demo.py --adapter-zip dist/adapters/ntk-document-1.17.0.zip
-.venv/Scripts/python.exe examples/cognition_demo.py --adapter-zip dist/adapters/ntk-document-1.17.0.zip
+.venv/Scripts/python.exe examples/document_demo.py --adapter-zip dist/adapters/ntk-document-1.18.0.zip
+.venv/Scripts/python.exe examples/cognition_demo.py --adapter-zip dist/adapters/ntk-document-1.18.0.zip
 .venv/Scripts/python.exe -m pip install --no-deps ./packages/document
 .venv/Scripts/python.exe -W error -m unittest discover -s tests -t . -v
 .venv/Scripts/python.exe examples/runtime_demo.py

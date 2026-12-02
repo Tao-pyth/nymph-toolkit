@@ -120,7 +120,7 @@ SQLiteのロック待ちは1秒。未知保存形式・破損・設定と異な�
 
 ```text
 python tools/build_adapter_zip.py document --out-dir dist/adapters
-python examples/cognition_demo.py --adapter-zip dist/adapters/ntk-document-1.17.0.zip
+python examples/cognition_demo.py --adapter-zip dist/adapters/ntk-document-1.18.0.zip
 python -m pip install --no-deps ./packages/document
 python -W error -m unittest tests.subsystems.test_cognition tests.subsystems.test_cognition_integration -v
 ```

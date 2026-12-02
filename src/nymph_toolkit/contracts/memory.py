@@ -8,4 +8,7 @@ MEMORY_CONTRACT = ContractSpec(MEMORY_KEY, tuple(
     OperationSpec(name, OperationMode.ASYNC) for name in ("put", "get", "query")
 ))
 
-__all__ = ["MEMORY_KEY", "MEMORY_CONTRACT"]
+MEMORY_SEARCH_KEY = ContractKey("ntk.memory.search", "1")
+MEMORY_SEARCH_CONTRACT = ContractSpec(MEMORY_SEARCH_KEY, (OperationSpec("search", OperationMode.ASYNC),))
+
+__all__ = ["MEMORY_KEY", "MEMORY_CONTRACT", "MEMORY_SEARCH_KEY", "MEMORY_SEARCH_CONTRACT"]

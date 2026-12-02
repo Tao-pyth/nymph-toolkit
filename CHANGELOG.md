@@ -1,5 +1,10 @@
 # 変更履歴
 
+## v1.18.0（開発候補）
+
+- 既存Memory DBの原本IDと出典を返す任意の言い換え検索を追加。[ADR 0066](docs/adr/0066-v1.18-memory-search.md)
+- 公式Document ZIPのv1.18.0候補は、v1.17.0とv1.18.0に対応する。
+
 ## v1.17.0（開発候補）
 
 - 準備済み入力候補の期限・来歴、Memoryへの明示採用と結果照会を行う任意の台帳構成を追加。[ADR 0056](docs/adr/0056-v1.17-input-candidate-ledger.md)

@@ -10,8 +10,10 @@ import sqlite3
 
 from nymph_toolkit.contracts import OperationFailure, TemporaryUnavailable
 from ._records import canonical, filters, identifier
+from ._search import match_record
 
 APPLICATION_ID = 0x4E544B4D
+_SEARCH_ROW_LIMIT = 4096
 SCHEMA = """CREATE TABLE records (
     sequence INTEGER PRIMARY KEY AUTOINCREMENT,
     record_id TEXT NOT NULL UNIQUE,
@@ -168,6 +170,21 @@ class Store:
         records = [self._record(row) for row in rows[:limit]]
         return {"records": records, "after": records[-1]["sequence"] if records else after,
                 "has_more": len(rows) > limit}
+
+    def _search(self, concepts, kind, source_kind, limit):
+        filters(kind, source_kind, 0, limit)
+        rows = self.connection.execute("""SELECT * FROM records
+            WHERE (? IS NULL OR kind = ?) AND (? IS NULL OR source_kind = ?)
+            ORDER BY sequence LIMIT ?""", (kind, kind, source_kind, source_kind, _SEARCH_ROW_LIMIT + 1)).fetchall()
+        if len(rows) > _SEARCH_ROW_LIMIT:
+            return OperationFailure("memory.search_capacity", "Search exceeds 4096 eligible records")
+        matches = []
+        for row in rows:
+            result = match_record(self._record(row), concepts)
+            if result is not None:
+                matches.append(result)
+        matches.sort(key=lambda item: (-item["primary_matches"], item["sequence"]))
+        return {"matches": matches[:limit]}
 
     async def stop(self):
         self.ready = False
