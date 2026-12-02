@@ -1,6 +1,6 @@
 # 開発準備とGit運用
 
-本書はコード・Docsを編集して検証する人向けの開発環境の手順である。公開v1.11.0を試す場合は[通常導入](getting-started.md)と[実行例ガイド](tutorials.md)を先に読む。このcheckoutの配布候補はv1.12.0。開発用editable環境と公開wheelの確認環境を分け、版とimport元を記録する。
+本書はコード・Docsを編集して検証する人向けの開発環境の手順である。公開v1.12.0を試す場合は[通常導入](getting-started.md)と[実行例ガイド](tutorials.md)を先に読む。開発用editable環境と公開wheelの確認環境を分け、版とimport元を記録する。
 
 ## 公開準備時の環境
 

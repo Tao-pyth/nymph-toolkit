@@ -15,7 +15,7 @@ R37（2026年11月24日）の目標は、既存ロードマップに沿ってv1.
 
 各段階で正常系だけでなく失敗・取消・停止・保存/再起動・契約互換性を確認する。顧客Markdown/PDF/HTMLと引継ぎ書も同時に更新する。テストや代替入力だけを、外部サービスで未確認の動作の証明に使わない。
 
-## v1.11の公開とv1.12の候補
+## v1.11の公開とv1.12の受入
 
 v1.11.0の入力候補は[B11](acceptance.md#b11-input-candidates)を通過して公開した。匿名取得、通常導入、20例、標準発効は[#179](https://github.com/Tao-pyth/nymph-toolkit/issues/179)に記録した。
 
@@ -29,4 +29,4 @@ v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues
 
 [候補 `72259ac` の実測](https://github.com/Tao-pyth/nymph-toolkit/issues/198#issuecomment-7348126761)は17/21件合格だった。同一条件の矛盾の明記を3件、版の記載を1件で欠いた。[#211](https://github.com/Tao-pyth/nymph-toolkit/issues/211)で設定値と適用範囲の構造化抽出、NTKによる引用照合と候補本文の生成を実装した。構造化版の実サービス受入は[#198](https://github.com/Tao-pyth/nymph-toolkit/issues/198)で追跡する。
 
-固定の採点基準で構造化版の修正を反復した。最良は[20/21件合格](https://github.com/Tao-pyth/nymph-toolkit/issues/198#issuecomment-7350065849)、直近は[18/21件合格](https://github.com/Tao-pyth/nymph-toolkit/issues/198#issuecomment-7350257951)。直近の移行例外は3/3件合格した。版と設定プロファイルの区別、出典ラベルが欠けたときの原文保持、値を含む節の照合を追加して回帰検証する。v1.12の公開条件は未達。
+固定の採点基準で構造化版の修正を反復した。[途中の20/21件](https://github.com/Tao-pyth/nymph-toolkit/issues/198#issuecomment-7350065849)・[18/21件](https://github.com/Tao-pyth/nymph-toolkit/issues/198#issuecomment-7350257951)を受け、版と設定プロファイルの区別、原文の適用範囲・出典の保持、値を含む節の照合を追加した。 `9f60823` をGPT-5.4の固定版で測定し、21/21件合格、重大な誤りと処理失敗は0件だった。確定版の配布・CIと公開後確認は対応課題に記録する。[最終実測 #198](https://github.com/Tao-pyth/nymph-toolkit/issues/198#issuecomment-7350527593)・[配布 #182](https://github.com/Tao-pyth/nymph-toolkit/issues/182)・[公開 #183](https://github.com/Tao-pyth/nymph-toolkit/issues/183)

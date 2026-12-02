@@ -436,7 +436,7 @@ LD-09の初回 `dbfef2b` はWindows Server 2025とLinux、CPython 3.15.2で条�
 
 同じ候補で8環境のソース・通常wheelの各571回帰、sdist再構築、安定Core API 15件・Contracts 98件と採用64項目、音声依存2環境、Customer Docs CIを確認した。顧客Markdown/PDF/HTMLは38ページ・25図で照合した。 [受入CIと全配置の実測](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/46152926552)
 
-#198の[実AI比較手順](adr/0033-input-candidate-contract.md#ai-comparison)に、7つの合成教材・各方式3反復・方式を伏せた採点を定義する。承認された実サービス応答の比較結果はオフラインCIと区別し、[#198](https://github.com/Tao-pyth/nymph-toolkit/issues/198)に記録する。
+#198の[実AI比較手順](adr/0033-input-candidate-contract.md#ai-comparison)に、7つの合成教材・各方式3反復・方式を伏せた採点を定義する。v1.12の実サービス受入はResponses API単独で行い、 `9f60823` を `gpt-5.4-2026-03-05` で測定した。21件すべてが合格し、重大な誤りと処理失敗は0件だった。固定文書の抽出の結果と、オフラインの経路・挙動検証を記録した。[実測 #198](https://github.com/Tao-pyth/nymph-toolkit/issues/198#issuecomment-7350527593)・[統合受入 #182](https://github.com/Tao-pyth/nymph-toolkit/issues/182)
 
 [ADR 0041](adr/0041-browser-runtime-launcher.md)の追加受入は、起動前から同じタブでRuntime起動、活動の中断・再開・終了、再読み込み時の指示回数、対象外と旧revisionの拒否、所有プロセスの回収を照合する。LD-09の診断有効条件には `--launcher` を付けて操作欄を表示し、同じ業務負荷・時間・閾値で測る。通常回帰と配置別負荷実測の結果は[#187](https://github.com/Tao-pyth/nymph-toolkit/issues/187)で追跡する。
 

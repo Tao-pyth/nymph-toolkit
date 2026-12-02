@@ -1,13 +1,13 @@
 # 変更履歴
 
-## 未リリース — v1.12.0開発候補
+## v1.12.0
 
 - Runtimeライブ診断に任意報告、基本状態、アダプタ出力、許可済み状態照会を追加。業務処理とローカル画面を別プロセスに分離。
 - 明示構成したブラウザーランチャーから、同じ画面でRuntime起動と既存活動の中断・再開・終了を指示できる。
 - 同じ画面でRuntimeの協調停止と、明示構成に基づく再起動を指示できる。
+- アダプタの明示的な設定呼出し、資格情報の登録・更新、Discord Voiceの接続先設定をランチャーに追加。
 - LD-01〜09をADR 0039で追跡。標準発効は公開後確認に記録する。
-
-- 送信を明示許可した本文をResponses APIで要約・抽出する実AI前処理を追加。実サービス受入は[#198](https://github.com/Tao-pyth/nymph-toolkit/issues/198)、Codex CLIは[後続 #207](https://github.com/Tao-pyth/nymph-toolkit/issues/207)で追跡する。
+- 送信を明示許可した本文をResponses APIで要約・抽出する実AI前処理を追加。根拠を原文と照合し、数量・版・例外の適用条件と、同条件での値の矛盾を候補に示す。固定の合成文書の抽出はGPT-5.4で21/21合格。[実測 #198](https://github.com/Tao-pyth/nymph-toolkit/issues/198#issuecomment-7350527593)・[Codex CLIの後続課題 #207](https://github.com/Tao-pyth/nymph-toolkit/issues/207)
 
 ## v1.11.0
 

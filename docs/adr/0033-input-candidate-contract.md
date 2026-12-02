@@ -125,6 +125,8 @@ NTKは、設定名・版・条件が一致する既知の範囲で、比較で�
 
 [原文の条件を残した実測](https://github.com/Tao-pyth/nymph-toolkit/issues/198#issuecomment-7350257951)は18/21件合格、重大誤り1件、処理失敗1件だった。移行条件は3件とも保持できた。版の識別子と版を示す文脈を裏付けられない場合は版を未特定とし、原文の条件を保持する。出典ラベルを欠いた比較候補は、設定名と値を含む原文の記載を使える場合に示す。設定名または出典を含む引用の位置を一意に特定し、同じ節で一つの数量が引用につながる場合に、その節で引用と値の対応を検証する。補正後の実地検証は追加許可を得た候補で行う。
 
+[最終実測 `9f60823`](https://github.com/Tao-pyth/nymph-toolkit/issues/198#issuecomment-7350527593)は、同じ7教材を各3回、 `gpt-5.4-2026-03-05`、 `extract`、30秒、構成版1で21/21件合格、重大な誤りと処理失敗は0件だった。抽出された21件を2系統で原文照合し、判定は一致した。変更前と比較してコードとモデルの両方が変わっている。実測は固定された文書の抽出を対象とし、公開版のその他の経路は統合試験とオフライン回帰で照合する。
+
 <a id="ai-comparison"></a>
 
 ### Responses API実測の採点手順（#198）
@@ -151,10 +153,10 @@ python -I tools/compare_input_ai.py summarize .local/ai-comparison-responses/run
 
 ### v1.12候補の導入と利用
 
-`python -m pip install "nymph-toolkit[ai]"` または対象wheelに `[ai]` を指定して任意依存を導入する。下記の `model_id` には対応モデルIDを設定する。
+取得したwheelに `[ai]` を付けて任意依存を導入する。たとえば `python -m pip install "./nymph_toolkit-1.12.0-py3-none-any.whl[ai]"` を使う。次の設定例は、合成文書の抽出で受入を通ったモデルを指定する。
 
 ```json
-{"method":"ai","configuration_version":1,"provider":"responses","model_id":"<対応モデルID>","operation":"extract"}
+{"method":"ai","configuration_version":1,"provider":"responses","model_id":"gpt-5.4-2026-03-05","operation":"extract"}
 ```
 
 要求に `permission: {"destination":"responses","fields":["content"]}` を明示する。保存前に候補本文と出典を原文に照合する。保存と学習は要求側が既存契約で個別に実行する。
