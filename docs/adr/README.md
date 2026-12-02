@@ -91,3 +91,5 @@ Memory原本とCognition学習の削除、睡眠活動の循環、人格の自�
 ## v1.14のローカル予定表
 
 [ADR 0049](0049-v1.14-local-calendar.md)は、ローカル予定表の書込・読取契約と時刻・保存を [#220](https://github.com/Tao-pyth/nymph-toolkit/issues/220) で具体化した。
+
+[ADR 0050](0050-v1.14-calendar-input.md)は、画面の登録と照会、Nymph役が空き時間を選んで既存TaskManagerを使う流れを [#222](https://github.com/Tao-pyth/nymph-toolkit/issues/222) で具体化した。
