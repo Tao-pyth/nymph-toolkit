@@ -10,6 +10,7 @@ import tomllib
 from nymph_toolkit.contracts import ModuleAdvertisement, Placement
 from ._archive import AdapterPackage
 from ._manifest import VERSION, _NAME, _PACKAGE, _match, _table
+from ._update_settings import update_policies
 
 _MODULE_ID = re.compile(r"[A-Za-z][A-Za-z0-9_.-]{0,63}\Z")
 _DIGEST = re.compile(r"[0-9a-f]{64}\Z")
@@ -125,7 +126,8 @@ def _selection(row, *, locked):
 
 
 def _selections(document, *, locked=False):
-    _table(document, {"schema_version", "adapters"}, set(), "configuration")
+    optional = set() if locked else {"sources", "updates"}
+    _table(document, {"schema_version", "adapters"}, optional, "configuration")
     if type(document["schema_version"]) is not int or document["schema_version"] != 1:
         raise ValueError("Unsupported configuration schema version")
     rows = document["adapters"]
@@ -137,7 +139,10 @@ def _selections(document, *, locked=False):
         if module_id.casefold() in selected:
             raise AdapterPlanError("duplicate", f"Duplicate module ID: {module_id}")
         selected[module_id.casefold()] = (module_id, _selection(row, locked=locked))
-    return dict(selected.values())
+    selected = dict(selected.values())
+    if not locked:
+        update_policies(document, selected)
+    return selected
 
 
 def _config_matches(value, kind):

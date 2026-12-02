@@ -1258,7 +1258,9 @@ flowchart LR
 
 公式Documentは `ntk-document-1.18.0.zip` を利用します。従来のモジュールID、Memoryの接続先とDB、入力先を移行後も使えます。
 
-[導入と構成](adapter-zip.md)・[起動と再現](adapter-zip.md#adapter-start)・[Documentの移行](document.md)
+指定した配布元から、許可したアダプタの互換版を準備できます。確認が必要な版は理由を返します。
+
+[導入と構成](adapter-zip.md)・[起動と再現](adapter-zip.md#adapter-start)・[互換版の準備](adapter-zip.md#adapter-updates)・[Documentの移行](document.md)
 
 <!-- pagebreak -->
 

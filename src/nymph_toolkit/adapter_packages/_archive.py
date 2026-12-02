@@ -168,6 +168,10 @@ class AdapterCatalog:
 
     def _install(self, path):
         snapshot = _read_bounded(_inside(path, self.inbox), MAX_ZIP_BYTES)
+        return self._install_snapshot(snapshot)
+
+    def _install_snapshot(self, snapshot):
+        self.storage.mkdir(parents=True, exist_ok=True)
         digest = sha256(snapshot).hexdigest()
         with zipfile.ZipFile(BytesIO(snapshot)) as archive:
             manifest, entries = _inspect(archive)

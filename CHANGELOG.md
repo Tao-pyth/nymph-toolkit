@@ -4,6 +4,7 @@
 
 - 既存Memory DBの原本IDと出典を返す任意の言い換え検索を追加。[ADR 0066](docs/adr/0066-v1.18-memory-search.md)
 - 公式Document ZIPのv1.18.0候補は、v1.17.0とv1.18.0に対応する。
+- 選んだ公開Release配布元で、対象のアダプタZIPの互換版を検証して準備する。[ADR 0068](docs/adr/0068-v1.18-adapter-release-index.md)
 
 ## v1.17.0（開発候補）
 
