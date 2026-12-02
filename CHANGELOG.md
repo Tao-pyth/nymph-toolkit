@@ -6,6 +6,7 @@
 - DocumentにテキストPDFのページ別取得と、ページ番号を含む出典付きの取込を追加。[ADR 0057](docs/adr/0057-v1.17-document-pdf.md)
 - 診断配信の明示停止と再接続を、動作中のRuntimeを継続したまま行う任意設定を追加。[ADR 0058](docs/adr/0058-v1.17-diagnostic-reconnect.md)
 - Windowsでプロファイルごとの常駐所有、起動・停止結果の記録、異常や未確認の起動に対する明示照合を追加。[ADR 0059](docs/adr/0059-v1.17-resident-owner.md)
+- Windowsユーザーのサインイン起動を明示設定し、状態・停止・診断配信を操作する常駐コマンドを追加。[ADR 0060](docs/adr/0060-v1.17-resident-signin.md)
 
 ## v1.16.0（開発候補）
 

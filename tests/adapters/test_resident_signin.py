@@ -1,0 +1,139 @@
+"""Exercise the resident CLI and an isolated HKCU registration as separate processes."""
+
+# SPDX-License-Identifier: Apache-2.0
+import asyncio
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+from uuid import uuid4
+
+from nymph_toolkit.diagnostics import BrowserLauncher
+from nymph_toolkit.resident import _signin
+from tests.doubles.scenario import make_group
+
+_SIGNIN_SCRIPT = (
+    "import sys; from nymph_toolkit.resident import _signin; "
+    "_signin._KEY = sys.argv[1]; from nymph_toolkit.resident.__main__ import main; "
+    "raise SystemExit(main(sys.argv[2:]))"
+)
+
+
+def resident_fixture():
+    root = Path(os.environ["NTK_RESIDENT_TEST_ROOT"])
+    group, _ = make_group(root / "runtime")
+    return BrowserLauncher(group, owner_id="requester", reconnectable=True)
+
+
+@unittest.skipUnless(sys.platform == "win32", "requires Windows resident profiles")
+class ResidentSigninTests(unittest.IsolatedAsyncioTestCase):
+    async def test_isolated_registration_and_process_controls(self):
+        import winreg
+
+        with TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            profile = root / "resident test.json"
+            profile.write_text(json.dumps({
+                "state_directory": str(root / "profile"),
+                "launcher_factory": "tests.adapters.test_resident_signin:resident_fixture",
+            }), encoding="utf-8")
+            other = root / "other profile.json"
+            other.write_bytes(profile.read_bytes())
+            registry = rf"Software\NTK-Resident-Test-{uuid4().hex}"
+            launcher = Path(sys.executable).with_name("pythonw.exe")
+            env = dict(os.environ, NTK_RESIDENT_TEST_ROOT=str(root))
+            flags = subprocess.CREATE_NO_WINDOW
+            process = None
+
+            async def command(*args):
+                return await asyncio.to_thread(subprocess.run, [
+                    sys.executable, "-m", "nymph_toolkit.resident", "--profile", str(profile), *args,
+                ], env=env, capture_output=True, timeout=10, creationflags=flags)
+
+            async def poll(predicate):
+                async with asyncio.timeout(12):
+                    while True:
+                        reply = await command("status")
+                        self.assertEqual(reply.returncode, 0, reply.stdout)
+                        value = json.loads(reply.stdout)
+                        if predicate(value):
+                            return value
+                        if process is not None and process.poll() is not None:
+                            _, errors = process.communicate()
+                            self.fail(f"The sign-in launch ended early: {process.returncode}, {errors!r}")
+                        await asyncio.sleep(.05)
+
+            signin_argv = [str(launcher), "-c", _SIGNIN_SCRIPT, registry, "--profile", str(profile), "run", "--signin"]
+            with winreg.CreateKey(winreg.HKEY_CURRENT_USER, registry) as key:
+                winreg.SetValueEx(key, "unrelated", 0, winreg.REG_SZ, "preserve")
+            try:
+                with patch.object(_signin, "_KEY", registry), patch.object(
+                    _signin, "_lock_path", return_value=root / "registration.lock",
+                ):
+                    self.assertEqual(_signin.registration(profile, "status"), "disabled")
+                    disabled = await asyncio.to_thread(subprocess.run, signin_argv, env=env, capture_output=True, timeout=10)
+                    self.assertEqual(disabled.returncode, 4, disabled.stderr)
+                    self.assertFalse((root / "profile").exists())
+                    self.assertEqual(_signin.registration(profile, "enable"), "enabled")
+                    self.assertEqual(_signin.registration(profile, "enable"), "enabled")
+                    self.assertEqual(_signin.registration(other, "disable"), "other_profile")
+                    self.assertEqual(_signin.registration(other, "enable"), "other_profile")
+                    self.assertEqual(_signin.registration(profile, "status"), "enabled")
+                    with winreg.OpenKey(winreg.HKEY_CURRENT_USER, registry) as key:
+                        actual, value_type = winreg.QueryValueEx(key, "Nymph Toolkit Resident")
+                        self.assertEqual(actual, _signin._command(profile))
+                        self.assertIn(f'"{profile}"', actual)
+                        self.assertEqual(value_type, winreg.REG_SZ)
+
+                    process = subprocess.Popen(signin_argv, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                    running = await poll(lambda value: value["owned"] and value["delivery"] == "available")
+                    self.assertEqual(running["run"]["status"], "running")
+                    owner_pid = running["run"]["pid"]
+                    self.assertGreater(owner_pid, 0)
+                    self.assertNotEqual(owner_pid, os.getpid())
+                    run_id = running["run"]["run_id"]
+                    duplicate = await command("run")
+                    self.assertEqual(duplicate.returncode, 3, duplicate.stdout)
+                    self.assertEqual(json.loads(duplicate.stdout)["status"], "already_owned")
+                    self.assertEqual((await command("diagnostics", "off")).returncode, 0)
+                    off = await poll(lambda value: value["owned"] and value["delivery"] == "stopped")
+                    self.assertEqual((off["run"]["status"], off["run"]["run_id"]), ("running", run_id))
+                    self.assertEqual((await command("diagnostics", "on")).returncode, 0)
+                    on = await poll(lambda value: value["owned"] and value["delivery"] == "available")
+                    self.assertEqual(on["run"]["run_id"], run_id)
+                    self.assertEqual(on["run"]["pid"], owner_pid)
+                    self.assertEqual((await command("stop")).returncode, 0)
+                    _, errors = await asyncio.to_thread(process.communicate, timeout=12)
+                    self.assertEqual(process.returncode, 0, errors)
+                    stopped = json.loads((await command("status")).stdout)
+                    self.assertEqual((stopped["owned"], stopped["run"]["status"]), (False, "stopped"))
+
+                    self.assertEqual(_signin.registration(profile, "disable"), "disabled")
+                    self.assertEqual(_signin.registration(profile, "disable"), "disabled")
+                    with winreg.OpenKey(winreg.HKEY_CURRENT_USER, registry) as key:
+                        self.assertEqual(winreg.QueryValueEx(key, "unrelated")[0], "preserve")
+                    result = await asyncio.to_thread(subprocess.run, signin_argv, env=env, capture_output=True, timeout=10)
+                    self.assertEqual(result.returncode, 4, result.stderr)
+                    self.assertEqual(json.loads((await command("status")).stdout)["run"]["run_id"], run_id)
+                    process = subprocess.Popen([
+                        sys.executable, "-m", "nymph_toolkit.resident", "--profile", str(profile), "run",
+                    ], env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, creationflags=flags)
+                    manual = await poll(lambda value: value["owned"] and value["delivery"] == "available")
+                    self.assertNotEqual(manual["run"]["run_id"], run_id)
+                    self.assertEqual(manual["run"]["status"], "running")
+                    self.assertEqual((await command("stop")).returncode, 0)
+                    _, errors = await asyncio.to_thread(process.communicate, timeout=12)
+                    self.assertEqual(process.returncode, 0, errors)
+            finally:
+                if process is not None and process.poll() is None:
+                    await command("stop")
+                    try:
+                        await asyncio.to_thread(process.communicate, timeout=10)
+                    except subprocess.TimeoutExpired:
+                        process.kill()
+                        await asyncio.to_thread(process.communicate, timeout=5)
+                winreg.DeleteKey(winreg.HKEY_CURRENT_USER, registry)
