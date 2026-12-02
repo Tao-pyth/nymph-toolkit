@@ -50,3 +50,7 @@ R6の「単一リポジトリでCoreとContractsを一つの配布パッケー�
 ## R31のMemory配置
 
 [ADR 0027](0027-v1.1-memory.md)により、追加外部依存のないMemoryを`src/nymph_toolkit/subsystems/memory/`へ同梱する。共通宣言は`contracts/memory.py`。個別の独立配布は採用せず、必要時の分割方針を維持する。
+
+## 2026年12月2日の後続計画
+
+[ADR 0045](0045-user-adapter-composition.md)に、公式・自作・第三者のアダプタを同じZIP形式で導入し、利用者が起動構成を選ぶ方針を記録した。v1.17候補にZIP導入と利用者構成、v1.18候補に任意の互換更新を配分する。公式ZIPは同じリポジトリのReleaseへ添付できる。既存同梱アダプタごとの分割・独立採番の判断は対象の設計時に行う。
