@@ -107,3 +107,5 @@ Memory原本とCognition学習の削除、睡眠活動の循環、人格の自�
 ## v1.16の教材候補
 
 [ADR 0054](0054-v1.16-japanese-review.md)は、候補の提出と出典、教師の決定と教材更新、容量の扱いを [#232](https://github.com/Tao-pyth/nymph-toolkit/issues/232) で具体化した。
+
+[ADR 0055](0055-v1.16-review-evaluation.md)は、教材の訂正対象、学習外、既習、却下を分けて比較する評価を [#234](https://github.com/Tao-pyth/nymph-toolkit/issues/234) で固定した。

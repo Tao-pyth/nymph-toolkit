@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "training": [
+    {
+      "record_id": "b16-correction",
+      "source": "synthetic:ntk:b16:training:correction",
+      "text": "猫が紙をきる",
+      "annotation": [["猫", "猫"], ["が", "が"], ["紙", "紙"], ["を", "を"], ["きる", "着る"]]
+    },
+    {
+      "record_id": "b16-established",
+      "source": "synthetic:ntk:b16:training:established",
+      "text": "犬は石を拾う",
+      "annotation": [["犬", "犬"], ["は", "は"], ["石", "石"], ["を", "を"], ["拾う", "拾う"]]
+    }
+  ],
+  "rejected": {
+    "record_id": "b16-rejected",
+    "source": "synthetic:ntk:b16:rejected",
+    "text": "猫が実を拾う",
+    "annotation": [["猫", "猫"], ["が", "が"], ["実", "実"], ["を", "を"], ["拾う", "拾う"]]
+  },
+  "evaluation": [
+    {
+      "group": "corrected",
+      "record_id": "b16-correction",
+      "text": "猫が紙をきる",
+      "acceptable": [[["猫", "猫"], ["が", "が"], ["紙", "紙"], ["を", "を"], ["きる", "切る"]]]
+    },
+    {
+      "group": "held_out",
+      "record_id": "b16-new-combination",
+      "text": "犬が紙をきる",
+      "acceptable": [[["犬", "犬"], ["が", "が"], ["紙", "紙"], ["を", "を"], ["きる", "切る"]]]
+    },
+    {
+      "group": "established",
+      "record_id": "b16-established",
+      "text": "犬は石を拾う",
+      "acceptable": [[["犬", "犬"], ["は", "は"], ["石", "石"], ["を", "を"], ["拾う", "拾う"]]]
+    },
+    {
+      "group": "rejected",
+      "record_id": "b16-rejected",
+      "text": "猫が実を拾う",
+      "acceptable": [[["猫", "猫"], ["が", "が"], ["実", null], ["を", "を"], ["拾う", "拾う"]]]
+    }
+  ]
+}
