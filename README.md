@@ -40,6 +40,8 @@ PDF対応を有効にすると、テキスト層のあるPDFからページを�
 
 再接続を有効にした診断画面では、Runtimeと活動を続けながら診断配信を停止し、同じ起動IDの状態を再表示できます。[診断の再接続](docs/adr/0058-v1.17-diagnostic-reconnect.md)
 
+Windowsの常駐所有側は、同じプロファイルの二重起動を防ぎ、前回の正常停止・異常終了・停止未確認を起動IDで照会できます。[Windows常駐所有](docs/resident-runtime.md)
+
 ## v1.16.0開発候補 — 教師が確認する日本語教材候補
 
 原文IDと注釈から教材候補を提出し、教師が承認した場合に教示または訂正を反映します。候補の出典、想定した注釈版、判断結果を再起動後に照会できます。[教材候補の利用ガイド](docs/japanese-review.md)・[親Issue #231](https://github.com/Tao-pyth/nymph-toolkit/issues/231)

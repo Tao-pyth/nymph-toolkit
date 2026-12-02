@@ -54,6 +54,7 @@ class BrowserLauncher:
         self._management = _adapter_management(group)
         self._job = self._error = None
         self._closing = False
+        self._resident_owner = None
         self.runtime = Runtime(group)
         self.diagnostics = DiagnosticSession(
             group, self.runtime, slots=slots, queries=queries, reconnectable=reconnectable,
@@ -79,10 +80,23 @@ class BrowserLauncher:
     def _lifecycle_status(self):
         return {"busy": self._busy(), "restart": self._factory is not None, "error": self._error}
 
+    async def _start_owned_runtime(self):
+        if self._resident_owner is None:
+            await self.runtime.start()
+        else:
+            await self._resident_owner._start_runtime(self.runtime, self.diagnostics.run_id)
+
+    async def _stop_owned_runtime(self):
+        try:
+            await self.runtime.stop()
+        finally:
+            if self._resident_owner is not None:
+                await self._resident_owner._wait_runtime(self.runtime)
+
     async def _transition(self, operation):
         try:
             if operation != "start_runtime":
-                await self.runtime.stop()
+                await self._stop_owned_runtime()
             if operation == "stop_runtime" or self._closing:
                 return
             if operation == "restart_runtime":
@@ -98,7 +112,7 @@ class BrowserLauncher:
                     self._error = "restart_setup"
                     return
                 self.runtime, self._manager, self._management = runtime, group.activities, management
-            await self.runtime.start()
+            await self._start_owned_runtime()
         except (RuntimeFailure, RuntimeStateError):
             self._error = "runtime_failure"
 
@@ -159,7 +173,7 @@ class BrowserLauncher:
         self._closing = True
         try:
             if self._job is not None or self.runtime.state != RuntimeState.NEW:
-                await self.runtime.stop()
+                await self._stop_owned_runtime()
         finally:
             try:
                 if self._job is not None:
