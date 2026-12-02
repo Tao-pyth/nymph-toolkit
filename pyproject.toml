@@ -34,7 +34,7 @@ packages = ["src/nymph_toolkit"]
 
 [tool.hatch.build.targets.sdist]
 include = [
-    "/src", "/tests", "/examples", "/tools", "/docs",
+    "/src", "/packages", "/tests", "/examples", "/tools", "/docs",
     "/pyproject.toml", "/requirements-dev.txt", "/README.md",
     "/CONTRIBUTING.md", "/AGENTS.md", "/CHANGELOG.md", "/LICENSE", "/credentials.conf.example",
 ]

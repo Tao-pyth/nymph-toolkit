@@ -50,6 +50,8 @@ Windowsの常駐所有側は、同じプロファイルの二重起動を防ぎ�
 
 起動できた選択は `ntk.lock` に保存され、同じZIPとSHA-256で前回の構成を指定して起動できます。[構成の起動と再現](docs/adapter-zip.md#adapter-start)
 
+公式Documentは個別ZIPで導入できます。本体はDocument/PDFの公開契約を提供します。これまで使っていたDocumentのID、接続先のMemoryとDB、入力rootを引き継げます。[導入と移行](docs/document.md)
+
 ## v1.16.0開発候補 — 教師が確認する日本語教材候補
 
 原文IDと注釈から教材候補を提出し、教師が承認した場合に教示または訂正を反映します。候補の出典、想定した注釈版、判断結果を再起動後に照会できます。[教材候補の利用ガイド](docs/japanese-review.md)・[親Issue #231](https://github.com/Tao-pyth/nymph-toolkit/issues/231)

@@ -1166,7 +1166,7 @@ flowchart LR
 | Memoryへの取込 | 1ページを1レコードに保存し、4096 JSONバイトの上限を適用 |
 | 破損・暗号化・文字層なし | エラーを返す |
 
-PDF用の依存と `enable_pdf` を設定します。既存のUTF-8 txt/md取込も使えます。
+公式DocumentのZIPを選び、PDF用の依存と `enable_pdf` を設定します。既存のUTF-8 txt/md取込も使えます。
 
 [PDFの設定・呼出し・上限](document.md#pdf)
 
@@ -1252,7 +1252,9 @@ flowchart LR
 
 初期化に成功した構成を `ntk.lock` に記録します。前回と同じ版・ハッシュのZIPから起動し直す場合にも使えます。
 
-[導入と構成](adapter-zip.md)・[起動と再現](adapter-zip.md#adapter-start)
+公式Documentは `ntk-document-1.17.0.zip` を利用します。従来のモジュールID、Memoryの接続先とDB、入力先を移行後も使えます。
+
+[導入と構成](adapter-zip.md)・[起動と再現](adapter-zip.md#adapter-start)・[Documentの移行](document.md)
 
 <!-- pagebreak -->
 

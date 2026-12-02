@@ -1,14 +1,18 @@
 """Positioned extraction and explicit Memory import using the optional PDF extra."""
 
 # SPDX-License-Identifier: Apache-2.0
+from contextlib import asynccontextmanager
 from datetime import timedelta
 from hashlib import sha256
 from importlib.util import find_spec
+import os
 from pathlib import Path
 import tempfile
 import unittest
 
 from examples.input_candidate_demo import settings
+from examples.document_zip import prepare_document
+from nymph_toolkit.adapter_packages import start_configuration
 from nymph_toolkit.contracts import HybridSettings, ModuleAdvertisement, ModuleKind, ModuleSpec, Placement
 from nymph_toolkit.contracts.document import DOCUMENT_CONTRACT, DOCUMENT_KEY, DOCUMENT_PDF_CONTRACT, DOCUMENT_PDF_KEY
 from nymph_toolkit.contracts.input_candidate import INPUT_CANDIDATE_CONTRACT, INPUT_LEDGER_CONTRACT, INPUT_LEDGER_KEY
@@ -42,7 +46,7 @@ def _write_pdf(path, texts, *, encrypted=False):
     return sha256(path.read_bytes()).hexdigest()
 
 
-def _group(root, placement):
+def _group(root, placement, *, zip_selected=False):
     group = HybridGroup(HybridSettings(10, 3, 30, 65536, 32, 4), FileStore(
         root / "core", root / "archive", retention=timedelta(days=1), batch_size=16, flush_interval=.05,
     ))
@@ -51,12 +55,13 @@ def _group(root, placement):
         ModuleAdvertisement("memory", "1.17.0", (MEMORY_CONTRACT,)),
         "nymph_toolkit.subsystems.memory:factory", {"path": str(root / "records.db")}, placement,
     )
-    group.register_module(
-        ModuleSpec("document", ModuleKind.ADAPTER, ("memory",)),
-        ModuleAdvertisement("document", "1.17.0", (DOCUMENT_CONTRACT, DOCUMENT_PDF_CONTRACT)),
-        "nymph_toolkit.adapters.document:factory",
-        {"root": str(root), "memory_module_id": "memory", "enable_pdf": True}, placement,
-    )
+    if not zip_selected:
+        group.register_module(
+            ModuleSpec("document", ModuleKind.ADAPTER, ("memory",)),
+            ModuleAdvertisement("document", "1.17.0", (DOCUMENT_CONTRACT, DOCUMENT_PDF_CONTRACT)),
+            "nymph_toolkit_document:factory",
+            {"root": str(root), "memory_module_id": "memory", "enable_pdf": True}, placement,
+        )
     group.register_module(
         ModuleSpec("prepare", ModuleKind.ADAPTER),
         ModuleAdvertisement("prepare", "1.17.0", (INPUT_CANDIDATE_CONTRACT,)),
@@ -79,6 +84,22 @@ def _group(root, placement):
 
 @unittest.skipUnless(find_spec("pypdf"), "requires the optional PDF extra")
 class DocumentPDFTests(unittest.IsolatedAsyncioTestCase):
+    @asynccontextmanager
+    async def _start(self, root, placement):
+        archive = os.environ.get("NTK_TEST_DOCUMENT_ZIP")
+        if archive:
+            catalog = prepare_document(root, archive, placement, pdf=True)
+            async with start_configuration(catalog, lambda: _group(root, placement, zip_selected=True)) as active:
+                yield active.group
+        else:
+            group = _group(root, placement)
+            runtime = Runtime(group)
+            await runtime.start()
+            try:
+                yield group
+            finally:
+                await runtime.stop()
+
     async def test_page_positions_and_explicit_memory_import_in_both_placements(self):
         for placement in Placement:
             with self.subTest(placement=placement), tempfile.TemporaryDirectory() as directory:
@@ -86,10 +107,7 @@ class DocumentPDFTests(unittest.IsolatedAsyncioTestCase):
                 path = root / "two pages.PDF"
                 digest = _write_pdf(path, ("First page", "Second page", None))
                 (root / "legacy.md").write_text("**Existing markdown**", encoding="utf-8")
-                group = _group(root, placement)
-                runtime = Runtime(group)
-                await runtime.start()
-                try:
+                async with self._start(root, placement) as group:
                     client = group.client("requester")
                     for key, provider in (
                         (DOCUMENT_PDF_KEY, "document"), (DOCUMENT_KEY, "document"),
@@ -134,12 +152,10 @@ class DocumentPDFTests(unittest.IsolatedAsyncioTestCase):
                         DOCUMENT_KEY, "ingest", dict(metadata, path="legacy.md", record_id="legacy-text"), timeout=5,
                     )
                     self.assertEqual(legacy["content"], "**Existing markdown**")
-                finally:
-                    await runtime.stop()
                 self.assertTrue(all(group.process(name).cleanup_confirmed for name in group.modules))
 
     def test_parser_bounds_encryption_and_failures_pass_no_record(self):
-        from nymph_toolkit.adapters.document._pdf import MAX_FILE_BYTES, MAX_PAGES, MAX_TEXT_BYTES, read_page, read_pdf_record
+        from nymph_toolkit_document._pdf import MAX_FILE_BYTES, MAX_PAGES, MAX_TEXT_BYTES, read_page, read_pdf_record
 
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory).resolve()
