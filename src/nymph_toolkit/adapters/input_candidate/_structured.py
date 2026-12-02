@@ -39,7 +39,8 @@ _JAPANESE = re.compile(r"[\u3041-\u3096\u30a1-\u30fa]")
 _CJK = re.compile(r"[\u3000-\u30ff\u3400-\u9fff]")
 _LAYOUT = re.compile(r"\s+|\S")
 _VERSION_PREFIX = re.compile(r"^(?:版\s*|version\s+|v)(?=[0-9])", re.I)
-_SENTENCE_END = re.compile(r"[。！？\r\n]|[.!?](?=\s|$)")
+_SENTENCE_END = re.compile(r"[。！？；;\r\n]|[.!?](?=\s|$)")
+_CLAUSE_END = re.compile(_SENTENCE_END.pattern + r"|、|,(?![0-9])")
 _EXCLUSIVE_SCOPE = re.compile(r"(?:場合|とき|時|構成|条件)に?(?:のみ|だけ)|\bonly\s+(?:if|when|in|for|under)\b", re.I)
 
 
@@ -93,23 +94,50 @@ def _span(text, excerpt, bounded):
     return None
 
 
-def _excerpt(value, source, code, *, bounded=False):
-    if type(value) is not str or not (value := value.strip()):
-        raise StructuredOutputError(code)
-    match = _span(source, value, bounded)
-    if match:
-        return source[match[0]:match[1]]
-    # Tolerate layout differences while returning the original contiguous span.
-    compact, offsets = _layout(source)
-    excerpt, _ = _layout(value)
-    match = _span(compact, excerpt, bounded)
-    if not match:
-        raise StructuredOutputError(code)
-    return source[offsets[match[0]][0]:offsets[match[1] - 1][1]]
+class _Evidence:
+    def __init__(self, text):
+        self.text = text
+        self.compact = None
+        self.clause_bounds = None
+
+    def find(self, value, *, bounded=False):
+        if type(value) is not str or not (value := value.strip()):
+            return None
+        match = _span(self.text, value, bounded)
+        if match:
+            return self.text[match[0]:match[1]]
+        # Tolerate layout differences while returning the original contiguous span.
+        if self.compact is None:
+            self.compact = _layout(self.text)
+        compact, offsets = self.compact
+        excerpt, _ = _layout(value)
+        match = _span(compact, excerpt, bounded)
+        if match:
+            return self.text[offsets[match[0]][0]:offsets[match[1] - 1][1]]
+        return None
+
+    def excerpt(self, value, code, *, bounded=False):
+        match = self.find(value, bounded=bounded)
+        if match is None:
+            raise StructuredOutputError(code)
+        return match
+
+    def optional(self, value, code):
+        return None if value is None else self.excerpt(value, code)
+
+    def clause(self, offset):
+        if self.clause_bounds is None:
+            self.clause_bounds = _boundaries(self.text, _CLAUSE_END)
+        return _Evidence(_part(self.text, self.clause_bounds, offset))
 
 
-def _optional_excerpt(value, source, code):
-    return None if value is None else _excerpt(value, source, code)
+def _boundaries(text, separator):
+    return [0, *(match.end() for match in separator.finditer(text)), len(text)]
+
+
+def _part(text, boundaries, offset):
+    start = bisect_right(boundaries, offset) - 1
+    return text[boundaries[start]:boundaries[start + 1]]
 
 
 def _normalize(value):
@@ -117,7 +145,11 @@ def _normalize(value):
 
 
 def _comparison(value, kind):
-    if kind == "number" or _NUMBER.match(value):
+    leading_number = _NUMBER.match(value)
+    # Keep a bare explicit token such as a zero-padded ID as a literal.
+    unit = value[leading_number.end():] if leading_number else ""
+    evident_unit = unit and (unit[0].isspace() or unit[0] in "%°" or _CJK.match(unit))
+    if kind == "number" or (leading_number and (kind != "literal" or evident_unit)):
         parts = list(_NUMBER.finditer(value))
         if len(parts) == 1:
             number, = parts
@@ -134,31 +166,33 @@ def _comparison(value, kind):
 
 def _read_value(item, original):
     _check_object(item, _VALUE)
-    quote = _excerpt(item["quote"], original, "claim_quote")
-    value = _excerpt(item["value"], quote, "claim_value", bounded=True)
-    source = _optional_excerpt(item["source"], quote, "claim_source")
+    quote = _Evidence(original.excerpt(item["quote"], "claim_quote"))
+    value = quote.excerpt(item["value"], "claim_value", bounded=True)
+    label = item["source"]
     kind = item["value_kind"]
-    if kind not in _VALUE_KINDS:
+    if kind not in _VALUE_KINDS or (label is not None and type(label) is not str):
         raise StructuredOutputError("shape")
-    start, _ = _span(quote, value, True)
-    quote_start = original.index(quote)
-    distinct_quote = original.find(quote, quote_start + 1) == -1
-    distinct_value = quote.find(value, start + 1) == -1
+    start, _ = _span(quote.text, value, True)
+    quote_start = original.text.index(quote.text)
+    distinct_quote = original.text.find(quote.text, quote_start + 1) == -1
+    distinct_value = quote.text.find(value, start + 1) == -1
     offset = quote_start + start if distinct_quote and distinct_value else None
-    return (value, source), _comparison(value, kind), offset
+    source = quote.find(label, bounded=True)
+    if label and source is None and offset is not None:
+        source = original.clause(offset).find(label, bounded=True)
+    return (value, source), _comparison(value, kind), offset, label is not None and source is None
 
 
 def _resolve_repeated_claims(groups, locations, original):
     if not any(offset is not None and len(placements) > 1 for (_, offset), placements in locations.items()):
         return
-    boundaries = [0, *(match.end() for match in _SENTENCE_END.finditer(original)), len(original)]
+    boundaries = _boundaries(original, _SENTENCE_END)
     disputed = set()
     corroborated = set()
     for (_, offset), placements in locations.items():
         supported = set()
         if offset is not None and len(placements) > 1:
-            start = bisect_right(boundaries, offset) - 1
-            sentence = original[boundaries[start]:boundaries[start + 1]]
+            sentence = _part(original, boundaries, offset)
             if _EXCLUSIVE_SCOPE.search(sentence):
                 supported = {key for key in placements
                              if key[2] and all(c in sentence for c in groups[key]["conditions"])}
@@ -176,31 +210,32 @@ def _read_settings(items, original):
     locations = {}
     for item in items:
         _check_object(item, _SETTING)
-        name = _excerpt(item["name"], original, "scope_name")
-        version = _optional_excerpt(item["version"], original, "scope_version")
+        name = original.excerpt(item["name"], "scope_name")
+        version = original.optional(item["version"], "scope_version")
         conditions = item["conditions"]
         if conditions is not None:
             if type(conditions) is not list:
                 raise StructuredOutputError("shape")
-            conditions = tuple(_excerpt(condition, original, "scope_condition") for condition in conditions)
+            conditions = tuple(original.excerpt(condition, "scope_condition") for condition in conditions)
         key = (_normalize(name), _VERSION_PREFIX.sub("", _normalize(version)) if version is not None else None,
                frozenset(_normalize(condition) for condition in conditions) if conditions is not None else None)
         if type(item["values"]) is not list or not item["values"]:
             raise StructuredOutputError("setting_values")
         group = groups.setdefault(key, {"name": name, "version": version, "conditions": conditions,
-                                        "values": {}, "priorities": {}})
+                                        "values": {}, "priorities": {}, "unverified_source": False})
         for value in item["values"]:
-            display, comparison, offset = _read_value(value, original)
+            display, comparison, offset, unverified_source = _read_value(value, original)
             if group["values"].setdefault(display, comparison) != comparison:
                 raise StructuredOutputError("value_kind_conflict")
             locations.setdefault((key[:2], offset), {}).setdefault(key, set()).add(display)
+            group["unverified_source"] |= unverified_source
         if item["priority"] is not None:
             priority = item["priority"]
             _check_object(priority, _PRIORITY)
-            quote = _excerpt(priority["quote"], original, "priority_quote")
-            preferred = _excerpt(priority["source"], quote, "priority_source")
+            quote = original.excerpt(priority["quote"], "priority_quote")
+            preferred = _Evidence(quote).excerpt(priority["source"], "priority_source")
             group["priorities"].setdefault(preferred, {})[quote] = None
-    _resolve_repeated_claims(groups, locations, original)
+    _resolve_repeated_claims(groups, locations, original.text)
     return (group for group in groups.values() if group["values"])
 
 
@@ -257,22 +292,26 @@ def candidate_from_structure(result, original):
         raise StructuredOutputError("mixed_content")
     lines = [content.strip()] if content.strip() else []
     japanese = bool(_JAPANESE.search(original))
-    for group in _read_settings(items, original):
+    evidence = _Evidence(original)
+    omitted_source = False
+    for group in _read_settings(items, evidence):
         lines.extend(_render_group(group, japanese))
+        omitted_source |= group["unverified_source"]
     omitted_note = False
     for note in notes:
         if type(note) is not str:
             raise StructuredOutputError("shape")
-        try:
-            excerpt = _excerpt(note, original, "note_excerpt")
-        except StructuredOutputError:
+        excerpt = evidence.find(note)
+        if excerpt is None:
             omitted_note = True
-        else:
-            if excerpt not in lines:
-                lines.append(excerpt)
+        elif excerpt not in lines:
+            lines.append(excerpt)
     if not lines:
         raise StructuredOutputError("note_excerpt" if omitted_note else "empty_content")
     if omitted_note:
         lines.append("原文と照合できない補足があります。原文を確認してください。" if japanese else
                      "Some supplemental details could not be verified. Check the original text.")
+    if omitted_source:
+        lines.append("原文と照合できない記載箇所があります。原文を確認してください。" if japanese else
+                     "Some source labels could not be verified. Check the original text.")
     return {"content": "\n".join(lines), "kind": result["kind"], "source_kind": result["source_kind"]}

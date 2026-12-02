@@ -5,8 +5,10 @@ import asyncio
 from contextlib import asynccontextmanager
 import json
 import unittest
+from unittest.mock import patch
 
 from nymph_toolkit.adapters.input_candidate._responses import prepare_with_responses
+from nymph_toolkit.adapters.input_candidate import _structured as settings_output
 
 
 class _Transport:
@@ -201,17 +203,28 @@ class ResponsesTransportTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("校正構成。speed は 毎秒2件", content)
         self.assertNotIn("矛盾", content)
 
-    async def test_rejects_partial_tokens_and_source_outside_the_quote(self):
+    async def test_rejects_partial_tokens(self):
         original = "Handbook: limit is 1,012 MB and status is trueish. Example: limit is 2 000 MB."
         invalid = (
             ("limit", _claim("012 MB", "Handbook", "Handbook: limit is 1,012 MB")),
             ("status", _claim("true", None, "status is trueish", kind="literal")),
-            ("limit", _claim("1,012 MB", "Example", "Handbook: limit is 1,012 MB")),
             ("limit", _claim("2000 MB", "Example", "Example: limit is 2000 MB")),
         )
         for name, claim in invalid:
             with self.subTest(name=name, claim=claim), self.assertRaises(ValueError):
                 await self.candidate(original, _setting(name, None, [], claim))
+
+    async def test_recovers_source_in_the_same_clause_and_marks_unverified_label(self):
+        original = "Version 3. Table A allows 4 MB, Table B allows 8 MB. The setting name is quota."
+        content = await self.candidate(
+            original,
+            _setting("quota", "Version 3", [], _claim("4 MB", "Table A", "allows 4 MB"),
+                     _claim("8 MB", "Table A", "Table B allows 8 MB")),
+        )
+        self.assertIn("quota (Table A) is 4 MB", content)
+        self.assertIn("quota is 8 MB", content)
+        self.assertNotIn("quota (Table A) is 8 MB", content)
+        self.assertIn("source labels could not be verified", content)
 
     async def test_repeated_claim_at_one_location_uses_its_grounded_scope(self):
         regular = "版5.0の工場構成では delay は4分です。"
@@ -242,7 +255,8 @@ class ResponsesTransportTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("Recovery mode. quota is 4 MB", content)
 
     async def test_nonexclusive_claim_can_apply_to_an_inheriting_scope(self):
-        original = "Version 3. Recovery mode inherits the Factory mode quota. In Factory mode the quota is 4 MB."
+        original = ("Version 3. Recovery mode inherits the Factory mode quota. In Factory mode the quota is 4 MB; "
+                    "diagnostics run only when a debugger is attached.")
         claim = _claim("4 MB", None, "the quota is 4 MB")
         content = await self.candidate(
             original,
@@ -263,6 +277,27 @@ class ResponsesTransportTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("An explicit value takes precedence.", content)
         self.assertIn("supplemental details could not be verified", content)
         self.assertNotIn("Explicit values are not allowed.", content)
+
+    async def test_explicit_numeric_looking_literals_are_compared_as_tokens(self):
+        original = "Version 3 reports profile 01 in the handbook and profile 1 in the example."
+        content = await self.candidate(
+            original,
+            _setting("profile", "Version 3", [],
+                     _claim("01", "handbook", "profile 01 in the handbook", kind="literal"),
+                     _claim("1", "example", "profile 1 in the example", kind="literal")),
+        )
+        self.assertIn("profile (handbook) is 01", content)
+        self.assertIn("profile (example) is 1", content)
+        self.assertIn("conflict under the same conditions", content)
+
+    async def test_layout_is_computed_once_for_multiple_unverified_supplements(self):
+        original = "Version 3. The default quota is 1 MB. An explicit value takes precedence."
+        with patch.object(settings_output, "_layout", wraps=settings_output._layout) as layout:
+            await self.candidate(
+                original, _setting("quota", "Version 3", [], _claim("1 MB", None, "The default quota is 1 MB")),
+                notes=["Only explicit values are allowed.", "Use 2 MB by default.", "Quotas are unavailable."],
+            )
+        self.assertEqual([call.args[0] for call in layout.call_args_list].count(original), 1)
 
     async def test_rejects_incomplete_refused_duplicate_and_oversize_output(self):
         for body in (_body("{}", status="incomplete"), _body("{}", part="refusal"),
