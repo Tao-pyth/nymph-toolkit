@@ -196,22 +196,23 @@ R37でv1.10まで実装・検証を反復する目標が指示された。v1.4�
 134. [B17-03 診断配信の停止と再接続](#section-134)
 135. [B17-02 PDFのページ出典と明示取込](#section-135)
 136. [v1.17候補 — 公式Document ZIP](#section-136)
-137. [B17-03・04 Windows常駐所有の検証](#section-137)
-138. [B17-03・04 Windowsサインイン設定と常駐コマンドの検証](#section-138)
-139. [v1.2 Document Adapterの受入・検証記録](#section-139)
-140. [v1.3 Cognitionの受入・検証記録](#section-140)
-141. [v1.4 B04実装・検証記録](#section-141)
-142. [v1.5 Agencyの検証記録](#section-142)
-143. [v1.6 Agency活動循環の検証記録](#section-143)
-144. [v1.7 Personaの検証記録](#section-144)
-145. [v1.8 Persona連携の検証記録](#section-145)
-146. [v1.9 Sleep初期機能の検証記録](#section-146)
-147. [WindowsのTCP終了処理の修正・検証（#94）](#section-147)
-148. [開発準備とGit運用](#section-148)
-149. [マイルストーンと親子Issueの運用](#section-149)
-150. [公開準備とリリース手順](#section-150)
-151. [変更履歴](#section-151)
-152. [Apache License 2.0（原文）](#section-152)
+137. [B17 Windows常駐制御JSONの共有競合検証](#section-137)
+138. [B17-03・04 Windows常駐所有の検証](#section-138)
+139. [B17-03・04 Windowsサインイン設定と常駐コマンドの検証](#section-139)
+140. [v1.2 Document Adapterの受入・検証記録](#section-140)
+141. [v1.3 Cognitionの受入・検証記録](#section-141)
+142. [v1.4 B04実装・検証記録](#section-142)
+143. [v1.5 Agencyの検証記録](#section-143)
+144. [v1.6 Agency活動循環の検証記録](#section-144)
+145. [v1.7 Personaの検証記録](#section-145)
+146. [v1.8 Persona連携の検証記録](#section-146)
+147. [v1.9 Sleep初期機能の検証記録](#section-147)
+148. [WindowsのTCP終了処理の修正・検証（#94）](#section-148)
+149. [開発準備とGit運用](#section-149)
+150. [マイルストーンと親子Issueの運用](#section-150)
+151. [公開準備とリリース手順](#section-151)
+152. [変更履歴](#section-152)
+153. [Apache License 2.0（原文）](#section-153)
 
 ---
 
@@ -581,6 +582,7 @@ v1.2のDocument Adapterは利用ガイド（`docs/document.md`）・ADR 0028（`
 | sleep-activity.md（`docs/sleep-activity.md`） | 睡眠活動・人格案適用・結果照合 |
 | voice.md（`docs/voice.md`） | 音声導入・同意・契約・保持/削除 |
 | validation/v1.10.md（`docs/validation/v1.10.md`） | B10の試験と未検証範囲 |
+| validation/v1.17-resident-control-sharing.md（`docs/validation/v1.17-resident-control-sharing.md`） | Windows常駐JSONの共有拒否、有限再試行、CI再発の検証記録 |
 | validation/v1.9.md（`docs/validation/v1.9.md`） | B09の確認状況 |
 | persona-agency.md（`docs/persona-agency.md`） | v1.8の人格特性と活動選択・保存互換・再評価 |
 | validation/v1.8.md（`docs/validation/v1.8.md`） | B08の確認状況 |
@@ -2051,7 +2053,7 @@ flowchart LR
 
 異常時と停止未確認時は前回の起動IDを指定します。サインイン起動は利用者が `autostart enable` で設定し、 `autostart disable` で解除します。
 
-常駐コマンドの起動・診断配信・協調停止をWindowsの別プロセスで確認しました。状態照会と競合した制御ファイルの更新には短い再試行を行います。実サインインは別途検証します。
+常駐コマンドの起動・診断配信・協調停止をWindowsの別プロセスで確認しました。状態照会と競合するJSON読込・制御ファイル操作は、Windowsの共有拒否だけ短い上限付きで再試行します。上限後の読込拒否はエラーのまま返り、所有者不在や停止中へ読み替えません。実サインインは別途検証します。
 
 常駐コマンドとサインイン設定（`docs/resident-runtime.md#resident-commands`）
 
@@ -5332,7 +5334,7 @@ Windowsのサインイン時に起動するには `autostart enable`、設定の
 
 サインイン時の処理に使う登録照会と起動経路はWindowsの隔離環境で確認済みです。実際のサインインでの起動は受入記録で追跡します。操作の判断（`docs/adr/0060-v1.17-resident-signin.md`）・検証（`docs/validation/v1.17-resident-signin.md`）
 
-状態照会と制御ファイルの置換・撤回が競合した場合、ファイル操作を短い上限付きで再試行します。競合が続く場合は失敗を返し、Runtime起動や命令を再実行するかは要求側が判断します。共有競合の再現（`docs/adr/0065-v1.17-resident-control-sharing.md`）
+Windowsで状態照会または制御ファイルの置換・撤回が共有競合に遭った場合、JSONの読込と対象ファイル操作に限り、WinError 5・32を短い上限付きで再試行します。競合が続く読込はアクセスエラーとして返し、所有者不在・停止中へ読み替えません。Runtime起動や命令を再実行することもありません。共有競合の判断と検証（`docs/adr/0065-v1.17-resident-control-sharing.md`）・検証記録（`docs/validation/v1.17-resident-control-sharing.md`）
 
 ---
 
@@ -5510,7 +5512,7 @@ v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues
 
 [#253](https://github.com/Tao-pyth/nymph-toolkit/issues/253)で公式Documentを個別ZIPへ移した。通常wheelで公開契約を使い、ZIPを選んだ配置で既存Memoryの記録と新規取込を照合する。配布・移行の検証（`docs/validation/v1.17-official-document-zip.md`）
 
-[#255](https://github.com/Tao-pyth/nymph-toolkit/issues/255)でWindowsの状態照会と常駐制御ファイル更新の競合を再現した。短い上限付き再試行と、起動失敗時に子プロセスの両出力を残す回帰を追加した。制御ファイルの共有（`docs/adr/0065-v1.17-resident-control-sharing.md`）
+[#255](https://github.com/Tao-pyth/nymph-toolkit/issues/255)でWindowsの状態照会と常駐制御ファイル更新の競合を再現した。CIの全体回帰2本で`owner.json`読込時のアクセス拒否が再発したため、状態誤認を避ける有限再試行と一時/持続エラーの回帰を追加した。修正後のWindows全体回帰を確認中。制御ファイルの共有（`docs/adr/0065-v1.17-resident-control-sharing.md`）・検証記録（`docs/validation/v1.17-resident-control-sharing.md`）
 
 ---
 
@@ -7848,6 +7850,8 @@ ADR 0061（`docs/adr/0061-v1.17-adapter-zip-catalog.md`）は、アダプタZIP�
 ADR 0062（`docs/adr/0062-v1.17-adapter-composition-plan.md`）は、ユーザーの設定・依存先選択、起動前の構成と差分を [#249](https://github.com/Tao-pyth/nymph-toolkit/issues/249) で具体化した。
 
 ADR 0063（`docs/adr/0063-v1.17-adapter-composition-start.md`）は、選択構成での起動、成功ロック、固定構成の再現を [#251](https://github.com/Tao-pyth/nymph-toolkit/issues/251) で具体化した。
+
+ADR 0065（`docs/adr/0065-v1.17-resident-control-sharing.md`）は、Windows常駐JSONの共有拒否に対する有限再試行と、持続拒否時の状態・エラー境界を [#255](https://github.com/Tao-pyth/nymph-toolkit/issues/255) で具体化した。
 
 ---
 
@@ -11693,12 +11697,14 @@ v1.17開発候補に採用。 [#255](https://github.com/Tao-pyth/nymph-toolkit/i
 ### 判断
 
 - Windowsで読込ハンドル保持中に `os.replace` がエラー5、削除がエラー32を返すことを実測した。読込で共有削除許可を与えても置換エラー5を実測した。
+- PR #250とPR #259のWindows/Python 3.15.2全体回帰で、`test_isolated_registration_and_process_controls` の状態ポーリング中に `owner.json` の読込が `[Errno 13] Permission denied` で失敗した。隔離した同テストのローカル10回は成功しており、CI障害の根本原因は特定できていない。
+- Windowsで所有者・制御JSONを開く/読む処理に限り、PermissionErrorのWinError 5・32を 5、10、20、40、80 ms 間隔で有限回再試行する。再試行上限後は元のアクセスエラーを返し、所有者なし・停止中へ読み替えない。ファイル欠落・不正JSONの既存の扱いは維持する。処理要求の実行とRuntimeの起動は再試行しない。
 - 同じ一時ファイルからの原子的な置換と、同じ世代の所有情報の削除に限り、Windowsエラー5・32を 5、10、20、40、80 ms 間隔で再試行する。持続する失敗は既存のエラー経路で返す。処理要求の実行とRuntimeの起動はこの再試行の対象外とする。
 - 子プロセスの早期終了と終了コード不一致では、既存のJSON診断を含む標準出力と標準エラーを試験結果に残す。先行候補の単発終了コード2は原因未確定として記録する。
 
 ### 受入
 
-読込ハンドルを試験で明示的に保持し、最初の共有競合後に解放して置換・削除が完了することを照合する。持続障害は有限の待ちでエラーを返す。隔離したWindowsサインイン登録のプロセス試験、wheel受入と顧客資料を照合する。
+読込の一時的なWinError 5/32を注入し、上限前の再試行で読み取れることを確認する。持続する読込拒否は有限の待ち後もアクセスエラーとして返り、所有者なし・停止中と扱わないことを確認する。読込ハンドルを試験で明示的に保持し、最初の共有競合後に解放して置換・削除が完了することを照合する。隔離したWindowsサインイン登録のプロセス試験、wheel受入と顧客資料を照合する。
 
 ---
 
@@ -14163,6 +14169,32 @@ ADR 0056（`docs/adr/0056-v1.17-input-candidate-ledger.md`） の条件を 台�
 
 <a id="section-137"></a>
 
+収録元 `docs/validation/v1.17-resident-control-sharing.md`
+
+## B17 Windows常駐制御JSONの共有競合検証
+
+対象は [#255](https://github.com/Tao-pyth/nymph-toolkit/issues/255)、契約は ADR 0065（`docs/adr/0065-v1.17-resident-control-sharing.md`）。固定試験は常駐コマンド試験（`tests/adapters/test_resident_signin.py`）にある。
+
+### 検出した失敗
+
+- [PR #250の全体回帰](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/46969011490)のWindows/Python 3.15.2で、657件中1件が失敗した。`test_isolated_registration_and_process_controls` の状態ポーリング時に、`owner.json` を読むコマンドが `[Errno 13] Permission denied` を返した。
+- [PR #259の全体回帰](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/46973972957)のWindows/Python 3.15.2でも同じテストが失敗し、663件中1件で同じ所有者JSON読込エラーを確認した。
+- 修正前のローカルWindows/Python 3.15.2では隔離テストを10回実行し、10回とも成功した。したがって、CIでの根本原因は特定していない。
+
+### 対応とローカル確認
+
+Windowsで所有者・制御JSONの読込中にWinError 5または32が返る場合だけ、5、10、20、40、80 ms間隔で有限回再試行する。上限後は元のアクセスエラーを返し、所有者不在・停止中へ読み替えない。別OSやその他のエラー、Runtime起動・命令実行は再試行しない。
+
+Python 3.15.2 / Windowsで `python -W error -m unittest tests.adapters.test_resident_signin -v` を実行し、4件が成功した。一時WinError 5後の回復、持続するWinError 32のエラー維持、既存のファイル共有・別プロセス制御を確認した。
+
+### CI状況
+
+修正後のPR全体回帰と、#250で最初に失敗したジョブの再実行結果は未確定。合格数、Windows/Pythonマトリクス、Docs同期の完了状態は結果取得後に追記する。
+
+---
+
+<a id="section-138"></a>
+
 収録元 `docs/validation/v1.17-resident-owner.md`
 
 ## B17-03・04 Windows常駐所有の検証
@@ -14176,7 +14208,7 @@ ADR 0056（`docs/adr/0056-v1.17-input-candidate-ledger.md`） の条件を 台�
 
 ---
 
-<a id="section-138"></a>
+<a id="section-139"></a>
 
 収録元 `docs/validation/v1.17-resident-signin.md`
 
@@ -14191,7 +14223,7 @@ ADR 0056（`docs/adr/0056-v1.17-input-candidate-ledger.md`） の条件を 台�
 
 ---
 
-<a id="section-139"></a>
+<a id="section-140"></a>
 
 収録元 `docs/validation/v1.2.md`
 
@@ -14264,7 +14296,7 @@ B02-01〜06の初期実装受入は合格。今回の実装判断、公開Core/M
 
 ---
 
-<a id="section-140"></a>
+<a id="section-141"></a>
 
 収録元 `docs/validation/v1.3.md`
 
@@ -14329,7 +14361,7 @@ B03-01〜06の初期実装受入は合格。今回の実装判断と未採用範
 
 ---
 
-<a id="section-141"></a>
+<a id="section-142"></a>
 
 収録元 `docs/validation/v1.4.md`
 
@@ -14384,7 +14416,7 @@ artifact 14914438438を取得し、clean対象SHA・132入力・Markdown/PDF/HTM
 
 ---
 
-<a id="section-142"></a>
+<a id="section-143"></a>
 
 収録元 `docs/validation/v1.5.md`
 
@@ -14443,7 +14475,7 @@ python tools/check_docs.py
 
 ---
 
-<a id="section-143"></a>
+<a id="section-144"></a>
 
 収録元 `docs/validation/v1.6.md`
 
@@ -14500,7 +14532,7 @@ PR #143 / d0f22ebe642b2601b98f2b1376640d404f7dba1eでB06-01〜06の採用範囲�
 
 ---
 
-<a id="section-144"></a>
+<a id="section-145"></a>
 
 収録元 `docs/validation/v1.7.md`
 
@@ -14562,7 +14594,7 @@ python tools/check_dist.py --dist-dir .git/v17-dist
 
 ---
 
-<a id="section-145"></a>
+<a id="section-146"></a>
 
 収録元 `docs/validation/v1.8.md`
 
@@ -14617,7 +14649,7 @@ PR [#156](https://github.com/Tao-pyth/nymph-toolkit/pull/156)、9d690ea001df6a1d
 
 ---
 
-<a id="section-146"></a>
+<a id="section-147"></a>
 
 収録元 `docs/validation/v1.9.md`
 
@@ -14705,7 +14737,7 @@ v1.9ブランチ限定のWindows/Python3.13診断ジョブで実行し、成否�
 
 ---
 
-<a id="section-147"></a>
+<a id="section-148"></a>
 
 収録元 `docs/validation/windows-shutdown.md`
 
@@ -14780,7 +14812,7 @@ PR初回pushで結果追記後の引継ぎ書生成が一時的なファイル�
 
 ---
 
-<a id="section-148"></a>
+<a id="section-149"></a>
 
 収録元 `docs/development.md`
 
@@ -15015,7 +15047,7 @@ v1.7時点の手順では`python -m pip install -e .`後に配布版1.7.0を確�
 
 ---
 
-<a id="section-149"></a>
+<a id="section-150"></a>
 
 収録元 `docs/issue-workflow.md`
 
@@ -15358,7 +15390,7 @@ Runtime停止・再起動は同じ親とマイルストーンの[#188](https://g
 
 ---
 
-<a id="section-150"></a>
+<a id="section-151"></a>
 
 収録元 `docs/release.md`
 
@@ -15660,7 +15692,7 @@ v1.4 PR #131へ積み重ねたAgencyの開発候補。親#15・子#132〜#136・
 
 ---
 
-<a id="section-151"></a>
+<a id="section-152"></a>
 
 収録元 `CHANGELOG.md`
 
@@ -15674,6 +15706,7 @@ v1.4 PR #131へ積み重ねたAgencyの開発候補。親#15・子#132〜#136・
 - 診断配信の明示停止と再接続を、動作中のRuntimeを継続したまま行う任意設定を追加。ADR 0058（`docs/adr/0058-v1.17-diagnostic-reconnect.md`）
 - Windowsでプロファイルごとの常駐所有、起動・停止結果の記録、異常や未確認の起動に対する明示照合を追加。ADR 0059（`docs/adr/0059-v1.17-resident-owner.md`）
 - Windowsユーザーのサインイン起動を明示設定し、状態・停止・診断配信を操作する常駐コマンドを追加。ADR 0060（`docs/adr/0060-v1.17-resident-signin.md`）
+- Windows常駐の所有者・制御JSON読込時に共有拒否を有限再試行し、持続するアクセス拒否を状態不在と混同しない。ADR 0065（`docs/adr/0065-v1.17-resident-control-sharing.md`）
 - アダプタZIPのマニフェスト検査、対応環境の確認、検証済みZIPと展開データの保存を追加。ADR 0061（`docs/adr/0061-v1.17-adapter-zip-catalog.md`）
 - `ntk.toml` によるアダプタ選択、起動前の依存先・設定照合と前回の構成との差分を追加。ADR 0062（`docs/adr/0062-v1.17-adapter-composition-plan.md`）
 - 検証済みのアダプタを選択してRuntimeを起動し、成功後の `ntk.lock` から同じZIPを再現する入口を追加。ADR 0063（`docs/adr/0063-v1.17-adapter-composition-start.md`）
@@ -15940,7 +15973,7 @@ v1.4 PR #131へ積み重ねたAgencyの開発候補。親#15・子#132〜#136・
 
 ---
 
-<a id="section-152"></a>
+<a id="section-153"></a>
 
 収録元 `LICENSE`
 
