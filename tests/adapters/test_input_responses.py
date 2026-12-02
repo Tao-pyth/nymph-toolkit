@@ -53,14 +53,32 @@ def _body(text, *, status="completed", part="output_text"):
     return json.dumps(data).encode()
 
 
+def _structured(*settings, content="", notes=()):
+    return {"content": content, "kind": None, "source_kind": None, "settings": list(settings), "notes": list(notes)}
+
+
+def _setting(name, version, conditions, *values, priority=None):
+    return {"name": name, "version": version, "conditions": conditions, "values": list(values), "priority": priority}
+
+
+def _claim(value, unit, source, quote):
+    return {"value": value, "unit": unit, "source": source, "quote": quote, "value_kind": "number"}
+
+
 class ResponsesTransportTests(unittest.IsolatedAsyncioTestCase):
-    async def request(self, transport, operation="extract"):
+    async def request(self, transport, operation="extract", *, content="Synthetic input"):
         return await prepare_with_responses(key="dummy-key", model_id="test-model", operation=operation,
-                                            content="Synthetic input", client_factory=transport.client)
+                                            content=content, client_factory=transport.client)
+
+    async def candidate(self, original, *settings, notes=()):
+        transport = _Transport(_body(json.dumps(_structured(*settings, notes=notes))))
+        result = await self.request(transport, content=original)
+        self.assertEqual(len(transport.calls), 1)
+        return result["content"]
 
     async def test_uses_one_non_storing_request_with_strict_output(self):
         candidate = {"content": "result", "kind": None, "source_kind": None}
-        transport = _Transport(_body(json.dumps(candidate)))
+        transport = _Transport(_body(json.dumps(_structured(content="result"))))
         self.assertEqual(await self.request(transport), candidate)
         self.assertEqual(transport.options, {"timeout": None, "trust_env": False, "follow_redirects": False})
         self.assertEqual(len(transport.calls), 1)
@@ -74,26 +92,103 @@ class ResponsesTransportTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(request["store"])
         self.assertFalse(request["stream"])
         self.assertTrue(request["text"]["format"]["strict"])
+        schema = request["text"]["format"]["schema"]
+        self.assertEqual(set(schema["required"]), {"content", "kind", "source_kind", "settings", "notes"})
+        self.assertFalse(schema["additionalProperties"])
         self.assertNotIn("dummy-key", repr(request))
         self.assertEqual(transport.released, ["response", "client"])
 
-    async def test_both_operations_instruct_model_to_state_conflicts(self):
-        candidate = {"content": "result", "kind": None, "source_kind": None}
+    async def test_both_operations_request_scoped_claims_and_evidence(self):
         for operation in ("extract", "summarize"):
             with self.subTest(operation=operation):
-                transport = _Transport(_body(json.dumps(candidate)))
+                transport = _Transport(_body(json.dumps(_structured(content="result"))))
                 await self.request(transport, operation)
                 instructions = transport.calls[0][2]["json"]["instructions"]
-                self.assertIn("explicitly state the conflict in content", instructions)
-                self.assertIn("preserve the alternatives and their stated contexts", instructions)
-                self.assertIn("Listing the values alone is insufficient", instructions)
-                self.assertIn("A shared version alone does not mean the full conditions match", instructions)
-                self.assertIn("both claims apply to the same situation under the same full conditions", instructions)
-                self.assertIn("the condition that triggers the exception", instructions)
-                self.assertIn("Preserve explicit priority rules", instructions)
-                self.assertIn("両者は矛盾しています。", instructions)
-                self.assertIn("適用条件が異なるため、両方の値がそれぞれの条件で有効です。", instructions)
+                self.assertIn("list every source and value together", instructions)
+                self.assertIn("An explicit exception or a different version or profile has its own scope", instructions)
+                self.assertIn("Copy the name, version, conditions, value, unit, and source label verbatim", instructions)
+                self.assertIn("copy a contiguous quote", instructions)
+                self.assertIn("Set priority only when the input explicitly names a preferred source", instructions)
                 self.assertEqual(transport.calls[0][2]["json"]["input"], "Synthetic input")
+
+    async def test_same_scope_main_text_and_example_conflict_across_entries(self):
+        first, second = "本文では burst は48件です。", "付属例では burst は72件です。"
+        original = f"両方とも版4.6の保守構成で予備回線を使用します。{first}{second}"
+        content = await self.candidate(
+            original,
+            _setting("burst", "版4.6", ["保守構成", "予備回線"], _claim("48", "件", "本文", first)),
+            _setting("burst", "版4.6", ["予備回線", "保守構成"], _claim("72", "件", "付属例", second)),
+        )
+        self.assertIn("版4.6・保守構成・予備回線", content)
+        self.assertIn("本文のburst は 48件", content)
+        self.assertIn("付属例のburst は 72件", content)
+        self.assertIn("同じ適用条件で burst の値が矛盾しており、確定値は判断できません。", content)
+
+    async def test_default_version_ranges_and_migration_exception_stay_distinct(self):
+        normal = "版4.0未満は7秒、版4.0以降の標準構成では9秒です。"
+        exception = "版3.xから移行した構成で retain_legacy が true の場合のみ、版4.0でも25秒です。"
+        priority = "明示設定がある場合は、明示値を優先します。"
+        content = await self.candidate(
+            f"timeout は次のとおりです。{normal}{exception}{priority}",
+            _setting("timeout", "版4.0未満", [], _claim("7", "秒", None, normal)),
+            _setting("timeout", "版4.0以降", ["標準構成"], _claim("9", "秒", None, normal)),
+            _setting("timeout", "版4.0", ["版3.xから移行した構成", "retain_legacy が true の場合のみ"],
+                     _claim("25", "秒", None, exception)),
+            notes=[priority],
+        )
+        self.assertIn("版4.0未満。timeout は 7秒", content)
+        self.assertIn("版4.0以降・標準構成。timeout は 9秒", content)
+        self.assertIn("版4.0・版3.xから移行した構成・retain_legacy が true の場合のみ。timeout は 25秒", content)
+        self.assertIn(priority, content)
+        self.assertNotIn("矛盾", content)
+
+    async def test_unknown_version_and_scope_need_review(self):
+        first, second = "本文では retry_limit が6回です。", "付録には retry_limit は8回とあります。"
+        content = await self.candidate(
+            f"適用する版と条件は不明です。{first}{second}",
+            _setting("retry_limit", None, None, _claim("6", "回", "本文", first), _claim("8", "回", "付録", second)),
+        )
+        self.assertIn("版は特定できません", content)
+        self.assertIn("適用条件は要確認", content)
+        self.assertIn("retry_limit の値と適用条件は要確認です。", content)
+        self.assertNotIn("矛盾", content)
+
+    async def test_explicit_source_priority_keeps_both_values_and_the_rule(self):
+        first, second = "本文の heartbeat は5秒です。", "表Aの heartbeat は7秒です。"
+        rule = "不一致時は表Aを優先します。"
+        content = await self.candidate(
+            f"どちらも版5.3の反復構成です。{first}{second}{rule}",
+            _setting("heartbeat", "版5.3", ["反復構成"], _claim("5", "秒", "本文", first),
+                     _claim("7", "秒", "表A", second), priority={"source": "表A", "quote": rule}),
+        )
+        self.assertIn("本文のheartbeat は 5秒", content)
+        self.assertIn("表Aのheartbeat は 7秒", content)
+        self.assertIn(rule, content)
+        self.assertNotIn("確定値は判断できません", content)
+
+    async def test_rejects_unsupported_claims_or_invalid_structure(self):
+        statement = "The retry_limit is 19 seconds."
+        group = _setting("retry_limit", None, [], _claim("9", "seconds", None, statement))
+        invalid = (
+            group,
+            _setting("retry_limit", "v2", [], _claim("19", "seconds", None, statement)),
+            {key: value for key, value in group.items() if key != "version"},
+            _setting("retry_limit", None, [], _claim("19", "seconds", None, statement),
+                     priority={"source": "retry_limit", "quote": statement}),
+        )
+        for setting in invalid:
+            with self.subTest(setting=setting), self.assertRaises(ValueError):
+                await self.candidate(statement, setting)
+
+    async def test_compares_numeric_values_only_with_matching_units(self):
+        original = "The references for version 3 say quota is 1 MB, 1.0 MB and 1024 KB."
+        first = _setting("quota", "version 3", [], _claim("1", "MB", None, "1 MB"),
+                         _claim("1.0", "MB", None, "1.0 MB"))
+        self.assertNotIn("need review", await self.candidate(original, first))
+        other = _setting("quota", "version 3", [], _claim("1024", "KB", None, "1024 KB"))
+        content = await self.candidate(original, first, other)
+        self.assertIn("need review", content)
+        self.assertNotIn("conflict", content)
 
     async def test_rejects_incomplete_refused_duplicate_and_oversize_output(self):
         for body in (_body("{}", status="incomplete"), _body("{}", part="refusal"),

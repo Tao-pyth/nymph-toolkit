@@ -53,7 +53,8 @@ def main() -> None:
                      "adapters/discord_voice/node/pnpm-lock.yaml"):
             assert "nymph_toolkit/" + path in names
         for path in ("contracts/input_candidate.py", "contracts/_memory_record.py", "adapters/input_candidate/__init__.py",
-                     "adapters/_credentials.py", "adapters/input_candidate/_responses.py"):
+                     "adapters/_credentials.py", "adapters/input_candidate/_responses.py",
+                     "adapters/input_candidate/_structured.py"):
             assert "nymph_toolkit/" + path in names
         assert "nymph_toolkit/adapters/input_candidate/_codex.py" not in names
         for path in ("contracts/diagnostics.py", "diagnostics/__init__.py", "diagnostics/_session.py",

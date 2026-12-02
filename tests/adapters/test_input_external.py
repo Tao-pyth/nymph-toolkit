@@ -2,6 +2,7 @@
 
 # SPDX-License-Identifier: Apache-2.0
 import asyncio
+import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -9,7 +10,9 @@ from unittest.mock import AsyncMock, patch
 
 from examples.input_candidate_demo import request
 from nymph_toolkit.adapters.input_candidate import _Preparation, factory
+from nymph_toolkit.adapters.input_candidate._responses import prepare_with_responses
 from tests.adapters.test_input_candidate import Context
+from tests.adapters.test_input_responses import _Transport, _body, _claim, _setting, _structured
 
 
 CONFIG = {"method": "ai", "configuration_version": 3, "provider": "responses",
@@ -72,6 +75,31 @@ class ExternalPreparationTests(unittest.IsolatedAsyncioTestCase):
             backend.assert_awaited_once()
             self.assertEqual(answer["code"], "external_processing_failed")
             self.assertNotIn("do not leak", repr(answer))
+
+    async def test_structured_conflict_reaches_the_public_candidate_as_text(self):
+        service = await self.service()
+        value = _request()
+        first, second = "本文では buffer は16件です。", "付属例では buffer は32件です。"
+        value["input"]["content"] = f"両方とも版2.8の標準構成を扱います。{first}{second}"
+        result = _structured(_setting(
+            "buffer", "版2.8", ["標準構成"], _claim("16", "件", "本文", first), _claim("32", "件", "付属例", second),
+        ))
+        transport = _Transport(_body(json.dumps(result)))
+
+        async def backend(**kwargs):
+            return await prepare_with_responses(**kwargs, client_factory=transport.client)
+
+        with patch(f"{MODULE}.lookup_secret", return_value="dummy"), patch(f"{MODULE}.prepare_with_responses", backend):
+            candidate = await service.prepare(value)
+
+        self.assertEqual(candidate["status"], "ready")
+        record = candidate["record"]
+        self.assertEqual(record["source"], value["input"]["source"])
+        self.assertIn("版2.8・標準構成。本文のbuffer は 16件", record["content"])
+        self.assertIn("版2.8・標準構成。付属例のbuffer は 32件", record["content"])
+        self.assertIn("同じ適用条件で buffer の値が矛盾", record["content"])
+        self.assertNotIn("settings", record)
+        self.assertEqual(len(transport.calls), 1)
 
     async def test_missing_fields_and_large_output_do_not_create_candidates(self):
         service = await self.service()

@@ -105,11 +105,15 @@ B11は3種の教材の方式差し替え、出典・明示値・項目の由来�
 - **構成**。実連動型は `method: ai`、`configuration_version`、`provider: responses`、`model_id`、`operation`（`summarize` / `extract`）を使用する。 `timeout` は省略時30秒、指定時は有限の0秒超60秒以下。起動時に構成を検証・固定する。直接取込、既定値補完型と模擬AI型も利用できる。
 - **送信許可**。 `permission` の `destination` を `responses`、`fields` を `["content"]` にする。欠落・過剰・不一致は `failed`（`permission` / `send_not_permitted`）。許可した本文と変換指示を送信し、出典・保存ID・時刻・明示区分はローカルに保持する。本文はUTF-8で64 KiBまで受理する。超過は `failed`（`validation` / `too_large`）。既存のMemory候補4096バイト検証も適用する。
 - **資格情報と管理画面**。 `OPENAI_API_KEY` の環境変数を優先し、未設定・空なら #191 のユーザー別confから解決する。 #193 の管理項目と #195 の明示呼出しを使う。キー値の取扱いは既存の管理項目契約に従う。外部送信は許可を照合した候補準備でのみ実行する。
-- **通信と結果**。 `POST /v1/responses` を `store: false`、同期・非ストリーミング、ツールなしで使う。応答の3キーは `content`、`kind`、`source_kind`。 `content` は非空文字列、区分提案は既存のMemory列挙値または `null`。明示値を保持し、採用に必要な区分は `needs_input` で要求側に確認する。資格情報不足・拒否・期限超過・接続や応答の失敗は例外本文なしの `failed`（`preparation` / `external_processing_failed`）。取消・停止時は通信を回収し、遅延結果を破棄する。[Responses APIのデータ制御](https://developers.openai.com/api/docs/guides/your-data)
+- **通信と結果**。 `POST /v1/responses` を `store: false`、同期・非ストリーミング、ツールなしで1回使う。内部の構造化応答は `content`、`kind`、`source_kind`、`settings`、`notes` を使う。候補本文に変換し、区分提案には既存のMemory列挙値または `null` を使う。明示値を保持し、採用に必要な区分は `needs_input` で要求側に確認する。資格情報不足・拒否・期限超過・接続や応答の失敗は例外本文なしの `failed`（`preparation` / `external_processing_failed`）。取消・停止時は通信を回収し、遅延結果を破棄する。[Responses APIのデータ制御](https://developers.openai.com/api/docs/guides/your-data)
 
 [初回実測 `119b8e3`](https://github.com/Tao-pyth/nymph-toolkit/issues/198#issuecomment-7315520565)と[追加実測 `4280312`](https://github.com/Tao-pyth/nymph-toolkit/issues/198#issuecomment-7329417444)はいずれも15/21件合格だった。各回とも2種類の矛盾ケース各3件で両値と条件が保持され、矛盾の明記が欠けた。[#206](https://github.com/Tao-pyth/nymph-toolkit/issues/206)では共通指示に矛盾の明記を加えた。
 
-独立した書式例を加えた[再測定 `e9114e8`](https://github.com/Tao-pyth/nymph-toolkit/issues/198#issuecomment-7330375808)は20/21件合格だった。移行例外を同条件の矛盾と判定した1件を重大な誤りとした。[#209](https://github.com/Tao-pyth/nymph-toolkit/issues/209)では、版・モード・構成を含む適用条件全体の照合と、明示された例外・優先関係の保持を共通指示に加えた。矛盾例と例外例を併記して、適用条件によって成立する値の表記を示す。実測は[#198](https://github.com/Tao-pyth/nymph-toolkit/issues/198)で追跡する。
+独立した書式例を加えた[再測定 `e9114e8`](https://github.com/Tao-pyth/nymph-toolkit/issues/198#issuecomment-7330375808)は20/21件合格だった。移行例外を同条件の矛盾と判定した1件を重大な誤りとした。[#209](https://github.com/Tao-pyth/nymph-toolkit/issues/209)では、版・モード・構成を含む適用条件全体の照合と、明示された例外・優先関係の保持を共通指示に加えた。[再測定 `72259ac`](https://github.com/Tao-pyth/nymph-toolkit/issues/198#issuecomment-7348126761)は17/21件合格で、同条件の本文と例の矛盾の未記載が3件、版の欠落が1件だった。
+
+[#211](https://github.com/Tao-pyth/nymph-toolkit/issues/211)では、設定名、版または版範囲、適用条件、値と単位、記載箇所、根拠引用を構造化して抽出する。版・条件の不明は `null`、追加条件がない既知範囲は `[]` で受け取る。NTKは引用と記載事項が原文にあること、値と単位がその引用にあることを確認する。抽出事実と適用範囲の対応や抽出漏れは原文との照合で確認する。
+
+NTKは、設定名・版・条件が一致する既知の範囲で、比較できる値に差があり明示の優先規則がなければ、各値と記載箇所を示して矛盾と確定不能を明記する。条件が異なる例外は版・条件と組にして示す。版や条件が不明な場合や値を比較できない場合は、不明・要確認と記す。明示の優先規則は原文を添える。設定を含む候補の補足には原文からの引用を使い、設定のない文書は通常の要約または抽出を行う。公開 `prepare` の結果は既存の候補本文・区分・由来を使う。実測は[#198](https://github.com/Tao-pyth/nymph-toolkit/issues/198)で追跡する。
 
 <a id="ai-comparison"></a>
 
