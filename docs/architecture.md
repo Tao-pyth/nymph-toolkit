@@ -296,14 +296,16 @@ nymph-toolkit/
 │     ├─ contracts/                  # Core共通型とMemory/Cognition/Agency/Persona/Sleep/Adapter業務契約
 │     ├─ adapters/text_interaction/  # 観測・教師入力・訂正・照会
 │     ├─ adapters/discord_voice/     # Python受信管理・bridge.mjs・モデルhash・node/lock
-│     ├─ adapters/web/               # 許可originのHTTP文章取得
-│     ├─ adapters/_interaction.py    # 新規入力Adapterの所有・接続補助
+│     ├─ adapter_support.py          # 入力Adapterの所有・接続補助
 │     ├─ subsystems/memory/           # 同梱する最小Memory
 │     ├─ subsystems/cognition/        # 明示区切り/ラベルの初期学習
 │     ├─ subsystems/agency/           # 根拠付き判断・活動循環と専用履歴
 │     ├─ subsystems/persona/          # 長期特性・外部差分・専用履歴
 │     ├─ subsystems/sleep_activity/   # 睡眠活動・結果照合・専用履歴
 │     └─ subsystems/sleep/            # 統合根拠/減衰・夢・人格案と周期履歴
+├─ packages/
+│  ├─ document/                      # 文書取込の公式ZIP用ソース
+│  └─ web/                           # 許可originのHTTP文章取得の公式ZIP用ソース
 └─ tests/                            # subsystems/にMemory/Cognition/Agency/Persona/Sleepの単体・統合試験
    ├─ core/
    ├─ adapters/                     # Document単体・4配置・障害試験

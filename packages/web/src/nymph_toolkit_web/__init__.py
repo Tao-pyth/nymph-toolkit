@@ -4,7 +4,7 @@
 from nymph_toolkit.contracts import ModuleContextProtocol, OperationFailure, RuntimeService
 from nymph_toolkit.contracts.memory import MEMORY_CONTRACT
 from nymph_toolkit.contracts.web import WEB_CONTRACT
-from .._interaction import InputAdapter, provider_id, snapshot
+from nymph_toolkit.adapter_support import InputAdapter, provider_id, snapshot
 from ._reader import origins, read_record
 
 __all__ = ["factory"]

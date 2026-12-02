@@ -1,4 +1,4 @@
-"""Lifecycle and outbound calls owned by the v1.4 input adapters."""
+"""Shared lifecycle and outbound calls for input adapters."""
 
 # SPDX-License-Identifier: Apache-2.0
 import asyncio

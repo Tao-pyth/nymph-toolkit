@@ -4,7 +4,7 @@
 from nymph_toolkit._dialogue_turn import validate_turn
 from nymph_toolkit.contracts import ModuleContextProtocol, OperationFailure, RuntimeService
 from nymph_toolkit.contracts.text_dialogue import COGNITION_DIALOGUE_CONTRACT, TEXT_DIALOGUE_CONTRACT
-from .._interaction import InputAdapter, provider_id
+from nymph_toolkit.adapter_support import InputAdapter, provider_id
 
 __all__ = ["factory"]
 

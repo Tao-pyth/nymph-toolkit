@@ -103,6 +103,8 @@ python -m nymph_toolkit.adapter_packages --root 'D:/ntk-config' prepare-updates
 
 配布者は複数ZIPと一緒に `ntk-adapter-index.json` を一件添付し、配布物ID・版・添付名・SHA-256・対応NTK・保存形式・移行の有無を宣言します。[索引の契約](adr/0068-v1.18-adapter-release-index.md)・[検証](validation/v1.18-adapter-release-index.md)
 
+公式DocumentとWebのZIPと索引は、開発候補のソースから `python tools/build_adapter_zip.py document web --out-dir dist/adapters --index` で生成できます。Webの `allowed_origins` には `text_list` 型を使用します。[Webの導入と移行](interaction.md#web-adapter-zip)
+
 通常の次回起動では、同じ `ntk.toml` に対応する準備を再検査して適用します。全部の初期化に成功すると、新しい版とSHA-256、取得元とReleaseを `ntk.lock` に確定します。構成を編集した場合は編集後の選択が優先されます。
 
 新規版の初期化に失敗した場合は、前回の成功ロックを使う `run --last-successful` で以前の版を明示起動できます。準備済みZIPを失った場合は、エラーに示された配布物・版とハッシュを確認します。[適用と回復の判断](adr/0069-v1.18-apply-prepared-adapters.md)・[検証](validation/v1.18-adapter-update-application.md)

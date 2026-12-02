@@ -9,7 +9,7 @@ from nymph_toolkit.contracts import ModuleContextProtocol, OperationFailure, Run
 from nymph_toolkit.contracts._memory_record import FIELDS, canonical, identifier, timestamp
 from nymph_toolkit.contracts.input_candidate import INPUT_CANDIDATE_CONTRACT, INPUT_LEDGER_CONTRACT
 from nymph_toolkit.contracts.memory import MEMORY_CONTRACT
-from .._interaction import InputAdapter, provider_id, settled, snapshot
+from nymph_toolkit.adapter_support import InputAdapter, provider_id, settled, snapshot
 from ._ledger_store import LedgerStore, encode
 
 MAX_REQUEST_BYTES = 32768

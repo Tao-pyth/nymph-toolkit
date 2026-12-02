@@ -4,7 +4,7 @@
 from nymph_toolkit.contracts import ModuleContextProtocol, OperationFailure, RuntimeService
 from nymph_toolkit.contracts.cognition_japanese import COGNITION_JAPANESE_CONTRACT
 from nymph_toolkit.contracts.teacher_input import TEACHER_INPUT_CONTRACT
-from .._interaction import InputAdapter, provider_id, snapshot
+from nymph_toolkit.adapter_support import InputAdapter, provider_id, snapshot
 from ._event_alignment import alignment_factory
 from ._review import review_factory
 

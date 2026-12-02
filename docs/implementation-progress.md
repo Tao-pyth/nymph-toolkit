@@ -92,3 +92,5 @@ v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues
 [#262](https://github.com/Tao-pyth/nymph-toolkit/issues/262)で公開Releaseの索引、登録済み配布元の照合、検証済み互換ZIPの準備を追加した。[索引の受入](validation/v1.18-adapter-release-index.md)
 
 [#264](https://github.com/Tao-pyth/nymph-toolkit/issues/264)で準備済みZIPを次の起動に反映し、成功時の版・出典と、失敗時の前回成功構成を照合した。[適用と回復の検証](validation/v1.18-adapter-update-application.md)
+
+[#266](https://github.com/Tao-pyth/nymph-toolkit/issues/266)で公式Webを個別ZIPへ移し、Documentと同じ構成で動かす。ZIPを2件添えた索引からWebだけを更新し、許可originからの取込と非許可originの拒否を照合する。[Web個別配布の検証](validation/v1.18-official-web-zip.md)

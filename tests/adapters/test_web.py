@@ -11,7 +11,7 @@ import unittest
 from unittest.mock import patch
 
 from nymph_toolkit.contracts import OperationFailure
-from nymph_toolkit.adapters.web._reader import MAX_BYTES, origin, origins, read_record
+from nymph_toolkit_web._reader import MAX_BYTES, origin, origins, read_record
 
 PLAIN = "猫 は 眠る".encode("utf-8")
 HTML = '<html><head><title>hidden</title><style>hidden</style></head><body><p>猫 <b>は</b> 眠る</p><script>bad()</script><noscript>hidden</noscript><template>hidden</template><p>A &amp; B</p></body></html>'.encode("utf-8")
@@ -114,9 +114,9 @@ class WebReaderTests(unittest.TestCase):
 
     def test_blocking_timeout_and_total_read_budget(self):
         with server() as (http, base):
-            with patch("nymph_toolkit.adapters.web._reader.BLOCK_TIMEOUT", .04):
+            with patch("nymph_toolkit_web._reader.BLOCK_TIMEOUT", .04):
                 self.assertEqual(read_record(request(base+"/slow"), origins([base])).code, "web.timeout")
-            with patch("nymph_toolkit.adapters.web._reader.READ_BUDGET", .08):
+            with patch("nymph_toolkit_web._reader.READ_BUDGET", .08):
                 self.assertEqual(read_record(request(base+"/trickle"), origins([base])).code, "web.timeout")
             self.assertEqual(http.calls, ["/slow", "/trickle"])
 

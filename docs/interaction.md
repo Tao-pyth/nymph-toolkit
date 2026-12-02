@@ -1,6 +1,6 @@
-# Text Interaction・Web入力と学習訂正（v1.8.0）
+# Text Interaction・Web入力と学習訂正
 
-R37・[ADR 0031](adr/0031-v1.4-text-web-and-correction.md)の実装判断。Text/Web入力と注釈訂正をv1.8.0に同梱する。現状と検証範囲は[B04記録](validation/v1.4.md)、後続v1.10までの作業は[進捗](implementation-progress.md)で区別する。
+R37・[ADR 0031](adr/0031-v1.4-text-web-and-correction.md)でText/Web入力と注釈訂正を実装し、v1.8.0へ同梱した。v1.18開発候補のWebは[個別ZIP](#web-adapter-zip)で導入する。初期の検証範囲は[B04記録](validation/v1.4.md)、後続の進捗は[実装記録](implementation-progress.md)を参照する。
 
 ## 観測から訂正まで
 
@@ -18,11 +18,11 @@ flowchart LR
 
 ## 登録と配置
 
-| 機能 | factory（`nymph_toolkit.`に続く名前） | 設定 | 提供する契約 |
+| 機能 | factory | 設定 | 提供する契約 |
 |---|---|---|---|
-| Text Interaction | `adapters.text_interaction:factory` | `memory_module_id`・`cognition_module_id` | `ntk.text.interaction/1` |
-| Web | `adapters.web:factory` | `memory_module_id`・`allowed_origins` | `ntk.web.import/1` |
-| Cognitionの訂正 | `subsystems.cognition:factory` | 既存設定に`enable_revision: true` | 既存learning/1に加え`ntk.cognition.revision/1` |
+| Text Interaction | `nymph_toolkit.adapters.text_interaction:factory` | `memory_module_id`・`cognition_module_id` | `ntk.text.interaction/1` |
+| Web | `nymph_toolkit_web:factory`（開発候補のZIP） | `memory_module_id`・`allowed_origins` | `ntk.web.import/1` |
+| Cognitionの訂正 | `nymph_toolkit.subsystems.cognition:factory` | 既存設定に`enable_revision: true` | 既存learning/1に加え`ntk.cognition.revision/1` |
 
 Contractsはそれぞれ`nymph_toolkit.contracts.text_interaction`、`.web`、`.cognition_revision`から`*_KEY`・`*_CONTRACT`をimportする。TextはMemoryとCognition、WebはMemoryへの必須依存をModuleSpecに記載する。Cognitionには両契約を広告する。完全な構成例は[interaction_setup.py](../examples/interaction_setup.py)。全操作はASYNC、LOCAL/PROCESSとも同じ意味を持ち、frame上限は65536 bytes以上。
 
@@ -74,6 +74,28 @@ command_idはCognition内で一意、非空・前後空白なし・UTF-8 128 byt
 
 `web.invalid/origin/redirect/unsupported/too_large/http/read/timeout`は取得前後の業務失敗で、この場合Memory putを呼ばない。putに進んだ後はMemoryの結果を返す。origin制限は運用上の取得許可であり、敵対的DNSや機能を隔離する境界ではない。
 
+<a id="web-adapter-zip"></a>
+
+### Webの個別ZIPと従来設定の移行
+
+公式 `ntk-web-1.18.0.zip` を構成ルートのinboxへ置き、[起動構成](adapter-zip.md#adapter-configuration)に追加します。以前の `nymph_toolkit.adapters.web:factory` 登録で使用したWebのモジュールID、Memory ID、許可originを引き継ぎます。MemoryのDBパスは既存の基礎構成で指定します。
+
+```toml
+[adapters.web]
+package = "ntk.web"
+source = "official"
+version = "1.18.0"
+placement = "process"
+
+[adapters.web.dependencies]
+memory_module_id = "memory_main"
+
+[adapters.web.config]
+allowed_origins = ["https://example.org", "http://127.0.0.1:8080"]
+```
+
+Documentと同じ `ntk.toml` に選択できます。許可originは1〜32個の非空文字列です。各originは従来どおりscheme、host、portで照合します。[個別配布の判断](adr/0070-v1.18-official-web-zip.md)・[検証](validation/v1.18-official-web-zip.md)
+
 ## 取消・終了・連携エラー
 
 各Adapterは同時受付1件。所有worker/taskと窓口の後処理が終わるまでstopは待つ。受付済み処理の呼出側を取り消しても、処理は保存まで進む場合があるため、未保存保証とはしない。結果不明・期限切れでも自動再送しない。Memory IDまたは訂正命令IDと現在版を明示照会する。
@@ -82,11 +104,12 @@ LinkFailureでは窓口close、要求元の中断完了報告、対象のhealth�
 
 ## 実行例とJSON-linesコンソール
 
-公開wheelを通常導入し、同版sdistの実行例を使う。
+開発候補の例は本体を導入し、同版のsdistにあるソースからWeb ZIPを生成して使う。公開版v1.12.0の実行例は[公開版の手順](tutorials.md)を参照する。
 
 ```powershell
 python examples/text_interaction_demo.py
-python examples/web_demo.py
+python tools/build_adapter_zip.py web --out-dir dist/adapters
+python examples/web_demo.py --adapter-zip dist/adapters/ntk-web-1.18.0.zip
 python examples/text_interaction_demo.py --interactive --data-dir .local/text-session
 ```
 
