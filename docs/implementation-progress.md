@@ -89,4 +89,6 @@ v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues
 
 [#260](https://github.com/Tao-pyth/nymph-toolkit/issues/260)でWindows常駐の計測手順を用意した。合成活動を同じ起動内で実行し、保存済み完了履歴、Memoryの出典、診断再接続を照合する。[測定と受入](validation/v1.18-resident-continuity.md)
 
-[#262](https://github.com/Tao-pyth/nymph-toolkit/issues/262)で公開Releaseの索引、登録済み配布元の照合、検証済み互換ZIPの準備を追加した。起動時の適用はB18-05で追跡する。[索引の受入](validation/v1.18-adapter-release-index.md)
+[#262](https://github.com/Tao-pyth/nymph-toolkit/issues/262)で公開Releaseの索引、登録済み配布元の照合、検証済み互換ZIPの準備を追加した。[索引の受入](validation/v1.18-adapter-release-index.md)
+
+[#264](https://github.com/Tao-pyth/nymph-toolkit/issues/264)で準備済みZIPを次の起動に反映し、成功時の版・出典と、失敗時の前回成功構成を照合した。[適用と回復の検証](validation/v1.18-adapter-update-application.md)

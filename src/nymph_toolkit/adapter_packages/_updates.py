@@ -1,16 +1,17 @@
 """Prepare verified compatible updates without changing the authored or running configuration."""
 
 # SPDX-License-Identifier: Apache-2.0
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from hashlib import sha256
 from io import BytesIO
-import tomllib
 import zipfile
 
 from ._archive import MAX_ZIP_BYTES, _inspect
-from ._plan import AdapterPlanError, _choose, _read, _selections
+from ._plan import AdapterPlanError, _choose, _configured, _selections
 from ._release_index import fetch_public, public_adapters, release_asset_url
-from ._update_settings import update_policies, version_parts
+from ._runtime import _claim
+from ._state_files import PreparedChoice, encode_state, read_configuration, read_prepared, read_state, write_state
+from ._update_settings import interface, version_parts
 
 _DOWNLOAD_LIMIT = 3
 _UPDATE_ERRORS = (OSError, ValueError, zipfile.BadZipFile, NotImplementedError, RuntimeError)
@@ -25,14 +26,6 @@ class AdapterUpdate:
     repository: str | None = None
     release: str | None = None
     details: tuple[str, ...] = ()
-
-
-def _interface(manifest):
-    provided = {
-        row.contract.key: (row.when, frozenset(row.contract.operations))
-        for row in manifest.provides
-    }
-    return manifest.factory, provided, dict(manifest.dependencies), dict(manifest.config), frozenset(manifest.python_requirements)
 
 
 def _version_group(rows):
@@ -64,7 +57,7 @@ def _prepare(catalog, module_id, selection, policy, base, releases, reader):
         (v for v in versions if version_parts(base.manifest.version) < version_parts(v) < version_parts(policy.before)),
         key=version_parts, reverse=True,
     )
-    interface = _interface(base.manifest)
+    baseline_interface = interface(base.manifest)
     details = []
     attempts = 0
     for target in versions_after:
@@ -93,7 +86,7 @@ def _prepare(catalog, module_id, selection, policy, base, releases, reader):
             if manifest.incompatibilities(catalog.environment):
                 details.append(f"{target}: incompatible Python or OS")
                 continue
-            if _interface(manifest) != interface:
+            if interface(manifest) != baseline_interface:
                 details.append(f"{target}: changed factory, contract, configuration or dependencies require review")
                 continue
             installed = catalog._install_snapshot(snapshot)
@@ -107,14 +100,7 @@ def _prepare(catalog, module_id, selection, policy, base, releases, reader):
                          repository=policy.repository, details=tuple(details))
 
 
-def prepare_updates(catalog, *, reader=fetch_public):
-    """Fetch and prepare opted-in ZIPs. An explicit SHA-256 pin always wins."""
-    try:
-        document = _read(catalog.root / "ntk.toml", tomllib.loads)
-        selected = _selections(document)
-        policies = update_policies(document, selected)
-    except (OSError, ValueError, TypeError) as error:
-        raise AdapterPlanError("configuration", str(error)) from error
+def _prepare_all(catalog, reader, selected, policies, prepared, previous):
     installed = catalog.refresh()[0] if any(selected[name].sha256 is None for name in policies) else ()
     sources = {}
     outcomes = []
@@ -125,6 +111,11 @@ def prepare_updates(catalog, *, reader=fetch_public):
             continue
         policy = policies[module_id]
         try:
+            choice = prepared.get(module_id)
+            if choice is not None:
+                proposed = selection.with_update(choice)
+                if previous.get(module_id) == proposed:
+                    selection = proposed
             base = _choose(module_id, selection, installed)
             if policy.repository not in sources:
                 try:
@@ -140,3 +131,29 @@ def prepare_updates(catalog, *, reader=fetch_public):
                                    details=(str(error),))
         outcomes.append(result)
     return tuple(outcomes)
+
+
+def prepare_updates(catalog, *, reader=fetch_public):
+    """Fetch and prepare opted-in ZIPs for the next start."""
+    try:
+        with _claim(catalog.root, ".ntk-updates.lock", "Update preparation is already running"):
+            selected, policies, digest = _configured(catalog.root)
+            prepared = read_prepared(catalog.root, digest)
+            lock = catalog.root / "ntk.lock"
+            previous = _selections(read_state(lock), locked=True) if prepared and lock.is_file() else {}
+            updates = _prepare_all(catalog, reader, selected, policies, prepared, previous)
+            successful = {row.module_id: PreparedChoice(row.version, row.sha256, row.repository, row.release)
+                          for row in updates if row.status == "prepared"}
+            if successful:
+                if read_configuration(catalog.root)[1] != digest:
+                    raise ValueError("The configuration changed during update preparation")
+                choices = prepared | successful
+                write_state(catalog.root, "ntk.pending", encode_state({
+                    "schema_version": 1, "configuration_sha256": digest,
+                    "updates": {name: asdict(choice) for name, choice in choices.items()},
+                }))
+            return updates
+    except AdapterPlanError:
+        raise
+    except (OSError, ValueError, TypeError) as error:
+        raise AdapterPlanError("configuration", str(error)) from error

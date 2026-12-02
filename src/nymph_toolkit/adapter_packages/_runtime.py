@@ -8,7 +8,7 @@ from importlib.machinery import PathFinder
 import os
 from pathlib import Path
 import sys
-from tempfile import NamedTemporaryFile, TemporaryDirectory
+from tempfile import TemporaryDirectory
 
 from nymph_toolkit.adapters._interaction import settled
 from nymph_toolkit.contracts import ModuleAdvertisement, ModuleKind, ModuleSpec, RuntimeState
@@ -17,6 +17,7 @@ from nymph_toolkit.resident._lease import ResidentBusy, acquire_lease
 from ._archive import _inside, extract_selected
 from ._loader import remove_modules
 from ._plan import AdapterPlan, AdapterPlanError, plan_configuration
+from ._state_files import write_state
 
 
 @dataclass(frozen=True)
@@ -27,13 +28,13 @@ class ComposedRuntime:
 
 
 @contextmanager
-def _claim(root):
-    path = _inside(root / ".ntk-start.lock", root)
+def _claim(root, name, message):
+    path = _inside(root / name, root)
     if os.name == "nt":
         try:
             handle = acquire_lease(path)
         except ResidentBusy as error:
-            raise AdapterPlanError("busy", "This adapter configuration is already running") from error
+            raise AdapterPlanError("busy", message) from error
         with handle:
             yield
     else:
@@ -43,7 +44,7 @@ def _claim(root):
             try:
                 fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
             except BlockingIOError as error:
-                raise AdapterPlanError("busy", "This adapter configuration is already running") from error
+                raise AdapterPlanError("busy", message) from error
             yield
 
 
@@ -81,25 +82,11 @@ def _register(group, plan, directory):
     return mounts
 
 
-def _write_lock(root, encoded):
-    temporary = None
-    try:
-        with NamedTemporaryFile(dir=root, prefix=".ntk-lock-", delete=False) as file:
-            temporary = Path(file.name)
-            file.write(encoded)
-            file.flush()
-            os.fsync(file.fileno())
-        temporary.replace(root / "ntk.lock")
-    finally:
-        if temporary is not None:
-            temporary.unlink(missing_ok=True)
-
-
 @asynccontextmanager
 async def start_configuration(catalog, group_factory, *, last_successful=False):
     """Start a fresh group from an explicit selection, then stop and reclaim it on exit."""
     catalog.root.mkdir(parents=True, exist_ok=True)
-    with _claim(catalog.root):
+    with _claim(catalog.root, ".ntk-start.lock", "This adapter configuration is already running"):
         group = group_factory()
         if not isinstance(group, HybridGroup):
             raise TypeError("An adapter configuration requires a fresh HybridGroup")
@@ -115,7 +102,7 @@ async def start_configuration(catalog, group_factory, *, last_successful=False):
             try:
                 await runtime.start()
                 if not last_successful:
-                    _write_lock(catalog.root, plan.lock_bytes())
+                    write_state(catalog.root, "ntk.lock", plan.lock_bytes())
                 yield ComposedRuntime(group, runtime, plan)
             finally:
                 try:
