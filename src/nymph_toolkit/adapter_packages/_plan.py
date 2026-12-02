@@ -16,6 +16,10 @@ _DIGEST = re.compile(r"[0-9a-f]{64}\Z")
 _CREDENTIAL = re.compile(r"credential:[A-Za-z][A-Za-z0-9_.-]{0,63}\Z")
 
 
+def _thaw_config(config):
+    return {name: list(value) if type(value) is tuple else value for name, value in config}
+
+
 class AdapterPlanError(ValueError):
     """A configuration or dependency prevented a plan; code identifies the reason."""
     def __init__(self, code, message):
@@ -39,7 +43,7 @@ class _Selection:
             "package": self.package, "source": self.source, "version": self.version,
             "sha256": self.sha256 if digest is None else digest,
             "placement": self.placement.value, "update": "manual",
-            "dependencies": dict(self.dependencies), "config": dict(self.config),
+            "dependencies": dict(self.dependencies), "config": _thaw_config(self.config),
         }
         if self.origin is not None:
             result["origin"] = dict(zip(("repository", "release"), self.origin, strict=True))
@@ -67,7 +71,7 @@ class PlannedAdapter:
 
     def factory_config(self):
         """Build a new settings dictionary including the user's chosen provider IDs."""
-        return dict(self.selection.config) | dict(self.selection.dependencies)
+        return _thaw_config(self.selection.config) | dict(self.selection.dependencies)
 
 
 @dataclass(frozen=True)
@@ -114,7 +118,7 @@ def _selection(row, *, locked):
         Placement(row["placement"]),
         tuple(sorted((role, _match(target, _MODULE_ID, "dependency module ID"))
                      for role, target in dependencies.items())),
-        tuple(sorted(config.items())),
+        tuple(sorted((name, tuple(value) if type(value) is list else value) for name, value in config.items())),
         release_origin(row["origin"]) if "origin" in row else None,
     )
 
@@ -145,6 +149,8 @@ def _configured(root):
 def _config_matches(value, kind):
     if kind == "text":
         return type(value) is str and 0 < len(value.encode("utf-8")) <= 2048 and "\x00" not in value
+    if kind == "text_list":
+        return type(value) is tuple and 1 <= len(value) <= 32 and all(_config_matches(item, "text") for item in value)
     if kind == "integer":
         return type(value) is int and -(2**53 - 1) <= value <= 2**53 - 1
     if kind == "boolean":

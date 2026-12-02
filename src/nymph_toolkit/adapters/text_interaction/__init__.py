@@ -6,7 +6,7 @@ from nymph_toolkit.contracts.cognition import COGNITION_CONTRACT
 from nymph_toolkit.contracts.cognition_revision import COGNITION_REVISION_CONTRACT
 from nymph_toolkit.contracts.memory import MEMORY_CONTRACT
 from nymph_toolkit.contracts.text_interaction import TEXT_INTERACTION_CONTRACT
-from .._interaction import InputAdapter, provider_id, snapshot
+from nymph_toolkit.adapter_support import InputAdapter, provider_id, snapshot
 
 __all__ = ["factory"]
 

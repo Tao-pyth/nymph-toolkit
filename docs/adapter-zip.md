@@ -67,6 +67,24 @@ enable_pdf = false
 
 この例に使う公式配布物は `ntk-document-1.18.0.zip` です。以前の同梱Documentから移す場合は、既存のモジュールID、Memory ID、入力rootとDBを引き継ぎます。[Documentの導入・移行](document.md)
 
+公式Webは `ntk-web-1.18.0.zip` として同じinboxへ追加します。Documentと併用するときも、Memoryの接続先と許可originを個別に設定します。
+
+```toml
+[adapters.web]
+package = "ntk.web"
+source = "official"
+version = "1.18.0"
+placement = "process"
+
+[adapters.web.dependencies]
+memory_module_id = "memory_main"
+
+[adapters.web.config]
+allowed_origins = ["https://example.org", "http://127.0.0.1:8080"]
+```
+
+移行時は従来のWebモジュールID、Memory ID、許可originを保ちます。許可originは1〜32個の非空文字列で、各値を従来どおりscheme、host、portで照合します。[ADR 0070](adr/0070-v1.18-official-web-zip.md)・[検証](validation/v1.18-official-web-zip.md)
+
 <a id="adapter-start"></a>
 
 ## 起動と前回の選択を再現する

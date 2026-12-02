@@ -37,6 +37,8 @@ Agencyの初期決定・保存・照会に加え、v1.6段階で活動登録・�
 
 言い換えをグループで指定してMemoryの本文を検索し、原本IDと出典を確認できます。既存の検索対象を出典区分で絞り、元の記録を照会できます。[Memory検索の設定と利用](docs/memory.md#memory-search)
 
+公式Webを個別ZIPから導入し、Documentと同じ構成で利用できます。[Web ZIPの設定と移行](docs/interaction.md#web-adapter-zip)
+
 ## v1.17.0開発候補 — 入力候補の期限と来歴
 
 入力候補台帳は、文書や会話から作った候補の期限・出典・設定版を記録します。明示採用した候補をMemoryに保存し、採用の結果、元の本文を保持する設定、派生記録との関係を照会できます。[入力候補台帳](docs/candidate-ledger.md)・[親Issue #237](https://github.com/Tao-pyth/nymph-toolkit/issues/237)

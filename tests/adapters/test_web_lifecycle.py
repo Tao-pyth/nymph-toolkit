@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from nymph_toolkit.adapters.web import factory
+from nymph_toolkit_web import factory
 from nymph_toolkit.contracts import OperationFailure, TemporaryUnavailable
 from tests.adapters.test_text_interaction import FakeCore
 from tests.adapters.test_web import request
@@ -26,7 +26,7 @@ class WebLifecycleTests(unittest.IsolatedAsyncioTestCase):
             if not release.wait(5): raise TimeoutError("test fixture not released")
             return {"example":"record"}
         try:
-            with patch("nymph_toolkit.adapters.web.read_record",side_effect=reader):
+            with patch("nymph_toolkit_web.read_record",side_effect=reader):
                 value = request("http://example.com/page")
                 pending = asyncio.create_task(adapter.ingest(value))
                 async with asyncio.timeout(3):
