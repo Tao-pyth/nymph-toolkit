@@ -47,6 +47,7 @@ v1.2のDocument Adapterは[利用ガイド](document.md)・[ADR 0028](adr/0028-v
 | [sleep-activity.md](sleep-activity.md) | 睡眠活動・人格案適用・結果照合 |
 | [voice.md](voice.md) | 音声導入・同意・契約・保持/削除 |
 | [validation/v1.10.md](validation/v1.10.md) | B10の試験と未検証範囲 |
+| [validation/v1.17-resident-control-sharing.md](validation/v1.17-resident-control-sharing.md) | Windows常駐JSONの共有拒否、有限再試行、CI再発の検証記録 |
 | [validation/v1.9.md](validation/v1.9.md) | B09の確認状況 |
 | [persona-agency.md](persona-agency.md) | v1.8の人格特性と活動選択・保存互換・再評価 |
 | [validation/v1.8.md](validation/v1.8.md) | B08の確認状況 |

@@ -35,19 +35,22 @@ def _active_process(pid):
 
 
 def _read(path):
-    try:
-        with path.open("rb") as source:
-            encoded = source.read(_LIMIT + 1)
-        if len(encoded) > _LIMIT:
+    def read_json():
+        try:
+            with path.open("rb") as source:
+                encoded = source.read(_LIMIT + 1)
+            if len(encoded) > _LIMIT:
+                return None
+            value = json.loads(encoded)
+        except (FileNotFoundError, ValueError):
             return None
-        value = json.loads(encoded)
-    except (FileNotFoundError, ValueError):
-        return None
-    return value if type(value) is dict else None
+        return value if type(value) is dict else None
+
+    return _retry_sharing_conflict(read_json)
 
 
-def _update_file(action, *args, **kwargs):
-    # Windows briefly denies replacement or deletion while another command reads.
+def _retry_sharing_conflict(action, *args, **kwargs):
+    # Windows may briefly deny opening, replacing, or deleting a shared file.
     for delay in _SHARING_DELAYS:
         try:
             return action(*args, **kwargs)
@@ -66,7 +69,7 @@ def _write(path, value):
             json.dump(value, file, ensure_ascii=False, allow_nan=False)
             file.flush()
             os.fsync(file.fileno())
-        _update_file(temporary.replace, path)
+        _retry_sharing_conflict(temporary.replace, path)
     finally:
         if temporary is not None:
             temporary.unlink(missing_ok=True)
@@ -119,7 +122,7 @@ class Control:
         path = self.directory / "owner.json"
         owner = _read(path)
         if owner is not None and owner.get("generation") == generation:
-            _update_file(path.unlink, missing_ok=True)
+            _retry_sharing_conflict(path.unlink, missing_ok=True)
 
     def request(self, action, *, enabled=None):
         if action not in ("diagnostics", "stop") or (action == "diagnostics" and type(enabled) is not bool):
