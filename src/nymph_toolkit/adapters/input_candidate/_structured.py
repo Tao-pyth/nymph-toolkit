@@ -1,6 +1,7 @@
 """Check source evidence and format setting claims from a structured response."""
 
 # SPDX-License-Identifier: Apache-2.0
+from bisect import bisect_right
 from decimal import Decimal, InvalidOperation
 import re
 import unicodedata
@@ -38,6 +39,8 @@ _JAPANESE = re.compile(r"[\u3041-\u3096\u30a1-\u30fa]")
 _CJK = re.compile(r"[\u3000-\u30ff\u3400-\u9fff]")
 _LAYOUT = re.compile(r"\s+|\S")
 _VERSION_PREFIX = re.compile(r"^(?:版\s*|version\s+|v)(?=[0-9])", re.I)
+_SENTENCE_END = re.compile(r"[。！？\r\n]|[.!?](?=\s|$)")
+_EXCLUSIVE_SCOPE = re.compile(r"(?:場合|とき|時|構成|条件)に?(?:のみ|だけ)|\bonly\s+(?:if|when|in|for|under)\b", re.I)
 
 
 class StructuredOutputError(ValueError):
@@ -114,7 +117,7 @@ def _normalize(value):
 
 
 def _comparison(value, kind):
-    if kind == "number":
+    if kind == "number" or _NUMBER.match(value):
         parts = list(_NUMBER.finditer(value))
         if len(parts) == 1:
             number, = parts
@@ -124,7 +127,7 @@ def _comparison(value, kind):
             except InvalidOperation:
                 pass
             else:
-                return kind, (_normalize(before), _normalize(after)), magnitude
+                return "number", (_normalize(before), _normalize(after)), magnitude
         kind = "text"
     return kind, None, _normalize(value)
 
@@ -137,11 +140,40 @@ def _read_value(item, original):
     kind = item["value_kind"]
     if kind not in _VALUE_KINDS:
         raise StructuredOutputError("shape")
-    return (value, source), _comparison(value, kind)
+    start, _ = _span(quote, value, True)
+    quote_start = original.index(quote)
+    distinct_quote = original.find(quote, quote_start + 1) == -1
+    distinct_value = quote.find(value, start + 1) == -1
+    offset = quote_start + start if distinct_quote and distinct_value else None
+    return (value, source), _comparison(value, kind), offset
+
+
+def _resolve_repeated_claims(groups, locations, original):
+    if not any(offset is not None and len(placements) > 1 for (_, offset), placements in locations.items()):
+        return
+    boundaries = [0, *(match.end() for match in _SENTENCE_END.finditer(original)), len(original)]
+    disputed = set()
+    corroborated = set()
+    for (_, offset), placements in locations.items():
+        supported = set()
+        if offset is not None and len(placements) > 1:
+            start = bisect_right(boundaries, offset) - 1
+            sentence = original[boundaries[start]:boundaries[start + 1]]
+            if _EXCLUSIVE_SCOPE.search(sentence):
+                supported = {key for key in placements
+                             if key[2] and all(c in sentence for c in groups[key]["conditions"])}
+        for key, values in placements.items():
+            group = groups[key]
+            target = disputed if (len(placements) > 1 and len(supported) == 1 and key not in supported
+                                  and group["conditions"] and not group["priorities"]) else corroborated
+            target.update((key, value) for value in values)
+    for key, value in disputed - corroborated:
+        groups[key]["values"].pop(value, None)
 
 
 def _read_settings(items, original):
     groups = {}
+    locations = {}
     for item in items:
         _check_object(item, _SETTING)
         name = _excerpt(item["name"], original, "scope_name")
@@ -154,20 +186,22 @@ def _read_settings(items, original):
         key = (_normalize(name), _VERSION_PREFIX.sub("", _normalize(version)) if version is not None else None,
                frozenset(_normalize(condition) for condition in conditions) if conditions is not None else None)
         if type(item["values"]) is not list or not item["values"]:
-            raise StructuredOutputError("shape")
+            raise StructuredOutputError("setting_values")
         group = groups.setdefault(key, {"name": name, "version": version, "conditions": conditions,
                                         "values": {}, "priorities": {}})
         for value in item["values"]:
-            display, comparison = _read_value(value, original)
+            display, comparison, offset = _read_value(value, original)
             if group["values"].setdefault(display, comparison) != comparison:
                 raise StructuredOutputError("value_kind_conflict")
+            locations.setdefault((key[:2], offset), {}).setdefault(key, set()).add(display)
         if item["priority"] is not None:
             priority = item["priority"]
             _check_object(priority, _PRIORITY)
             quote = _excerpt(priority["quote"], original, "priority_quote")
             preferred = _excerpt(priority["source"], quote, "priority_source")
             group["priorities"].setdefault(preferred, {})[quote] = None
-    return groups.values()
+    _resolve_repeated_claims(groups, locations, original)
+    return (group for group in groups.values() if group["values"])
 
 
 def _render_group(group, japanese):
@@ -225,7 +259,20 @@ def candidate_from_structure(result, original):
     japanese = bool(_JAPANESE.search(original))
     for group in _read_settings(items, original):
         lines.extend(_render_group(group, japanese))
-    lines.extend(_excerpt(note, original, "note_excerpt") for note in notes)
+    omitted_note = False
+    for note in notes:
+        if type(note) is not str:
+            raise StructuredOutputError("shape")
+        try:
+            excerpt = _excerpt(note, original, "note_excerpt")
+        except StructuredOutputError:
+            omitted_note = True
+        else:
+            if excerpt not in lines:
+                lines.append(excerpt)
     if not lines:
-        raise StructuredOutputError("empty_content")
+        raise StructuredOutputError("note_excerpt" if omitted_note else "empty_content")
+    if omitted_note:
+        lines.append("原文と照合できない補足があります。原文を確認してください。" if japanese else
+                     "Some supplemental details could not be verified. Check the original text.")
     return {"content": "\n".join(lines), "kind": result["kind"], "source_kind": result["source_kind"]}

@@ -117,7 +117,7 @@ class ResponsesTransportTests(unittest.IsolatedAsyncioTestCase):
         content = await self.candidate(
             original,
             _setting("burst", "版4.6", ["保守構成", "予備回線"], _claim("48件", "本文", first)),
-            _setting("burst", "4.6", ["予備回線", "保守構成"], _claim("72件", "付属例", second)),
+            _setting("burst", "4.6", ["予備回線", "保守構成"], _claim("72件", "付属例", second, kind="text")),
         )
         self.assertIn("版4.6・保守構成・予備回線", content)
         self.assertIn("本文のburst は 48件", content)
@@ -212,6 +212,57 @@ class ResponsesTransportTests(unittest.IsolatedAsyncioTestCase):
         for name, claim in invalid:
             with self.subTest(name=name, claim=claim), self.assertRaises(ValueError):
                 await self.candidate(original, _setting(name, None, [], claim))
+
+    async def test_repeated_claim_at_one_location_uses_its_grounded_scope(self):
+        regular = "版5.0の工場構成では delay は4分です。"
+        upgrade = "移設済みで保護機能が有効のときだけ、版5.0でも delay は8分です。"
+        same_value_elsewhere = "別測定の工場構成で delay は8分です。"
+        regular_value = _claim("4分", None, regular)
+        upgraded_value = _claim("8分", None, upgrade)
+        regular_group = _setting("delay", "5.0", ["工場構成"], regular_value, upgraded_value)
+        upgrade_group = _setting("delay", "版5.0", ["移設済み", "保護機能が有効"], upgraded_value)
+        content = await self.candidate(regular + upgrade, regular_group, upgrade_group)
+        self.assertIn("工場構成。delay は 4分", content)
+        self.assertIn("移設済み・保護機能が有効。delay は 8分", content)
+        self.assertNotIn("工場構成。delay は 8分", content)
+
+        regular_group["values"].append(_claim("8分", None, same_value_elsewhere))
+        content = await self.candidate(regular + upgrade + same_value_elsewhere, regular_group, upgrade_group)
+        self.assertIn("工場構成。delay は 8分", content)
+
+    async def test_identical_short_quotes_at_different_locations_keep_both_scopes(self):
+        original = "Version 3. Factory mode quota is 4 MB. Recovery mode quota is 4 MB."
+        claim = _claim("4 MB", None, "quota is 4 MB")
+        content = await self.candidate(
+            original,
+            _setting("quota", "Version 3", ["Factory mode"], claim),
+            _setting("quota", "Version 3", ["Recovery mode"], claim),
+        )
+        self.assertIn("Factory mode. quota is 4 MB", content)
+        self.assertIn("Recovery mode. quota is 4 MB", content)
+
+    async def test_nonexclusive_claim_can_apply_to_an_inheriting_scope(self):
+        original = "Version 3. Recovery mode inherits the Factory mode quota. In Factory mode the quota is 4 MB."
+        claim = _claim("4 MB", None, "the quota is 4 MB")
+        content = await self.candidate(
+            original,
+            _setting("quota", "Version 3", ["Factory mode"], claim),
+            _setting("quota", "Version 3", ["Recovery mode"], claim),
+        )
+        self.assertIn("Factory mode. quota is 4 MB", content)
+        self.assertIn("Recovery mode. quota is 4 MB", content)
+
+    async def test_unsupported_supplement_does_not_discard_grounded_claim(self):
+        original = "The default quota is 1 MB. An explicit value takes precedence."
+        content = await self.candidate(
+            original,
+            _setting("quota", None, [], _claim("1 MB", None, "The default quota is 1 MB")),
+            notes=["Explicit values are not allowed.", "An explicit value takes precedence."],
+        )
+        self.assertIn("quota is 1 MB", content)
+        self.assertIn("An explicit value takes precedence.", content)
+        self.assertIn("supplemental details could not be verified", content)
+        self.assertNotIn("Explicit values are not allowed.", content)
 
     async def test_rejects_incomplete_refused_duplicate_and_oversize_output(self):
         for body in (_body("{}", status="incomplete"), _body("{}", part="refusal"),

@@ -128,7 +128,7 @@ def _failure_reason(error):
         # Never retain exception text or arbitrary attributes in the report.
         if error.code in (
             "shape", "claim_quote", "claim_value", "claim_source", "scope_name", "scope_version",
-            "scope_condition", "value_kind_conflict", "priority_quote", "priority_source",
+            "scope_condition", "setting_values", "value_kind_conflict", "priority_quote", "priority_source",
             "note_excerpt", "mixed_content", "empty_content",
         ):
             return error.code
