@@ -127,3 +127,7 @@ Memory原本とCognition学習の削除、睡眠活動の循環、人格の自�
 [ADR 0062](0062-v1.17-adapter-composition-plan.md)は、ユーザーの設定・依存先選択、起動前の構成と差分を [#249](https://github.com/Tao-pyth/nymph-toolkit/issues/249) で具体化した。
 
 [ADR 0063](0063-v1.17-adapter-composition-start.md)は、選択構成での起動、成功ロック、固定構成の再現を [#251](https://github.com/Tao-pyth/nymph-toolkit/issues/251) で具体化した。
+
+## v1.18のMemory根拠と配布
+
+[ADR 0066](0066-v1.18-memory-search.md)は出典付き検索と固定評価、[ADR 0067](0067-v1.18-resident-continuity-validation.md)はWindows常駐の計測、[ADR 0068](0068-v1.18-adapter-release-index.md)・[ADR 0069](0069-v1.18-apply-prepared-adapters.md)は公開索引と互換更新、[ADR 0070](0070-v1.18-official-web-zip.md)・[ADR 0071](0071-v1.18-official-text-zip.md)は公式アダプタZIP、[ADR 0072](0072-v1.18-memory-record-lifecycle.md)はMemory原本の置換・論理忘却、[ADR 0073](0073-v1.18-derived-evidence-validity.md)はCognition/Sleepの保存済み根拠状態をそれぞれ記録する。

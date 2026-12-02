@@ -181,3 +181,7 @@ Cognitionは、教師語彙で分節した短文で、助詞「が」「は」�
 接続済みの構造契約で `await link.acall("interpret", "魚を犬が食べなかった", timeout=5)` を呼びます。教師語彙にある語の組合せなら、行為者「犬」、対象「魚」、行為「食べる」、過去、否定を取得できます。原文範囲はUnicodeコードポイントの半開区間で、行為者・対象はそれぞれの助詞も返します。行為の根拠は表層形と基本形を使って `inspect_form` で辿れます。
 
 分節候補が並ぶと `ambiguous`、未知語があると `insufficient_evidence`、助詞と文末述語の条件に合わないと `unsupported_structure` を返します。読み取りは現在の教示済み語彙を使います。[B14-01の検証](validation/v1.14-japanese-structure.md)
+
+## v1.18開発候補の原本状態と学習履歴
+
+Memoryのライフサイクルを有効化した構成では、原本の現在状態はMemoryのreferencesで確認します。Cognitionのinspect・get_revision・日本語注釈照会は保存済みの学習履歴を返し、Memoryの置換・論理忘却によって過去のannotationやrevisionを書き換えません。失効IDを使う新しいlearn・correct・教示・訂正はMemoryが拒否します。置換先は別IDなので、要求側が明示的に新しい注釈を登録します。物理消去や自動再学習を行いません。[ADR 0073](adr/0073-v1.18-derived-evidence-validity.md)

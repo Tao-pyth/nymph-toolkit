@@ -37,6 +37,7 @@ v1.2のDocument Adapterは[利用ガイド](document.md)・[ADR 0028](adr/0028-v
 | [customer-guide-authoring.md](customer-guide-authoring.md) | 同じ原稿からPDF・HTMLを再生成し、表示と同期を確認する手順 |
 | [validation/customer-guide.md](validation/customer-guide.md) | 顧客資料の契約照合・PDF表示・実行例・同期の検証範囲 |
 | [validation/windows-shutdown.md](validation/windows-shutdown.md) | #94のWindows終了時エラーの原因・内部修正・制御再現・回帰 |
+| [validation/v1.18-memory-derived-evidence.md](validation/v1.18-memory-derived-evidence.md) | B18-02のCognition/Sleep履歴・失効原本・LOCAL/PROCESS配置の統合確認 |
 | [getting-started.md](getting-started.md) | v1.8.0の通常導入・checksum・版とimport元・最初の実行 |
 | [tutorials.md](tutorials.md) | 16実行例の目的・コマンド・期待結果・終了・保存物 |
 | [troubleshooting.md](troubleshooting.md) | 症状別の確認・対処・回復確認と報告方法 |

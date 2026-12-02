@@ -226,6 +226,7 @@ R37でv1.10まで実装・検証を反復する目標が指示された。v1.4�
 164. [公開準備とリリース手順](#section-164)
 165. [変更履歴](#section-165)
 166. [Apache License 2.0（原文）](#section-166)
+167. [v1.18 B18-02 — Cognition/Sleepの保存済み根拠状態](#section-167)
 
 ---
 
@@ -14565,7 +14566,7 @@ ADR 0056（`docs/adr/0056-v1.17-input-candidate-ledger.md`） の条件を 台�
 - SQLiteの失効行の書込みを故意に失敗させ、新規原本・旧原本状態・変更結果の一部だけが保存されていないことを確認する。
 - 固定上限の試験で過去の受領結果と元データが保持されることを確認する。
 
-CognitionとSleepの参照は[#271](https://github.com/Tao-pyth/nymph-toolkit/issues/271)で別に記録します。
+Cognition/Sleepの保存済み根拠の現在性は[#271](https://github.com/Tao-pyth/nymph-toolkit/issues/271)・ADR 0073で判断し、[B18-02派生根拠検証](validation/v1.18-memory-derived-evidence.md)に記録します。
 
 ---
 
@@ -16608,3 +16609,15 @@ v1.4 PR #131へ積み重ねたAgencyの開発候補。親#15・子#132〜#136・
    See the License for the specific language governing permissions and
    limitations under the License.
 ```
+
+---
+
+<a id="section-167"></a>
+
+収録元 docs/validation/v1.18-memory-derived-evidence.md
+
+## v1.18 B18-02 — Cognition/Sleepの保存済み根拠状態
+
+子Issue [#271](https://github.com/Tao-pyth/nymph-toolkit/issues/271)・ADR 0073に基づき、Memoryのreferencesを原本状態の情報源として扱います。Cognitionの既存学習・訂正履歴とSleepの既存周期は履歴として維持し、遡及変更しません。失効原本に対する新規学習・訂正・Sleep周期は拒否され、置換先は明示的な教示・学習後にだけ利用できます。
+
+LOCAL/PROCESSの4配置と再起動で置換・論理忘却、状態照会、履歴保存、新規処理の拒否と再開を合成データで照合します。詳細は [v1.18-memory-derived-evidence.md](validation/v1.18-memory-derived-evidence.md)。
