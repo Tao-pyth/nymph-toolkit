@@ -33,9 +33,11 @@ Nymph Toolkit（NTK）は、人間との継続的な交流や外部環境での�
 
 Agencyの初期決定・保存・照会に加え、v1.6段階で活動登録・変更・中断再開・結果を使う継続判断を実装しています。Personaの保持・参照・外部修正をv1.7段階で追加しました。v1.8ではPersonaの特性をAgencyの選択へ反映します。睡眠活動の循環とDiscord Voiceはv1.10で追加しました。Desktop Adapterは後続です。v1.5の実装受入は[B05記録](docs/validation/v1.5.md)、各版の検証状況は[進捗](docs/implementation-progress.md)へ記録します。将来案と各段階の採用範囲は[ロードマップ](docs/roadmap.md)にあります。
 
-## v1.14.0開発候補 — ローカル予定表の保存と期間照会
+## v1.14.0開発候補 — 短文の構造とローカル予定表
 
 Calendarが予定の開始・終了時刻をUTCで保存し、再起動後も指定期間と重なる予定を照会できるようにしました。利用者側の登録とNymph側の読み取りは別の契約です。ローカル画面で予定を登録・照会でき、実行例ではNymph役が空き時間を選びTaskManagerで活動を実行します。[予定表](docs/local-calendar.md)・[親Issue #219](https://github.com/Tao-pyth/nymph-toolkit/issues/219)
+
+短文の構造契約では、教師語彙と助詞に基づいて行為者・対象・行為・時制・否定を照会できます。[構造契約の使い方](docs/cognition.md#japanese-structure)
 
 ## v1.13.0 — 日本語教材と分節
 
