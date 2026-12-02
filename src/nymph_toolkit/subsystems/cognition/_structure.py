@@ -1,6 +1,7 @@
 """Recognize explicit roles and taught predicate properties in one short clause."""
 
 # SPDX-License-Identifier: Apache-2.0
+from nymph_toolkit._event_observation import EVENT_FIELDS
 from ._model import atom
 
 ROLES = {"が": "actor", "は": "actor", "を": "target"}
@@ -57,4 +58,25 @@ def interpret(segmentation, predicates):
     return {
         "status": "interpreted", "text": text, **roles,
         "action": action, "tense": tense, "negated": negated,
+    }
+
+
+def compare_observation(parsed, event):
+    if parsed["status"] != "interpreted":
+        return {"status": "insufficient_evidence", "interpretation": parsed}
+
+    features = {
+        "actor": parsed["actor"]["text"],
+        "target": parsed["target"]["text"],
+        "action": parsed["action"]["base_form"],
+        "negated": parsed["negated"],
+    }
+    differences = [
+        {"field": field, "text": features[field], "observation": event[field]}
+        for field in EVENT_FIELDS if features[field] != event[field]
+    ]
+    return {
+        "status": "differs" if differences else "matches",
+        "interpretation": parsed,
+        "differences": differences,
     }

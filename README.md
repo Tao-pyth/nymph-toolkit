@@ -38,6 +38,8 @@ Calendarが予定の開始・終了時刻をUTCで保存し、再起動後も指
 
 短文の構造契約では、教師語彙と助詞に基づいて行為者・対象・行為・時制・否定を照会できます。[構造契約の使い方](docs/cognition.md#japanese-structure)
 
+教師が原文と観測のIDを選ぶと、行為者・対象・行為・否定を照合し、出典、発生時刻、食い違った項目を確認できます。[出典付き観測の利用ガイド](docs/event-alignment.md)
+
 ## v1.13.0開発候補 — 日本語教材と分節
 
 版付き教材で学習・訂正・独立評価を分け、Cognitionが教師語彙を使って短文の候補、基本形、未知範囲、原文の根拠を照会できるようにしました。教師入力アダプターでは、原文IDを指定して注釈・訂正・根拠を照会できます。統合検証はv1.13の親Issueで追跡します。[利用ガイド](docs/cognition.md#japanese-segmentation)・[親Issue #210](https://github.com/Tao-pyth/nymph-toolkit/issues/210)

@@ -5,6 +5,7 @@ import asyncio
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+from nymph_toolkit._event_observation import event_values
 from nymph_toolkit.contracts import (
     ConnectionNotReadyError, LinkFailure, ModuleContextProtocol, OperationFailure,
     OperatingState, OutcomeUnknown, ProtocolError, RuntimeService, TemporaryUnavailable, Usage,
@@ -13,6 +14,7 @@ from nymph_toolkit.contracts.cognition import COGNITION_KEY
 from nymph_toolkit.contracts.cognition_japanese import COGNITION_JAPANESE_KEY
 from nymph_toolkit.contracts.cognition_revision import COGNITION_REVISION_KEY
 from nymph_toolkit.contracts.cognition_structure import COGNITION_STRUCTURE_KEY
+from nymph_toolkit.contracts.event_observation import COGNITION_OBSERVATION_ALIGNMENT_KEY
 from nymph_toolkit.contracts.memory import MEMORY_CONTRACT, MEMORY_KEY
 from ._japanese import JapaneseStore, form_query, parse_annotation
 from ._model import annotations, atom, identifier, observation, query
@@ -48,8 +50,9 @@ class _Cognition:
     def __init__(self, context, config):
         if (type(config) is not dict or not {"path", "memory_module_id"} <= set(config)
                 or set(config) - {"path", "memory_module_id", "enable_revision",
-                                  "japanese_path", "japanese_predicates"}
-                or type(config.get("enable_revision", False)) is not bool):
+                                  "japanese_path", "japanese_predicates", "enable_observation_alignment"}
+                or type(config.get("enable_revision", False)) is not bool
+                or type(config.get("enable_observation_alignment", False)) is not bool):
             raise ValueError("Cognition requires path and memory_module_id, with optional learning settings")
         provider = config["memory_module_id"]
         if type(provider) is not str or not provider.strip() or provider != provider.strip():
@@ -73,6 +76,9 @@ class _Cognition:
             if self.japanese_store is None:
                 raise ValueError("japanese_predicates requires japanese_path")
             self.japanese_predicates = predicate_index(config["japanese_predicates"])
+        self.enable_observation_alignment = config.get("enable_observation_alignment", False)
+        if self.enable_observation_alignment and self.japanese_predicates is None:
+            raise ValueError("enable_observation_alignment requires japanese_predicates")
         self.pool = self.active = self.link = self.stop_task = None
         self.ready = self.closing = self.busy = self.bound = False
         context.provide(COGNITION_KEY, {"learn": self.learn, "inspect": self.inspect})
@@ -88,6 +94,8 @@ class _Cognition:
             })
         if self.japanese_predicates is not None:
             context.provide(COGNITION_STRUCTURE_KEY, {"interpret": self.interpret_japanese})
+        if self.enable_observation_alignment:
+            context.provide(COGNITION_OBSERVATION_ALIGNMENT_KEY, {"compare": self.compare_observation})
 
     async def _usage(self, active):
         usage = Usage(OperatingState.RUNNING, True, active, 1)
@@ -98,6 +106,8 @@ class _Cognition:
             contracts[COGNITION_JAPANESE_KEY] = usage
         if self.japanese_predicates is not None:
             contracts[COGNITION_STRUCTURE_KEY] = usage
+        if self.enable_observation_alignment:
+            contracts[COGNITION_OBSERVATION_ALIGNMENT_KEY] = usage
         await self.context.core.publish_usage(usage, contracts=contracts)
 
     async def _work(self, function, *args):
@@ -216,6 +226,16 @@ class _Cognition:
             return OperationFailure("cognition.invalid", str(error))
         return await self._submit("interpret", text, self.japanese_predicates, store=self.japanese_store)
 
+    async def compare_observation(self, text, *, event):
+        try:
+            atom(text)
+            event = event_values(event)
+        except (ValueError, TypeError) as error:
+            return OperationFailure("cognition.invalid", str(error))
+        return await self._submit(
+            "compare_observation", text, self.japanese_predicates, event, store=self.japanese_store,
+        )
+
     async def _submit(self, operation, *args, store=None):
         if not self.ready or self.closing or self.busy:
             return TemporaryUnavailable("Cognition is stopped or processing another operation")
@@ -253,7 +273,8 @@ class _Cognition:
         primary_error = None
         try:
             await self._usage(1)
-            if operation in ("inspect", "get_revision", "get_annotation", "segment", "inspect_form", "interpret"):
+            if operation in ("inspect", "get_revision", "get_annotation", "segment",
+                             "inspect_form", "interpret", "compare_observation"):
                 return await self._work(store.execute, operation, *args)
             try:
                 unavailable = await self._connect()

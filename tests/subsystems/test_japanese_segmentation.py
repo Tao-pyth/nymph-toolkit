@@ -13,12 +13,15 @@ from nymph_toolkit.contracts import (
 from nymph_toolkit.contracts.cognition import COGNITION_CONTRACT, COGNITION_KEY
 from nymph_toolkit.contracts.cognition_japanese import COGNITION_JAPANESE_CONTRACT, COGNITION_JAPANESE_KEY
 from nymph_toolkit.contracts.cognition_structure import COGNITION_STRUCTURE_CONTRACT
+from nymph_toolkit.contracts.event_observation import (
+    COGNITION_OBSERVATION_ALIGNMENT_CONTRACT, EVENT_OBSERVATION_CONTRACT, TEACHER_EVENT_ALIGNMENT_CONTRACT,
+)
 from nymph_toolkit.contracts.memory import MEMORY_CONTRACT, MEMORY_KEY
 from nymph_toolkit.core import FileStore, HybridGroup, Runtime
 from tests.subsystems.test_japanese_curriculum import load_curriculum, score_evaluation
 
 
-def group_at(root, placement, *, predicates=None):
+def group_at(root, placement, *, predicates=None, enable_observation_alignment=False):
     store = FileStore(root / "core", root / "archive", retention=timedelta(days=1),
                       batch_size=16, flush_interval=.05)
     group = HybridGroup(HybridSettings(10, 3, 30, 65536, 32, 4), store)
@@ -34,13 +37,32 @@ def group_at(root, placement, *, predicates=None):
     if predicates is not None:
         cognition_config["japanese_predicates"] = predicates
         contracts += (COGNITION_STRUCTURE_CONTRACT,)
+    if enable_observation_alignment:
+        cognition_config["enable_observation_alignment"] = True
+        contracts += (COGNITION_OBSERVATION_ALIGNMENT_CONTRACT,)
     group.register_module(
         ModuleSpec("cognition", ModuleKind.SUBSYSTEM, ("memory",)),
         ModuleAdvertisement("cognition", "1.14.0" if predicates is not None else "1.13.0", contracts),
         "nymph_toolkit.subsystems.cognition:factory", cognition_config, placement,
     )
+    dependencies = ("cognition",)
+    if enable_observation_alignment:
+        group.register_module(
+            ModuleSpec("observations", ModuleKind.ADAPTER, ("memory",)),
+            ModuleAdvertisement("observations", "1.14.0", (EVENT_OBSERVATION_CONTRACT,)),
+            "nymph_toolkit.adapters.event_observation:factory", {"memory_module_id": "memory"}, placement,
+        )
+        group.register_module(
+            ModuleSpec("alignment", ModuleKind.ADAPTER, ("observations", "cognition")),
+            ModuleAdvertisement("alignment", "1.14.0", (TEACHER_EVENT_ALIGNMENT_CONTRACT,)),
+            "nymph_toolkit.adapters.teacher_input:alignment_factory",
+            {"memory_module_id": "memory", "observation_module_id": "observations",
+             "cognition_module_id": "cognition"},
+            placement,
+        )
+        dependencies += ("alignment",)
     group.register_module(
-        ModuleSpec("requester", ModuleKind.SUBSYSTEM, ("cognition",)),
+        ModuleSpec("requester", ModuleKind.SUBSYSTEM, dependencies),
         ModuleAdvertisement("requester", "test-1", ()), "examples.interaction_setup:requester_factory",
         {}, Placement.LOCAL,
     )

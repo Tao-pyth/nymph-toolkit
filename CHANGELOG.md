@@ -5,6 +5,7 @@
 - ローカル予定表の登録、期間照会、SQLite保存と再起動後の参照を追加。[ADR 0049](docs/adr/0049-v1.14-local-calendar.md)
 - ローカルの予定入力画面と、Nymph役が空き時間を選びTaskManagerで実行する例を追加。[ADR 0050](docs/adr/0050-v1.14-calendar-input.md)
 - 教師語彙・助詞・述語情報による短文の役割、行為、時制と否定の照会を追加。[ADR 0051](docs/adr/0051-v1.14-japanese-structure.md)
+- 出典付きの観測を明示保存し、教師が指定した原文と照合する入口を追加。[ADR 0052](docs/adr/0052-v1.14-event-alignment.md)
 
 ## v1.13.0（開発候補）
 
