@@ -3,6 +3,7 @@
 ## v1.17.0（開発候補）
 
 - 準備済み入力候補の期限・来歴、Memoryへの明示採用と結果照会を行う任意の台帳構成を追加。[ADR 0056](docs/adr/0056-v1.17-input-candidate-ledger.md)
+- DocumentにテキストPDFのページ別取得と、ページ番号を含む出典付きの取込を追加。[ADR 0057](docs/adr/0057-v1.17-document-pdf.md)
 
 ## v1.16.0（開発候補）
 

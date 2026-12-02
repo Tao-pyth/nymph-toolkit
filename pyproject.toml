@@ -23,6 +23,7 @@ classifiers = [
 [project.optional-dependencies]
 voice = ["vosk==0.3.45"]
 ai = ["httpx==0.28.1"]
+pdf = ["pypdf==7.2.0"]
 
 [project.urls]
 Repository = "https://github.com/Tao-pyth/nymph-toolkit"

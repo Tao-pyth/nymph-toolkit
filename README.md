@@ -36,6 +36,8 @@ Agencyの初期決定・保存・照会に加え、v1.6段階で活動登録・�
 
 入力候補台帳は、文書や会話から作った候補の期限・出典・設定版を記録します。明示採用した候補をMemoryに保存し、採用の結果、元の本文を保持する設定、派生記録との関係を照会できます。[入力候補台帳](docs/candidate-ledger.md)・[親Issue #237](https://github.com/Tao-pyth/nymph-toolkit/issues/237)
 
+PDF対応を有効にすると、テキスト層のあるPDFからページを選び、出典付きの入力候補に使うか、明示取込でMemoryに保存できます。[Document PDF](docs/document.md#pdf)
+
 ## v1.16.0開発候補 — 教師が確認する日本語教材候補
 
 原文IDと注釈から教材候補を提出し、教師が承認した場合に教示または訂正を反映します。候補の出典、想定した注釈版、判断結果を再起動後に照会できます。[教材候補の利用ガイド](docs/japanese-review.md)・[親Issue #231](https://github.com/Tao-pyth/nymph-toolkit/issues/231)
