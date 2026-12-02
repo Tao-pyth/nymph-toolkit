@@ -70,8 +70,11 @@ def main() -> None:
         assert metadata["License-Expression"] == "Apache-2.0"
         requirements = {tuple(part.strip().replace("'", '"') for part in entry.split(";"))
                         for entry in metadata.get_all("Requires-Dist", [])}
-        assert requirements == {("httpx==0.28.1", 'extra == "ai"'), ("vosk==0.3.45", 'extra == "voice"')}
-        assert set(metadata.get_all("Provides-Extra", [])) == {"ai", "voice"}
+        assert requirements == {
+            ("httpx==0.28.1", 'extra == "ai"'), ("vosk==0.3.45", 'extra == "voice"'),
+            ("pypdf==7.2.0", 'extra == "pdf"'),
+        }
+        assert set(metadata.get_all("Provides-Extra", [])) == {"ai", "voice", "pdf"}
         license_path = next(n for n in names if n.endswith(".dist-info/licenses/LICENSE"))
         assert package.read(license_path) == (root / "LICENSE").read_bytes()
     env = os.environ.copy()
@@ -98,6 +101,7 @@ def main() -> None:
             "from importlib.metadata import version; import sys; "
             "assert version('nymph-toolkit') == '1.17.0'; "
             "import importlib.util; assert importlib.util.find_spec('vosk') is None; "
+            "assert importlib.util.find_spec('pypdf') is None; "
             "import nymph_toolkit.adapters.discord_voice as voice; import nymph_toolkit.subsystems.sleep_activity as sleep_activity; "
             "from nymph_toolkit.contracts.voice import VOICE_CONTRACT; from nymph_toolkit.contracts.sleep_activity import SLEEP_ACTIVITY_CONTRACT; "
             "assert Path(voice.__file__).resolve().is_relative_to(Path(sys.prefix).resolve()); "

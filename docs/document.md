@@ -96,4 +96,19 @@ contentは読んだ本文、sourceは`file:///.../note.md#sha256=<元bytesのハ
 
 [9つの実行例ガイド](tutorials.md)の通常wheelと同版sdistを使う。開発checkoutではeditable導入後に`python examples/document_demo.py`を実行できる。9番目の例は一時ディレクトリに自作ダミー文書とMemory DBを作り、直接/Core経由取込、同じIDの再取込、未取得/競合、Core/Memory再起動後の取得、終了を確認して一時ファイルを削除する。外部文書や実データは使用しない。
 
-[B02検証記録](validation/v1.2.md)に条件と結果を記載する。PDF/Office/HTML/URL・OCR、分割/再帰/監視取込、意味抽出/分類/学習、訂正/削除/忘却、複製/移植/伝播は未採用。v1.1の公開物を後から置換しない。
+[B02検証記録](validation/v1.2.md)に初期の条件と結果を記載する。v1.2での対象外は、PDF/Office/HTML/URL・OCR、分割/再帰/監視取込、意味抽出/分類/学習、訂正/削除/忘却、複製/移植/伝播。v1.1の公開スナップショットは当時の配布内容を保持する。PDFの追加範囲は次節で扱う。
+
+<a id="pdf"></a>
+
+## v1.17開発候補のPDFページ取得
+
+正規wheelを `[pdf]` 付きで導入し、Documentの既存設定に `enable_pdf: true`、広告に `nymph_toolkit.contracts.document.DOCUMENT_PDF_CONTRACT` を追加する。
+
+| 操作 | 入力と結果 |
+|---|---|
+| `read_page` | `path, *, page`。1始まりのページ番号を指定し、本文・URI・取得方式を含む `input`、ページ数、ファイル指紋を取得する |
+| `ingest_page` | `path, page, record_id, kind, source_kind, occurred_at` のオブジェクト。指定したページを既存Memoryに保存する |
+
+URIには `#page=N&sha256=...` が付く。 `read_page` の `input` は [入力候補台帳](candidate-ledger.md) へ渡せる。保存には台帳の明示採用、または `ingest_page` を使う。複数ページの場合は使うページを個別に指定する。
+
+対象は1 MiB以内、32ページ以内のテキスト層付きPDF。抽出本文は8192 UTF-8バイトまで。保存時にはMemoryの4096 JSONバイト上限も適用される。破損、暗号化、空の文字層、範囲外、容量超過はエラーを返す。[ADR 0057](adr/0057-v1.17-document-pdf.md)・[検証](validation/v1.17-document-pdf.md)

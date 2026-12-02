@@ -151,48 +151,50 @@ R37でv1.10まで実装・検証を反復する目標が指示された。v1.4�
 89. [ADR 0054 教師が確認する日本語教材の候補](#section-89)
 90. [ADR 0055 教師判断前後の版付き評価](#section-90)
 91. [ADR 0056 入力候補の期限、採用、来歴](#section-91)
-92. [NTK開発ロードマップ](#section-92)
-93. [受入基準・検討案と検証記録](#section-93)
-94. [Core採用事項と検証証拠の対応](#section-94)
-95. [顧客向け契約・利用ガイドの検証記録](#section-95)
-96. [v1.3候補までの実装機能と資料の整合点検](#section-96)
-97. [v0.9.0利用者向けDocsの検証記録](#section-97)
-98. [v0.2 Runtime受入記録](#section-98)
-99. [v0.3受入記録](#section-99)
-100. [v0.4の受入記録](#section-100)
-101. [v0.5の受入確認と検証経過](#section-101)
-102. [v0.6の受入確認と検証経過](#section-102)
-103. [v0.7の受入確認と検証経過](#section-103)
-104. [v0.8 統合・障害・負荷検証記録](#section-104)
-105. [v0.9 Core機能完成の検証記録](#section-105)
-106. [v1.0 Core接続契約の検証](#section-106)
-107. [v1.1 Memoryの受入記録](#section-107)
-108. [v1.10 睡眠活動・音声観測の検証記録](#section-108)
-109. [B13-01 固定教材の基準結果](#section-109)
-110. [B13-01 日本語分節の検証](#section-110)
-111. [B13-02 教師入力の検証](#section-111)
-112. [B14-03 予定表の入力画面と活動選択の検証](#section-112)
-113. [B14-03 予定表の保存・照会の検証](#section-113)
-114. [B14-02 短文と出典付き観測の照合](#section-114)
-115. [B14-01 短文の役割・時制・否定の検証](#section-115)
-116. [B15-01 短い日本語対話の検証](#section-116)
-117. [B16-01・02 教師による候補判断と容量の検証](#section-117)
-118. [B16-01・02 固定評価版1の結果](#section-118)
-119. [B17-01 入力候補台帳の検証](#section-119)
-120. [v1.2 Document Adapterの受入・検証記録](#section-120)
-121. [v1.3 Cognitionの受入・検証記録](#section-121)
-122. [v1.4 B04実装・検証記録](#section-122)
-123. [v1.5 Agencyの検証記録](#section-123)
-124. [v1.6 Agency活動循環の検証記録](#section-124)
-125. [v1.7 Personaの検証記録](#section-125)
-126. [v1.8 Persona連携の検証記録](#section-126)
-127. [v1.9 Sleep初期機能の検証記録](#section-127)
-128. [WindowsのTCP終了処理の修正・検証（#94）](#section-128)
-129. [開発準備とGit運用](#section-129)
-130. [マイルストーンと親子Issueの運用](#section-130)
-131. [公開準備とリリース手順](#section-131)
-132. [変更履歴](#section-132)
-133. [Apache License 2.0（原文）](#section-133)
+92. [ADR 0057 テキストPDFのページ取得と明示取込](#section-92)
+93. [NTK開発ロードマップ](#section-93)
+94. [受入基準・検討案と検証記録](#section-94)
+95. [Core採用事項と検証証拠の対応](#section-95)
+96. [顧客向け契約・利用ガイドの検証記録](#section-96)
+97. [v1.3候補までの実装機能と資料の整合点検](#section-97)
+98. [v0.9.0利用者向けDocsの検証記録](#section-98)
+99. [v0.2 Runtime受入記録](#section-99)
+100. [v0.3受入記録](#section-100)
+101. [v0.4の受入記録](#section-101)
+102. [v0.5の受入確認と検証経過](#section-102)
+103. [v0.6の受入確認と検証経過](#section-103)
+104. [v0.7の受入確認と検証経過](#section-104)
+105. [v0.8 統合・障害・負荷検証記録](#section-105)
+106. [v0.9 Core機能完成の検証記録](#section-106)
+107. [v1.0 Core接続契約の検証](#section-107)
+108. [v1.1 Memoryの受入記録](#section-108)
+109. [v1.10 睡眠活動・音声観測の検証記録](#section-109)
+110. [B13-01 固定教材の基準結果](#section-110)
+111. [B13-01 日本語分節の検証](#section-111)
+112. [B13-02 教師入力の検証](#section-112)
+113. [B14-03 予定表の入力画面と活動選択の検証](#section-113)
+114. [B14-03 予定表の保存・照会の検証](#section-114)
+115. [B14-02 短文と出典付き観測の照合](#section-115)
+116. [B14-01 短文の役割・時制・否定の検証](#section-116)
+117. [B15-01 短い日本語対話の検証](#section-117)
+118. [B16-01・02 教師による候補判断と容量の検証](#section-118)
+119. [B16-01・02 固定評価版1の結果](#section-119)
+120. [B17-01 入力候補台帳の検証](#section-120)
+121. [B17-02 PDFのページ出典と明示取込](#section-121)
+122. [v1.2 Document Adapterの受入・検証記録](#section-122)
+123. [v1.3 Cognitionの受入・検証記録](#section-123)
+124. [v1.4 B04実装・検証記録](#section-124)
+125. [v1.5 Agencyの検証記録](#section-125)
+126. [v1.6 Agency活動循環の検証記録](#section-126)
+127. [v1.7 Personaの検証記録](#section-127)
+128. [v1.8 Persona連携の検証記録](#section-128)
+129. [v1.9 Sleep初期機能の検証記録](#section-129)
+130. [WindowsのTCP終了処理の修正・検証（#94）](#section-130)
+131. [開発準備とGit運用](#section-131)
+132. [マイルストーンと親子Issueの運用](#section-132)
+133. [公開準備とリリース手順](#section-133)
+134. [変更履歴](#section-134)
+135. [Apache License 2.0（原文）](#section-135)
 
 ---
 
@@ -237,6 +239,8 @@ Agencyの初期決定・保存・照会に加え、v1.6段階で活動登録・�
 ### v1.17.0開発候補 — 入力候補の期限と来歴
 
 入力候補台帳は、文書や会話から作った候補の期限・出典・設定版を記録します。明示採用した候補をMemoryに保存し、採用の結果、元の本文を保持する設定、派生記録との関係を照会できます。入力候補台帳（`docs/candidate-ledger.md`）・[親Issue #237](https://github.com/Tao-pyth/nymph-toolkit/issues/237)
+
+PDF対応を有効にすると、テキスト層のあるPDFからページを選び、出典付きの入力候補に使うか、明示取込でMemoryに保存できます。Document PDF（`docs/document.md#pdf`）
 
 ### v1.16.0開発候補 — 教師が確認する日本語教材候補
 
@@ -809,7 +813,7 @@ NTKは人工人格Nymphの成長を支えるPython基盤です。本書は導入
 | Coreの構成・配置・起動停止 | 01〜03 |
 | 登録・接続・操作・ストリーム | 04〜07 |
 | 活動・失敗・保存・再起動・設定 | 08〜13 |
-| 接続契約・実機能・言語学習・入力候補 | 14〜18T |
+| 接続契約・学習・入力候補・PDF | 14〜18U |
 | 導入・実行例・開発者向けAPI | 19〜23 |
 | 適用範囲・検証・参照先 | 24 |
 
@@ -1308,7 +1312,7 @@ flowchart LR
 | Memory上限 | 出典URI/hash等も含め4096 JSON bytes。超過は保存せず返す |
 | 再取込 | 同じID/内容は冪等。本文・出典・区分等が違えば競合 |
 
-root外・上位移動・不正文字コード・空白のみ/NUL本文は拒否します。root制限は敵対的なファイル交換へのセキュリティ境界ではありません。Document自体は自動分割・監視取込、PDF/Office/HTML/URL・OCRに対応しません。v1.4のHTTP/HTML入力は別のWeb Adapterが担当します。
+root外・上位移動・不正文字コード・空白のみ/NUL本文は拒否します。root制限は敵対的なファイル交換へのセキュリティ境界ではありません。公開版のDocumentはUTF-8テキストを明示取込します。開発中のPDFページ取込は18U、HTTP/HTML入力はWeb Adapterの節を参照してください。
 
 接続先は要求側が指定し、Core許可後に固定して再利用します。同時受付1件。結果不明ならMemoryのgetで照合し、自動再送しません。Documentガイド（`docs/document.md`）
 
@@ -1939,6 +1943,32 @@ flowchart LR
 原文保持を有効にすると、変換前本文を候補IDから取得できます。採用結果が不明な場合はMemoryを読み取り、同じレコードに一致すると採用済みを確定します。
 
 台帳の設定・期限・操作（`docs/candidate-ledger.md`）
+
+<!-- pagebreak -->
+
+### 18U PDFのページ番号を出典に残す
+
+PDF対応を有効にしたDocumentで、テキスト層のあるPDFの読みたいページを選びます。本文と、ページ番号・ファイル指紋付きの出典を取得できます。
+
+```mermaid
+flowchart LR
+    P["PDFとページ番号"] --> D["Document<br/>本文とページ出典"]
+    D --> R["取得結果を候補台帳へ"]
+    D --> M["明示取込でMemoryへ"]
+```
+
+図34では、読んだページの出典が候補とMemoryのレコードに残ります。
+
+| 入力と制限 | 扱い |
+|---|---|
+| 1始まりのページ番号 | 1ページを取得または取込。範囲外はエラー |
+| テキスト付きPDF | 1 MiB、32ページ、本文8192 UTF-8バイトまで |
+| Memoryへの取込 | 1ページを1レコードに保存し、4096 JSONバイトの上限を適用 |
+| 破損・暗号化・文字層なし | エラーを返す |
+
+PDF用の依存と `enable_pdf` を設定します。既存のUTF-8 txt/md取込も使えます。
+
+PDFの設定・呼出し・上限（`docs/document.md#pdf`）
 
 <!-- pagebreak -->
 
@@ -5194,6 +5224,8 @@ v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues
 
 [#238](https://github.com/Tao-pyth/nymph-toolkit/issues/238)で文書・対話入力の候補期限、明示採用、出典とモデルの来歴、結果不明時の読取照会を実装した。文書形式の追加や常駐・個別配布は各対応単位で進める。受入（`docs/validation/v1.17-candidate-ledger.md`）・[親 #237](https://github.com/Tao-pyth/nymph-toolkit/issues/237)
 
+[#239](https://github.com/Tao-pyth/nymph-toolkit/issues/239)でPDFのテキスト層をページ単位で読み、ページ番号とファイル指紋を含む出典を返す。候補台帳への受け渡しと明示Memory保存を照合する。PDFの受入（`docs/validation/v1.17-document-pdf.md`）
+
 ---
 
 <a id="section-31"></a>
@@ -5486,7 +5518,22 @@ contentは読んだ本文、sourceは`file:///.../note.md#sha256=<元bytesのハ
 
 9つの実行例ガイド（`docs/tutorials.md`）の通常wheelと同版sdistを使う。開発checkoutではeditable導入後に`python examples/document_demo.py`を実行できる。9番目の例は一時ディレクトリに自作ダミー文書とMemory DBを作り、直接/Core経由取込、同じIDの再取込、未取得/競合、Core/Memory再起動後の取得、終了を確認して一時ファイルを削除する。外部文書や実データは使用しない。
 
-B02検証記録（`docs/validation/v1.2.md`）に条件と結果を記載する。PDF/Office/HTML/URL・OCR、分割/再帰/監視取込、意味抽出/分類/学習、訂正/削除/忘却、複製/移植/伝播は未採用。v1.1の公開物を後から置換しない。
+B02検証記録（`docs/validation/v1.2.md`）に初期の条件と結果を記載する。v1.2での対象外は、PDF/Office/HTML/URL・OCR、分割/再帰/監視取込、意味抽出/分類/学習、訂正/削除/忘却、複製/移植/伝播。v1.1の公開スナップショットは当時の配布内容を保持する。PDFの追加範囲は次節で扱う。
+
+<a id="pdf"></a>
+
+### v1.17開発候補のPDFページ取得
+
+正規wheelを `[pdf]` 付きで導入し、Documentの既存設定に `enable_pdf: true`、広告に `nymph_toolkit.contracts.document.DOCUMENT_PDF_CONTRACT` を追加する。
+
+| 操作 | 入力と結果 |
+|---|---|
+| `read_page` | `path, *, page`。1始まりのページ番号を指定し、本文・URI・取得方式を含む `input`、ページ数、ファイル指紋を取得する |
+| `ingest_page` | `path, page, record_id, kind, source_kind, occurred_at` のオブジェクト。指定したページを既存Memoryに保存する |
+
+URIには `#page=N&sha256=...` が付く。 `read_page` の `input` は 入力候補台帳（`docs/candidate-ledger.md`） へ渡せる。保存には台帳の明示採用、または `ingest_page` を使う。複数ページの場合は使うページを個別に指定する。
+
+対象は1 MiB以内、32ページ以内のテキスト層付きPDF。抽出本文は8192 UTF-8バイトまで。保存時にはMemoryの4096 JSONバイト上限も適用される。破損、暗号化、空の文字層、範囲外、容量超過はエラーを返す。ADR 0057（`docs/adr/0057-v1.17-document-pdf.md`）・検証（`docs/validation/v1.17-document-pdf.md`）
 
 ---
 
@@ -7502,6 +7549,8 @@ ADR 0055（`docs/adr/0055-v1.16-review-evaluation.md`）は、教材の訂正対
 ### v1.17の入力候補の来歴
 
 ADR 0056（`docs/adr/0056-v1.17-input-candidate-ledger.md`）は、既存の準備契約を使う台帳で期限・明示採用・来歴を [#238](https://github.com/Tao-pyth/nymph-toolkit/issues/238) で具体化した。
+
+ADR 0057（`docs/adr/0057-v1.17-document-pdf.md`）は、テキストPDFのページ出典、抽出、明示取込を [#239](https://github.com/Tao-pyth/nymph-toolkit/issues/239) で具体化した。
 
 ---
 
@@ -11162,6 +11211,26 @@ Cognitionは `japanese_path` を指定し `enable_japanese_review=true` の場�
 
 <a id="section-92"></a>
 
+収録元 `docs/adr/0057-v1.17-document-pdf.md`
+
+## ADR 0057 テキストPDFのページ取得と明示取込
+
+状態は [#239](https://github.com/Tao-pyth/nymph-toolkit/issues/239) の実装判断。UTF-8 txt/mdは ADR 0028（`docs/adr/0028-v1.2-document-adapter.md`）、準備への受け渡しは ADR 0033（`docs/adr/0033-input-candidate-contract.md`） に従う。
+
+最初に追加する文書形式はテキスト層のあるPDF。 `pypdf==7.2.0` を任意依存 `pdf` に固定する。既存Documentの `enable_pdf=true` で `ntk.document.pdf/1` を提供する。標準構成は従来の `ntk.document.import/1` のみを提供する。PDF処理は既存Documentのワーカーと明示選定したMemoryを使う。 [pypdfの配布情報](https://pypi.org/project/pypdf/7.2.0/) · [PdfReader仕様](https://pypdf.readthedocs.io/en/latest/modules/PdfReader.html)
+
+- `read_page(path, *, page)` は1始まりのページ番号を指定して、 `input`（本文・出典・取得方式・入力種別）とページ数、ページ番号、ファイルのSHA-256を返す。 `input` は既存準備要求へ渡せる。読み取り結果をMemoryへ保存しない。
+- `ingest_page(request)` は `path, page, record_id, kind, source_kind, occurred_at` を要求し、同じ1ページを既存Memoryの1レコードに保存する。出典は解決済みファイルURIの `#page=N&sha256=...`。区分・時刻・記録IDは要求側が指定する。同じIDの保存・結果照会は既存契約に従う。
+- 既存root内の通常ファイルのみ。PDFは1 MiB、32ページ、抽出した本文は8192 UTF-8バイトを上限とする。保存はMemoryの4096 JSONバイト上限も使う。空白だけ・文字層なし、破損、暗号化、範囲外のページは明示エラー。複数ページの自動書込、OCR、表やレイアウトの復元は扱わない。
+
+pypdfはstrictモードで開き、xrefの項目上限を指定する。抽出結果は改行を維持し、前後を整える。上限超過は分割や切捨てをせず、Memoryが受け付けるまで保存済みを返さない。既存Documentの取消・結果不明・協調終了を維持する。
+
+固定の複数ページ合成PDFと空ページ、暗号化、破損、過大なファイル・ページ数・本文、無効な位置を検証する。選んだページの本文・ハッシュ付き出典、Memoryへの反映、失敗時のレコード数、txt/mdの回帰、任意依存付きと通常配布を照合する。
+
+---
+
+<a id="section-93"></a>
+
 収録元 `docs/roadmap.md`
 
 ## NTK開発ロードマップ
@@ -11509,7 +11578,7 @@ R33の開発に続き、PR #116のレビュー・マージ・公開が指示さ�
 
 ---
 
-<a id="section-93"></a>
+<a id="section-94"></a>
 
 収録元 `docs/acceptance.md`
 
@@ -11991,9 +12060,13 @@ ADR 0042（`docs/adr/0042-browser-runtime-stop-and-restart.md`）では同じURL
 
 文書と対話の候補で、項目別の由来、設定版、モデルID、出典、採用先を照合する。原文保持の有無と、期限境界での失効を確認する。採用の応答が不明な場合は、同じMemory IDの読取だけで照合する。台帳の検証（`docs/validation/v1.17-candidate-ledger.md`）
 
+### B17-02 テキストPDFのページ取得
+
+複数ページの合成PDFを選んで取得し、位置・本文・ファイルの指紋を候補台帳とMemoryに照合する。無効位置、破損、暗号化、文字層なし、上限超過を試し、既存のtxt/md取込を確認する。PDFの検証（`docs/validation/v1.17-document-pdf.md`）
+
 ---
 
-<a id="section-94"></a>
+<a id="section-95"></a>
 
 収録元 `docs/validation/core-coverage.md`
 
@@ -12088,7 +12161,7 @@ v1.xの案、本番Subsystem/Adapter、分散実行や複製・移植・伝播�
 
 ---
 
-<a id="section-95"></a>
+<a id="section-96"></a>
 
 収録元 `docs/validation/customer-guide.md`
 
@@ -12198,7 +12271,7 @@ Agencyの初期判断・根拠・決定保存・実行との境界を18C節/図1
 
 ---
 
-<a id="section-96"></a>
+<a id="section-97"></a>
 
 収録元 `docs/validation/docs-current.md`
 
@@ -12255,7 +12328,7 @@ v1.3.0のレビュー・マージ・公開後確認は未完了。Cognitionの�
 
 ---
 
-<a id="section-97"></a>
+<a id="section-98"></a>
 
 収録元 `docs/validation/docs-onboarding.md`
 
@@ -12334,7 +12407,7 @@ git diff --check
 
 ---
 
-<a id="section-98"></a>
+<a id="section-99"></a>
 
 収録元 `docs/validation/v0.2.md`
 
@@ -12404,7 +12477,7 @@ Windows・Linuxの上記Python版以外、macOS、別Python実装、別プロセ
 
 ---
 
-<a id="section-99"></a>
+<a id="section-100"></a>
 
 収録元 `docs/validation/v0.3.md`
 
@@ -12475,7 +12548,7 @@ CIではWindows/Linux × CPython 3.12・3.13・3.14・3.15で同じ確認を行�
 
 ---
 
-<a id="section-100"></a>
+<a id="section-101"></a>
 
 収録元 `docs/validation/v0.4.md`
 
@@ -12554,7 +12627,7 @@ Windows 11（10.0.26200）・CPython 3.15.2、同一プロセスのechoダミー
 
 ---
 
-<a id="section-101"></a>
+<a id="section-102"></a>
 
 収録元 `docs/validation/v0.5.md`
 
@@ -12606,7 +12679,7 @@ Windows 11（10.0.26200）・CPython 3.15.2、同一プロセスのechoダミー
 
 ---
 
-<a id="section-102"></a>
+<a id="section-103"></a>
 
 収録元 `docs/validation/v0.6.md`
 
@@ -12667,7 +12740,7 @@ IPC、本番Subsystem/Adapter、稼働中の実体着脱、プロセスを越え
 
 ---
 
-<a id="section-103"></a>
+<a id="section-104"></a>
 
 収録元 `docs/validation/v0.7.md`
 
@@ -12728,7 +12801,7 @@ v0.8のA08（網羅的な障害の組合せ、性能・メモリ測定、長時�
 
 ---
 
-<a id="section-104"></a>
+<a id="section-105"></a>
 
 収録元 `docs/validation/v0.8.md`
 
@@ -12857,7 +12930,7 @@ R22時点ではv0.8.0タグ・Releaseを作成していなかった。後続R23�
 
 ---
 
-<a id="section-105"></a>
+<a id="section-106"></a>
 
 収録元 `docs/validation/v0.9.md`
 
@@ -12945,7 +13018,7 @@ Windows/Linux × CPython 3.12〜3.15の全8環境で、ソース・通常wheel�
 
 ---
 
-<a id="section-106"></a>
+<a id="section-107"></a>
 
 収録元 `docs/validation/v1.0.md`
 
@@ -13016,7 +13089,7 @@ PR #103のhead cc445daをレビューし、契約型と実体、検証の副作�
 
 ---
 
-<a id="section-107"></a>
+<a id="section-108"></a>
 
 収録元 `docs/validation/v1.1.md`
 
@@ -13088,7 +13161,7 @@ R32の公開指示により、[#110](https://github.com/Tao-pyth/nymph-toolkit/i
 
 ---
 
-<a id="section-108"></a>
+<a id="section-109"></a>
 
 収録元 `docs/validation/v1.10.md`
 
@@ -13279,7 +13352,7 @@ v1.9のCI 45414242583はWindows3.13のCognition終了確認で1件失敗。子#1
 
 ---
 
-<a id="section-109"></a>
+<a id="section-110"></a>
 
 収録元 `docs/validation/v1.13-curriculum.md`
 
@@ -13311,7 +13384,7 @@ python -W error -m unittest tests.subsystems.test_japanese_curriculum -v
 
 ---
 
-<a id="section-110"></a>
+<a id="section-111"></a>
 
 収録元 `docs/validation/v1.13-segmentation.md`
 
@@ -13335,7 +13408,7 @@ python -W error -m unittest tests.subsystems.test_japanese_curriculum tests.subs
 
 ---
 
-<a id="section-111"></a>
+<a id="section-112"></a>
 
 収録元 `docs/validation/v1.13-teacher-input.md`
 
@@ -13356,7 +13429,7 @@ python examples/teacher_input_demo.py
 
 ---
 
-<a id="section-112"></a>
+<a id="section-113"></a>
 
 収録元 `docs/validation/v1.14-calendar-input.md`
 
@@ -13377,7 +13450,7 @@ python examples/calendar_demo.py
 
 ---
 
-<a id="section-113"></a>
+<a id="section-114"></a>
 
 収録元 `docs/validation/v1.14-calendar.md`
 
@@ -13395,7 +13468,7 @@ python -W error -m unittest tests.subsystems.test_calendar -v
 
 ---
 
-<a id="section-114"></a>
+<a id="section-115"></a>
 
 収録元 `docs/validation/v1.14-event-alignment.md`
 
@@ -13415,7 +13488,7 @@ python -W error -m unittest tests.adapters.test_event_alignment tests.subsystems
 
 ---
 
-<a id="section-115"></a>
+<a id="section-116"></a>
 
 収録元 `docs/validation/v1.14-japanese-structure.md`
 
@@ -13435,7 +13508,7 @@ python -W error -m unittest tests.subsystems.test_japanese_structure tests.subsy
 
 ---
 
-<a id="section-116"></a>
+<a id="section-117"></a>
 
 収録元 `docs/validation/v1.15-text-dialogue.md`
 
@@ -13450,7 +13523,7 @@ python -W error -m unittest tests.subsystems.test_japanese_structure tests.subsy
 
 ---
 
-<a id="section-117"></a>
+<a id="section-118"></a>
 
 収録元 `docs/validation/v1.16-japanese-review.md`
 
@@ -13465,7 +13538,7 @@ python -W error -m unittest tests.subsystems.test_japanese_structure tests.subsy
 
 ---
 
-<a id="section-118"></a>
+<a id="section-119"></a>
 
 収録元 `docs/validation/v1.16-review-evaluation.md`
 
@@ -13486,7 +13559,7 @@ python -W error -m unittest tests.subsystems.test_japanese_structure tests.subsy
 
 ---
 
-<a id="section-119"></a>
+<a id="section-120"></a>
 
 収録元 `docs/validation/v1.17-candidate-ledger.md`
 
@@ -13501,7 +13574,22 @@ ADR 0056（`docs/adr/0056-v1.17-input-candidate-ledger.md`） の条件を 台�
 
 ---
 
-<a id="section-120"></a>
+<a id="section-121"></a>
+
+収録元 `docs/validation/v1.17-document-pdf.md`
+
+## B17-02 PDFのページ出典と明示取込
+
+条件は ADR 0057（`docs/adr/0057-v1.17-document-pdf.md`） と PDFのテスト（`tests/adapters/test_document_pdf.py`） に固定する。固定テキストを持つ複数ページの合成PDFを生成する。実際のPDF用依存 `pypdf==7.2.0` を使う。
+
+- 1ページ目と2ページ目を取得し、ページ番号、総ページ数、本文、ファイルSHA-256を付けたURIを照合する。取得結果を既定値の準備と候補台帳へ渡し、Memoryへの保存前であることを照会する。
+- 2ページ目を明示取込し、時刻の正規化、ページの出典、同IDの再照会、Memoryの結果を照合する。同一プロセスと独立子プロセスで実行する。
+- 文字層なし、範囲外と不正なページ番号、破損、暗号化、ファイル・ページ数・抽出本文・Memory JSONの各上限を確認する。失敗後にMemoryのレコードが増えていないことを確認する。
+- 従来のMarkdownとUTF-8テキストの入口、取消・保存結果不明時の処理も回帰対象とする。通常wheelは追加依存なしで導入する。PDF用の依存を入れたCIと配布検証を記録する。
+
+---
+
+<a id="section-122"></a>
 
 収録元 `docs/validation/v1.2.md`
 
@@ -13574,7 +13662,7 @@ B02-01〜06の初期実装受入は合格。今回の実装判断、公開Core/M
 
 ---
 
-<a id="section-121"></a>
+<a id="section-123"></a>
 
 収録元 `docs/validation/v1.3.md`
 
@@ -13639,7 +13727,7 @@ B03-01〜06の初期実装受入は合格。今回の実装判断と未採用範
 
 ---
 
-<a id="section-122"></a>
+<a id="section-124"></a>
 
 収録元 `docs/validation/v1.4.md`
 
@@ -13694,7 +13782,7 @@ artifact 14914438438を取得し、clean対象SHA・132入力・Markdown/PDF/HTM
 
 ---
 
-<a id="section-123"></a>
+<a id="section-125"></a>
 
 収録元 `docs/validation/v1.5.md`
 
@@ -13753,7 +13841,7 @@ python tools/check_docs.py
 
 ---
 
-<a id="section-124"></a>
+<a id="section-126"></a>
 
 収録元 `docs/validation/v1.6.md`
 
@@ -13810,7 +13898,7 @@ PR #143 / d0f22ebe642b2601b98f2b1376640d404f7dba1eでB06-01〜06の採用範囲�
 
 ---
 
-<a id="section-125"></a>
+<a id="section-127"></a>
 
 収録元 `docs/validation/v1.7.md`
 
@@ -13872,7 +13960,7 @@ python tools/check_dist.py --dist-dir .git/v17-dist
 
 ---
 
-<a id="section-126"></a>
+<a id="section-128"></a>
 
 収録元 `docs/validation/v1.8.md`
 
@@ -13927,7 +14015,7 @@ PR [#156](https://github.com/Tao-pyth/nymph-toolkit/pull/156)、9d690ea001df6a1d
 
 ---
 
-<a id="section-127"></a>
+<a id="section-129"></a>
 
 収録元 `docs/validation/v1.9.md`
 
@@ -14015,7 +14103,7 @@ v1.9ブランチ限定のWindows/Python3.13診断ジョブで実行し、成否�
 
 ---
 
-<a id="section-128"></a>
+<a id="section-130"></a>
 
 収録元 `docs/validation/windows-shutdown.md`
 
@@ -14090,7 +14178,7 @@ PR初回pushで結果追記後の引継ぎ書生成が一時的なファイル�
 
 ---
 
-<a id="section-129"></a>
+<a id="section-131"></a>
 
 収録元 `docs/development.md`
 
@@ -14321,7 +14409,7 @@ v1.7時点の手順では`python -m pip install -e .`後に配布版1.7.0を確�
 
 ---
 
-<a id="section-130"></a>
+<a id="section-132"></a>
 
 収録元 `docs/issue-workflow.md`
 
@@ -14664,7 +14752,7 @@ Runtime停止・再起動は同じ親とマイルストーンの[#188](https://g
 
 ---
 
-<a id="section-131"></a>
+<a id="section-133"></a>
 
 収録元 `docs/release.md`
 
@@ -14966,7 +15054,7 @@ v1.4 PR #131へ積み重ねたAgencyの開発候補。親#15・子#132〜#136・
 
 ---
 
-<a id="section-132"></a>
+<a id="section-134"></a>
 
 収録元 `CHANGELOG.md`
 
@@ -14975,6 +15063,7 @@ v1.4 PR #131へ積み重ねたAgencyの開発候補。親#15・子#132〜#136・
 ### v1.17.0（開発候補）
 
 - 準備済み入力候補の期限・来歴、Memoryへの明示採用と結果照会を行う任意の台帳構成を追加。ADR 0056（`docs/adr/0056-v1.17-input-candidate-ledger.md`）
+- DocumentにテキストPDFのページ別取得と、ページ番号を含む出典付きの取込を追加。ADR 0057（`docs/adr/0057-v1.17-document-pdf.md`）
 
 ### v1.16.0（開発候補）
 
@@ -15238,7 +15327,7 @@ v1.4 PR #131へ積み重ねたAgencyの開発候補。親#15・子#132〜#136・
 
 ---
 
-<a id="section-133"></a>
+<a id="section-135"></a>
 
 収録元 `LICENSE`
 
