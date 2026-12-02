@@ -149,6 +149,14 @@ class MemoryDerivedEvidenceTests(unittest.IsolatedAsyncioTestCase):
                             self.assertEqual([item["state"] for item in states], ["superseded", "active"])
                             self.assertEqual((await calls(COGNITION_REVISION_KEY, "get_revision", "original")),
                                              original_revision)
+                            rejected_learning = await calls(
+                                COGNITION_KEY, "learn", "original",
+                                tokens=["猫", "は", "眠る"], concepts=["sleep", "stale"],
+                            )
+                            self.assertIsInstance(rejected_learning, OperationFailure)
+                            self.assertEqual(rejected_learning.code, "memory.inactive")
+                            self.assertEqual(await calls(COGNITION_REVISION_KEY, "get_revision", "original"),
+                                             original_revision)
                             rejected_correction = await calls(
                                 COGNITION_REVISION_KEY, "correct", "original",
                                 command_id="late-fix", expected_revision=1,
@@ -162,6 +170,8 @@ class MemoryDerivedEvidenceTests(unittest.IsolatedAsyncioTestCase):
                             )
                             self.assertIsInstance(rejected_cycle, OperationFailure)
                             self.assertEqual(rejected_cycle.code, "memory.inactive")
+                            self.assertEqual((await calls(SLEEP_KEY, "get", "blocked-original")).code,
+                                             "sleep.not_found")
                             self.assertEqual(await calls(SLEEP_KEY, "get", "before-change"), first_cycle)
                             self.assertEqual(await calls(SLEEP_KEY, "state"), first_state)
                             self.assertEqual((await calls(COGNITION_REVISION_KEY, "get_revision", "replacement")).code,
@@ -172,6 +182,8 @@ class MemoryDerivedEvidenceTests(unittest.IsolatedAsyncioTestCase):
                                  "record_ids": ["replacement"]},
                             )
                             self.assertEqual(no_annotation.code, "cognition.not_found")
+                            self.assertEqual((await calls(SLEEP_KEY, "get", "blocked-replacement")).code,
+                                             "sleep.not_found")
                             self.assertEqual(await calls(SLEEP_KEY, "state"), first_state)
 
                             self.assertIsInstance(await calls(
@@ -199,6 +211,8 @@ class MemoryDerivedEvidenceTests(unittest.IsolatedAsyncioTestCase):
                                  "record_ids": ["replacement"]},
                             )
                             self.assertEqual(rejected_after_forget.code, "memory.inactive")
+                            self.assertEqual((await calls(SLEEP_KEY, "get", "blocked-forgotten")).code,
+                                             "sleep.not_found")
                             self.assertEqual(await calls(SLEEP_KEY, "state"), second_state)
                             self.assertEqual(await calls(MEMORY_SEARCH_KEY, "search", [["猫"]]), {"matches": []})
                             snapshot = (original_revision, first_cycle, first_state, second_cycle, second_state)
