@@ -449,3 +449,7 @@ LD-09の初回 `dbfef2b` はWindows Server 2025とLinux、CPython 3.15.2で条�
 ## B13-02 日本語の教師入力と訂正
 
 教師入力から原文IDを指定し、教示の受領結果、訂正前後、同じ命令の再送と古い版の拒否を照合する。既存Text Interactionの5操作、原文と出典の保持、LOCAL/PROCESSと両通信経路、JSON Lines終了後の再開を確認する。[教師入力の受入](validation/v1.13-teacher-input.md)
+
+## B14-03 ローカル予定表の基盤
+
+利用者側の登録とNymph側の読取契約で、時間帯、同じ時点の別オフセット、再起動、無効入力と障害を照合する。画面からの登録・活動選択は統合工程で確認する。[基盤の検証](validation/v1.14-calendar.md)
