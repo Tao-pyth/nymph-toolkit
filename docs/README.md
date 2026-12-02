@@ -37,6 +37,7 @@ v1.2のDocument Adapterは[利用ガイド](document.md)・[ADR 0028](adr/0028-v
 | [customer-guide-authoring.md](customer-guide-authoring.md) | 同じ原稿からPDF・HTMLを再生成し、表示と同期を確認する手順 |
 | [validation/customer-guide.md](validation/customer-guide.md) | 顧客資料の契約照合・PDF表示・実行例・同期の検証範囲 |
 | [validation/windows-shutdown.md](validation/windows-shutdown.md) | #94のWindows終了時エラーの原因・内部修正・制御再現・回帰 |
+| [validation/v1.18-memory-derived-evidence.md](validation/v1.18-memory-derived-evidence.md) | B18-02のCognition/Sleep履歴・失効原本・LOCAL/PROCESS配置の統合確認 |
 | [getting-started.md](getting-started.md) | v1.8.0の通常導入・checksum・版とimport元・最初の実行 |
 | [tutorials.md](tutorials.md) | 16実行例の目的・コマンド・期待結果・終了・保存物 |
 | [troubleshooting.md](troubleshooting.md) | 症状別の確認・対処・回復確認と報告方法 |
@@ -48,6 +49,7 @@ v1.2のDocument Adapterは[利用ガイド](document.md)・[ADR 0028](adr/0028-v
 | [validation/v1.10.md](validation/v1.10.md) | B10の試験と未検証範囲 |
 | [validation/v1.18-memory-search.md](validation/v1.18-memory-search.md) | B18-01固定評価データ・出典付き検索・PR/push CI結果と未完了範囲 |
 | [validation/v1.18-memory-lifecycle.md](validation/v1.18-memory-lifecycle.md) | B18-02 Memory原本の明示改訂・論理忘却・照会の検証 |
+| [validation/v1.18-memory-derived-evidence.md](validation/v1.18-memory-derived-evidence.md) | B18-02 Cognition/Sleepの保存済み根拠状態・再起動・4配置の検証 |
 | [validation/v1.18-adapter-release-index.md](validation/v1.18-adapter-release-index.md) | B18-04公開Release索引・互換候補・サイズ境界の検証 |
 | [validation/v1.18-adapter-update-application.md](validation/v1.18-adapter-update-application.md) | B18-05次回起動への更新適用・成功ロック・明示回復の検証 |
 | [validation/v1.18-official-web-zip.md](validation/v1.18-official-web-zip.md) | B18-06公式Web個別ZIP・origin制限・Document併用の検証 |
