@@ -39,4 +39,8 @@ v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues
 
 [#216](https://github.com/Tao-pyth/nymph-toolkit/issues/216)で原文ID付きの教師入力、訂正、照会とJSON Linesの実行例を追加した。既存のText Interactionと同じ原文を利用し、両方の注釈を照合できる。[教師入力の検証](validation/v1.13-teacher-input.md)
 
-統合受入、22例の通常配布、main `4baec53`の製品CIとCustomer Docs CI成功を確認した。既存のv1.13.0 Release下書きは候補版の資料を添付しているため、この更新で公開版向け本文・図・リンクを同期し、確定コミットから添付を作り直す。匿名取得を含む公開後確認は親[#210](https://github.com/Tao-pyth/nymph-toolkit/issues/210)で追跡する。B13-03・04のアダプタ雛形はこの公開範囲に含めず、採用には別途判断と対応Issueを要する。
+統合受入、22例の通常配布、main `f276d6b` のCI成功を確認した。2026年12月3日にv1.13.0をこのSHAから公開し、タグとmain先端の一致、認証なしの8添付取得、SHA-256照合を確認した。公開後確認は親[#210](https://github.com/Tao-pyth/nymph-toolkit/issues/210)に記録して完了した。B13-03・04のアダプタ雛形は今回の公開範囲に含めず、採用には別途判断と対応Issueを要する。
+
+## v1.14のローカル予定表
+
+[#220](https://github.com/Tao-pyth/nymph-toolkit/issues/220)でローカル予定表の登録、UTC時刻の保存、期間照会を実装した。公開済みmain `f276d6b` を基準に #221 → #223 → #225 → #227 の順で統合し、受入・配布・Docsを[#228](https://github.com/Tao-pyth/nymph-toolkit/issues/228)で確認する。入力画面と活動への反映、日本語文の解釈と観測の照合は同じ親Issueで追跡する。[検証](validation/v1.14-calendar.md)
