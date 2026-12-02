@@ -85,12 +85,20 @@ class InputAdapter:
             self.ready = False
             self.closing = True
 
-    async def submit(self, function, *args):
+    async def submit(self, function, *args, cancel_operation=False):
         if not self.ready or self.closing or self.busy:
             return TemporaryUnavailable("Input adapter is stopped or processing another operation")
         self.busy = True
-        self.active = asyncio.create_task(self._execute(function, *args))
-        return await settled(self.active)
+        operation = self.active = asyncio.create_task(self._execute(function, *args))
+        if not cancel_operation:
+            return await settled(operation)
+        try:
+            return await asyncio.shield(operation)
+        except asyncio.CancelledError:
+            if not operation.done() and not operation.cancelling():
+                operation.cancel()
+            await settled(asyncio.gather(operation, return_exceptions=True))
+            raise
 
     async def work(self, function, *args):
         return await settled(asyncio.get_running_loop().run_in_executor(self.pool, function, *args))

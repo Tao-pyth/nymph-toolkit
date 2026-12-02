@@ -14,8 +14,8 @@ import warnings
 
 from examples.voice_capture import check_credential
 from nymph_toolkit.adapters.discord_voice import _Voice
-from nymph_toolkit.adapters.discord_voice.__main__ import default_file, main
-from nymph_toolkit.adapters.discord_voice._credentials import CredentialError, resolve_token, set_secret
+from nymph_toolkit.adapters.discord_voice.__main__ import main
+from nymph_toolkit.adapters.discord_voice._credentials import CredentialError, default_file, resolve_token, set_secret
 
 
 class VoiceCredentialsTests(unittest.IsolatedAsyncioTestCase):

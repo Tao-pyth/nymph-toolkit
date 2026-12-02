@@ -3,20 +3,11 @@
 # SPDX-License-Identifier: Apache-2.0
 import argparse
 from getpass import GetPassWarning, getpass
-import os
 from pathlib import Path
 import sys
 import warnings
 
-from ._credentials import CredentialError, set_secret, valid_name
-
-
-def default_file():
-    if os.name == "nt":
-        local_app_data = os.environ.get("LOCALAPPDATA")
-        root = Path(local_app_data) if local_app_data else Path.home() / "AppData" / "Local"
-        return root / "NYMPH-toolkit" / "credentials.conf"
-    return Path.home() / ".config" / "nymph-toolkit" / "credentials.conf"
+from ._credentials import CredentialError, default_file, set_secret, valid_name
 
 
 def main(argv=None):
