@@ -4,8 +4,10 @@
 from ._archive import AdapterArchiveError, AdapterCatalog, AdapterPackage
 from ._manifest import AdapterManifest, Environment
 from ._plan import AdapterPlan, AdapterPlanError, PlannedAdapter, plan_configuration
+from ._runtime import ComposedRuntime, start_configuration
 
 __all__ = [
     "AdapterArchiveError", "AdapterCatalog", "AdapterManifest", "AdapterPackage", "Environment",
     "AdapterPlan", "AdapterPlanError", "PlannedAdapter", "plan_configuration",
+    "ComposedRuntime", "start_configuration",
 ]

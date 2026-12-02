@@ -62,3 +62,17 @@ enable_pdf = false
 ```
 
 同じ配布元・ID・版で複数のZIPが見つかった場合は `sha256` を指定します。資格情報型の設定は `credential:名前` で参照します。既存Subsystemの広告を渡して `plan_configuration(catalog, existing=advertisements)` を呼ぶと、依存順と追加・変更・取外しを取得できます。実際の起動と成功した構成の確定は別の操作です。[構成の判断](adr/0062-v1.17-adapter-composition-plan.md)
+
+<a id="adapter-start"></a>
+
+## 起動と前回の選択を再現する
+
+基礎構成のファクトリは、Memoryなどの提供側を登録した未起動のHybridGroupを返します。選択されたアダプタを追加したRuntimeは、以下の入口で起動できます。
+
+```powershell
+python -m nymph_toolkit.adapter_packages --root 'D:/ntk-config' run --base-factory my_ntk_configuration:make_group
+```
+
+Pythonからは `async with start_configuration(catalog, make_group) as active:` を使います。 `active.group` と `active.runtime` を取得でき、終了時に協調停止と一時領域の回収を待ちます。
+
+Runtimeの初期化を確認してから、構成ルートの `ntk.lock` に選択した版とZIPのSHA-256を保存します。異なるアダプタを選ぶには `ntk.toml` を編集して次の起動で適用します。直近の成功構成で起動するには `run --last-successful` またはPythonの `last_successful=True` を指定します。別の対応環境では、同じロック、元のZIP、必要な基礎構成・Python依存を用意します。ZIPや契約が不足していれば理由を返します。[判断](adr/0063-v1.17-adapter-composition-start.md)・[検証](validation/v1.17-adapter-composition-start.md)

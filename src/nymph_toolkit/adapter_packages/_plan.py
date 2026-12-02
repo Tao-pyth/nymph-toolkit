@@ -215,12 +215,15 @@ def _order(planned, existing):
     return tuple(ordered)
 
 
-def plan_configuration(catalog, *, existing=()):
+def plan_configuration(catalog, *, existing=(), last_successful=False):
     """Return a validated plan and diff without loading factories or writing ntk.lock."""
     try:
-        selected = _selections(_read(catalog.root / "ntk.toml", tomllib.loads))
         lock_path = catalog.root / "ntk.lock"
-        previous = _selections(_read(lock_path, _read_lock), locked=True) if lock_path.exists() else {}
+        has_lock = lock_path.exists()
+        if last_successful and not has_lock:
+            raise AdapterPlanError("configuration", "A successful adapter lock is required")
+        previous = _selections(_read(lock_path, _read_lock), locked=True) if has_lock else {}
+        selected = previous if last_successful else _selections(_read(catalog.root / "ntk.toml", tomllib.loads))
     except AdapterPlanError:
         raise
     except (OSError, ValueError, TypeError) as error:

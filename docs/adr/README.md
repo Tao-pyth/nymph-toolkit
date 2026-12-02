@@ -125,3 +125,5 @@ Memory原本とCognition学習の削除、睡眠活動の循環、人格の自�
 [ADR 0061](0061-v1.17-adapter-zip-catalog.md)は、アダプタZIPの導入規格とマニフェスト、先行検証を [#247](https://github.com/Tao-pyth/nymph-toolkit/issues/247) で具体化した。
 
 [ADR 0062](0062-v1.17-adapter-composition-plan.md)は、ユーザーの設定・依存先選択、起動前の構成と差分を [#249](https://github.com/Tao-pyth/nymph-toolkit/issues/249) で具体化した。
+
+[ADR 0063](0063-v1.17-adapter-composition-start.md)は、選択構成での起動、成功ロック、固定構成の再現を [#251](https://github.com/Tao-pyth/nymph-toolkit/issues/251) で具体化した。

@@ -9,6 +9,7 @@
 - Windowsユーザーのサインイン起動を明示設定し、状態・停止・診断配信を操作する常駐コマンドを追加。[ADR 0060](docs/adr/0060-v1.17-resident-signin.md)
 - アダプタZIPのマニフェスト検査、対応環境の確認、検証済みZIPと展開データの保存を追加。[ADR 0061](docs/adr/0061-v1.17-adapter-zip-catalog.md)
 - `ntk.toml` によるアダプタ選択、起動前の依存先・設定照合と前回の構成との差分を追加。[ADR 0062](docs/adr/0062-v1.17-adapter-composition-plan.md)
+- 検証済みのアダプタを選択してRuntimeを起動し、成功後の `ntk.lock` から同じZIPを再現する入口を追加。[ADR 0063](docs/adr/0063-v1.17-adapter-composition-start.md)
 
 ## v1.16.0（開発候補）
 
