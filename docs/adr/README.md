@@ -100,3 +100,5 @@ Memory原本とCognition学習の削除、睡眠活動の循環、人格の自�
 ## v1.14の短文構造
 
 [ADR 0051](0051-v1.14-japanese-structure.md)は、教師語彙と述語情報を使う短文の解釈と固定検証を [#224](https://github.com/Tao-pyth/nymph-toolkit/issues/224) で具体化した。
+
+[ADR 0052](0052-v1.14-event-alignment.md)は、観測の明示保存と出典、教師が選んだ短文との照合を [#226](https://github.com/Tao-pyth/nymph-toolkit/issues/226) で具体化した。

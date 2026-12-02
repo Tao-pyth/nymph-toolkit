@@ -8,7 +8,7 @@ from nymph_toolkit.contracts.framing import result_frame_budget
 
 from ._model import atom, query, validate_sample
 from ._store import Store
-from ._structure import interpret
+from ._structure import compare_observation, interpret
 
 
 def parse_annotation(annotation):
@@ -153,6 +153,9 @@ class JapaneseStore(Store):
 
     def _interpret(self, text, predicates, max_frame_bytes):
         return interpret(self._segment(text, 1, max_frame_bytes), predicates)
+
+    def _compare_observation(self, text, predicates, event, max_frame_bytes):
+        return compare_observation(self._interpret(text, predicates, max_frame_bytes), event)
 
     def _inspect_form(self, surface, base_form, after, limit):
         supports = [(sequence, sample) for sequence, sample in self._samples()

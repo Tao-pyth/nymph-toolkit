@@ -13,7 +13,7 @@ NTKは人工人格Nymphの成長を支えるPython基盤です。本書は導入
 | Coreの構成・配置・起動停止 | 01〜03 |
 | 登録・接続・操作・ストリーム | 04〜07 |
 | 活動・失敗・保存・再起動・設定 | 08〜13 |
-| 6区分の接続契約・実機能・睡眠活動・音声 | 14〜18P |
+| 6区分の接続契約・実機能・睡眠活動・音声 | 14〜18Q |
 | 導入・実行例・開発者向けAPI | 19〜23 |
 | 適用範囲・検証・参照先 | 24 |
 
@@ -1036,6 +1036,33 @@ Cognitionに `japanese_predicates` を設定し、`ntk.cognition.japanese.struct
 
 <!-- pagebreak -->
 
+## 18Q 出典付き観測と短文を照合する
+
+教師が選んだ原文と観測を、Cognitionが行為者・対象・行為・否定で照合します。
+
+```mermaid
+flowchart LR
+    E["明示的な観測入力"] --> M["Memory<br/>出典・発生時刻"]
+    T["教師が選ぶ2つの記録ID"] --> C["Cognition<br/>短文構造と観測を照合"]
+    M -->|"原文と選択した観測"| C
+    C --> O["判定・差分・根拠"]
+```
+
+図30では、選んだ観測のID・出典・発生時刻を、照合結果から確認できます。
+
+| 結果 | 何を確認できるか |
+|---|---|
+| matches | 行為者、対象、行為、否定が一致 |
+| differs | 食い違った項目と双方の値 |
+| missing_observation | 指定先の観測が未登録 |
+| insufficient_evidence | 短文の解釈に必要な根拠が不足 |
+
+観測の保存と照合はそれぞれ明示操作です。文の時制と観測の時刻を参照情報として保持します。合成観測を使い、結果と出典のつながりを確認しました。
+
+[観測と照合の設定](event-alignment.md)
+
+<!-- pagebreak -->
+
 ## 19 使い始める：公開版で動きを確認する
 
 CPython 3.12以上を用意します。現行版で検証済みなのはWindows／Linux × CPython 3.12〜3.15です。実行時の外部Python依存はありません。導入するwheelと実行例の版を揃えます。
@@ -1219,4 +1246,4 @@ Registryの`available`、稼働報告の`state`、受付の`accepting`、接続�
 
 手順は[導入](getting-started.md)・[実行例](tutorials.md)・[問題解決](troubleshooting.md)、契約は[Core API](core-api.md)・[API一覧](api-reference.md)、判断は[ADR索引](adr/README.md)、証拠は[B00](validation/v1.0.md)・[B01](validation/v1.1.md)・[B02](validation/v1.2.md)・[B03](validation/v1.3.md)・[B04](validation/v1.4.md)・[B05](validation/v1.5.md)・[B06](validation/v1.6.md)・[B07](validation/v1.7.md)・[B08](validation/v1.8.md)・[B09](validation/v1.9.md)・[B10](validation/v1.10.md)を参照してください。Windows終了時の修正は[検証記録](validation/windows-shutdown.md)にあります。
 
-本資料とNTKの自作コード・Contracts・設計文書には[Apache-2.0](../LICENSE)を適用します。第三者成果物とNymphの個体データは、それぞれの条件で扱います。本資料はv1.12.0の配布内容と、開発中の日本語分節、教師入力、短文構造、ローカル予定表を説明します。
+本資料とNTKの自作コード・Contracts・設計文書には[Apache-2.0](../LICENSE)を適用します。第三者成果物とNymphの個体データは、それぞれの条件で扱います。本資料はv1.12.0の配布内容と、開発中の日本語分節、教師入力、短文構造と観測照合、ローカル予定表を説明します。
