@@ -1,0 +1,155 @@
+{
+  "version": 1,
+  "train": [
+    {
+      "record_id": "b13-v1-train-01",
+      "source": "synthetic:ntk:b13-v1-train-01",
+      "text": "猫が走る",
+      "tokens": [["猫", "猫"], ["が", "が"], ["走る", "走る"]]
+    },
+    {
+      "record_id": "b13-v1-train-02",
+      "source": "synthetic:ntk:b13-v1-train-02",
+      "text": "犬が走った",
+      "tokens": [["犬", "犬"], ["が", "が"], ["走った", "走る"]]
+    },
+    {
+      "record_id": "b13-v1-train-03",
+      "source": "synthetic:ntk:b13-v1-train-03",
+      "text": "鳥は眠る",
+      "tokens": [["鳥", "鳥"], ["は", "は"], ["眠る", "眠る"]]
+    },
+    {
+      "record_id": "b13-v1-train-04",
+      "source": "synthetic:ntk:b13-v1-train-04",
+      "text": "猫は眠った",
+      "tokens": [["猫", "猫"], ["は", "は"], ["眠った", "眠る"]]
+    },
+    {
+      "record_id": "b13-v1-train-05",
+      "source": "synthetic:ntk:b13-v1-train-05",
+      "text": "子犬が遊ぶ",
+      "tokens": [["子犬", "子犬"], ["が", "が"], ["遊ぶ", "遊ぶ"]]
+    },
+    {
+      "record_id": "b13-v1-train-06",
+      "source": "synthetic:ntk:b13-v1-train-06",
+      "text": "子は遊んだ",
+      "tokens": [["子", "子"], ["は", "は"], ["遊んだ", "遊ぶ"]]
+    },
+    {
+      "record_id": "b13-v1-train-07",
+      "source": "synthetic:ntk:b13-v1-train-07",
+      "text": "鳥が飛んだ",
+      "tokens": [["鳥", "鳥"], ["が", "が"], ["飛んだ", "飛ぶ"]]
+    },
+    {
+      "record_id": "b13-v1-train-08",
+      "source": "synthetic:ntk:b13-v1-train-08",
+      "text": "鳥は飛ぶ",
+      "tokens": [["鳥", "鳥"], ["は", "は"], ["飛ぶ", "飛ぶ"]]
+    },
+    {
+      "record_id": "b13-v1-train-09",
+      "source": "synthetic:ntk:b13-v1-train-09",
+      "text": "家の前で待つ",
+      "tokens": [["家", "家"], ["の", "の"], ["前", "前"], ["で", "で"], ["待つ", "待つ"]]
+    },
+    {
+      "record_id": "b13-v1-train-10",
+      "source": "synthetic:ntk:b13-v1-train-10",
+      "text": "公園で待った",
+      "tokens": [["公園", "公園"], ["で", "で"], ["待った", "待つ"]]
+    },
+    {
+      "record_id": "b13-v1-train-11",
+      "source": "synthetic:ntk:b13-v1-train-11",
+      "text": "犬が遊ぶ",
+      "tokens": [["犬", "犬"], ["が", "が"], ["遊ぶ", "遊ぶ"]]
+    },
+    {
+      "record_id": "b13-v1-train-12",
+      "source": "synthetic:ntk:b13-v1-train-12",
+      "text": "雨が降る",
+      "tokens": [["雨", "雨"], ["が", "が"], ["降る", "降る"]]
+    }
+  ],
+  "correction": [
+    {
+      "record_id": "b13-v1-correction-01",
+      "source": "synthetic:ntk:b13-v1-correction-01",
+      "text": "猫が跳ねた",
+      "before": [["猫が", "猫が"], ["跳ねた", "跳ねる"]],
+      "after": [["猫", "猫"], ["が", "が"], ["跳ねた", "跳ねる"]]
+    },
+    {
+      "record_id": "b13-v1-correction-02",
+      "source": "synthetic:ntk:b13-v1-correction-02",
+      "text": "門で休んだ",
+      "before": [["門で", "門で"], ["休んだ", "休む"]],
+      "after": [["門", "門"], ["で", "で"], ["休んだ", "休む"]]
+    }
+  ],
+  "evaluation": [
+    {
+      "record_id": "b13-v1-evaluation-01",
+      "source": "synthetic:ntk:b13-v1-evaluation-01",
+      "text": "犬が眠った",
+      "acceptable": [[["犬", "犬"], ["が", "が"], ["眠った", "眠る"]]]
+    },
+    {
+      "record_id": "b13-v1-evaluation-02",
+      "source": "synthetic:ntk:b13-v1-evaluation-02",
+      "text": "鳥が走った",
+      "acceptable": [[["鳥", "鳥"], ["が", "が"], ["走った", "走る"]]]
+    },
+    {
+      "record_id": "b13-v1-evaluation-03",
+      "source": "synthetic:ntk:b13-v1-evaluation-03",
+      "text": "子犬は遊んだ",
+      "acceptable": [[["子犬", "子犬"], ["は", "は"], ["遊んだ", "遊ぶ"]], [["子", "子"], ["犬", "犬"], ["は", "は"], ["遊んだ", "遊ぶ"]]]
+    },
+    {
+      "record_id": "b13-v1-evaluation-04",
+      "source": "synthetic:ntk:b13-v1-evaluation-04",
+      "text": "猫は跳ねた",
+      "acceptable": [[["猫", "猫"], ["は", "は"], ["跳ねた", "跳ねる"]]]
+    },
+    {
+      "record_id": "b13-v1-evaluation-05",
+      "source": "synthetic:ntk:b13-v1-evaluation-05",
+      "text": "家の前で休んだ",
+      "acceptable": [[["家", "家"], ["の", "の"], ["前", "前"], ["で", "で"], ["休んだ", "休む"]]]
+    },
+    {
+      "record_id": "b13-v1-evaluation-06",
+      "source": "synthetic:ntk:b13-v1-evaluation-06",
+      "text": "庭で休んだ",
+      "acceptable": [[["庭", null], ["で", "で"], ["休んだ", "休む"]]]
+    },
+    {
+      "record_id": "b13-v1-evaluation-07",
+      "source": "synthetic:ntk:b13-v1-evaluation-07",
+      "text": "羊が遊ぶ",
+      "acceptable": [[["羊", null], ["が", "が"], ["遊ぶ", "遊ぶ"]]]
+    },
+    {
+      "record_id": "b13-v1-evaluation-08",
+      "source": "synthetic:ntk:b13-v1-evaluation-08",
+      "text": "公園で待つ",
+      "acceptable": [[["公園", "公園"], ["で", "で"], ["待つ", "待つ"]]]
+    },
+    {
+      "record_id": "b13-v1-evaluation-09",
+      "source": "synthetic:ntk:b13-v1-evaluation-09",
+      "text": "羊は眠る",
+      "acceptable": [[["羊", null], ["は", "は"], ["眠る", "眠る"]]]
+    },
+    {
+      "record_id": "b13-v1-evaluation-10",
+      "source": "synthetic:ntk:b13-v1-evaluation-10",
+      "text": "門で歩いた",
+      "acceptable": [[["門", "門"], ["で", "で"], ["歩いた", null]]]
+    }
+  ]
+}

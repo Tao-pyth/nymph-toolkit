@@ -79,3 +79,7 @@ Memory原本とCognition学習の削除、睡眠活動の循環、人格の自�
 
 [ADR 0041](0041-browser-runtime-launcher.md)は、v1.12の同一画面にRuntime起動と既存活動への明示操作を追加する判断。実装・受入を[#187](https://github.com/Tao-pyth/nymph-toolkit/issues/187)で追跡する。
 [ADR 0042](0042-browser-runtime-stop-and-restart.md)は、同じ画面でのRuntime停止・再起動を追加する判断。実装・受入を[#188](https://github.com/Tao-pyth/nymph-toolkit/issues/188)で追跡する。
+
+## v1.13の固定教材と独立評価
+
+[ADR 0046](0046-v1.13-japanese-curriculum.md)は、親[#210](https://github.com/Tao-pyth/nymph-toolkit/issues/210)と子[#212](https://github.com/Tao-pyth/nymph-toolkit/issues/212)で、B13-01の教材版、学習・訂正・評価の分離、採点方法を具体化した。[基準結果](../validation/v1.13-curriculum.md)を起点とする。

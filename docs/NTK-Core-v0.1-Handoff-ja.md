@@ -135,37 +135,39 @@ R37でv1.10まで実装・検証を反復する目標が指示された。v1.4�
 73. [ADR 0040 Discord Bot確認の受入クリア](#section-73)
 74. [ADR 0041 v1.12のブラウザーランチャー](#section-74)
 75. [ADR 0042 ブラウザーからのRuntime停止・再起動](#section-75)
-76. [NTK開発ロードマップ](#section-76)
-77. [受入基準・検討案と検証記録](#section-77)
-78. [Core採用事項と検証証拠の対応](#section-78)
-79. [顧客向け契約・利用ガイドの検証記録](#section-79)
-80. [v1.3候補までの実装機能と資料の整合点検](#section-80)
-81. [v0.9.0利用者向けDocsの検証記録](#section-81)
-82. [v0.2 Runtime受入記録](#section-82)
-83. [v0.3受入記録](#section-83)
-84. [v0.4の受入記録](#section-84)
-85. [v0.5の受入確認と検証経過](#section-85)
-86. [v0.6の受入確認と検証経過](#section-86)
-87. [v0.7の受入確認と検証経過](#section-87)
-88. [v0.8 統合・障害・負荷検証記録](#section-88)
-89. [v0.9 Core機能完成の検証記録](#section-89)
-90. [v1.0 Core接続契約の検証](#section-90)
-91. [v1.1 Memoryの受入記録](#section-91)
-92. [v1.10 睡眠活動・音声観測の検証記録](#section-92)
-93. [v1.2 Document Adapterの受入・検証記録](#section-93)
-94. [v1.3 Cognitionの受入・検証記録](#section-94)
-95. [v1.4 B04実装・検証記録](#section-95)
-96. [v1.5 Agencyの検証記録](#section-96)
-97. [v1.6 Agency活動循環の検証記録](#section-97)
-98. [v1.7 Personaの検証記録](#section-98)
-99. [v1.8 Persona連携の検証記録](#section-99)
-100. [v1.9 Sleep初期機能の検証記録](#section-100)
-101. [WindowsのTCP終了処理の修正・検証（#94）](#section-101)
-102. [開発準備とGit運用](#section-102)
-103. [マイルストーンと親子Issueの運用](#section-103)
-104. [公開準備とリリース手順](#section-104)
-105. [変更履歴](#section-105)
-106. [Apache License 2.0（原文）](#section-106)
+76. [ADR 0046 v1.13の固定日本語教材と独立評価](#section-76)
+77. [NTK開発ロードマップ](#section-77)
+78. [受入基準・検討案と検証記録](#section-78)
+79. [Core採用事項と検証証拠の対応](#section-79)
+80. [顧客向け契約・利用ガイドの検証記録](#section-80)
+81. [v1.3候補までの実装機能と資料の整合点検](#section-81)
+82. [v0.9.0利用者向けDocsの検証記録](#section-82)
+83. [v0.2 Runtime受入記録](#section-83)
+84. [v0.3受入記録](#section-84)
+85. [v0.4の受入記録](#section-85)
+86. [v0.5の受入確認と検証経過](#section-86)
+87. [v0.6の受入確認と検証経過](#section-87)
+88. [v0.7の受入確認と検証経過](#section-88)
+89. [v0.8 統合・障害・負荷検証記録](#section-89)
+90. [v0.9 Core機能完成の検証記録](#section-90)
+91. [v1.0 Core接続契約の検証](#section-91)
+92. [v1.1 Memoryの受入記録](#section-92)
+93. [v1.10 睡眠活動・音声観測の検証記録](#section-93)
+94. [B13-01 固定教材の基準結果](#section-94)
+95. [v1.2 Document Adapterの受入・検証記録](#section-95)
+96. [v1.3 Cognitionの受入・検証記録](#section-96)
+97. [v1.4 B04実装・検証記録](#section-97)
+98. [v1.5 Agencyの検証記録](#section-98)
+99. [v1.6 Agency活動循環の検証記録](#section-99)
+100. [v1.7 Personaの検証記録](#section-100)
+101. [v1.8 Persona連携の検証記録](#section-101)
+102. [v1.9 Sleep初期機能の検証記録](#section-102)
+103. [WindowsのTCP終了処理の修正・検証（#94）](#section-103)
+104. [開発準備とGit運用](#section-104)
+105. [マイルストーンと親子Issueの運用](#section-105)
+106. [公開準備とリリース手順](#section-106)
+107. [変更履歴](#section-107)
+108. [Apache License 2.0（原文）](#section-108)
 
 ---
 
@@ -4623,6 +4625,10 @@ v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues
 
 固定の採点基準で構造化版の修正を反復した。[途中の20/21件](https://github.com/Tao-pyth/nymph-toolkit/issues/198#issuecomment-7350065849)・[18/21件](https://github.com/Tao-pyth/nymph-toolkit/issues/198#issuecomment-7350257951)を受け、版と設定プロファイルの区別、原文の適用範囲・出典の保持、値を含む節の照合を追加した。 `9f60823` をGPT-5.4の固定版で測定し、21/21件合格、重大な誤りと処理失敗は0件だった。確定版の配布・CIと公開後確認は対応課題に記録する。[最終実測 #198](https://github.com/Tao-pyth/nymph-toolkit/issues/198#issuecomment-7350527593)・[配布 #182](https://github.com/Tao-pyth/nymph-toolkit/issues/182)・[公開 #183](https://github.com/Tao-pyth/nymph-toolkit/issues/183)
 
+### v1.13の日本語教材
+
+[#212](https://github.com/Tao-pyth/nymph-toolkit/issues/212)でB13-01の教材版1と独立評価の基準を用意した。既存のMemory・Cognitionで学習12文、訂正2文と原文照合を確認し、独立評価10文の期待値を固定した。日本語の分節機能と教師入力は親[#210](https://github.com/Tao-pyth/nymph-toolkit/issues/210)で追跡する。ADR 0046（`docs/adr/0046-v1.13-japanese-curriculum.md`）・教材の基準結果（`docs/validation/v1.13-curriculum.md`）
+
 ---
 
 <a id="section-26"></a>
@@ -6852,6 +6858,10 @@ ADR 0033（`docs/adr/0033-input-candidate-contract.md`）とADR 0039（`docs/adr
 
 ADR 0041（`docs/adr/0041-browser-runtime-launcher.md`）は、v1.12の同一画面にRuntime起動と既存活動への明示操作を追加する判断。実装・受入を[#187](https://github.com/Tao-pyth/nymph-toolkit/issues/187)で追跡する。
 ADR 0042（`docs/adr/0042-browser-runtime-stop-and-restart.md`）は、同じ画面でのRuntime停止・再起動を追加する判断。実装・受入を[#188](https://github.com/Tao-pyth/nymph-toolkit/issues/188)で追跡する。
+
+### v1.13の固定教材と独立評価
+
+ADR 0046（`docs/adr/0046-v1.13-japanese-curriculum.md`）は、親[#210](https://github.com/Tao-pyth/nymph-toolkit/issues/210)と子[#212](https://github.com/Tao-pyth/nymph-toolkit/issues/212)で、B13-01の教材版、学習・訂正・評価の分離、採点方法を具体化した。基準結果（`docs/validation/v1.13-curriculum.md`）を起点とする。
 
 ---
 
@@ -10213,6 +10223,32 @@ ADR 0042（`docs/adr/0042-browser-runtime-stop-and-restart.md`）で、同じラ
 
 <a id="section-76"></a>
 
+収録元 `docs/adr/0046-v1.13-japanese-curriculum.md`
+
+## ADR 0046 v1.13の固定日本語教材と独立評価
+
+状態は [#212の実装前の判断](https://github.com/Tao-pyth/nymph-toolkit/issues/212#issuecomment-7353789435) に基づく、B13-01の教材・採点方法の採用。[v1.13の親Issue](https://github.com/Tao-pyth/nymph-toolkit/issues/210)
+
+### 教材版 1
+
+UTF-8 JSONで、学習用、訂正用、評価用の区分を固定する。各ケースは原文ID、出典、空白を含まない短い原文を持つ。注釈は順序付きの表層形と基本形の組であり、表層形の連結で原文を復元する。未知語の基本形には `null` を使う。訂正の前後は同じIDの同じ原文を参照する。評価用の曖昧な境界には、許容する読み方の一覧を持たせる。
+
+教材全体で記録IDを重複させない。区分間の原文重複は、NFKCで正規化して空白とUnicodeの句読点を除いた文字列で検査する。照会する原文や表示する範囲は元の文字列を使う。評価では学習済みの表層形を新しい文で使い、未知語は学習・訂正後の教材に出現しない表層形とする。学習と訂正だけを既存の公開契約に渡す。
+
+固定ケースは新規に書いた合成文である。Memoryの区分は知識 `knowledge`、出典区分は `imagined` とする。Cognitionの1例32語と256例の上限を守る。実行には Memory（`docs/memory.md`）、初期学習（`docs/adr/0029-v1.3-cognition-learning.md`）、明示訂正（`docs/adr/0031-v1.4-text-web-and-correction.md`） の契約を使う。
+
+### 採点と基準結果
+
+境界は文頭と文末を除くUnicodeコードポイント位置とする。基本形は開始・終了位置と基本形の組、未知語は開始・終了位置の組を照合する。各項目で一致数、予測数、期待数を集計し、適合率と再現率を別々に計算できるようにする。分母が0の値は未定義とする。曖昧なケースは予測との差の件数を境界、基本形、未知語の順で比べ、差が最小の候補を採る。同点では教材の記載順を使い、選んだ同じ候補で全項目を測る。
+
+公開版v1.12.0では未分節文を照会する公開操作が利用できない。比較基準は全文を1つの未知語とする参照出力である。公開版を用いた実測では、教材の保存、教師付き学習、注釈訂正、結果照会、原文と根拠の照合を実施する。分節実装の追加後は同じ評価版を使い、学習前後を測る。
+
+教材・採点方法と既存契約での基準結果をこの段階で固定する。新しい公開分節契約と教師入力は [#210](https://github.com/Tao-pyth/nymph-toolkit/issues/210) の後続の対応単位で具体化する。
+
+---
+
+<a id="section-77"></a>
+
 収録元 `docs/roadmap.md`
 
 ## NTK開発ロードマップ
@@ -10560,7 +10596,7 @@ R33の開発に続き、PR #116のレビュー・マージ・公開が指示さ�
 
 ---
 
-<a id="section-77"></a>
+<a id="section-78"></a>
 
 収録元 `docs/acceptance.md`
 
@@ -11010,7 +11046,7 @@ ADR 0042（`docs/adr/0042-browser-runtime-stop-and-restart.md`）では同じURL
 
 ---
 
-<a id="section-78"></a>
+<a id="section-79"></a>
 
 収録元 `docs/validation/core-coverage.md`
 
@@ -11105,7 +11141,7 @@ v1.xの案、本番Subsystem/Adapter、分散実行や複製・移植・伝播�
 
 ---
 
-<a id="section-79"></a>
+<a id="section-80"></a>
 
 収録元 `docs/validation/customer-guide.md`
 
@@ -11215,7 +11251,7 @@ Agencyの初期判断・根拠・決定保存・実行との境界を18C節/図1
 
 ---
 
-<a id="section-80"></a>
+<a id="section-81"></a>
 
 収録元 `docs/validation/docs-current.md`
 
@@ -11272,7 +11308,7 @@ v1.3.0のレビュー・マージ・公開後確認は未完了。Cognitionの�
 
 ---
 
-<a id="section-81"></a>
+<a id="section-82"></a>
 
 収録元 `docs/validation/docs-onboarding.md`
 
@@ -11351,7 +11387,7 @@ git diff --check
 
 ---
 
-<a id="section-82"></a>
+<a id="section-83"></a>
 
 収録元 `docs/validation/v0.2.md`
 
@@ -11421,7 +11457,7 @@ Windows・Linuxの上記Python版以外、macOS、別Python実装、別プロセ
 
 ---
 
-<a id="section-83"></a>
+<a id="section-84"></a>
 
 収録元 `docs/validation/v0.3.md`
 
@@ -11492,7 +11528,7 @@ CIではWindows/Linux × CPython 3.12・3.13・3.14・3.15で同じ確認を行�
 
 ---
 
-<a id="section-84"></a>
+<a id="section-85"></a>
 
 収録元 `docs/validation/v0.4.md`
 
@@ -11571,7 +11607,7 @@ Windows 11（10.0.26200）・CPython 3.15.2、同一プロセスのechoダミー
 
 ---
 
-<a id="section-85"></a>
+<a id="section-86"></a>
 
 収録元 `docs/validation/v0.5.md`
 
@@ -11623,7 +11659,7 @@ Windows 11（10.0.26200）・CPython 3.15.2、同一プロセスのechoダミー
 
 ---
 
-<a id="section-86"></a>
+<a id="section-87"></a>
 
 収録元 `docs/validation/v0.6.md`
 
@@ -11684,7 +11720,7 @@ IPC、本番Subsystem/Adapter、稼働中の実体着脱、プロセスを越え
 
 ---
 
-<a id="section-87"></a>
+<a id="section-88"></a>
 
 収録元 `docs/validation/v0.7.md`
 
@@ -11745,7 +11781,7 @@ v0.8のA08（網羅的な障害の組合せ、性能・メモリ測定、長時�
 
 ---
 
-<a id="section-88"></a>
+<a id="section-89"></a>
 
 収録元 `docs/validation/v0.8.md`
 
@@ -11874,7 +11910,7 @@ R22時点ではv0.8.0タグ・Releaseを作成していなかった。後続R23�
 
 ---
 
-<a id="section-89"></a>
+<a id="section-90"></a>
 
 収録元 `docs/validation/v0.9.md`
 
@@ -11962,7 +11998,7 @@ Windows/Linux × CPython 3.12〜3.15の全8環境で、ソース・通常wheel�
 
 ---
 
-<a id="section-90"></a>
+<a id="section-91"></a>
 
 収録元 `docs/validation/v1.0.md`
 
@@ -12033,7 +12069,7 @@ PR #103のhead cc445daをレビューし、契約型と実体、検証の副作�
 
 ---
 
-<a id="section-91"></a>
+<a id="section-92"></a>
 
 収録元 `docs/validation/v1.1.md`
 
@@ -12105,7 +12141,7 @@ R32の公開指示により、[#110](https://github.com/Tao-pyth/nymph-toolkit/i
 
 ---
 
-<a id="section-92"></a>
+<a id="section-93"></a>
 
 収録元 `docs/validation/v1.10.md`
 
@@ -12296,7 +12332,39 @@ v1.9のCI 45414242583はWindows3.13のCognition終了確認で1件失敗。子#1
 
 ---
 
-<a id="section-93"></a>
+<a id="section-94"></a>
+
+収録元 `docs/validation/v1.13-curriculum.md`
+
+## B13-01 固定教材の基準結果
+
+教材・評価の対象は [#212](https://github.com/Tao-pyth/nymph-toolkit/issues/212) と ADR 0046（`docs/adr/0046-v1.13-japanese-curriculum.md`） で定める。教材版1（`tests/fixtures/japanese_learning/v1.json`） は学習12文、訂正2文、評価10文。評価10文のうち4文に未知語を含め、1文に受入可能な2通りの区切りを指定した。
+
+教材ファイルのSHA-256は `602a52e715518b791354cdea076b9aa41bdcb397477d3651febe1bf560f0e89f`。UTF-8、改行はLF。語と原文はCognitionの公開契約の範囲に収め、教材版1の原文を64 UTF-8バイト以下とした。合成文を使い、原文の照会や外部接続による取得を必要としない。
+
+### 基準の測定方法
+
+v1.12.0の既存公開契約で、学習12文と訂正2文を保存・学習した。訂正2文は初回注釈のrevision 0から修正版のrevision 1へ進み、Memory原文とfingerprintが一致した。評価10文の原文IDはMemoryとCognitionの照会で未登録だった。
+
+分節照会を持たない段階の比較基準として、各原文を全体で一つの未知語とする出力を採点した。
+
+| 項目 | 一致数 | 予測数 | 期待数 |
+|---|---:|---:|---:|
+| 境界 | 0 | 0 | 22 |
+| 基本形 | 0 | 0 | 28 |
+| 未知語 | 0 | 10 | 4 |
+
+未知語は同じ範囲の語を一致として数えるため、全文を未知語とする基準は未知語4語と一致しない。採点器は許容した読み方のいずれでも全項目が一致することを別に確認した。採点と公開契約の試験（`tests/subsystems/test_japanese_curriculum.py`）
+
+```powershell
+python -W error -m unittest tests.subsystems.test_japanese_curriculum -v
+```
+
+後続の分節実装では同じ教材版と採点器を使い、学習前後の境界・基本形・未知語を比較する。初期基準は固定された合成短文に対する値である。教師入力の受入とv1.13の統合検証は [親Issue #210](https://github.com/Tao-pyth/nymph-toolkit/issues/210) で追跡する。
+
+---
+
+<a id="section-95"></a>
 
 収録元 `docs/validation/v1.2.md`
 
@@ -12369,7 +12437,7 @@ B02-01〜06の初期実装受入は合格。今回の実装判断、公開Core/M
 
 ---
 
-<a id="section-94"></a>
+<a id="section-96"></a>
 
 収録元 `docs/validation/v1.3.md`
 
@@ -12434,7 +12502,7 @@ B03-01〜06の初期実装受入は合格。今回の実装判断と未採用範
 
 ---
 
-<a id="section-95"></a>
+<a id="section-97"></a>
 
 収録元 `docs/validation/v1.4.md`
 
@@ -12489,7 +12557,7 @@ artifact 14914438438を取得し、clean対象SHA・132入力・Markdown/PDF/HTM
 
 ---
 
-<a id="section-96"></a>
+<a id="section-98"></a>
 
 収録元 `docs/validation/v1.5.md`
 
@@ -12548,7 +12616,7 @@ python tools/check_docs.py
 
 ---
 
-<a id="section-97"></a>
+<a id="section-99"></a>
 
 収録元 `docs/validation/v1.6.md`
 
@@ -12605,7 +12673,7 @@ PR #143 / d0f22ebe642b2601b98f2b1376640d404f7dba1eでB06-01〜06の採用範囲�
 
 ---
 
-<a id="section-98"></a>
+<a id="section-100"></a>
 
 収録元 `docs/validation/v1.7.md`
 
@@ -12667,7 +12735,7 @@ python tools/check_dist.py --dist-dir .git/v17-dist
 
 ---
 
-<a id="section-99"></a>
+<a id="section-101"></a>
 
 収録元 `docs/validation/v1.8.md`
 
@@ -12722,7 +12790,7 @@ PR [#156](https://github.com/Tao-pyth/nymph-toolkit/pull/156)、9d690ea001df6a1d
 
 ---
 
-<a id="section-100"></a>
+<a id="section-102"></a>
 
 収録元 `docs/validation/v1.9.md`
 
@@ -12810,7 +12878,7 @@ v1.9ブランチ限定のWindows/Python3.13診断ジョブで実行し、成否�
 
 ---
 
-<a id="section-101"></a>
+<a id="section-103"></a>
 
 収録元 `docs/validation/windows-shutdown.md`
 
@@ -12885,7 +12953,7 @@ PR初回pushで結果追記後の引継ぎ書生成が一時的なファイル�
 
 ---
 
-<a id="section-102"></a>
+<a id="section-104"></a>
 
 収録元 `docs/development.md`
 
@@ -13116,7 +13184,7 @@ v1.7時点の手順では`python -m pip install -e .`後に配布版1.7.0を確�
 
 ---
 
-<a id="section-103"></a>
+<a id="section-105"></a>
 
 収録元 `docs/issue-workflow.md`
 
@@ -13459,7 +13527,7 @@ Runtime停止・再起動は同じ親とマイルストーンの[#188](https://g
 
 ---
 
-<a id="section-104"></a>
+<a id="section-106"></a>
 
 収録元 `docs/release.md`
 
@@ -13761,7 +13829,7 @@ v1.4 PR #131へ積み重ねたAgencyの開発候補。親#15・子#132〜#136・
 
 ---
 
-<a id="section-105"></a>
+<a id="section-107"></a>
 
 収録元 `CHANGELOG.md`
 
@@ -14009,7 +14077,7 @@ v1.4 PR #131へ積み重ねたAgencyの開発候補。親#15・子#132〜#136・
 
 ---
 
-<a id="section-106"></a>
+<a id="section-108"></a>
 
 収録元 `LICENSE`
 
