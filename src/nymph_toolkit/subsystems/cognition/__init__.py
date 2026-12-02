@@ -3,15 +3,18 @@
 # SPDX-License-Identifier: Apache-2.0
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 from nymph_toolkit.contracts import (
     ConnectionNotReadyError, LinkFailure, ModuleContextProtocol, OperationFailure,
     OperatingState, OutcomeUnknown, ProtocolError, RuntimeService, TemporaryUnavailable, Usage,
 )
 from nymph_toolkit.contracts.cognition import COGNITION_KEY
+from nymph_toolkit.contracts.cognition_japanese import COGNITION_JAPANESE_KEY
 from nymph_toolkit.contracts.cognition_revision import COGNITION_REVISION_KEY
 from nymph_toolkit.contracts.memory import MEMORY_CONTRACT, MEMORY_KEY
-from ._model import annotations, identifier, observation, query
+from ._japanese import JapaneseStore, form_query, parse_annotation
+from ._model import annotations, atom, identifier, observation, query
 from ._store import Store
 
 __all__ = ["factory"]
@@ -33,12 +36,18 @@ async def _settled(future):
     return future.result()
 
 
+def _validate_correction(command_id, expected_revision):
+    identifier(command_id)
+    if type(expected_revision) is not int or not 0 <= expected_revision <= 2**63 - 2:
+        raise ValueError("expected_revision requires an integer in 0..2^63-2")
+
+
 class _Cognition:
     def __init__(self, context, config):
         if (type(config) is not dict or not {"path", "memory_module_id"} <= set(config)
-                or set(config) - {"path", "memory_module_id", "enable_revision"}
+                or set(config) - {"path", "memory_module_id", "enable_revision", "japanese_path"}
                 or type(config.get("enable_revision", False)) is not bool):
-            raise ValueError("Cognition config requires path/memory_module_id and optional bool enable_revision")
+            raise ValueError("Cognition requires path/memory_module_id and allows enable_revision/japanese_path")
         provider = config["memory_module_id"]
         if type(provider) is not str or not provider.strip() or provider != provider.strip():
             raise ValueError("memory_module_id must be nonempty trimmed text")
@@ -47,17 +56,36 @@ class _Cognition:
         self.context, self.provider = context, provider
         self.enable_revision = config.get("enable_revision", False)
         self.store = Store(config["path"], provider, self.enable_revision)
+        self.japanese_store = None
+        if "japanese_path" in config:
+            self.japanese_store = JapaneseStore(config["japanese_path"], provider)
+            primary_path = Path(self.store.path).resolve()
+            japanese_path = Path(self.japanese_store.path).resolve()
+            if primary_path == japanese_path or (
+                primary_path.exists() and japanese_path.exists() and primary_path.samefile(japanese_path)
+            ):
+                raise ValueError("Japanese annotations require a separate database")
         self.pool = self.active = self.link = self.stop_task = None
         self.ready = self.closing = self.busy = self.bound = False
         context.provide(COGNITION_KEY, {"learn": self.learn, "inspect": self.inspect})
         if self.enable_revision:
             context.provide(COGNITION_REVISION_KEY, {"correct": self.correct, "get_revision": self.get_revision})
+        if self.japanese_store is not None:
+            context.provide(COGNITION_JAPANESE_KEY, {
+                "teach": self.teach_japanese,
+                "correct": self.correct_japanese,
+                "get_annotation": self.get_japanese_annotation,
+                "segment": self.segment_japanese,
+                "inspect_form": self.inspect_japanese_form,
+            })
 
     async def _usage(self, active):
         usage = Usage(OperatingState.RUNNING, True, active, 1)
         contracts = {COGNITION_KEY: usage}
         if self.enable_revision:
             contracts[COGNITION_REVISION_KEY] = usage
+        if self.japanese_store is not None:
+            contracts[COGNITION_JAPANESE_KEY] = usage
         await self.context.core.publish_usage(usage, contracts=contracts)
 
     async def _work(self, function, *args):
@@ -68,12 +96,24 @@ class _Cognition:
             raise RuntimeError("Cognition cannot be started twice")
         self.pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="ntk-cognition")
         try:
-            await self._work(self.store.open)
+            await self._work(self._open_stores)
             self.ready = True
             await self._usage(0)
         except BaseException:
             await self.stop()
             raise
+
+    def _open_stores(self):
+        self.store.open()
+        if self.japanese_store is not None:
+            self.japanese_store.open()
+
+    def _close_stores(self):
+        try:
+            if self.japanese_store is not None:
+                self.japanese_store.close()
+        finally:
+            self.store.close()
 
     async def run(self):
         try:
@@ -110,18 +150,59 @@ class _Cognition:
             return OperationFailure("cognition.disabled", "Annotation revision is not enabled")
         try:
             args = annotations(record_id, tokens, concepts)
-            identifier(command_id)
-            if type(expected_revision) is not int or not 0 <= expected_revision <= 2**63-2:
-                raise ValueError("expected_revision requires an integer in 0..2^63-2")
+            _validate_correction(command_id, expected_revision)
         except (ValueError, TypeError) as error:
             return OperationFailure("cognition.invalid", str(error))
         return await self._submit("correct", *args, command_id, expected_revision)
 
-    async def _submit(self, operation, *args):
+    async def teach_japanese(self, record_id, *, annotation):
+        try:
+            surfaces, base_forms = parse_annotation(annotation)
+            args = annotations(record_id, surfaces, [])
+        except (ValueError, TypeError) as error:
+            return OperationFailure("cognition.invalid", str(error))
+        return await self._submit("learn", *args, base_forms, store=self.japanese_store)
+
+    async def correct_japanese(self, record_id, *, command_id, expected_revision, annotation):
+        try:
+            surfaces, base_forms = parse_annotation(annotation)
+            args = annotations(record_id, surfaces, [])
+            _validate_correction(command_id, expected_revision)
+        except (ValueError, TypeError) as error:
+            return OperationFailure("cognition.invalid", str(error))
+        return await self._submit(
+            "correct", *args, base_forms, command_id, expected_revision, store=self.japanese_store,
+        )
+
+    async def get_japanese_annotation(self, record_id):
+        try:
+            identifier(record_id)
+        except (ValueError, TypeError) as error:
+            return OperationFailure("cognition.invalid", str(error))
+        return await self._submit("get_annotation", record_id, store=self.japanese_store)
+
+    async def segment_japanese(self, text, *, limit=3):
+        try:
+            atom(text)
+            if type(limit) is not int or not 1 <= limit <= 3:
+                raise ValueError("limit requires an integer in 1..3")
+        except (ValueError, TypeError) as error:
+            return OperationFailure("cognition.invalid", str(error))
+        return await self._submit("segment", text, limit, store=self.japanese_store)
+
+    async def inspect_japanese_form(self, surface, base_form, *, after=0, limit=8):
+        try:
+            args = form_query(surface, base_form, after, limit)
+        except (ValueError, TypeError) as error:
+            return OperationFailure("cognition.invalid", str(error))
+        return await self._submit("inspect_form", *args, store=self.japanese_store)
+
+    async def _submit(self, operation, *args, store=None):
         if not self.ready or self.closing or self.busy:
             return TemporaryUnavailable("Cognition is stopped or processing another operation")
         self.busy = True
-        self.active = asyncio.create_task(self._execute(operation, *args))
+        target = self.store if store is None else store
+        self.active = asyncio.create_task(self._execute(target, operation, *args))
         return await _settled(self.active)
 
     async def _connect(self):
@@ -149,12 +230,12 @@ class _Cognition:
                 await self.context.core.acknowledge_interruption(interruption_id, timeout=5)
             await self.context.core.health_check(module_ids=(self.provider,), timeout=5)
 
-    async def _execute(self, operation, *args):
+    async def _execute(self, store, operation, *args):
         primary_error = None
         try:
             await self._usage(1)
-            if operation in ("inspect", "get_revision"):
-                return await self._work(self.store.execute, operation, *args)
+            if operation in ("inspect", "get_revision", "get_annotation", "segment", "inspect_form"):
+                return await self._work(store.execute, operation, *args)
             try:
                 unavailable = await self._connect()
                 if unavailable is not None:
@@ -169,7 +250,10 @@ class _Cognition:
                     sample = observation(record, *args[:3])
                 except (ValueError, TypeError) as error:
                     return OperationFailure("cognition.invalid", str(error))
-                return await self._work(self.store.execute, operation, sample, *args[3:])
+                remaining = args[3:]
+                if store is self.japanese_store:
+                    sample["base_forms"], *remaining = remaining
+                return await self._work(store.execute, operation, sample, *remaining)
             except (OutcomeUnknown, TimeoutError, ProtocolError, ConnectionNotReadyError) as original:
                 try:
                     await self._recover()
@@ -209,7 +293,7 @@ class _Cognition:
             finally:
                 if self.pool is not None:
                     try:
-                        await self._work(self.store.close)
+                        await self._work(self._close_stores)
                     finally:
                         self.pool.shutdown(wait=True)
                         self.pool = None
