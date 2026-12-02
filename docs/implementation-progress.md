@@ -44,3 +44,7 @@ v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues
 [#220](https://github.com/Tao-pyth/nymph-toolkit/issues/220)でローカル予定表の登録、UTC時刻の保存、期間照会を用意した。入力画面と活動への反映、日本語文の解釈と観測の照合は [親 #219](https://github.com/Tao-pyth/nymph-toolkit/issues/219) で追跡する。[検証](validation/v1.14-calendar.md)
 
 [#222](https://github.com/Tao-pyth/nymph-toolkit/issues/222)で同じ予定表のローカル画面と、読み取りから空き時間を選んで活動を実行する例を追加した。[画面の受入](validation/v1.14-calendar-input.md)
+
+## v1.14の短文構造
+
+[#224](https://github.com/Tao-pyth/nymph-toolkit/issues/224)で行為者・対象・述語の基本形・否定・時制を照会する契約を追加した。独立13文の判定と、役割・行為の原文範囲を確認した。[B14-01の検証](validation/v1.14-japanese-structure.md)

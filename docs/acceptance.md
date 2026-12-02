@@ -483,6 +483,10 @@ LD-09の初回 `dbfef2b` はWindows Server 2025とLinux、CPython 3.15.2で条�
 
 B13-03〜04の引継ぎには、第三者が使ったソース配置と雛形、2例の `adapter.toml`、適合試験と測定結果を添える。試案の受付場所に置いたZIPから、コードを実行せずに定義を読めるかを確認する。全作者に必要な項目、入力元固有の項目、配置・形式の未決点を記録し、v1.17の初版を判断する材料とする。 [試作する配置案](adr/0045-user-adapter-composition.md#adapter-standard-decisions)
 
+### B14-01 日本語短文の構造（#224）
+
+教示と評価の原文を分け、主語・対象の語順、時制、否定、原文範囲を独立の期待値で照合する。分節の曖昧さ、未知語、文型の範囲外を確認する。[短文構造の受入](validation/v1.14-japanese-structure.md)
+
 <a id="b14-03-calendar-foundation"></a>
 
 ### B14-03 ローカル予定表の基盤（#220）

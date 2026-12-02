@@ -15,6 +15,7 @@ from nymph_toolkit.contracts import (
 from nymph_toolkit.contracts.cognition import COGNITION_CONTRACT, COGNITION_KEY
 from nymph_toolkit.contracts.cognition_japanese import COGNITION_JAPANESE_CONTRACT, COGNITION_JAPANESE_KEY
 from nymph_toolkit.contracts.framing import result_frame_budget
+from nymph_toolkit.contracts.cognition_structure import COGNITION_STRUCTURE_CONTRACT
 from nymph_toolkit.contracts.memory import MEMORY_CONTRACT, MEMORY_KEY
 from nymph_toolkit.contracts.teacher_input import TEACHER_INPUT_CONTRACT, TEACHER_INPUT_KEY
 from nymph_toolkit.core import FileStore, HybridGroup, Runtime
@@ -35,7 +36,7 @@ def limited_result_factory(context, config):
     return model
 
 
-def group_at(root, placement, *, result_budget=None):
+def group_at(root, placement, *, result_budget=None, predicates=None):
     store = FileStore(root / "core", root / "archive", retention=timedelta(days=1),
                       batch_size=16, flush_interval=.05)
     group = HybridGroup(HybridSettings(10, 3, 30, 65536, 32, 4), store)
@@ -45,16 +46,20 @@ def group_at(root, placement, *, result_budget=None):
         "nymph_toolkit.subsystems.memory:factory",
         {"path": str(root / "memory.db")}, placement,
     )
-    config = {"path": str(root / "model.db"), "japanese_path": str(root / "japanese.db"),
-              "memory_module_id": "memory"}
+    cognition_config = {"path": str(root / "model.db"), "japanese_path": str(root / "japanese.db"),
+                        "memory_module_id": "memory"}
+    contracts = (COGNITION_CONTRACT, COGNITION_JAPANESE_CONTRACT)
     provider_factory = "nymph_toolkit.subsystems.cognition:factory"
+    if predicates is not None:
+        cognition_config["japanese_predicates"] = predicates
+        contracts += (COGNITION_STRUCTURE_CONTRACT,)
     if result_budget is not None:
-        config["test_result_budget"] = result_budget
+        cognition_config["test_result_budget"] = result_budget
         provider_factory = __name__ + ":limited_result_factory"
     group.register_module(
         ModuleSpec("cognition", ModuleKind.SUBSYSTEM, ("memory",)),
-        ModuleAdvertisement("cognition", "1.13.0", (COGNITION_CONTRACT, COGNITION_JAPANESE_CONTRACT)),
-        provider_factory, config, placement,
+        ModuleAdvertisement("cognition", "1.14.0" if predicates is not None else "1.13.0", contracts),
+        provider_factory, cognition_config, placement,
     )
     group.register_module(
         ModuleSpec("requester", ModuleKind.SUBSYSTEM, ("cognition",)),
