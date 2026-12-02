@@ -88,7 +88,9 @@ def _scalar(value, kind=None):
 class DiagnosticSession:
     """Attach before Runtime start. Start and close the viewer independently."""
 
-    def __init__(self, group, runtime, *, slots=None, queries=None):
+    def __init__(self, group, runtime, *, slots=None, queries=None, reconnectable=False):
+        if type(reconnectable) is not bool:
+            raise TypeError("reconnectable must be a boolean")
         self.group, self.runtime = group, runtime
         self.store = group.connections.store
         if self.store._diagnostic_observer is not None:
@@ -108,6 +110,8 @@ class DiagnosticSession:
         self.url = None
         self._process = self._task = self._commands = None
         self._io_lock = asyncio.Lock()
+        self._delivery_lock = asyncio.Lock()
+        self._current = {} if reconnectable else None
         self._reports, self._changes = {}, {}
         self._events = deque(maxlen=_EVENT_LIMIT)
         self._terminal = {}
@@ -137,6 +141,8 @@ class DiagnosticSession:
         self.group, self.runtime, self.store, self.run_id = group, runtime, store, run_id
         self._reports.clear()
         self._changes.clear()
+        if self._current is not None:
+            self._current.clear()
         self._events.clear()
         self._terminal.clear()
         self._published.clear()
@@ -215,13 +221,19 @@ class DiagnosticSession:
         return "/".join(str(data.get(key, "")) for key in ("requester_id", "contract_id", "version"))
 
     def _change(self, group, key, value):
-        values = self._changes.setdefault(group, {})
+        self._merge(self._changes, group, key, value)
+        if self._current is not None:
+            self._merge(self._current, group, key, value)
+
+    @staticmethod
+    def _merge(snapshot, group, key, value):
+        values = snapshot.setdefault(group, {})
         values.setdefault(key, {}).update(value)
         if group == "activities" and len(values) > _EVENT_LIMIT:
             del values[next(iter(values))]
 
     def accept_report(self, slot, report):
-        if self.url is None or slot not in self.slots or self._closing:
+        if (self.url is None and self._current is None) or slot not in self.slots or self._closing:
             return {"status": "not_available"}
         try:
             value = validate_report(report)
@@ -241,8 +253,14 @@ class DiagnosticSession:
     async def start(self, *, port=0):
         if type(port) is not int or not 0 <= port <= 65535:
             raise ValueError("port must be an integer between 0 and 65535")
-        if self._process is not None or self._closing:
-            raise RuntimeError("Diagnostic session may start once")
+        async with self._delivery_lock:
+            if self._closing or (self._process is not None and (self._current is None or self.url is not None)):
+                raise RuntimeError("Diagnostic delivery is already active or the session is closed")
+            if self._process is not None:
+                await self._stop_delivery()
+            return await self._start_delivery(port)
+
+    async def _start_delivery(self, port):
         try:
             self._process = await asyncio.create_subprocess_exec(
                 sys.executable, "-m", "nymph_toolkit.diagnostics._viewer", str(port),
@@ -252,15 +270,26 @@ class DiagnosticSession:
             async with asyncio.timeout(5):
                 ready = json.loads(await self._process.stdout.readline())
             self.url = f"http://127.0.0.1:{int(ready['port'])}/"
+            if self._current is not None:
+                self._changes = {group: {key: dict(value) for key, value in values.items()}
+                                 for group, values in self._current.items()}
+                if self._reports:
+                    self._changes["reports"] = dict(self._reports)
             self._task = asyncio.create_task(self._publish(), name="ntk-diagnostics-heartbeat")
             self._commands = asyncio.create_task(self._serve_queries(), name="ntk-diagnostics-console")
             return self.url
-        except (OSError, ValueError, RuntimeError, KeyError, NotImplementedError):
-            await self.close()
+        except (OSError, ValueError, RuntimeError, KeyError, TimeoutError, NotImplementedError):
+            await self._failed_delivery_start()
             return None
         except asyncio.CancelledError:
-            await self.close()
+            await self._failed_delivery_start()
             raise
+
+    async def _failed_delivery_start(self):
+        if self._current is None:
+            self._closing = True
+            self._detach()
+        await self._stop_delivery()
 
     async def _send(self, value):
         raw = json.dumps(value, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode() + b"\n"
@@ -297,8 +326,7 @@ class DiagnosticSession:
                 await self._send(update)
                 await asyncio.sleep(1)
         except (OSError, TimeoutError, ValueError, RuntimeError):
-            self.url = None
-            self._detach()
+            self._delivery_lost()
 
     async def _serve_queries(self):
         try:
@@ -314,8 +342,7 @@ class DiagnosticSession:
         except (OSError, TimeoutError, ValueError, RuntimeError, KeyError):
             pass
         finally:
-            self.url = None
-            self._detach()
+            self._delivery_lost()
 
     async def _query(self, operation, arguments):
         query = self.queries.get(operation) if type(operation) is str else None
@@ -341,14 +368,17 @@ class DiagnosticSession:
         return {"status": "completed", "values": {name: result[name] for name in query.fields
                                                   if name in result and _scalar(result[name])}}
 
+    def _delivery_lost(self):
+        self.url = None
+        if self._current is None:
+            self._detach()
+
     def _detach(self):
         if self.store._diagnostic_observer == self._observe:
             self.store._diagnostic_observer = None
 
-    async def close(self):
-        self._closing = True
+    async def _stop_delivery(self):
         self.url = None
-        self._detach()
         tasks = [task for task in (self._task, self._commands) if task is not None]
         for task in tasks:
             task.cancel()
@@ -364,3 +394,18 @@ class DiagnosticSession:
                 except ProcessLookupError:
                     pass
                 await self._process.wait()
+        self._process = self._task = self._commands = None
+
+    async def stop_delivery(self):
+        """Release the viewer process while retaining Runtime observation."""
+        if self._current is None:
+            raise RuntimeError("Diagnostic delivery requires reconnectable mode")
+        async with self._delivery_lock:
+            await self._stop_delivery()
+
+    async def close(self):
+        self._closing = True
+        self.url = None
+        self._detach()
+        async with self._delivery_lock:
+            await self._stop_delivery()

@@ -44,7 +44,7 @@ def _adapter_management(group):
 class BrowserLauncher:
     """Own at most one running HybridGroup and expose scoped local controls."""
 
-    def __init__(self, group, *, owner_id, slots=None, queries=None, restart_factory=None):
+    def __init__(self, group, *, owner_id, slots=None, queries=None, restart_factory=None, reconnectable=False):
         self._owner = owner_id
         self._validate_group(group)
         if restart_factory is not None and not callable(restart_factory):
@@ -55,7 +55,9 @@ class BrowserLauncher:
         self._job = self._error = None
         self._closing = False
         self.runtime = Runtime(group)
-        self.diagnostics = DiagnosticSession(group, self.runtime, slots=slots, queries=queries)
+        self.diagnostics = DiagnosticSession(
+            group, self.runtime, slots=slots, queries=queries, reconnectable=reconnectable,
+        )
         self.diagnostics._launcher = self
 
     def _validate_group(self, group):
@@ -66,6 +68,10 @@ class BrowserLauncher:
     async def open(self, *, port=0):
         """Serve on loopback before Runtime start. Zero requests an available port."""
         return await self.diagnostics.start(port=port)
+
+    async def stop_delivery(self):
+        """Release the diagnostic child without changing the owned Runtime."""
+        await self.diagnostics.stop_delivery()
 
     def _busy(self):
         return self._job is not None and not self._job.done()

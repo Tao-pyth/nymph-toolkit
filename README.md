@@ -38,6 +38,8 @@ Agencyの初期決定・保存・照会に加え、v1.6段階で活動登録・�
 
 PDF対応を有効にすると、テキスト層のあるPDFからページを選び、出典付きの入力候補に使うか、明示取込でMemoryに保存できます。[Document PDF](docs/document.md#pdf)
 
+再接続を有効にした診断画面では、Runtimeと活動を続けながら診断配信を停止し、同じ起動IDの状態を再表示できます。[診断の再接続](docs/adr/0058-v1.17-diagnostic-reconnect.md)
+
 ## v1.16.0開発候補 — 教師が確認する日本語教材候補
 
 原文IDと注釈から教材候補を提出し、教師が承認した場合に教示または訂正を反映します。候補の出典、想定した注釈版、判断結果を再起動後に照会できます。[教材候補の利用ガイド](docs/japanese-review.md)・[親Issue #231](https://github.com/Tao-pyth/nymph-toolkit/issues/231)

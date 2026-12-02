@@ -152,49 +152,51 @@ R37でv1.10まで実装・検証を反復する目標が指示された。v1.4�
 90. [ADR 0055 教師判断前後の版付き評価](#section-90)
 91. [ADR 0056 入力候補の期限、採用、来歴](#section-91)
 92. [ADR 0057 テキストPDFのページ取得と明示取込](#section-92)
-93. [NTK開発ロードマップ](#section-93)
-94. [受入基準・検討案と検証記録](#section-94)
-95. [Core採用事項と検証証拠の対応](#section-95)
-96. [顧客向け契約・利用ガイドの検証記録](#section-96)
-97. [v1.3候補までの実装機能と資料の整合点検](#section-97)
-98. [v0.9.0利用者向けDocsの検証記録](#section-98)
-99. [v0.2 Runtime受入記録](#section-99)
-100. [v0.3受入記録](#section-100)
-101. [v0.4の受入記録](#section-101)
-102. [v0.5の受入確認と検証経過](#section-102)
-103. [v0.6の受入確認と検証経過](#section-103)
-104. [v0.7の受入確認と検証経過](#section-104)
-105. [v0.8 統合・障害・負荷検証記録](#section-105)
-106. [v0.9 Core機能完成の検証記録](#section-106)
-107. [v1.0 Core接続契約の検証](#section-107)
-108. [v1.1 Memoryの受入記録](#section-108)
-109. [v1.10 睡眠活動・音声観測の検証記録](#section-109)
-110. [B13-01 固定教材の基準結果](#section-110)
-111. [B13-01 日本語分節の検証](#section-111)
-112. [B13-02 教師入力の検証](#section-112)
-113. [B14-03 予定表の入力画面と活動選択の検証](#section-113)
-114. [B14-03 予定表の保存・照会の検証](#section-114)
-115. [B14-02 短文と出典付き観測の照合](#section-115)
-116. [B14-01 短文の役割・時制・否定の検証](#section-116)
-117. [B15-01 短い日本語対話の検証](#section-117)
-118. [B16-01・02 教師による候補判断と容量の検証](#section-118)
-119. [B16-01・02 固定評価版1の結果](#section-119)
-120. [B17-01 入力候補台帳の検証](#section-120)
-121. [B17-02 PDFのページ出典と明示取込](#section-121)
-122. [v1.2 Document Adapterの受入・検証記録](#section-122)
-123. [v1.3 Cognitionの受入・検証記録](#section-123)
-124. [v1.4 B04実装・検証記録](#section-124)
-125. [v1.5 Agencyの検証記録](#section-125)
-126. [v1.6 Agency活動循環の検証記録](#section-126)
-127. [v1.7 Personaの検証記録](#section-127)
-128. [v1.8 Persona連携の検証記録](#section-128)
-129. [v1.9 Sleep初期機能の検証記録](#section-129)
-130. [WindowsのTCP終了処理の修正・検証（#94）](#section-130)
-131. [開発準備とGit運用](#section-131)
-132. [マイルストーンと親子Issueの運用](#section-132)
-133. [公開準備とリリース手順](#section-133)
-134. [変更履歴](#section-134)
-135. [Apache License 2.0（原文）](#section-135)
+93. [ADR 0058 常駐運転に向けた診断配信の再接続](#section-93)
+94. [NTK開発ロードマップ](#section-94)
+95. [受入基準・検討案と検証記録](#section-95)
+96. [Core採用事項と検証証拠の対応](#section-96)
+97. [顧客向け契約・利用ガイドの検証記録](#section-97)
+98. [v1.3候補までの実装機能と資料の整合点検](#section-98)
+99. [v0.9.0利用者向けDocsの検証記録](#section-99)
+100. [v0.2 Runtime受入記録](#section-100)
+101. [v0.3受入記録](#section-101)
+102. [v0.4の受入記録](#section-102)
+103. [v0.5の受入確認と検証経過](#section-103)
+104. [v0.6の受入確認と検証経過](#section-104)
+105. [v0.7の受入確認と検証経過](#section-105)
+106. [v0.8 統合・障害・負荷検証記録](#section-106)
+107. [v0.9 Core機能完成の検証記録](#section-107)
+108. [v1.0 Core接続契約の検証](#section-108)
+109. [v1.1 Memoryの受入記録](#section-109)
+110. [v1.10 睡眠活動・音声観測の検証記録](#section-110)
+111. [B13-01 固定教材の基準結果](#section-111)
+112. [B13-01 日本語分節の検証](#section-112)
+113. [B13-02 教師入力の検証](#section-113)
+114. [B14-03 予定表の入力画面と活動選択の検証](#section-114)
+115. [B14-03 予定表の保存・照会の検証](#section-115)
+116. [B14-02 短文と出典付き観測の照合](#section-116)
+117. [B14-01 短文の役割・時制・否定の検証](#section-117)
+118. [B15-01 短い日本語対話の検証](#section-118)
+119. [B16-01・02 教師による候補判断と容量の検証](#section-119)
+120. [B16-01・02 固定評価版1の結果](#section-120)
+121. [B17-01 入力候補台帳の検証](#section-121)
+122. [B17-03 診断配信の停止と再接続](#section-122)
+123. [B17-02 PDFのページ出典と明示取込](#section-123)
+124. [v1.2 Document Adapterの受入・検証記録](#section-124)
+125. [v1.3 Cognitionの受入・検証記録](#section-125)
+126. [v1.4 B04実装・検証記録](#section-126)
+127. [v1.5 Agencyの検証記録](#section-127)
+128. [v1.6 Agency活動循環の検証記録](#section-128)
+129. [v1.7 Personaの検証記録](#section-129)
+130. [v1.8 Persona連携の検証記録](#section-130)
+131. [v1.9 Sleep初期機能の検証記録](#section-131)
+132. [WindowsのTCP終了処理の修正・検証（#94）](#section-132)
+133. [開発準備とGit運用](#section-133)
+134. [マイルストーンと親子Issueの運用](#section-134)
+135. [公開準備とリリース手順](#section-135)
+136. [変更履歴](#section-136)
+137. [Apache License 2.0（原文）](#section-137)
 
 ---
 
@@ -241,6 +243,8 @@ Agencyの初期決定・保存・照会に加え、v1.6段階で活動登録・�
 入力候補台帳は、文書や会話から作った候補の期限・出典・設定版を記録します。明示採用した候補をMemoryに保存し、採用の結果、元の本文を保持する設定、派生記録との関係を照会できます。入力候補台帳（`docs/candidate-ledger.md`）・[親Issue #237](https://github.com/Tao-pyth/nymph-toolkit/issues/237)
 
 PDF対応を有効にすると、テキスト層のあるPDFからページを選び、出典付きの入力候補に使うか、明示取込でMemoryに保存できます。Document PDF（`docs/document.md#pdf`）
+
+再接続を有効にした診断画面では、Runtimeと活動を続けながら診断配信を停止し、同じ起動IDの状態を再表示できます。診断の再接続（`docs/adr/0058-v1.17-diagnostic-reconnect.md`）
 
 ### v1.16.0開発候補 — 教師が確認する日本語教材候補
 
@@ -813,7 +817,7 @@ NTKは人工人格Nymphの成長を支えるPython基盤です。本書は導入
 | Coreの構成・配置・起動停止 | 01〜03 |
 | 登録・接続・操作・ストリーム | 04〜07 |
 | 活動・失敗・保存・再起動・設定 | 08〜13 |
-| 接続契約・学習・入力候補・PDF | 14〜18U |
+| 接続契約・学習・入力と診断 | 14〜18V |
 | 導入・実行例・開発者向けAPI | 19〜23 |
 | 適用範囲・検証・参照先 | 24 |
 
@@ -1969,6 +1973,31 @@ flowchart LR
 PDF用の依存と `enable_pdf` を設定します。既存のUTF-8 txt/md取込も使えます。
 
 PDFの設定・呼出し・上限（`docs/document.md#pdf`）
+
+<!-- pagebreak -->
+
+### 18V Runtimeを続けながら診断配信を再接続する
+
+開発候補の `reconnectable` を有効にすると、所有側のコードが診断用HTTP子の停止と再接続を操作できます。
+
+```mermaid
+flowchart LR
+    R["同じRuntime・活動"] --> O["親が観測を保持"]
+    O --> S["停止前の診断配信"]
+    O --> N["再接続後の診断配信"]
+```
+
+図35では、診断配信を再接続してもRuntimeの起動IDと活動が続きます。
+
+| 所有側の操作 | 結果 |
+|---|---|
+| `stop_delivery()` | HTTP子を回収。Runtimeと観測は継続 |
+| `open()` | 新しい子で同じ起動ID、現在の活動・接続・報告を照会 |
+| ランチャー全体の `close()` | Runtimeを協調停止し、HTTP子を回収 |
+
+診断配信の異常終了時は、所有側が明示的に再接続できます。Windowsサインイン時の自動起動設定は別の受入で扱います。
+
+設定と再接続（`docs/adr/0058-v1.17-diagnostic-reconnect.md`）
 
 <!-- pagebreak -->
 
@@ -5226,6 +5255,8 @@ v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues
 
 [#239](https://github.com/Tao-pyth/nymph-toolkit/issues/239)でPDFのテキスト層をページ単位で読み、ページ番号とファイル指紋を含む出典を返す。候補台帳への受け渡しと明示Memory保存を照合する。PDFの受入（`docs/validation/v1.17-document-pdf.md`）
 
+[#242](https://github.com/Tao-pyth/nymph-toolkit/issues/242)で、診断配信の独立停止と再接続を追加した。配信停止中の活動状態と報告を保持し、新しいHTTP子で同じ起動IDから読む。再接続の検証（`docs/validation/v1.17-diagnostic-reconnect.md`）
+
 ---
 
 <a id="section-31"></a>
@@ -7551,6 +7582,8 @@ ADR 0055（`docs/adr/0055-v1.16-review-evaluation.md`）は、教材の訂正対
 ADR 0056（`docs/adr/0056-v1.17-input-candidate-ledger.md`）は、既存の準備契約を使う台帳で期限・明示採用・来歴を [#238](https://github.com/Tao-pyth/nymph-toolkit/issues/238) で具体化した。
 
 ADR 0057（`docs/adr/0057-v1.17-document-pdf.md`）は、テキストPDFのページ出典、抽出、明示取込を [#239](https://github.com/Tao-pyth/nymph-toolkit/issues/239) で具体化した。
+
+ADR 0058（`docs/adr/0058-v1.17-diagnostic-reconnect.md`）は、常駐運転に向けた診断配信の独立停止、途絶、再接続を [#242](https://github.com/Tao-pyth/nymph-toolkit/issues/242) で具体化した。
 
 ---
 
@@ -11231,6 +11264,24 @@ pypdfはstrictモードで開き、xrefの項目上限を指定する。抽出�
 
 <a id="section-93"></a>
 
+収録元 `docs/adr/0058-v1.17-diagnostic-reconnect.md`
+
+## ADR 0058 常駐運転に向けた診断配信の再接続
+
+状態は [#242](https://github.com/Tao-pyth/nymph-toolkit/issues/242) の実装判断。診断契約は ADR 0039（`docs/adr/0039-runtime-live-diagnostics-adapter-contract.md`）、操作とRuntimeの変更は ADR 0041（`docs/adr/0041-browser-runtime-launcher.md`）・ADR 0042（`docs/adr/0042-browser-runtime-stop-and-restart.md`） に従う。
+
+`DiagnosticSession` と `BrowserLauncher` は任意の `reconnectable=true` を受け付ける。接続を有効にした所有側は `stop_delivery()` で診断HTTP子と通信を後処理し、 `start()` または `open()` で次のHTTP子を起動する。既定の一度だけの配信開始・終了と、ランチャー全体を閉じるときの協調停止を維持する。
+
+配信を止めてもRuntimeと既存活動は継続し、親の診断観測と報告受理も継続する。診断HTTP子の予期しない終了からも、同じ起動IDで所有側が明示再接続できる。診断配信の途絶はRuntimeの異常終了と別の状態。自動でHTTP子を再起動しない。
+
+接続の設定、既存報告の最新版、実行・接続・活動の状態を新しい子へ再送する。親が保持する配信前の一時イベントと活動状態はそれぞれ最大200件。画面の活動一覧は従来の12件。Runtimeを明示的に再起動したときは従来の新しい起動IDと状態初期化を使う。
+
+HTTP子の再接続と停止は親のロックで直列化する。Loopbackの待受、既存の操作認証、起動IDの照合を保つ。診断の停止期限後に終了する相手は配信用に所有する子だけ。常駐の一台制御・サインイン設定・運転記録は別課題で検証する。
+
+---
+
+<a id="section-94"></a>
+
 収録元 `docs/roadmap.md`
 
 ## NTK開発ロードマップ
@@ -11578,7 +11629,7 @@ R33の開発に続き、PR #116のレビュー・マージ・公開が指示さ�
 
 ---
 
-<a id="section-94"></a>
+<a id="section-95"></a>
 
 収録元 `docs/acceptance.md`
 
@@ -12064,9 +12115,13 @@ ADR 0042（`docs/adr/0042-browser-runtime-stop-and-restart.md`）では同じURL
 
 複数ページの合成PDFを選んで取得し、位置・本文・ファイルの指紋を候補台帳とMemoryに照合する。無効位置、破損、暗号化、文字層なし、上限超過を試し、既存のtxt/md取込を確認する。PDFの検証（`docs/validation/v1.17-document-pdf.md`）
 
+### B17-03 診断配信の停止と再接続
+
+活動中のRuntimeを維持したまま診断用HTTP子を止める。配信を止めている間に活動の中断と報告を行い、同じ起動IDで新しい配信に現在状態が反映されることを確認する。診断用HTTP子の異常終了後も試す。配信の検証（`docs/validation/v1.17-diagnostic-reconnect.md`）
+
 ---
 
-<a id="section-95"></a>
+<a id="section-96"></a>
 
 収録元 `docs/validation/core-coverage.md`
 
@@ -12161,7 +12216,7 @@ v1.xの案、本番Subsystem/Adapter、分散実行や複製・移植・伝播�
 
 ---
 
-<a id="section-96"></a>
+<a id="section-97"></a>
 
 収録元 `docs/validation/customer-guide.md`
 
@@ -12271,7 +12326,7 @@ Agencyの初期判断・根拠・決定保存・実行との境界を18C節/図1
 
 ---
 
-<a id="section-97"></a>
+<a id="section-98"></a>
 
 収録元 `docs/validation/docs-current.md`
 
@@ -12328,7 +12383,7 @@ v1.3.0のレビュー・マージ・公開後確認は未完了。Cognitionの�
 
 ---
 
-<a id="section-98"></a>
+<a id="section-99"></a>
 
 収録元 `docs/validation/docs-onboarding.md`
 
@@ -12407,7 +12462,7 @@ git diff --check
 
 ---
 
-<a id="section-99"></a>
+<a id="section-100"></a>
 
 収録元 `docs/validation/v0.2.md`
 
@@ -12477,7 +12532,7 @@ Windows・Linuxの上記Python版以外、macOS、別Python実装、別プロセ
 
 ---
 
-<a id="section-100"></a>
+<a id="section-101"></a>
 
 収録元 `docs/validation/v0.3.md`
 
@@ -12548,7 +12603,7 @@ CIではWindows/Linux × CPython 3.12・3.13・3.14・3.15で同じ確認を行�
 
 ---
 
-<a id="section-101"></a>
+<a id="section-102"></a>
 
 収録元 `docs/validation/v0.4.md`
 
@@ -12627,7 +12682,7 @@ Windows 11（10.0.26200）・CPython 3.15.2、同一プロセスのechoダミー
 
 ---
 
-<a id="section-102"></a>
+<a id="section-103"></a>
 
 収録元 `docs/validation/v0.5.md`
 
@@ -12679,7 +12734,7 @@ Windows 11（10.0.26200）・CPython 3.15.2、同一プロセスのechoダミー
 
 ---
 
-<a id="section-103"></a>
+<a id="section-104"></a>
 
 収録元 `docs/validation/v0.6.md`
 
@@ -12740,7 +12795,7 @@ IPC、本番Subsystem/Adapter、稼働中の実体着脱、プロセスを越え
 
 ---
 
-<a id="section-104"></a>
+<a id="section-105"></a>
 
 収録元 `docs/validation/v0.7.md`
 
@@ -12801,7 +12856,7 @@ v0.8のA08（網羅的な障害の組合せ、性能・メモリ測定、長時�
 
 ---
 
-<a id="section-105"></a>
+<a id="section-106"></a>
 
 収録元 `docs/validation/v0.8.md`
 
@@ -12930,7 +12985,7 @@ R22時点ではv0.8.0タグ・Releaseを作成していなかった。後続R23�
 
 ---
 
-<a id="section-106"></a>
+<a id="section-107"></a>
 
 収録元 `docs/validation/v0.9.md`
 
@@ -13018,7 +13073,7 @@ Windows/Linux × CPython 3.12〜3.15の全8環境で、ソース・通常wheel�
 
 ---
 
-<a id="section-107"></a>
+<a id="section-108"></a>
 
 収録元 `docs/validation/v1.0.md`
 
@@ -13089,7 +13144,7 @@ PR #103のhead cc445daをレビューし、契約型と実体、検証の副作�
 
 ---
 
-<a id="section-108"></a>
+<a id="section-109"></a>
 
 収録元 `docs/validation/v1.1.md`
 
@@ -13161,7 +13216,7 @@ R32の公開指示により、[#110](https://github.com/Tao-pyth/nymph-toolkit/i
 
 ---
 
-<a id="section-109"></a>
+<a id="section-110"></a>
 
 収録元 `docs/validation/v1.10.md`
 
@@ -13352,7 +13407,7 @@ v1.9のCI 45414242583はWindows3.13のCognition終了確認で1件失敗。子#1
 
 ---
 
-<a id="section-110"></a>
+<a id="section-111"></a>
 
 収録元 `docs/validation/v1.13-curriculum.md`
 
@@ -13384,7 +13439,7 @@ python -W error -m unittest tests.subsystems.test_japanese_curriculum -v
 
 ---
 
-<a id="section-111"></a>
+<a id="section-112"></a>
 
 収録元 `docs/validation/v1.13-segmentation.md`
 
@@ -13408,7 +13463,7 @@ python -W error -m unittest tests.subsystems.test_japanese_curriculum tests.subs
 
 ---
 
-<a id="section-112"></a>
+<a id="section-113"></a>
 
 収録元 `docs/validation/v1.13-teacher-input.md`
 
@@ -13429,7 +13484,7 @@ python examples/teacher_input_demo.py
 
 ---
 
-<a id="section-113"></a>
+<a id="section-114"></a>
 
 収録元 `docs/validation/v1.14-calendar-input.md`
 
@@ -13450,7 +13505,7 @@ python examples/calendar_demo.py
 
 ---
 
-<a id="section-114"></a>
+<a id="section-115"></a>
 
 収録元 `docs/validation/v1.14-calendar.md`
 
@@ -13468,7 +13523,7 @@ python -W error -m unittest tests.subsystems.test_calendar -v
 
 ---
 
-<a id="section-115"></a>
+<a id="section-116"></a>
 
 収録元 `docs/validation/v1.14-event-alignment.md`
 
@@ -13488,7 +13543,7 @@ python -W error -m unittest tests.adapters.test_event_alignment tests.subsystems
 
 ---
 
-<a id="section-116"></a>
+<a id="section-117"></a>
 
 収録元 `docs/validation/v1.14-japanese-structure.md`
 
@@ -13508,7 +13563,7 @@ python -W error -m unittest tests.subsystems.test_japanese_structure tests.subsy
 
 ---
 
-<a id="section-117"></a>
+<a id="section-118"></a>
 
 収録元 `docs/validation/v1.15-text-dialogue.md`
 
@@ -13523,7 +13578,7 @@ python -W error -m unittest tests.subsystems.test_japanese_structure tests.subsy
 
 ---
 
-<a id="section-118"></a>
+<a id="section-119"></a>
 
 収録元 `docs/validation/v1.16-japanese-review.md`
 
@@ -13538,7 +13593,7 @@ python -W error -m unittest tests.subsystems.test_japanese_structure tests.subsy
 
 ---
 
-<a id="section-119"></a>
+<a id="section-120"></a>
 
 収録元 `docs/validation/v1.16-review-evaluation.md`
 
@@ -13559,7 +13614,7 @@ python -W error -m unittest tests.subsystems.test_japanese_structure tests.subsy
 
 ---
 
-<a id="section-120"></a>
+<a id="section-121"></a>
 
 収録元 `docs/validation/v1.17-candidate-ledger.md`
 
@@ -13574,7 +13629,22 @@ ADR 0056（`docs/adr/0056-v1.17-input-candidate-ledger.md`） の条件を 台�
 
 ---
 
-<a id="section-121"></a>
+<a id="section-122"></a>
+
+収録元 `docs/validation/v1.17-diagnostic-reconnect.md`
+
+## B17-03 診断配信の停止と再接続
+
+対象は [#242](https://github.com/Tao-pyth/nymph-toolkit/issues/242) と ADR 0058（`docs/adr/0058-v1.17-diagnostic-reconnect.md`）。 HTTP回帰（`tests/adapters/test_runtime_diagnostics.py`） は実際のループバック子プロセスとPROCESSの活動実行側を使う。
+
+- `BrowserLauncher(reconnectable=True)` でRuntimeと活動を起動する。 `stop_delivery()` では診断用HTTP子を回収し、Runtimeが実行中であることと活動の開始時刻を確認する。
+- 配信停止中に活動を中断し、新しい報告を受理する。 `open()` で同じ起動IDを再表示し、中断後の活動と最新報告をHTTPで取得する。
+- 新しい診断用HTTP子を異常終了させ、Runtimeと同じ活動を保持したまま再接続する。最後に明示してRuntime全体を協調停止する。
+- 既定構成の画面、ローカルの固定ポート競合、利用者操作、Runtimeの停止・再起動、外部報告と公開照会を回帰する。Windowsサインインと常駐起動全体は別の受入に記録する。
+
+---
+
+<a id="section-123"></a>
 
 収録元 `docs/validation/v1.17-document-pdf.md`
 
@@ -13589,7 +13659,7 @@ ADR 0056（`docs/adr/0056-v1.17-input-candidate-ledger.md`） の条件を 台�
 
 ---
 
-<a id="section-122"></a>
+<a id="section-124"></a>
 
 収録元 `docs/validation/v1.2.md`
 
@@ -13662,7 +13732,7 @@ B02-01〜06の初期実装受入は合格。今回の実装判断、公開Core/M
 
 ---
 
-<a id="section-123"></a>
+<a id="section-125"></a>
 
 収録元 `docs/validation/v1.3.md`
 
@@ -13727,7 +13797,7 @@ B03-01〜06の初期実装受入は合格。今回の実装判断と未採用範
 
 ---
 
-<a id="section-124"></a>
+<a id="section-126"></a>
 
 収録元 `docs/validation/v1.4.md`
 
@@ -13782,7 +13852,7 @@ artifact 14914438438を取得し、clean対象SHA・132入力・Markdown/PDF/HTM
 
 ---
 
-<a id="section-125"></a>
+<a id="section-127"></a>
 
 収録元 `docs/validation/v1.5.md`
 
@@ -13841,7 +13911,7 @@ python tools/check_docs.py
 
 ---
 
-<a id="section-126"></a>
+<a id="section-128"></a>
 
 収録元 `docs/validation/v1.6.md`
 
@@ -13898,7 +13968,7 @@ PR #143 / d0f22ebe642b2601b98f2b1376640d404f7dba1eでB06-01〜06の採用範囲�
 
 ---
 
-<a id="section-127"></a>
+<a id="section-129"></a>
 
 収録元 `docs/validation/v1.7.md`
 
@@ -13960,7 +14030,7 @@ python tools/check_dist.py --dist-dir .git/v17-dist
 
 ---
 
-<a id="section-128"></a>
+<a id="section-130"></a>
 
 収録元 `docs/validation/v1.8.md`
 
@@ -14015,7 +14085,7 @@ PR [#156](https://github.com/Tao-pyth/nymph-toolkit/pull/156)、9d690ea001df6a1d
 
 ---
 
-<a id="section-129"></a>
+<a id="section-131"></a>
 
 収録元 `docs/validation/v1.9.md`
 
@@ -14103,7 +14173,7 @@ v1.9ブランチ限定のWindows/Python3.13診断ジョブで実行し、成否�
 
 ---
 
-<a id="section-130"></a>
+<a id="section-132"></a>
 
 収録元 `docs/validation/windows-shutdown.md`
 
@@ -14178,7 +14248,7 @@ PR初回pushで結果追記後の引継ぎ書生成が一時的なファイル�
 
 ---
 
-<a id="section-131"></a>
+<a id="section-133"></a>
 
 収録元 `docs/development.md`
 
@@ -14409,7 +14479,7 @@ v1.7時点の手順では`python -m pip install -e .`後に配布版1.7.0を確�
 
 ---
 
-<a id="section-132"></a>
+<a id="section-134"></a>
 
 収録元 `docs/issue-workflow.md`
 
@@ -14752,7 +14822,7 @@ Runtime停止・再起動は同じ親とマイルストーンの[#188](https://g
 
 ---
 
-<a id="section-133"></a>
+<a id="section-135"></a>
 
 収録元 `docs/release.md`
 
@@ -15054,7 +15124,7 @@ v1.4 PR #131へ積み重ねたAgencyの開発候補。親#15・子#132〜#136・
 
 ---
 
-<a id="section-134"></a>
+<a id="section-136"></a>
 
 収録元 `CHANGELOG.md`
 
@@ -15064,6 +15134,7 @@ v1.4 PR #131へ積み重ねたAgencyの開発候補。親#15・子#132〜#136・
 
 - 準備済み入力候補の期限・来歴、Memoryへの明示採用と結果照会を行う任意の台帳構成を追加。ADR 0056（`docs/adr/0056-v1.17-input-candidate-ledger.md`）
 - DocumentにテキストPDFのページ別取得と、ページ番号を含む出典付きの取込を追加。ADR 0057（`docs/adr/0057-v1.17-document-pdf.md`）
+- 診断配信の明示停止と再接続を、動作中のRuntimeを継続したまま行う任意設定を追加。ADR 0058（`docs/adr/0058-v1.17-diagnostic-reconnect.md`）
 
 ### v1.16.0（開発候補）
 
@@ -15327,7 +15398,7 @@ v1.4 PR #131へ積み重ねたAgencyの開発候補。親#15・子#132〜#136・
 
 ---
 
-<a id="section-135"></a>
+<a id="section-137"></a>
 
 収録元 `LICENSE`
 
