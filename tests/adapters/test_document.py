@@ -11,8 +11,8 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from nymph_toolkit.adapters.document import factory
-from nymph_toolkit.adapters.document._reader import read_record
+from nymph_toolkit_document import factory
+from nymph_toolkit_document._reader import read_record
 from nymph_toolkit.contracts import BindingKey, LinkFailure, OperationFailure, OperatingState, OutcomeUnknown, TemporaryUnavailable, Usage
 from nymph_toolkit.contracts.memory import MEMORY_CONTRACT, MEMORY_KEY
 from nymph_toolkit.subsystems.memory._records import canonical
@@ -240,7 +240,7 @@ class DocumentTests(unittest.IsolatedAsyncioTestCase):
             if not release.wait(5):
                 raise AssertionError("test gate timed out")
             return original(root, value)
-        with patch("nymph_toolkit.adapters.document.read_record", side_effect=slow):
+        with patch("nymph_toolkit_document.read_record", side_effect=slow):
             value = request()
             call = asyncio.create_task(self.doc.ingest(value))
             async with asyncio.timeout(3):

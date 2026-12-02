@@ -31,6 +31,8 @@ def main() -> None:
         assert "nymph_toolkit/core/registry.py" in names
         assert "nymph_toolkit/core/module_group.py" in names
         assert "nymph_toolkit/contracts/registry.py" in names
+        assert "nymph_toolkit/contracts/document.py" in names
+        assert not any(name.startswith(("nymph_toolkit/adapters/document/", "nymph_toolkit_document/")) for name in names)
         for path in ("core/connections.py", "core/storage.py", "core/_storage_io.py", "contracts/connections.py",
                      "core/task_manager.py", "core/_activity_history.py", "contracts/activities.py",
                      "core/_activity_commands.py", "core/_activity_slots.py", "core/hybrid.py",
@@ -92,8 +94,7 @@ def main() -> None:
             "from pathlib import Path; import nymph_toolkit.core as core; from nymph_toolkit.core import Runtime, Registry, ModuleGroup, Connections, FileStore, TaskManager; "
             "from nymph_toolkit.contracts import RuntimeService, RuntimeState, ModuleSpec, ModuleKind, BindingKey, ContractKey, StorageFailure, ActivityRequest, ActivityHistory, ActivityChange, ActivityCommandStatus, ActivityControlKind, UNCHANGED; "
             "from nymph_toolkit.subsystems.memory import factory; from nymph_toolkit.contracts.memory import MEMORY_CONTRACT; "
-            "import sys; import nymph_toolkit.adapters.document as document; from nymph_toolkit.contracts.document import DOCUMENT_CONTRACT; "
-            "assert Path(document.__file__).resolve().is_relative_to(Path(sys.prefix).resolve()); "
+            "import sys; from nymph_toolkit.contracts.document import DOCUMENT_CONTRACT; "
             "import nymph_toolkit.subsystems.cognition as cognition; from nymph_toolkit.contracts.cognition import COGNITION_CONTRACT; "
             "assert Path(cognition.__file__).resolve().is_relative_to(Path(sys.prefix).resolve()); "
             "import nymph_toolkit.subsystems.sleep as sleep; from nymph_toolkit.contracts.sleep import SLEEP_CONTRACT; "
@@ -102,6 +103,8 @@ def main() -> None:
             "assert version('nymph-toolkit') == '1.17.0'; "
             "import importlib.util; assert importlib.util.find_spec('vosk') is None; "
             "assert importlib.util.find_spec('pypdf') is None; "
+            "assert importlib.util.find_spec('nymph_toolkit.adapters.document') is None; "
+            "assert importlib.util.find_spec('nymph_toolkit_document') is None; "
             "import nymph_toolkit.adapters.discord_voice as voice; import nymph_toolkit.subsystems.sleep_activity as sleep_activity; "
             "from nymph_toolkit.contracts.voice import VOICE_CONTRACT; from nymph_toolkit.contracts.sleep_activity import SLEEP_ACTIVITY_CONTRACT; "
             "assert Path(voice.__file__).resolve().is_relative_to(Path(sys.prefix).resolve()); "
@@ -131,6 +134,20 @@ def main() -> None:
         shutil.copytree(root / "tests", work / "tests", ignore=shutil.ignore_patterns("__pycache__"))
         shutil.copytree(root / "examples", work / "examples", ignore=shutil.ignore_patterns("__pycache__"))
         shutil.copytree(root / "tools", work / "tools", ignore=shutil.ignore_patterns("__pycache__"))
+        source = work / "source"
+        source.mkdir()
+        with tarfile.open(archive) as package:
+            package.extractall(source, filter="data")
+        directories = list(source.iterdir())
+        assert len(directories) == 1 and directories[0].is_dir()
+        assert (directories[0] / "LICENSE").read_bytes() == (root / "LICENSE").read_bytes()
+        assert not (directories[0] / "src/nymph_toolkit/adapters/input_candidate/_codex.py").exists()
+        zip_directory = work / "adapters"
+        for build_root, output in ((root, work / "reference-adapters"), (directories[0], zip_directory)):
+            subprocess.run([str(python), "-I", str(build_root / "tools/build_adapter_zip.py"),
+                            "document", "--out-dir", str(output)], cwd=work, env=env, check=True)
+        document_zip, = zip_directory.glob("*.zip")
+        assert document_zip.read_bytes() == (work / "reference-adapters" / document_zip.name).read_bytes()
         (work / "docs").mkdir()
         shutil.copyfile(root / "docs/api-reference.md", work / "docs/api-reference.md")
         shutil.copyfile(root / "docs/contracts-v1.json", work / "docs/contracts-v1.json")
@@ -139,8 +156,18 @@ def main() -> None:
         subprocess.run([str(python), "-I", str(work / "examples/hybrid_demo.py")], cwd=work, env=env, check=True)
         subprocess.run([str(python), "-I", str(work / "examples/module_contract_demo.py")], cwd=work, env=env, check=True)
         subprocess.run([str(python), "-I", str(work / "examples/memory_demo.py")], cwd=work, env=env, check=True)
-        subprocess.run([str(python), "-I", str(work / "examples/document_demo.py")], cwd=work, env=env, check=True)
-        subprocess.run([str(python), "-I", str(work / "examples/cognition_demo.py")], cwd=work, env=env, check=True)
+        for name in ("document_demo.py", "cognition_demo.py"):
+            subprocess.run([str(python), "-I", str(work / "examples" / name), "--adapter-zip", str(document_zip)],
+                           cwd=work, env=env, check=True)
+        document_env = dict(env, NTK_TEST_DOCUMENT_ZIP=str(document_zip))
+        subprocess.run([str(python), "-I", "-W", "error", "-m", "unittest", "discover",
+                        "-s", str(work / "tests"), "-t", str(work), "-p", "official_document_zip.py", "-v"],
+                       cwd=work, env=document_env, check=True)
+        subprocess.run([sys.executable, "-m", "build", "--wheel", "--outdir", str(zip_directory),
+                        str(directories[0] / "packages/document")], cwd=work, env=env, check=True)
+        document_wheel, = zip_directory.glob("*.whl")
+        subprocess.run([str(python), "-m", "pip", "install", "--no-deps", "--no-index", str(document_wheel)],
+                       cwd=work, env=env, check=True)
         subprocess.run([str(python), "-I", str(work / "examples/text_interaction_demo.py")], cwd=work, env=env, check=True)
         subprocess.run([str(python), "-I", str(work / "examples/teacher_input_demo.py")], cwd=work, env=env, check=True)
         subprocess.run([str(python), "-I", str(work / "examples/calendar_demo.py")], cwd=work, env=env, check=True)
@@ -165,14 +192,6 @@ def main() -> None:
                         "--duration", "1", "--requests", "8", "--chunks", "4", "--cycle-requests", "4",
                         "--cycle-chunks", "2", "--sample-interval", "1", "--output", str(work / "load.json")],
                        cwd=work, env=env, check=True)
-        source = work / "source"
-        source.mkdir()
-        with tarfile.open(archive) as package:
-            package.extractall(source, filter="data")
-        directories = list(source.iterdir())
-        assert len(directories) == 1 and directories[0].is_dir()
-        assert (directories[0] / "LICENSE").read_bytes() == (root / "LICENSE").read_bytes()
-        assert not (directories[0] / "src/nymph_toolkit/adapters/input_candidate/_codex.py").exists()
         rebuilt = work / "rebuilt"
         subprocess.run(
             [sys.executable, "-m", "build", "--wheel", "--outdir", str(rebuilt), str(directories[0])],

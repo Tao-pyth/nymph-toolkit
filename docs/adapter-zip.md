@@ -63,6 +63,8 @@ enable_pdf = false
 
 同じ配布元・ID・版で複数のZIPが見つかった場合は `sha256` を指定します。資格情報型の設定は `credential:名前` で参照します。既存Subsystemの広告を渡して `plan_configuration(catalog, existing=advertisements)` を呼ぶと、依存順と追加・変更・取外しを取得できます。実際の起動と成功した構成の確定は別の操作です。[構成の判断](adr/0062-v1.17-adapter-composition-plan.md)
 
+この例に使う公式配布物は `ntk-document-1.17.0.zip` です。以前の同梱Documentから移す場合は、既存のモジュールID、Memory ID、入力rootとDBを引き継ぎます。[Documentの導入・移行](document.md)
+
 <a id="adapter-start"></a>
 
 ## 起動と前回の選択を再現する
