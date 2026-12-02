@@ -1248,7 +1248,9 @@ flowchart LR
 
 検証済みのZIPと展開内容はID・版・ハッシュで保持します。リフレッシュは宣言を読み、アダプタを実行する構成は次の工程で選びます。
 
-[導入方法と作者向けの定義](adapter-zip.md)
+`ntk.toml` でモジュールID、配布物、版、配置、依存先を選びます。起動前に設定と接続契約、前回との差分を確認できます。
+
+[導入方法と作者向けの定義](adapter-zip.md)・[利用者構成](adapter-zip.md#adapter-configuration)
 
 <!-- pagebreak -->
 
