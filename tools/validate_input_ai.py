@@ -15,8 +15,8 @@ _DOCUMENT = f"Both sources refer to v2.6. {_FIRST} {_SECOND}"
 _RESULT = {
     "content": "", "kind": None, "source_kind": None, "notes": [],
     "settings": [{"name": "burst", "version": "v2.6", "conditions": [], "priority": None, "values": [
-        {"value": "3", "unit": "items", "value_kind": "number", "source": "handbook", "quote": _FIRST},
-        {"value": "5", "unit": "items", "value_kind": "number", "source": "example", "quote": _SECOND},
+        {"value": "3 items", "value_kind": "number", "source": "handbook", "quote": _FIRST},
+        {"value": "5 items", "value_kind": "number", "source": "example", "quote": _SECOND},
     ]}],
 }
 

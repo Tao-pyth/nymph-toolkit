@@ -8,6 +8,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
+from nymph_toolkit.adapters.input_candidate._structured import StructuredOutputError
 from tools import compare_input_ai as comparison
 
 
@@ -18,7 +19,9 @@ class InputAIComparisonTests(unittest.IsolatedAsyncioTestCase):
         async def simulate(_adapter, content):
             calls[content] += 1
             if content == comparison._CASES["defaults"]["document"] and calls[content] == 1:
-                raise ValueError("private fixture failure")
+                error = StructuredOutputError("claim_quote")
+                error.add_note("private fixture failure")
+                raise error
             if content == comparison._CASES["unknown-version"]["document"] and calls[content] == 1:
                 return {"content": "fixture-secret-value", "kind": None, "source_kind": None}
             return {"content": "synthetic candidate", "kind": None, "source_kind": None}
@@ -47,6 +50,10 @@ class InputAIComparisonTests(unittest.IsolatedAsyncioTestCase):
         report = json.loads(raw)
         self.assertTrue(report["complete"])
         self.assertEqual(len(report["results"]), 21)
+        self.assertEqual(
+            {row["case"]: row["failure_reason"] for row in report["results"] if row["status"] == "processing_failure"},
+            {"defaults": "claim_quote", "unknown-version": "unclassified"},
+        )
         scores[next(iter(scores))]["critical_errors"] = 1
         summary = comparison._summarize(report, scores)
         self.assertFalse(summary["comparison_complete"])

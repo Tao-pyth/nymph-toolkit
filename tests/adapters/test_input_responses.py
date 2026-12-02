@@ -61,8 +61,8 @@ def _setting(name, version, conditions, *values, priority=None):
     return {"name": name, "version": version, "conditions": conditions, "values": list(values), "priority": priority}
 
 
-def _claim(value, unit, source, quote):
-    return {"value": value, "unit": unit, "source": source, "quote": quote, "value_kind": "number"}
+def _claim(value, source, quote, *, kind="number"):
+    return {"value": value, "source": source, "quote": quote, "value_kind": kind}
 
 
 class ResponsesTransportTests(unittest.IsolatedAsyncioTestCase):
@@ -106,7 +106,7 @@ class ResponsesTransportTests(unittest.IsolatedAsyncioTestCase):
                 instructions = transport.calls[0][2]["json"]["instructions"]
                 self.assertIn("list every source and value together", instructions)
                 self.assertIn("An explicit exception or a different version or profile has its own scope", instructions)
-                self.assertIn("Copy the name, version, conditions, value, unit, and source label verbatim", instructions)
+                self.assertIn("Copy the name, version, conditions, value, and source label verbatim", instructions)
                 self.assertIn("copy a contiguous quote", instructions)
                 self.assertIn("Set priority only when the input explicitly names a preferred source", instructions)
                 self.assertEqual(transport.calls[0][2]["json"]["input"], "Synthetic input")
@@ -116,8 +116,8 @@ class ResponsesTransportTests(unittest.IsolatedAsyncioTestCase):
         original = f"両方とも版4.6の保守構成で予備回線を使用します。{first}{second}"
         content = await self.candidate(
             original,
-            _setting("burst", "版4.6", ["保守構成", "予備回線"], _claim("48", "件", "本文", first)),
-            _setting("burst", "版4.6", ["予備回線", "保守構成"], _claim("72", "件", "付属例", second)),
+            _setting("burst", "版4.6", ["保守構成", "予備回線"], _claim("48件", "本文", first)),
+            _setting("burst", "4.6", ["予備回線", "保守構成"], _claim("72件", "付属例", second)),
         )
         self.assertIn("版4.6・保守構成・予備回線", content)
         self.assertIn("本文のburst は 48件", content)
@@ -130,10 +130,10 @@ class ResponsesTransportTests(unittest.IsolatedAsyncioTestCase):
         priority = "明示設定がある場合は、明示値を優先します。"
         content = await self.candidate(
             f"timeout は次のとおりです。{normal}{exception}{priority}",
-            _setting("timeout", "版4.0未満", [], _claim("7", "秒", None, normal)),
-            _setting("timeout", "版4.0以降", ["標準構成"], _claim("9", "秒", None, normal)),
+            _setting("timeout", "版4.0未満", [], _claim("7秒", None, normal)),
+            _setting("timeout", "版4.0以降", ["標準構成"], _claim("9秒", None, normal)),
             _setting("timeout", "版4.0", ["版3.xから移行した構成", "retain_legacy が true の場合のみ"],
-                     _claim("25", "秒", None, exception)),
+                     _claim("25秒", None, exception)),
             notes=[priority],
         )
         self.assertIn("版4.0未満。timeout は 7秒", content)
@@ -146,7 +146,7 @@ class ResponsesTransportTests(unittest.IsolatedAsyncioTestCase):
         first, second = "本文では retry_limit が6回です。", "付録には retry_limit は8回とあります。"
         content = await self.candidate(
             f"適用する版と条件は不明です。{first}{second}",
-            _setting("retry_limit", None, None, _claim("6", "回", "本文", first), _claim("8", "回", "付録", second)),
+            _setting("retry_limit", None, None, _claim("6回", "本文", first), _claim("8回", "付録", second)),
         )
         self.assertIn("版は特定できません", content)
         self.assertIn("適用条件は要確認", content)
@@ -158,8 +158,8 @@ class ResponsesTransportTests(unittest.IsolatedAsyncioTestCase):
         rule = "不一致時は表Aを優先します。"
         content = await self.candidate(
             f"どちらも版5.3の反復構成です。{first}{second}{rule}",
-            _setting("heartbeat", "版5.3", ["反復構成"], _claim("5", "秒", "本文", first),
-                     _claim("7", "秒", "表A", second), priority={"source": "表A", "quote": rule}),
+            _setting("heartbeat", "版5.3", ["反復構成"], _claim("5秒", "本文", first),
+                     _claim("7秒", "表A", second), priority={"source": "表A", "quote": rule}),
         )
         self.assertIn("本文のheartbeat は 5秒", content)
         self.assertIn("表Aのheartbeat は 7秒", content)
@@ -168,12 +168,12 @@ class ResponsesTransportTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_rejects_unsupported_claims_or_invalid_structure(self):
         statement = "The retry_limit is 19 seconds."
-        group = _setting("retry_limit", None, [], _claim("9", "seconds", None, statement))
+        group = _setting("retry_limit", None, [], _claim("9 seconds", None, statement))
         invalid = (
             group,
-            _setting("retry_limit", "v2", [], _claim("19", "seconds", None, statement)),
+            _setting("retry_limit", "v2", [], _claim("19 seconds", None, statement)),
             {key: value for key, value in group.items() if key != "version"},
-            _setting("retry_limit", None, [], _claim("19", "seconds", None, statement),
+            _setting("retry_limit", None, [], _claim("19 seconds", None, statement),
                      priority={"source": "retry_limit", "quote": statement}),
         )
         for setting in invalid:
@@ -182,13 +182,36 @@ class ResponsesTransportTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_compares_numeric_values_only_with_matching_units(self):
         original = "The references for version 3 say quota is 1 MB, 1.0 MB and 1024 KB."
-        first = _setting("quota", "version 3", [], _claim("1", "MB", None, "1 MB"),
-                         _claim("1.0", "MB", None, "1.0 MB"))
+        first = _setting("quota", "version 3", [], _claim("1 MB", None, "1 MB"),
+                         _claim("1.0 MB", None, "1.0 MB"))
         self.assertNotIn("need review", await self.candidate(original, first))
-        other = _setting("quota", "version 3", [], _claim("1024", "KB", None, "1024 KB"))
+        other = _setting("quota", "version 3", [], _claim("1024 KB", None, "1024 KB"))
         content = await self.candidate(original, first, other)
         self.assertIn("need review", content)
         self.assertNotIn("conflict", content)
+
+    async def test_recovers_original_layout_and_keeps_complete_rate(self):
+        original = "破面測定の speed は 毎秒 14 件。  校正構成では毎秒2件です。"
+        content = await self.candidate(
+            original,
+            _setting("speed", None, [], _claim("毎秒14件", None, "破面測定のspeedは毎秒14件。")),
+            _setting("speed", None, ["校正構成"], _claim("毎秒2件", None, "校正構成では毎秒2件")),
+        )
+        self.assertIn("speed は 毎秒 14 件", content)
+        self.assertIn("校正構成。speed は 毎秒2件", content)
+        self.assertNotIn("矛盾", content)
+
+    async def test_rejects_partial_tokens_and_source_outside_the_quote(self):
+        original = "Handbook: limit is 1,012 MB and status is trueish. Example: limit is 2 000 MB."
+        invalid = (
+            ("limit", _claim("012 MB", "Handbook", "Handbook: limit is 1,012 MB")),
+            ("status", _claim("true", None, "status is trueish", kind="literal")),
+            ("limit", _claim("1,012 MB", "Example", "Handbook: limit is 1,012 MB")),
+            ("limit", _claim("2000 MB", "Example", "Example: limit is 2000 MB")),
+        )
+        for name, claim in invalid:
+            with self.subTest(name=name, claim=claim), self.assertRaises(ValueError):
+                await self.candidate(original, _setting(name, None, [], claim))
 
     async def test_rejects_incomplete_refused_duplicate_and_oversize_output(self):
         for body in (_body("{}", status="incomplete"), _body("{}", part="refusal"),

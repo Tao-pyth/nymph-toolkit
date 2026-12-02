@@ -82,7 +82,7 @@ class ExternalPreparationTests(unittest.IsolatedAsyncioTestCase):
         first, second = "本文では buffer は16件です。", "付属例では buffer は32件です。"
         value["input"]["content"] = f"両方とも版2.8の標準構成を扱います。{first}{second}"
         result = _structured(_setting(
-            "buffer", "版2.8", ["標準構成"], _claim("16", "件", "本文", first), _claim("32", "件", "付属例", second),
+            "buffer", "版2.8", ["標準構成"], _claim("16件", "本文", first), _claim("32件", "付属例", second),
         ))
         transport = _Transport(_body(json.dumps(result)))
 

@@ -13,9 +13,12 @@ import secrets
 from statistics import median
 from tempfile import TemporaryDirectory
 import time
+from unittest.mock import patch
 
 from nymph_toolkit.adapters._credentials import default_file, lookup_secret
+from nymph_toolkit.adapters.input_candidate import _Preparation
 from nymph_toolkit.adapters.input_candidate._responses import OUTPUT_SCHEMA, instructions
+from nymph_toolkit.adapters.input_candidate._structured import StructuredOutputError
 from nymph_toolkit.contracts import (
     HybridSettings, ModuleAdvertisement, ModuleKind, ModuleSpec, OperatingState, Placement, Usage,
 )
@@ -120,6 +123,28 @@ def _plan():
     return [(case, repeat) for case in _CASES for repeat in range(1, _REPEATS + 1)]
 
 
+def _failure_reason(error):
+    if isinstance(error, StructuredOutputError):
+        # Never retain exception text or arbitrary attributes in the report.
+        if error.code in (
+            "shape", "claim_quote", "claim_value", "claim_source", "scope_name", "scope_version",
+            "scope_condition", "value_kind_conflict", "priority_quote", "priority_source",
+            "note_excerpt", "mixed_content", "empty_content",
+        ):
+            return error.code
+    elif isinstance(error, ValueError):
+        return "response_envelope"
+    if type(error).__module__.startswith("httpx"):
+        from httpx import HTTPStatusError, RequestError, TimeoutException
+        if isinstance(error, HTTPStatusError):
+            return "http_status"
+        if isinstance(error, TimeoutException):
+            return "http_timeout"
+        if isinstance(error, RequestError):
+            return "http_transport"
+    return "unclassified"
+
+
 async def _collect(directory, model, credential):
     directory.mkdir(mode=0o700)
     report = {
@@ -132,8 +157,22 @@ async def _collect(directory, model, credential):
     private = directory / "run-private.json"
     rows = report["results"]
     _write(private, report)
+    call_external = _Preparation._call_external
+    reason = None
+
+    async def observe_failure(adapter, content):
+        nonlocal reason
+        try:
+            return await call_external(adapter, content)
+        except Exception as error:
+            reason = _failure_reason(error)
+            raise
+
     try:
-        with TemporaryDirectory(prefix="ntk-synthetic-ai-") as work:
+        with (
+            TemporaryDirectory(prefix="ntk-synthetic-ai-") as work,
+            patch.object(_Preparation, "_call_external", observe_failure),
+        ):
             root = Path(work).resolve()
             store = FileStore(root / "core", root / "archive", retention=timedelta(days=1),
                               batch_size=16, flush_interval=.05)
@@ -153,16 +192,26 @@ async def _collect(directory, model, credential):
                     identifier = secrets.token_hex(12)
                     supplied = _request(identifier, case)
                     start = time.perf_counter()
+                    reason = None
                     try:
                         result = await link.acall("prepare", supplied, timeout=_TIMEOUT + 10)
                     except TimeoutError:
                         result = None
+                        reason = "link_timeout"
                     row = {"provider": _PROVIDER, "case": case, "repeat": repeat, "id": identifier,
                            "seconds": round(time.perf_counter() - start, 6), "status": "processing_failure"}
                     if isinstance(result, dict) and result.get("status") == "ready":
                         content = result["record"]["content"]
                         if credential not in content:
                             row.update(status="ready", content=content)
+                    if row["status"] == "processing_failure":
+                        failure_code = result.get("code") if isinstance(result, dict) else None
+                        if reason is not None:
+                            row["failure_reason"] = reason
+                        elif failure_code in ("external_processing_failed", "too_large"):
+                            row["failure_reason"] = failure_code
+                        else:
+                            row["failure_reason"] = "unclassified"
                     rows.append(row)
                     _write(private, report)
         report["complete"] = True

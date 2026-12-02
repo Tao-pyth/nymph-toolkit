@@ -1,7 +1,7 @@
 """Check source evidence and format setting claims from a structured response."""
 
 # SPDX-License-Identifier: Apache-2.0
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 import re
 import unicodedata
 
@@ -16,7 +16,7 @@ _TEXT = {"type": "string"}
 _OPTIONAL_TEXT = {"type": ["string", "null"]}
 _VALUE_KINDS = ("number", "literal", "text")
 _VALUE = _object({
-    "value": _TEXT, "unit": _OPTIONAL_TEXT, "value_kind": {"type": "string", "enum": list(_VALUE_KINDS)},
+    "value": _TEXT, "value_kind": {"type": "string", "enum": list(_VALUE_KINDS)},
     "source": _OPTIONAL_TEXT, "quote": _TEXT,
 })
 _PRIORITY = _object({"source": _TEXT, "quote": _TEXT})
@@ -32,77 +32,140 @@ OUTPUT_SCHEMA = _object({
     "notes": {"type": "array", "items": _TEXT},
 })
 
-_NUMBER = re.compile(r"[+-]?[0-9]+(?:\.[0-9]+)?")
+_NUMBER = re.compile(r"(?<![A-Za-z0-9_])[+-]?(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)"
+                     r"(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?")
 _JAPANESE = re.compile(r"[\u3041-\u3096\u30a1-\u30fa]")
+_CJK = re.compile(r"[\u3000-\u30ff\u3400-\u9fff]")
+_LAYOUT = re.compile(r"\s+|\S")
+_VERSION_PREFIX = re.compile(r"^(?:版\s*|version\s+|v)(?=[0-9])", re.I)
+
+
+class StructuredOutputError(ValueError):
+    """An invalid response with a fixed diagnostic category for offline review."""
+
+    def __init__(self, code):
+        self.code = code
+        super().__init__(code)
 
 
 def _check_object(value, schema):
     if type(value) is not dict or value.keys() != schema["properties"].keys():
-        raise ValueError("Unexpected structured output fields")
+        raise StructuredOutputError("shape")
 
 
-def _excerpt(value, source):
-    if type(value) is not str or not value.strip() or value not in source:
-        raise ValueError("Missing source evidence")
-    return value.strip()
+def _layout(text):
+    compact = []
+    offsets = []
+    for part in _LAYOUT.finditer(text):
+        start, end = part.span()
+        char = part.group()
+        if char.isspace():
+            before, after = text[start - 1:start] if start else "", text[end:end + 1]
+            if _CJK.fullmatch(before) or _CJK.fullmatch(after):
+                continue
+            char = " "
+        compact.append(char)
+        offsets.append((start, end))
+    return "".join(compact), offsets
 
 
-def _optional_excerpt(value, source):
-    return None if value is None else _excerpt(value, source)
+def _inside_token(text, index):
+    before, after = text[index - 1:index] if index else "", text[index:index + 1]
+    if before and after and all(c.isascii() and (c.isalnum() or c == "_") for c in (before, after)):
+        return True
+    if before in ("+", "-") and after.isdigit():
+        return True
+    if before in (".", ",") and index >= 2 and text[index - 2].isdigit() and after.isdigit():
+        return True
+    return before.isdigit() and after in (".", ",") and text[index + 1:index + 2].isdigit()
+
+
+def _span(text, excerpt, bounded):
+    start = text.find(excerpt)
+    while start != -1:
+        end = start + len(excerpt)
+        if not bounded or not (_inside_token(text, start) or _inside_token(text, end)):
+            return start, end
+        start = text.find(excerpt, start + 1)
+    return None
+
+
+def _excerpt(value, source, code, *, bounded=False):
+    if type(value) is not str or not (value := value.strip()):
+        raise StructuredOutputError(code)
+    match = _span(source, value, bounded)
+    if match:
+        return source[match[0]:match[1]]
+    # Tolerate layout differences while returning the original contiguous span.
+    compact, offsets = _layout(source)
+    excerpt, _ = _layout(value)
+    match = _span(compact, excerpt, bounded)
+    if not match:
+        raise StructuredOutputError(code)
+    return source[offsets[match[0]][0]:offsets[match[1] - 1][1]]
+
+
+def _optional_excerpt(value, source, code):
+    return None if value is None else _excerpt(value, source, code)
 
 
 def _normalize(value):
     return " ".join(unicodedata.normalize("NFC", value).split())
 
 
+def _comparison(value, kind):
+    if kind == "number":
+        parts = list(_NUMBER.finditer(value))
+        if len(parts) == 1:
+            number, = parts
+            before, after = value[:number.start()], value[number.end():]
+            try:
+                magnitude = Decimal(number.group().replace(",", ""))
+            except InvalidOperation:
+                pass
+            else:
+                return kind, (_normalize(before), _normalize(after)), magnitude
+        kind = "text"
+    return kind, None, _normalize(value)
+
+
 def _read_value(item, original):
     _check_object(item, _VALUE)
-    quote = _excerpt(item["quote"], original)
-    value = _excerpt(item["value"], quote)
-    unit = _optional_excerpt(item["unit"], quote)
-    source = _optional_excerpt(item["source"], original)
+    quote = _excerpt(item["quote"], original, "claim_quote")
+    value = _excerpt(item["value"], quote, "claim_value", bounded=True)
+    source = _optional_excerpt(item["source"], quote, "claim_source")
     kind = item["value_kind"]
     if kind not in _VALUE_KINDS:
-        raise ValueError("Unknown setting value kind")
-    comparable = _normalize(value)
-    if kind == "number":
-        if not _NUMBER.fullmatch(comparable):
-            raise ValueError("Invalid decimal setting value")
-        unit_suffix = "" if unit is None else r"\s*" + re.escape(unit)
-        if not re.search(r"(?<![\d.+-])" + re.escape(value) + r"(?![\d.])" + unit_suffix, quote):
-            raise ValueError("Numeric value and unit are not supported by the quote")
-        comparable = Decimal(comparable)
-    elif kind == "literal" and unit is not None:
-        raise ValueError("Unexpected unit on a literal setting value")
-    return (value, unit, source), (kind, _normalize(unit) if unit is not None else None, comparable)
+        raise StructuredOutputError("shape")
+    return (value, source), _comparison(value, kind)
 
 
 def _read_settings(items, original):
     groups = {}
     for item in items:
         _check_object(item, _SETTING)
-        name = _excerpt(item["name"], original)
-        version = _optional_excerpt(item["version"], original)
+        name = _excerpt(item["name"], original, "scope_name")
+        version = _optional_excerpt(item["version"], original, "scope_version")
         conditions = item["conditions"]
         if conditions is not None:
             if type(conditions) is not list:
-                raise ValueError("Invalid setting conditions")
-            conditions = tuple(_excerpt(condition, original) for condition in conditions)
-        key = (_normalize(name), _normalize(version) if version is not None else None,
-               tuple(sorted({_normalize(condition) for condition in conditions})) if conditions is not None else None)
+                raise StructuredOutputError("shape")
+            conditions = tuple(_excerpt(condition, original, "scope_condition") for condition in conditions)
+        key = (_normalize(name), _VERSION_PREFIX.sub("", _normalize(version)) if version is not None else None,
+               frozenset(_normalize(condition) for condition in conditions) if conditions is not None else None)
         if type(item["values"]) is not list or not item["values"]:
-            raise ValueError("Setting requires at least one value")
+            raise StructuredOutputError("shape")
         group = groups.setdefault(key, {"name": name, "version": version, "conditions": conditions,
                                         "values": {}, "priorities": {}})
         for value in item["values"]:
             display, comparison = _read_value(value, original)
             if group["values"].setdefault(display, comparison) != comparison:
-                raise ValueError("Conflicting value types for the same source claim")
+                raise StructuredOutputError("value_kind_conflict")
         if item["priority"] is not None:
             priority = item["priority"]
             _check_object(priority, _PRIORITY)
-            quote = _excerpt(priority["quote"], original)
-            preferred = _excerpt(priority["source"], quote)
+            quote = _excerpt(priority["quote"], original, "priority_quote")
+            preferred = _excerpt(priority["source"], quote, "priority_source")
             group["priorities"].setdefault(preferred, {})[quote] = None
     return groups.values()
 
@@ -110,6 +173,8 @@ def _read_settings(items, original):
 def _render_group(group, japanese):
     name, version, conditions = group["name"], group["version"], group["conditions"]
     values, priorities = group["values"], group["priorities"]
+    if japanese and version and version[0].isdigit():
+        version = f"版{version}"
     scope = [version or ("版は特定できません" if japanese else "version unspecified")]
     if conditions is None:
         scope.append("適用条件は要確認" if japanese else "applicability needs review")
@@ -117,17 +182,16 @@ def _render_group(group, japanese):
         scope.extend(conditions)
     qualifier = "・".join(scope) if japanese else ", ".join(scope)
     lines = []
-    for value, unit, source in values:
+    for value, source in values:
         if japanese:
             origin = f"{source}の" if source else ""
-            lines.append(f"{qualifier}。{origin}{name} は {value}{unit or ''}。")
+            lines.append(f"{qualifier}。{origin}{name} は {value}。")
         else:
             origin = f" ({source})" if source else ""
-            shown = f"{value} {unit}" if unit else value
-            lines.append(f"{qualifier}. {name}{origin} is {shown}.")
+            lines.append(f"{qualifier}. {name}{origin} is {value}.")
     for source, quotes in priorities.items():
-        if not any(origin == source for _, _, origin in values):
-            raise ValueError("A priority must refer to a stated source")
+        if not any(origin == source for _, origin in values):
+            raise StructuredOutputError("priority_source")
         label = "原文の優先規則" if japanese else "Stated priority"
         lines.extend(f"{label} — {quote}" for quote in quotes)
     alternatives = set(values.values())
@@ -140,8 +204,10 @@ def _render_group(group, japanese):
             lines.append(f"同じ適用条件で {name} の値が矛盾しており、確定値は判断できません。" if japanese else
                          f"The values for {name} conflict under the same conditions and cannot be resolved.")
             return lines
-        preferred_values = {comparison for (_, _, source), comparison in values.items() if source in priorities}
+        preferred_values = {comparison for (_, source), comparison in values.items() if source in priorities}
         if len(priorities) == len(preferred_values) == 1:
+            lines.append(f"同じ適用条件で {name} の値が異なります。原文の優先規則を確認してください。" if japanese else
+                         f"The values for {name} differ under the same conditions. Check the quoted priority rule.")
             return lines
     lines.append(f"{name} の値と適用条件は要確認です。" if japanese else
                  f"The values and applicability of {name} need review.")
@@ -152,14 +218,14 @@ def candidate_from_structure(result, original):
     _check_object(result, OUTPUT_SCHEMA)
     content, items, notes = result["content"], result["settings"], result["notes"]
     if type(content) is not str or type(items) is not list or type(notes) is not list:
-        raise ValueError("Invalid candidate content")
+        raise StructuredOutputError("shape")
     if items and content.strip():
-        raise ValueError("Setting candidates require cited notes")
+        raise StructuredOutputError("mixed_content")
     lines = [content.strip()] if content.strip() else []
     japanese = bool(_JAPANESE.search(original))
     for group in _read_settings(items, original):
         lines.extend(_render_group(group, japanese))
-    lines.extend(_excerpt(note, original) for note in notes)
+    lines.extend(_excerpt(note, original, "note_excerpt") for note in notes)
     if not lines:
-        raise ValueError("Candidate content is empty")
+        raise StructuredOutputError("empty_content")
     return {"content": "\n".join(lines), "kind": result["kind"], "source_kind": result["source_kind"]}
