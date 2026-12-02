@@ -157,3 +157,7 @@ ADR 0072、Memory lifecycle公開契約・保存形式、検索と従来取得�
 ## 2026-12-05 B18-02 Cognition/Sleep根拠状態の資料レビュー
 
 ADR 0073、Cognitionの学習履歴とMemory現在状態の照合、Sleep周期での拒否・明示再利用・既存履歴保持を確認した。顧客ガイドは原本の失効で派生履歴まで削除されると説明せず、Memory・Cognition・Sleepの保存物を分けている。統合版Customer DocsのローカルPDF生成・全ページ視覚比較は24時間run中のため実行せず、PR Customer Docs CIを確認し、全ページの視覚比較は計測後に行う。
+
+## 2026-12-05 B18-03 計測状況とCustomer Docs作業の重複記録
+
+進捗表とB18-03検証記録を06:34 JSTの読み取り専用snapshotへ更新した。旧validatorも同一マシンで稼働していたこと、#270のローカル作業と#285のCustomer Docs clean build/PNG reviewが測定中に重なったことを記録し、影響を除外できない旨を明示した。顧客ガイドの機能・契約・利用説明には変更がなく、24時間受入未完了の扱いを維持する。ローカルPDF生成・PNG表示確認は追加せず、このDocs変更後のCustomer Docs CIで生成と表示検査を確認し、全ページの視覚レビューは測定後に行う。

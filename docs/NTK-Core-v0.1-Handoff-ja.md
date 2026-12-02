@@ -5757,7 +5757,7 @@ v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues
 |---|---|
 | B18-01 [#258](https://github.com/Tao-pyth/nymph-toolkit/issues/258) | 固定評価データによる出典付きMemory検索と、Calendarカスタム例の1.17/1.18互換修正をPR #261へ統合。head `ccc2d4e` のCI run #47385192451は必須16件成功・任意診断3件skip。PRはdraft、Issueはopenで統合受入が残る。検証記録（`docs/validation/v1.18-memory-search.md`） |
 | B18-02 [#269](https://github.com/Tao-pyth/nymph-toolkit/issues/269)・[#271](https://github.com/Tao-pyth/nymph-toolkit/issues/271) | #269でMemory原本の明示置換と論理失効を追加し、取得・検索に有効状態を反映して命令を再起動後も照会する。#271ではCognition/Sleepの保存済み根拠を現在のMemory状態と照合し、失効後の新規学習・訂正・周期を拒否し、明示的に置換先を使う新周期と既存履歴保持を確認する。[PR #273](https://github.com/Tao-pyth/nymph-toolkit/pull/273) head `83df2d8`はpush run #587成功、PR run #588 queued。PR #274を同headへrefresh中、完了後に#275を更新する。新候補CI確認が残り、旧headのCI結果は新積上げの合格証拠としない。原本変更（`docs/validation/v1.18-memory-lifecycle.md`）・派生根拠（`docs/validation/v1.18-memory-derived-evidence.md`） |
-| B18-03 [#260](https://github.com/Tao-pyth/nymph-toolkit/issues/260) | 修正版成果物CI run #47401121612（commit 70de9ab）は16成功・3任意skip。source 70de9ab、wheel/sdist SHA-256固定の24時間run c8373f2d36aa4265812a0b940a81a1c4は2026-12-05 04:29 JST開始、05:17:46 JST時点49/1,440・sequence 49・offset 2,880秒で継続中。最新sampleは`resident-0048`（2026-12-04T20:17:46.973Z / 05:17:46.973 JST）で、measurements.jsonlとmemory.dbの最終更新も同時刻。24時間受入は未完了（予定終了12月6日04:29 JST）。旧validator run 3cbdc8c66e304c94b2a53899b0a00defは04:44 JSTに1,228/1,440まで確認したが、配布物来歴を証明できないため合格には使わない。OSスリープ/復帰と実サインインは別受入。検証記録（`docs/validation/v1.18-resident-continuity.md`） |
+| B18-03 [#260](https://github.com/Tao-pyth/nymph-toolkit/issues/260) | 修正版成果物CI run #47401121612（commit 70de9ab）は16成功・3任意skip。source 70de9ab、wheel/sdist SHA-256固定の24時間run c8373f2d36aa4265812a0b940a81a1c4は2026-12-05 04:29 JST開始、06:34:46 JST時点126/1,440・sequence 126・offset 7,500秒で継続中。最新sampleは`resident-0125`、測定とDBの更新も06:34:46 JST。旧validator run 3cbdc8c66e304c94b2a53899b0a00defも06:34:26 JSTに1,338/1,440で稼働しており、同一マシンで2つの24時間runが並行した逸脱を記録。#270関連作業（05:50:22〜06:01:28）と#285 Customer Docs clean build/PNG review（06:20:37〜06:20:52）も重なり、測定値への影響を除外できない。24時間受入は未完了（予定終了12月6日04:29 JST）。影響の最終判定はvalidatorに委ね、単一起動案は運用提案として記録しADR 0067の基準は変更しない。OSスリープ/復帰と実サインインは別受入。検証記録（`docs/validation/v1.18-resident-continuity.md`） |
 | B18-04 [#262](https://github.com/Tao-pyth/nymph-toolkit/issues/262) | 登録済みRelease索引・互換候補の準備。PR run #566（head 32b7652）のUbuntu/Python 3.13〜3.15は基準ZIPのPython minor不一致で失敗したため、fixtureを実行中のPython minorに合わせた。修正head a8fc5eaのrun #568ではCustomer Docs/PDF/Voice/手動転送とUbuntu/Python 3.12〜3.15が成功し、Windows matrixは実行中（失敗なし）。#263最新head bbbb9ceを取り込んだ新headのPR/push CI待ち。Windows focused 16件/3.12・8件/3.15成功。公開Release実取得・統合/公開受入が残る。検証記録（`docs/validation/v1.18-adapter-release-index.md`） |
 | B18-05 [#264](https://github.com/Tao-pyth/nymph-toolkit/issues/264) | 次回起動への更新適用と前回成功構成の回復。旧headのWindows/Python 3.13失敗メモは後続の旧head CI run #47252263278（#470）で解消し、Windows 3.13を含む全必須jobとCustomer Docsが成功。#265最終head `0e2abbd4`上の候補 `62e04f6` でWindows/Python 3.12.10 focused tests 28件、Docs/API/contracts/completion checksが成功。clean Customer Docsは50ページ・37図、旧clean候補との全50ページ画像SHA-256が一致（最小余白15 px、43ページ70 px）。新PR headのPush CIは未実施。#265 run #568の結果はB18-04の検証記録と区別する。検証記録（`docs/validation/v1.18-adapter-update-application.md`） |
 | B18-06 [#266](https://github.com/Tao-pyth/nymph-toolkit/issues/266) | Document併用での公式Web個別ZIP。[PR #270](https://github.com/Tao-pyth/nymph-toolkit/pull/270)は必須28件成功・4件スキップ。統合・配布受入が残る。 |
@@ -13947,6 +13947,10 @@ ADR 0072、Memory lifecycle公開契約・保存形式、検索と従来取得�
 
 ADR 0073、Cognitionの学習履歴とMemory現在状態の照合、Sleep周期での拒否・明示再利用・既存履歴保持を確認した。顧客ガイドは原本の失効で派生履歴まで削除されると説明せず、Memory・Cognition・Sleepの保存物を分けている。統合版Customer DocsのローカルPDF生成・全ページ視覚比較は24時間run中のため実行せず、PR Customer Docs CIを確認し、全ページの視覚比較は計測後に行う。
 
+### 2026-12-05 B18-03 計測状況とCustomer Docs作業の重複記録
+
+進捗表とB18-03検証記録を06:34 JSTの読み取り専用snapshotへ更新した。旧validatorも同一マシンで稼働していたこと、#270のローカル作業と#285のCustomer Docs clean build/PNG reviewが測定中に重なったことを記録し、影響を除外できない旨を明示した。顧客ガイドの機能・契約・利用説明には変更がなく、24時間受入未完了の扱いを維持する。ローカルPDF生成・PNG表示確認は追加せず、このDocs変更後のCustomer Docs CIで生成と表示検査を確認し、全ページの視覚レビューは測定後に行う。
+
 ---
 
 <a id="section-120"></a>
@@ -15726,11 +15730,21 @@ validatorの初期版は、親プロセスがパッケージをimportした後�
 
 先行run `3cbdc8c66e304c94b2a53899b0a00def` は修正前のvalidatorで進行中です。計測中は停止・改変しませんが、完了しても配布物の来歴は証明できないため、24時間受入合格とは扱いません。修正版のCI通過後、同一のwheel/sdistから再計測を開始しました。
 
-### 同一wheel/sdistによる修正版24時間run（2026-12-05 05:17 JST確認）
+### 同一wheel/sdistによる修正版24時間run（2026-12-05 06:34 JST確認）
 
-source commit `70de9ab2d60bbf87ef2caf31277af055c7f36845`、run ID `c8373f2d36aa4265812a0b940a81a1c4`、保存先 `.local/b18-day-run-70de9ab`。開始は2026-12-05 04:29:46 JST。2026-12-04T20:17:46.973Z（2026-12-05 05:17:46.973 JST）の読み取り専用snapshotで49/1,440 samples、sequence 49、offset 2,880秒、record `resident-0048`。`measurements.jsonl`と`memory.db`の最終更新も05:17:46 JST。24時間の照合・終端確認には至っていない。
+source commit `70de9ab2d60bbf87ef2caf31277af055c7f36845`、run ID `c8373f2d36aa4265812a0b940a81a1c4`、保存先 `.local/b18-day-run-70de9ab`。開始は2026-12-05 04:29:46 JST。2026-12-05 06:34:46 JSTの読み取り専用snapshotで126/1,440 samples、sequence 126、offset 7,500秒（2時間05分）、record `resident-0125`。`measurements.jsonl`と`memory.db`の最終更新も06:34:46 JST。validator PID 12952、owner PID 3680、Memory PID 12440（配下PID 7664）は稼働中で、terminal eventはない。24時間の照合・終端確認には至っていない。
 
 使用したwheel SHA-256は `D400F4E35C31053679587226E3184DEC244023BA1EBD2D6EFE1FE57F62547085`、sdist SHA-256は `4D3E84643D78CC3A192B02DF4F5309391DC6290DCF57054E24BC2ACC67F58BE1`。条件はWindows 11 Pro 10.0.26300、Python 3.15.2、Active Console、バッテリーなし、Balanced、ACスリープなし、Display Idle 0、Intentional Sleepなし。予定終了は2026-12-06 04:29:46 JST。sample、終端event、活動/Memory照合、診断停止/再接続、協調停止と子回収の確認まで合格とは扱わない。
+
+### 共有マシンで重なった作業と旧runの継続（2026-12-05）
+
+共有マシン上で、#270関連のローカル試験・PDF生成が05:50:22〜06:01:28 JST、#285の最終Customer Docs clean build・PNG生成・コンタクトシート確認が06:20:37〜06:20:52 JSTに行われた。以下は06:31 JSTまでに保存された2つのJSONLの読み取り専用照合であり、測定ファイル・DB・プロセスは変更していない。
+
+修正版run `c8373f2d36aa4265812a0b940a81a1c4`では、#270作業区間にsample sequence 82〜93（offset 4,860〜5,520秒）が記録され、sequence 94（offset 5,580秒）は作業終了後の06:02:47 JSTだった。offsetは60秒刻みで欠落がなく、壁時計間隔は通常60秒、sequence 93→94の1回だけ61秒（許容180秒以内）。対象範囲のowner CPU累計は3.40625〜3.84375秒、working setは48,074,752〜48,156,672 bytes、Memoryは0.046875秒・4,247,552 bytesで一定だった。#285作業区間にはsequence 112（`resident-0111`、06:20:46 JST、offset 6,660秒）が重なり、前後のsequence 111/113も06:19:46/06:21:46 JST、offset 6,600/6,720秒で連続。sequence 112のowner CPU累計は4.65625秒・working set 48,439,296 bytes、Memoryは0.046875秒・4,247,552 bytesだった。
+
+さらに、旧run `3cbdc8c66e304c94b2a53899b0a00def`（source `1729cd131be0a2bd96457bc949f8dee8a72feea2`、旧validator）は06:34:26 JSTのsnapshotで稼働中、1,338/1,440 samples、offset 80,220秒。validator/owner/Memory PID 11052/5024/4584と配下PID 4008が生存し、JSONLとDBも06:34:26 JSTに更新されていた。`delivery_stopped`/`delivery_resumed`は記録されているが、終端eventはない。#270作業区間では旧runのsequence 1294〜1305がoffset 77,580〜78,240秒で60秒刻みに連続し、owner CPU累計38.390625〜38.765625秒、working set 42,545,152〜43,151,360 bytes、Memory 0.046875秒・3,899,392 bytesだった。#285区間にはsequence 1324（06:20:26 JST）と1325（06:21:26 JST）が前後しており、各60秒間隔。sequence 1325のowner CPU累計は39.515625秒・working set 43,278,336 bytes、Memoryは0.046875秒・3,899,392 bytesだった。
+
+両runの#270/#285重複区間以降も、06:34 JSTのsnapshotまでoffset差は毎回60秒で、壁時計間隔は修正版runで59〜61秒、旧runで60秒だった。修正版runのsequence 82以降45間隔、旧runのsequence 1294以降45間隔を照合した。予定offsetの欠落はないが、観測したCPU・working set・間隔の連続性だけでは影響を除外できないため、24時間受入は未完了のまま保持し、完了後にvalidatorの最終判定へ委ねる。今後の運用案として、同一マシンで同時に動かす24時間validatorを1つに制限し、他のCPU/IO負荷の大きい作業を避けることを提案する。これは提案記録であり、ADR 0067や既存の合否条件を変更しない。
 
 ### 初回journal読取で区別できない空DB状態（2026-12-05）
 
