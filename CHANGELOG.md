@@ -5,6 +5,7 @@
 - 準備済み入力候補の期限・来歴、Memoryへの明示採用と結果照会を行う任意の台帳構成を追加。[ADR 0056](docs/adr/0056-v1.17-input-candidate-ledger.md)
 - DocumentにテキストPDFのページ別取得と、ページ番号を含む出典付きの取込を追加。[ADR 0057](docs/adr/0057-v1.17-document-pdf.md)
 - 診断配信の明示停止と再接続を、動作中のRuntimeを継続したまま行う任意設定を追加。[ADR 0058](docs/adr/0058-v1.17-diagnostic-reconnect.md)
+- Windowsでプロファイルごとの常駐所有、起動・停止結果の記録、異常や未確認の起動に対する明示照合を追加。[ADR 0059](docs/adr/0059-v1.17-resident-owner.md)
 
 ## v1.16.0（開発候補）
 
