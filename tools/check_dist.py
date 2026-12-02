@@ -52,17 +52,26 @@ def main() -> None:
                      "adapters/discord_voice/bridge.mjs", "adapters/discord_voice/node/package.json",
                      "adapters/discord_voice/node/pnpm-lock.yaml"):
             assert "nymph_toolkit/" + path in names
+        for path in ("contracts/input_candidate.py", "contracts/_memory_record.py", "adapters/input_candidate/__init__.py",
+                     "adapters/_credentials.py", "adapters/input_candidate/_responses.py",
+                     "adapters/input_candidate/_structured.py"):
+            assert "nymph_toolkit/" + path in names
+        assert "nymph_toolkit/adapters/input_candidate/_codex.py" not in names
+        for path in ("contracts/diagnostics.py", "diagnostics/__init__.py", "diagnostics/_session.py",
+                     "diagnostics/_viewer.py", "diagnostics/_publisher.py", "diagnostics/_launcher.py",
+                     "diagnostics/viewer.css", "diagnostics/viewer.html", "diagnostics/viewer.js"):
+            assert "nymph_toolkit/" + path in names
         assert not any("node_modules/" in name for name in names)
         metadata_path = next(n for n in names if n.endswith(".dist-info/METADATA"))
         metadata = email.message_from_bytes(package.read(metadata_path))
         assert metadata["Name"] == "nymph-toolkit"
-        assert metadata["Version"] == "1.10.0"
+        assert metadata["Version"] == "1.12.0"
         assert metadata["Requires-Python"] == ">=3.12"
         assert metadata["License-Expression"] == "Apache-2.0"
-        requirements = metadata.get_all("Requires-Dist", [])
-        assert len(requirements) == 1 and requirements[0].split(";")[0].strip() == "vosk==0.3.45"
-        assert requirements[0].split(";")[1].strip().replace("'", '"') == 'extra == "voice"'
-        assert metadata.get_all("Provides-Extra") == ["voice"]
+        requirements = {tuple(part.strip().replace("'", '"') for part in entry.split(";"))
+                        for entry in metadata.get_all("Requires-Dist", [])}
+        assert requirements == {("httpx==0.28.1", 'extra == "ai"'), ("vosk==0.3.45", 'extra == "voice"')}
+        assert set(metadata.get_all("Provides-Extra", [])) == {"ai", "voice"}
         license_path = next(n for n in names if n.endswith(".dist-info/licenses/LICENSE"))
         assert package.read(license_path) == (root / "LICENSE").read_bytes()
     env = os.environ.copy()
@@ -87,7 +96,7 @@ def main() -> None:
             "import nymph_toolkit.subsystems.sleep as sleep; from nymph_toolkit.contracts.sleep import SLEEP_CONTRACT; "
             "assert Path(sleep.__file__).resolve().is_relative_to(Path(sys.prefix).resolve()); "
             "from importlib.metadata import version; import sys; "
-            "assert version('nymph-toolkit') == '1.10.0'; "
+            "assert version('nymph-toolkit') == '1.12.0'; "
             "import importlib.util; assert importlib.util.find_spec('vosk') is None; "
             "import nymph_toolkit.adapters.discord_voice as voice; import nymph_toolkit.subsystems.sleep_activity as sleep_activity; "
             "from nymph_toolkit.contracts.voice import VOICE_CONTRACT; from nymph_toolkit.contracts.sleep_activity import SLEEP_ACTIVITY_CONTRACT; "
@@ -137,6 +146,8 @@ def main() -> None:
         subprocess.run([str(python), "-I", str(work / "examples/sleep_demo.py")], cwd=work, env=env, check=True)
         subprocess.run([str(python), "-I", str(work / "examples/sleep_activity_demo.py")], cwd=work, env=env, check=True)
         subprocess.run([str(python), "-I", str(work / "examples/voice_audio_demo.py")], cwd=work, env=env, check=True)
+        subprocess.run([str(python), "-I", str(work / "examples/input_candidate_demo.py")], cwd=work, env=env, check=True)
+        subprocess.run([str(python), "-I", str(work / "examples/runtime_diagnostics_demo.py"), "--seconds", "2"], cwd=work, env=env, check=True)
         subprocess.run([str(python), "-I", str(work / "examples/voice_capture.py"), "--help"], cwd=work, env=env, check=True)
         subprocess.run([str(python), "-I", str(work / "tools/validate_voice_live.py"), "--help"], cwd=work, env=env, check=True)
         subprocess.run(
@@ -155,6 +166,7 @@ def main() -> None:
         directories = list(source.iterdir())
         assert len(directories) == 1 and directories[0].is_dir()
         assert (directories[0] / "LICENSE").read_bytes() == (root / "LICENSE").read_bytes()
+        assert not (directories[0] / "src/nymph_toolkit/adapters/input_candidate/_codex.py").exists()
         rebuilt = work / "rebuilt"
         subprocess.run(
             [sys.executable, "-m", "build", "--wheel", "--outdir", str(rebuilt), str(directories[0])],

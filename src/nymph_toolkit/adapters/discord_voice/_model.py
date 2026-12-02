@@ -7,6 +7,9 @@ import json
 from pathlib import Path
 import re
 
+from nymph_toolkit.contracts.diagnostics import decimal_id
+from ._credentials import credential_settings, read_settings
+
 
 def dump(value):
     return json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":"), allow_nan=False)
@@ -36,13 +39,24 @@ def integer(value, low, high):
 
 
 def user_id(value):
-    if type(value) is not str or not re.fullmatch(r"[1-9][0-9]{0,19}", value):
-        raise ValueError("Expected Discord identifier as a decimal string")
-    return value
+    return decimal_id(value)
+
+
+def configured_file(value):
+    if type(value) is not dict or value.keys() != {"config_file"}:
+        return None, value
+    filename = value["config_file"]
+    if type(filename) is not str or "\x00" in filename or not Path(filename).is_absolute():
+        raise ValueError("Voice config_file must be an absolute file path")
+    path = Path(filename)
+    return path, read_settings(path)
 
 
 def configuration(value):
-    fields(value, "node_executable node_modules_path model_path guild_id voice_channel_id token_env")
+    expected = "node_executable node_modules_path model_path guild_id voice_channel_id token_env"
+    if isinstance(value, dict) and "credentials_file" in value:
+        expected += " credentials_file"
+    fields(value, expected)
     result = {}
     for name in ("node_executable", "node_modules_path", "model_path"):
         item = value[name]
@@ -55,9 +69,10 @@ def configuration(value):
         result[name] = item
     for name in ("guild_id", "voice_channel_id"):
         result[name] = user_id(value[name])
-    if type(value["token_env"]) is not str or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]{0,127}", value["token_env"]):
-        raise ValueError("token_env must be an environment-variable name, never a token")
-    result["token_env"] = value["token_env"]
+    name, path = credential_settings(value)
+    result["token_env"] = name
+    if path is not None:
+        result["credentials_file"] = str(path)
     return result
 
 

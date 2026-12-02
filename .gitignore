@@ -17,6 +17,9 @@ htmlcov/
 .env
 .env.*
 !.env.example
+credentials.conf
+.credentials.conf.lock
+.credentials.conf.*.tmp
 .vscode/
 .idea/
 
@@ -31,3 +34,6 @@ Thumbs.db
 
 # Explicit local example sessions
 .local/
+
+# Runtime diagnostics acceptance artifacts
+/output/diagnostics/

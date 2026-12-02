@@ -9,7 +9,7 @@ import tempfile
 from types import SimpleNamespace
 import unittest
 
-from nymph_toolkit.contracts import HybridSettings, ModuleAdvertisement, ModuleKind, ModuleSpec, Placement
+from nymph_toolkit.contracts import HybridSettings, ModuleAdvertisement, ModuleKind, ModuleSpec, PeerClosed, Placement
 from nymph_toolkit.core import FileStore
 from nymph_toolkit.core.hybrid import _Service
 
@@ -52,7 +52,7 @@ class ShutdownRaceTests(unittest.IsolatedAsyncioTestCase):
         await asyncio.gather(self.service.monitor, return_exceptions=True)
         await self.store.stop()
 
-    async def verify_reaped_and_saved(self):
+    async def verify_reaped_and_saved(self, *, deadline_exceeded=False):
         self.assertTrue(self.service.monitor.done())
         self.service.monitor.result()
         self.assertEqual(self.service.snapshot.returncode, 0)
@@ -65,6 +65,10 @@ class ShutdownRaceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(final["state"], "stopped")
         self.assertEqual(final["returncode"], 0)
         self.assertFalse(final["cleanup_confirmed"])
+        if deadline_exceeded:
+            reason = "Core shutdown deadline exceeded; cleanup unconfirmed"
+            self.assertEqual(self.service.snapshot.reason, reason)
+            self.assertEqual(final["reason"], reason)
 
     async def test_stop_reaps_exit_racing_kill_before_store_closes(self):
         await self.service.stop()
@@ -74,6 +78,36 @@ class ShutdownRaceTests(unittest.IsolatedAsyncioTestCase):
         await self.service.force_after_deadline()
         await self.service.stop()
         await self.verify_reaped_and_saved()
+
+    async def verify_late_stop_result(self, error=None):
+        stop_sent = asyncio.Event()
+
+        async def invoke(operation, payload, *, timeout):
+            self.assertEqual(operation, "stop")
+            stop_sent.set()
+            await self.service.process.exited.wait()
+            if error is not None:
+                raise error
+
+        async def close():
+            pass
+
+        self.service.invoke = invoke
+        self.service.peer = SimpleNamespace(closed=asyncio.Event(), close=close)
+        stop = asyncio.create_task(self.service.stop())
+        try:
+            await asyncio.wait_for(stop_sent.wait(), 1)
+            await self.service.force_after_deadline()
+        finally:
+            self.service.process.exited.set()
+            await stop
+        await self.verify_reaped_and_saved(deadline_exceeded=True)
+
+    async def test_late_stop_reply_cannot_confirm_forced_shutdown(self):
+        await self.verify_late_stop_result()
+
+    async def test_late_connection_error_does_not_hide_shutdown_deadline(self):
+        await self.verify_late_stop_result(PeerClosed("control channel closed"))
 
     async def test_other_termination_error_is_not_hidden(self):
         self.service.process.error = PermissionError

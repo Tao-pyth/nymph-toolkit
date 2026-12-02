@@ -6,7 +6,7 @@
 
 ## 背景
 
-Project Visionでは、活動履歴と内部状態を持つPCアシスタントを目指している。v1.12候補のローカル診断画面は、活動・接続・アダプタの状態確認と、利用者が明示したRuntime・活動への操作を提供する。Windowsの現行サインイン設定はランチャーを開き、Runtimeは利用者の操作で起動する。ランチャー本体の終了は所有Runtimeの協調停止を伴う。そこで、診断画面と報告契約を常駐時にも使い、Runtimeの運転と記録は画面から独立させる。 [Project Vision 11節](../vision.md) · [ADR 0039](0039-runtime-live-diagnostics-adapter-contract.md) · [Windowsサインインでの確認 #189](https://github.com/Tao-pyth/nymph-toolkit/issues/189)
+Project Visionでは、活動履歴と内部状態を持つPCアシスタントを目指している。公開v1.12.0のローカル診断画面は、活動・接続・アダプタの状態確認と、利用者が明示したRuntime・活動への操作を提供する。Windowsの現行サインイン設定はランチャーを開き、Runtimeは利用者の操作で起動する。ランチャー本体の終了は所有Runtimeの協調停止を伴う。そこで、診断画面と報告契約を常駐時にも使い、Runtimeの運転と記録は画面から独立させる。 [Project Vision 11節](../vision.md) · [ADR 0039](0039-runtime-live-diagnostics-adapter-contract.md) · [Windowsサインインでの確認 #189](https://github.com/Tao-pyth/nymph-toolkit/issues/189)
 
 ## 配分と責務の提案
 

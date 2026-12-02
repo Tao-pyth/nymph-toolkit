@@ -1,6 +1,6 @@
-# Text Interaction・Web入力と学習訂正（v1.4開発候補）
+# Text Interaction・Web入力と学習訂正（v1.8.0）
 
-R37・[ADR 0031](adr/0031-v1.4-text-web-and-correction.md)の実装判断。公開版v1.2には含まれない。前段のCognitionはPR #123の未マージ候補を基点とする。現状と検証範囲は[B04記録](validation/v1.4.md)、後続v1.10までの作業は[進捗](implementation-progress.md)で区別する。
+R37・[ADR 0031](adr/0031-v1.4-text-web-and-correction.md)の実装判断。Text/Web入力と注釈訂正をv1.8.0に同梱する。現状と検証範囲は[B04記録](validation/v1.4.md)、後続v1.10までの作業は[進捗](implementation-progress.md)で区別する。
 
 ## 観測から訂正まで
 
@@ -82,7 +82,7 @@ LinkFailureでは窓口close、要求元の中断完了報告、対象のhealth�
 
 ## 実行例とJSON-linesコンソール
 
-開発用導入後に実行する。公開wheel v1.2にはこの機能を含まない。
+公開wheelを通常導入し、同版sdistの実行例を使う。
 
 ```powershell
 python examples/text_interaction_demo.py

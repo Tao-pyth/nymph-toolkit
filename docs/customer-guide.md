@@ -1,6 +1,6 @@
 # NTK 契約・利用ガイド
 
-**Nymph Toolkit / 対象 v1.10.0（開発候補） / 公開版 v1.2.0 / 2026-11-28**
+**Nymph Toolkit / 対象 v1.12.0（公開済み） / 公開版 v1.12.0 / 2026-12-03**
 
 ## この資料で分かること
 
@@ -13,11 +13,11 @@ NTKは人工人格Nymphの成長を支えるPython基盤です。本書は導入
 | Coreの構成・配置・起動停止 | 01〜03 |
 | 登録・接続・操作・ストリーム | 04〜07 |
 | 活動・失敗・保存・再起動・設定 | 08〜13 |
-| 6区分の接続契約・実機能・睡眠活動・音声 | 14〜18J |
+| 6区分の接続契約・実機能・睡眠活動・音声 | 14〜18L |
 | 導入・実行例・開発者向けAPI | 19〜23 |
 | 適用範囲・検証・参照先 | 24 |
 
-**公開版v1.2.0**はCore・Memory・Documentを含みます。**開発候補v1.10.0**はCognition・Text/Web・注釈訂正・Agency・Persona連携・Sleepを含みます。前段PR #123/#131/#137/#143/#149/#156/#162は未マージです。**Discord Bot確認はクリア**。実受信・通常停止・受信後の退出停止の実測と、追加確認を不要とするユーザー判断に基づきます。先行#169と全体の最終確認は別です。候補の機能には、そのcheckoutの開発用導入が必要です。
+**公開版v1.12.0**で21例を試せます。Runtimeライブ診断と、利用者が送信を許可した本文の実AI前処理を収録します。**Discord Bot確認はクリア**。[ADR 0040](adr/0040-discord-bot-acceptance.md)
 
 本書の「契約」はAPIの入力・結果・状態・失敗・責任分担を指します。v1.0で確立した6区分の共通契約を維持し、業務ごとの契約を追加しています。正確な署名は[API一覧](api-reference.md)、意味は[Core API](core-api.md)と各機能ガイドを参照してください。
 
@@ -47,7 +47,7 @@ flowchart TB
 | 活動の時刻監視、変更と状態通知 | 活動内容・優先度・終了・再開の判断 |
 | 保存と障害通知、後処理を待つ仕組み | 安全な中断点、所有する資源の解放 |
 
-CoreとContractsは一つの`nymph-toolkit`パッケージです。Subsystem・Adapterは必要に応じて別配布にできる方針です。Memory・Documentは公開版に同梱し、Cognition・Text Interaction・Web・Agency・Persona・Sleepは開発候補に同梱します。睡眠活動との循環と音声をv1.10候補へ追加しています。音声の依存とモデルは明示導入します。
+v1.12.0はCore・Contracts、Memory、Document、Cognition、Text Interaction、Web、Agency、Persona、Sleep、音声、入力候補、Runtimeライブ診断を同梱します。
 
 <!-- pagebreak -->
 
@@ -116,7 +116,7 @@ ModuleGroupは依存順に初期化し、その逆順に後処理します。サ
 
 待機者が`wait()`を取り消してもサービス自体は継続します。`stop()`の待機取消も停止完了を意味しません。所有者は再びstop/waitで結果を確認します。開始待機の取消は停止を要求します。
 
-同一プロセスの処理には協調的な終了が必要です。Core停止時に限り、期限を超えたCore所有子を強制終了できます。その場合の後処理未確認を成功と扱いません。通常の活動終了への指示とは別です。
+同一プロセスの処理は協調的に終了します。Core停止時の期限超過では、所有子だけを強制終了し、後処理未確認と記録します。遅着の応答や通信エラーでも記録は維持します。
 
 <!-- pagebreak -->
 
@@ -520,7 +520,7 @@ root外・上位移動・不正文字コード・空白のみ/NUL本文は拒否
 
 ## 17 Cognition：注釈から初期の規則性を学ぶ
 
-**v1.3で追加し、v1.10候補にも含む**Subsystemです。ユーザー採用済みの初期方式として、Memoryの記録へ語の区切りと概念ラベルを与えます。空の語彙から頻度・隣接語順・ラベルの共起を蓄積します。
+Cognition Subsystemの初期方式では、Memoryの記録へ語の区切りと概念ラベルを与えます。空の語彙から頻度・隣接語順・ラベルの共起を蓄積します。
 
 ```mermaid
 flowchart TB
@@ -822,7 +822,7 @@ flowchart LR
 
 ## 18I 音声観測：同意と期限を伴う外部入力
 
-Discord Voice Adapterは、告知と本人の同意を確認した音声を一時的に観測する開発候補です。**Discord Bot確認はクリア**。既存の実受信・退出停止等の実測と、追加確認を不要とするユーザー判断に基づきます。未実施のケースを実測合格とはしません。[受入判断](adr/0040-discord-bot-acceptance.md)・[実測履歴](validation/v1.10.md#live-voice-followup)
+Discord Voice Adapterは、告知と本人の同意を確認した音声を一時的に観測します。**Discord Bot確認はクリア**。既存の実受信・退出停止等の実測と、追加確認を不要とするユーザー判断に基づきます。未実施のケースを実測合格とはしません。[受入判断](adr/0040-discord-bot-acceptance.md)・[実測履歴](validation/v1.10.md#live-voice-followup)
 
 ```mermaid
 flowchart LR
@@ -836,9 +836,11 @@ flowchart LR
 
 図23：音声知覚を補助技術で行い、Cognitionの意味理解とは分けます。
 
-音声用の追加依存・日本語モデルを明示導入します。Coreの必須依存は増えません。Runtime起動だけでは接続せず、Bot tokenはローカル環境変数から渡します。モデルの内容は起動時に照合します。
+音声用の追加依存・日本語モデルを明示導入します。モデルの内容は起動時に照合します。明示セッション開始時、Botトークンは環境変数を優先し、未設定・空なら指定したローカルconfを参照します。
 
-実行例は接続前にtokenの設定を検査します。起動失敗は資格情報不足・helper作成・開始情報送信・応答待ち超過を固定コードで区別し、秘密の値や例外本文を表示しません。[実行・診断手順](voice.md#voice-startup-diagnostics)
+アダプタのコンソールコマンドでBotトークンやAPIキーを非表示入力できます。平文のconfは既定でユーザーごとの設定ディレクトリに置きます。[登録・設定手順](voice.md#voice-credentials-file)
+
+実行例は接続前にトークンを検査します。資格情報・helper作成・開始情報送信・応答待ちの失敗は固定コードで確認できます。[実行・診断手順](voice.md#voice-startup-diagnostics)
 
 接続時にBot以外の全参加者の同意を確認します。参加・離脱・Botの移動・撤回・接続エラーで止まり、自動再接続しません。開始途中の停止でも、その後の接続・受信を開始しません。取得・ASRへの同意は、学習や永続保存への同意を兼ねません。Memory/Cognitionへの自動投入も行いません。
 
@@ -876,13 +878,63 @@ flowchart LR
 
 <!-- pagebreak -->
 
+## 18K 入力候補：準備・保存・学習
+
+取得済みのWeb・文書・テキスト対話を `ntk.input.prepare/1` に渡せます。共通入口 `prepare` は記録ID、本文、出典、取得処理、要求側の明示項目を受け取ります。候補を確認した要求側が、既存のMemory契約で明示保存します。
+
+```mermaid
+flowchart LR
+  A["取得済みの本文と出典"] --> B["前処理 prepare"]
+  B --> C["候補と項目の由来"]
+  C --> D["要求側が採用"]
+  D --> E["Memoryへ明示保存"]
+```
+
+| 応答 | 要求側の対応 |
+|---|---|
+| ready | 6項目の候補と由来を確認し、採用する場合に保存 |
+| needs_input | 不足項目を補い、新しい準備要求を作成 |
+| failed | 入力・許可・処理・上限の失敗段階とコードを確認 |
+
+既定値補完型と模擬AIも使えます。v1.12の実AI方式は、明示許可した本文だけを設定済みのResponses APIへ渡します。出典・記録ID・時刻・明示区分はローカルに保持します。
+
+要約・抽出では、AIが設定値・版・適用条件・記載箇所を根拠とともに抽出します。NTKは値の単位を保持し、適用条件や記載箇所が抽出されなかったときは、確認できた原文の記載を候補に示します。版を裏付けられない場合は版を未特定とし、同じ版と条件での矛盾や例外の条件も知らせます。保存前に候補を原文と照合してください。GPT-5.4で合成文書の抽出21/21件が合格しました。[ADR 0033と設定](adr/0033-input-candidate-contract.md)
+
+<!-- pagebreak -->
+
+## 18L Runtimeライブ診断とブラウザーランチャー
+
+v1.12では、ローカル画面で実行構成、活動の予定と実績、接続、アダプタの状態を確認できます。任意報告がないアダプタにも、Coreから得た基本状態を表示します。ブラウザーランチャーを明示設定すると、同じ画面で起動前から操作できます。
+
+```mermaid
+flowchart LR
+  A["親Runtimeとアダプタ"] --> B["診断を配信"]
+  B --> C["ローカルブラウザー"]
+  C --> D["ランチャーの操作"]
+  D --> A
+```
+
+| 機能 | 扱い |
+|---|---|
+| 状態と結果 | 確認中、失効、観測更新停止、異常終了を区別 |
+| 任意の報告 | 表示用の項目、使用量、期限付き出力。未報告と0を区別 |
+| 簡易コンソール | 設定で許可した状態照会を利用者が明示実行 |
+| ランチャー | Runtimeを起動・停止・再起動。指定した要求元の活動カードから中断・再開・終了 |
+| 管理項目 | 選んだアダプタの設定を明示的に呼び出す。DiscordのサーバーID・音声チャンネルIDを更新でき、トークンは項目個別に表示する。[登録手順](tutorials.md#runtime-launcher-credentials) |
+
+停止後も同じ画面で確認できます。再起動は明示設定した新しいRuntimeを起動し、旧活動の再登録はNymphが判断します。画面の再読み込みで操作は再送されません。診断配信の終了後も業務とCore履歴は継続します。 [実行例](tutorials.md) · [診断契約](adr/0039-runtime-live-diagnostics-adapter-contract.md) · [停止と再起動](adr/0042-browser-runtime-stop-and-restart.md)
+
+Windowsのサインイン時にサンプル画面を開くには、ランチャーを固定ローカルポート・時間制限なしで起動するタスクを設定します。画面が開いた時点では「開始前」です。「Runtimeを起動」で稼働し、「Runtimeを停止」で後処理後に「停止済み」を表示します。 [自動起動の設定](tutorials.md#runtime-launcher-autostart)
+
+<!-- pagebreak -->
+
 ## 19 使い始める：公開版で動きを確認する
 
 CPython 3.12以上を用意します。現行版で検証済みなのはWindows／Linux × CPython 3.12〜3.15です。実行時の外部Python依存はありません。導入するwheelと実行例の版を揃えます。
 
-1. [v1.2.0 Release](https://github.com/Tao-pyth/nymph-toolkit/releases/tag/v1.2.0)からwheel・sdist・SHA256SUMSを取得し、ハッシュを照合します。
+1. [v1.12.0 Release](https://github.com/Tao-pyth/nymph-toolkit/releases/tag/v1.12.0)からwheel・sdist・SHA256SUMSを取得し、ハッシュを照合します。
 2. 新しいvenvへwheelを通常インストールします。wheelには実行例が含まれないため、同版sdistのexamplesを使います。
-3. 公開版が1.2.0、import元がvenvのsite-packagesであることを確認します。
+3. 導入した版が1.12.0、import元がvenvのsite-packagesであることを確認します。
 4. Runtimeから順に例を実行し、出力と終了コードを確認します。
 
 コマンド一式は[通常導入ガイド](getting-started.md)にあります。開発用の`pip install -e .`は作業ツリーを読む方式で、公開wheelの通常導入とは分けます。
@@ -902,9 +954,9 @@ CPython 3.12以上を用意します。現行版で検証済みなのはWindows�
 
 <!-- pagebreak -->
 
-## 19A 開発候補の機能を試す
+## 19A 学習・入力・活動判断を試す
 
-このページの例は公開v1.2.0には含まれません。対象候補のcheckoutと同じ版の環境を用意します。公開版9例に次の10例を加え、v1.10候補では19例です。
+公開版v1.12.0の21例には、Runtime診断の実行例も含まれます。
 
 | 実行例 | 確認できること |
 |---|---|
@@ -918,6 +970,8 @@ CPython 3.12以上を用意します。現行版で検証済みなのはWindows�
 | sleep_demo.py | 根拠統合・夢失効・人格案の明示適用・再起動 |
 | sleep_activity_demo.py | 休息活動から周期/人格適用・次判断まで |
 | voice_audio_demo.py | 外部接続なしの合成PCM特徴検証 |
+| input_candidate_demo.py | 2方式の準備・実Memoryへの明示保存 |
+| runtime_diagnostics_demo.py | 状態照会と固定天気。同じ画面でRuntime起動・活動操作 |
 
 例は説明用の明示教材・観測・特性を使います。自由会話や一般的意味理解の完成を示すものではありません。通常の例は後処理を終えて終了し、一時保存先も削除します。Textの対話モードは明示JSON指示を受け付けます。
 
@@ -958,7 +1012,7 @@ asyncio.run(main())
 
 この例はイベントループをasyncio.runで作ります。既存のasyncioアプリに組み込む場合は、そのループ内からstart・wait・stopをawaitします。ブロッキングI/Oや長いCPU処理をそのままループへ置くと、他の処理の進行にも影響します。
 
-公開版は9例、候補は19例です。通常例は後処理後に終了します。Text例の対話モードは明示コマンドを受け付けますが、常駐する自律Nymphアプリではありません。機能を増やす段階では[Registry](registry.md)でGroupの構成を、[Connections](connections.md)で契約宣言と接続を確認します。別プロセス化する場合は[HybridGroup](hybrid.md)のfactoryと共有環境を使います。
+公開版には21例があります。通常例は後処理後に終了します。Text例の対話モードは明示コマンドを受け付けます。常駐の自律実行は今後の開発項目です。機能を増やす段階では[Registry](registry.md)でGroupの構成を、[Connections](connections.md)で契約宣言と接続を確認します。別プロセス化する場合は[HybridGroup](hybrid.md)のfactoryと共有環境を使います。
 
 <!-- pagebreak -->
 
@@ -1033,7 +1087,7 @@ Registryの`available`、稼働報告の`state`、受付の`accepting`、接続�
 
 ## 24 適用範囲・検証状況・参照先
 
-Coreと各機能、睡眠活動・音声観測を検証しています。公開版は9例、候補は19例。新たな実音声接続は同意確認後に個別実行します。v1.4〜v1.8は各版の全回帰・通常配布・CI・顧客資料を確認済みです。Discord Bot確認はクリア。実測履歴と追加確認不要の判断、別途残る先行#169と全体の最終確認は[B09](validation/v1.9.md)・[B10](validation/v1.10.md)で追跡します。
+公開v1.12.0は21例です。Responses APIは固定の合成文書7ケースの抽出で21件合格し、重大な誤りと処理失敗は0件でした。[受入 #198](https://github.com/Tao-pyth/nymph-toolkit/issues/198#issuecomment-7350527593)・[Runtime診断](acceptance.md#ld-runtime-diagnostics)
 
 | 導入時に確認する点 | 現在の扱い |
 |---|---|
@@ -1055,4 +1109,4 @@ Coreと各機能、睡眠活動・音声観測を検証しています。公開�
 
 手順は[導入](getting-started.md)・[実行例](tutorials.md)・[問題解決](troubleshooting.md)、契約は[Core API](core-api.md)・[API一覧](api-reference.md)、判断は[ADR索引](adr/README.md)、証拠は[B00](validation/v1.0.md)・[B01](validation/v1.1.md)・[B02](validation/v1.2.md)・[B03](validation/v1.3.md)・[B04](validation/v1.4.md)・[B05](validation/v1.5.md)・[B06](validation/v1.6.md)・[B07](validation/v1.7.md)・[B08](validation/v1.8.md)・[B09](validation/v1.9.md)・[B10](validation/v1.10.md)を参照してください。Windows終了時の修正は[検証記録](validation/windows-shutdown.md)にあります。
 
-本資料とNTKの自作コード・Contracts・設計文書には[Apache-2.0](../LICENSE)を適用します。第三者成果物とNymphの個体データは、それぞれの条件で扱います。本資料は公開版と開発候補を区別して説明し、将来機能を実装済みとして含めません。
+本資料とNTKの自作コード・Contracts・設計文書には[Apache-2.0](../LICENSE)を適用します。第三者成果物とNymphの個体データは、それぞれの条件で扱います。本資料はv1.12.0の配布内容を説明します。

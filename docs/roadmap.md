@@ -311,13 +311,27 @@ R33の開発に続き、PR #116のレビュー・マージ・公開が指示さ�
 | 段階 | 採用範囲と受入 | 追跡 |
 |---|---|---|
 | v1.11.0 | 取得済み入力の共通準備、既定値補完型と模擬APIのAI型、Memoryへの明示保存、既存入口の回帰 | [ADR 0033](adr/0033-input-candidate-contract.md)・[親 #174](https://github.com/Tao-pyth/nymph-toolkit/issues/174) |
-| v1.12.0 | 任意の診断報告、既存情報の基本表示、許可済み状態照会、実Runtimeでの表示と負荷実測 LD-01〜09 | [ADR 0039](adr/0039-runtime-live-diagnostics-adapter-contract.md)・[親 #175](https://github.com/Tao-pyth/nymph-toolkit/issues/175) |
+| v1.12.0 | 任意の診断報告、基本表示と状態照会、同一画面のRuntime起動・停止・再起動と既存活動の中断・再開・終了、実Runtimeでの表示と負荷実測 LD-01〜09 | [ADR 0039](adr/0039-runtime-live-diagnostics-adapter-contract.md)・[ADR 0041](adr/0041-browser-runtime-launcher.md)・[ADR 0042](adr/0042-browser-runtime-stop-and-restart.md)・[親 #175](https://github.com/Tao-pyth/nymph-toolkit/issues/175) |
+
+<a id="v112-adapter-integration"></a>
+
+### v1.12の資格情報設定・アダプタ管理と実AI前処理
+
+2026年11月29日の指示により、[ADR 0033](adr/0033-input-candidate-contract.md)の実AI連携を、v1.12の[資格情報設定 #191](https://github.com/Tao-pyth/nymph-toolkit/issues/191)・[アダプタ管理 #193](https://github.com/Tao-pyth/nymph-toolkit/issues/193)と並行して進め、同じ版の統合検証に合流させる。v1.11の共通契約・既定値補完・模擬AIを基点とする。v1.11自体の受入と公開後確認は[#178](https://github.com/Tao-pyth/nymph-toolkit/issues/178)・[#179](https://github.com/Tao-pyth/nymph-toolkit/issues/179)で追跡する。
+
+| 工程 | 既存作業との合流点 | 完了条件 |
+|---|---|---|
+| 仕様確定 [#196](https://github.com/Tao-pyth/nymph-toolkit/issues/196) | #191・#193の設定、資格情報、アダプタ管理項目の契約と照合。#195の明示呼出しの契約を適用する | v1.12.0・親#175配下に3件の子Issueを先行登録し、ADR 0033に呼び出し先、モデル設定、送信許可、期限、失敗時の扱いと検証方法を記録する |
+| 実装 [#197](https://github.com/Tao-pyth/nymph-toolkit/issues/197)・[#208](https://github.com/Tao-pyth/nymph-toolkit/issues/208) | v1.11の `ntk.input.prepare/1` を再利用し、#191の資格情報経路と#193の管理項目に接続する | v1.12ではResponses APIを使う。モデル・操作・期限を起動時に確定し、要求ごとに明示送信許可を確認する。Codex CLIは[後続 #207](https://github.com/Tao-pyth/nymph-toolkit/issues/207)へ移す |
+| 統合・受入 [#198](https://github.com/Tao-pyth/nymph-toolkit/issues/198) | [#182](https://github.com/Tao-pyth/nymph-toolkit/issues/182)と同じ配置・回帰・通常配布・CI・主要Docsの工程に組み込む。公開後確認は[#183](https://github.com/Tao-pyth/nymph-toolkit/issues/183)で追跡する | 直接経路と既定値補完型の互換性、送信許可、期限、不正応答、秘密値の非表示を確認する。Web・文書・テキスト対話の候補生成と明示保存を確認する。固定7ケース各3回でResponses APIを実測し、模擬試験と区別して記録する |
+
+入力元アダプタからMemoryなどへの直接接続を標準運用とする。AI前処理は初期稼働時の学習を円滑にする任意の補助経路とし、候補の採用・保存・学習をそれぞれ明示操作とする。
 
 2026年11月22日の[未確定事項一覧](https://chatgpt.com/space/page_40fc20a69a7c819188f5e2132e6d25d5)を後続ADR・Issueと照合した。共通接続、出典付き保存、UTF-8文書取込、教師付き学習、Agencyの活動循環、Persona、SleepとDiscord音声観測の初期仕様は各段階の判断を参照する。残る課題は[日本語学習案](#japanese-learning-roadmap)と[後続版の配分案](#follow-up-roadmap)に置く。
 
-- v1.9の終了確認は[#169](https://github.com/Tao-pyth/nymph-toolkit/issues/169)で追跡する。同じ症状を制御再現した経路が報告され、元のCI失敗の直接原因と最終受入は引き続き同Issueで確認する。v1.10のDiscord Bot受入は[ADR 0040](adr/0040-discord-bot-acceptance.md)でクリア済み。
-- v1.11の入力候補とv1.12のライブ診断はそれぞれの公開後確認で標準が発効する。[#179](https://github.com/Tao-pyth/nymph-toolkit/issues/179) · [#183](https://github.com/Tao-pyth/nymph-toolkit/issues/183)
-- Codex／Responses APIを使う実AI入力前処理はv1.12に配分し、仕様は[#196](https://github.com/Tao-pyth/nymph-toolkit/issues/196)に確定済み。実装と比較・統合検証は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues/197)・[#198](https://github.com/Tao-pyth/nymph-toolkit/issues/198)で追跡する。候補の寿命・来歴の保存はv1.17候補に置く。
+- v1.9の終了確認の再現・修正と受入結果は[#169](https://github.com/Tao-pyth/nymph-toolkit/issues/169)・[B09検証記録](validation/v1.9.md)に記録した。v1.10のDiscord Bot受入は[ADR 0040](adr/0040-discord-bot-acceptance.md)でクリア済み。
+- 公開済みのv1.11の入力候補とv1.12のライブ診断について、各版の公開後確認と標準発効は[#179](https://github.com/Tao-pyth/nymph-toolkit/issues/179)・[#183](https://github.com/Tao-pyth/nymph-toolkit/issues/183)で追跡する。
+- v1.12の実AI入力前処理にはResponses APIを使う。Codex CLIは後続課題とし、候補の寿命・来歴の保存はv1.17候補で扱う。 [v1.12の統合範囲](#v112-adapter-integration) · [実測 #198](https://github.com/Tao-pyth/nymph-toolkit/issues/198) · [Codex CLI #207](https://github.com/Tao-pyth/nymph-toolkit/issues/207)
 
 <a id="japanese-learning-roadmap"></a>
 

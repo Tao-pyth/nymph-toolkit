@@ -10,10 +10,12 @@ import subprocess
 import time
 
 from nymph_toolkit.contracts import ModuleContextProtocol, OperatingState, OperationFailure, RuntimeService, TemporaryUnavailable, Usage
+from nymph_toolkit.contracts.diagnostics import CredentialField, DecimalIdField
 from nymph_toolkit.contracts.voice import VOICE_KEY
 from ._audio import Processor
-from ._model import configuration, consent as validate_consent, fingerprint, integer, snapshot, text, user_id as validate_user_id
-from ._session import Session, _CredentialUnavailable
+from ._credentials import credential_settings, resolve_token
+from ._model import configured_file, configuration, consent as validate_consent, fingerprint, integer, snapshot, text, user_id as validate_user_id
+from ._session import Session
 
 __all__ = ["factory"]
 
@@ -92,9 +94,7 @@ class _Voice:
         # from reaching the helper. The token is never a command-line argument.
         environment = {key: value for key, value in os.environ.items()
                        if key.upper() in {"SYSTEMROOT", "WINDIR", "PATH", "TEMP", "TMP", "TMPDIR", "LANG", "LC_ALL"}}
-        token = os.environ.get(self.config["token_env"])
-        if not token or len(token) > 4096:
-            raise _CredentialUnavailable("The configured Bot credential is unavailable")
+        token = await asyncio.to_thread(resolve_token, self.config)
         environment["NTK_DISCORD_TOKEN"] = token
         return await asyncio.create_subprocess_exec(self.config["node_executable"], str(Path(__file__).with_name("bridge.mjs")),
             stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
@@ -207,4 +207,20 @@ class _Voice:
 
 
 def factory(context: ModuleContextProtocol, config: object) -> RuntimeService[object]:
-    return _Voice(context, config)
+    _, settings = configured_file(config)
+    return _Voice(context, settings)
+
+
+def _management_fields(config):
+    config_path, settings = configured_file(config)
+    name, credentials_path = credential_settings(settings)
+    fields = []
+    if config_path is not None:
+        fields.extend((DecimalIdField("guild-id", "サーバーID", config_path, "guild_id"),
+                       DecimalIdField("voice-channel-id", "音声チャンネルID", config_path, "voice_channel_id")))
+    if credentials_path is not None:
+        fields.append(CredentialField("bot-token", "Discord Botトークン", credentials_path, name))
+    return tuple(fields)
+
+
+factory.management_fields = _management_fields
