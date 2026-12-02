@@ -43,4 +43,8 @@ v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues
 
 ## v1.14のローカル予定表
 
-[#220](https://github.com/Tao-pyth/nymph-toolkit/issues/220)でローカル予定表の登録、UTC時刻の保存、期間照会を実装した。公開済みmain `f276d6b` を基準に #221 → #223 → #225 → #227 の順で統合し、受入・配布・Docsを[#228](https://github.com/Tao-pyth/nymph-toolkit/issues/228)で確認する。入力画面と活動への反映、日本語文の解釈と観測の照合は同じ親Issueで追跡する。[検証](validation/v1.14-calendar.md)
+[#220](https://github.com/Tao-pyth/nymph-toolkit/issues/220)でローカル予定表の登録、UTC時刻の保存、期間照会を実装した。公開済みmain `f276d6b` を基準に #221 → #223 → #225 → #227 の順で統合し、受入・配布・Docsを[#228](https://github.com/Tao-pyth/nymph-toolkit/issues/228)で確認する。[検証](validation/v1.14-calendar.md)
+
+[#222](https://github.com/Tao-pyth/nymph-toolkit/issues/222)で同じ予定表のローカル画面と、読み取りから空き時間を選んで活動を実行する例を追加した。[画面の受入](validation/v1.14-calendar-input.md)
+
+日本語文の解釈と観測の照合は親[#219](https://github.com/Tao-pyth/nymph-toolkit/issues/219)で追跡する。

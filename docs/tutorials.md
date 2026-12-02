@@ -231,3 +231,7 @@ Windowsのサインイン時に開く場合は、現在のユーザーのサイ�
 ## 22. Teacher Inputの教示・訂正・照会
 
 `python -I -W error nymph_toolkit-1.13.0/examples/teacher_input_demo.py` は、一時フォルダーの原文で、教師注釈、訂正、短文の分節、基本形の根拠照会を実行します。成功時は `PASS: Teacher Input lesson, correction, segmentation and evidence` と表示し、Runtimeを停止します。[対話モードと既存原文の指定](interaction.md#japanese-teacher-input)
+
+## v1.14開発候補の23番目の実行例
+
+`python examples/calendar_demo.py` は、予定を登録し、Nymph役が空き時間を選び、TaskManagerで活動の実行を確認します。`--browser --data-dir` を指定すると、ローカルブラウザーから明示登録と期間照会ができます。[予定表の使い方](local-calendar.md)

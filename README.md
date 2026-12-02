@@ -35,7 +35,7 @@ Agencyの初期決定・保存・照会に加え、v1.6段階で活動登録・�
 
 ## v1.14.0開発候補 — ローカル予定表の保存と期間照会
 
-Calendarが予定の開始・終了時刻をUTCで保存し、再起動後も指定期間と重なる予定を照会できるようにしました。利用者側の登録とNymph側の読み取りは別の契約です。予定入力画面と活動選択は親Issueで追跡します。[予定表](docs/local-calendar.md)・[親Issue #219](https://github.com/Tao-pyth/nymph-toolkit/issues/219)
+Calendarが予定の開始・終了時刻をUTCで保存し、再起動後も指定期間と重なる予定を照会できるようにしました。利用者側の登録とNymph側の読み取りは別の契約です。ローカル画面で予定を登録・照会でき、実行例ではNymph役が空き時間を選びTaskManagerで活動を実行します。[予定表](docs/local-calendar.md)・[親Issue #219](https://github.com/Tao-pyth/nymph-toolkit/issues/219)
 
 ## v1.13.0 — 日本語教材と分節
 
