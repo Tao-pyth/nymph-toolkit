@@ -90,118 +90,121 @@ R37でv1.10まで実装・検証を反復する目標が指示された。v1.4�
 28. [日本語教材候補と教師の判断](#section-28)
 29. [入力候補の期限・明示採用・来歴](#section-29)
 30. [Windowsの常駐Runtime所有](#section-30)
-31. [v1.10.0までの実装・検証の進捗](#section-31)
-32. [Cognition Subsystem — v1.3の初期学習](#section-32)
-33. [Document Adapter — v1.2の文書入力とMemory連携](#section-33)
-34. [Memory Subsystem v1.1](#section-34)
-35. [Core APIと利用上の契約](#section-35)
-36. [公開APIの実装一覧](#section-36)
-37. [v1.0 Core接続契約](#section-37)
-38. [v0.9からv1.0への移行](#section-38)
-39. [ADR索引と更新方法](#section-39)
-40. [ADR 0001 Coreと統合リポジトリ](#section-40)
-41. [ADR 0002 実行モデル](#section-41)
-42. [ADR 0003 通信経路](#section-42)
-43. [ADR 0004 活動の決定権](#section-43)
-44. [ADR 0005 初期実装の範囲](#section-44)
-45. [ADR 0006 v1.0.0のCore接続契約](#section-45)
-46. [ADR 0007 v1.x以降のリリース運用と開発順序](#section-46)
-47. [ADR 0008 v1.xのSubsystem・Adapter責務案](#section-47)
-48. [ADR 0009 単一リポジトリと段階的な配布パッケージ分割](#section-48)
-49. [ADR 0010 Nymphの最終ビジョンと実装範囲の区別](#section-49)
-50. [ADR 0011 自作コード・Contracts・設計文書へのApache-2.0適用](#section-50)
-51. [ADR 0012 個人アカウントでのv0.1.0公開と参加方針](#section-51)
-52. [ADR 0013 マイルストーン・親子Issueを前提とするコード変更](#section-52)
-53. [ADR 0014 v0.2の開発環境と最小Runtime](#section-53)
-54. [ADR 0015 Coreが許可する直接通信の採用](#section-54)
-55. [ADR 0016 v0.3のRegistryと複数対象のライフサイクル](#section-55)
-56. [ADR 0017 接続先の選定・固定とヘルスチェック](#section-56)
-57. [ADR 0018 要求側の接続選定・稼働管理・履歴保存と救命措置](#section-57)
-58. [ADR 0019 v0.4のConnections実装判断](#section-58)
-59. [ADR 0020 v0.5のTaskManager基本機能と活動判断の境界](#section-59)
-60. [ADR 0021 v0.6の活動変更の採用範囲と詳細設計](#section-60)
-61. [ADR 0022 v0.9までのハイブリッド実行・ストリーム・Core完成条件](#section-61)
-62. [ADR 0023 v0.7の実装契約](#section-62)
-63. [ADR 0024 v0.8の統合・障害・負荷検証条件](#section-63)
-64. [ADR 0025 v0.9のCore完成監査と配布前判定](#section-64)
-65. [ADR 0026 v1.0のCore接続契約と互換性境界](#section-65)
-66. [ADR 0027 v1.1 Memoryの最小保存・取得](#section-66)
-67. [ADR 0028 v1.2 Document AdapterとMemory連携](#section-67)
-68. [ADR 0029 v1.3 Cognitionの初期学習とMemory連携](#section-68)
-69. [ADR 0030 顧客向けMarkdown・PDF・HTMLを主要Docsとして同期する](#section-69)
-70. [ADR 0031 v1.4 対話・Web入力と学習注釈の訂正](#section-70)
-71. [ADR 0032 v1.5 Agencyの根拠付き活動決定](#section-71)
-72. [ADR 0033 入力候補の共通契約と前処理アダプタ](#section-72)
-73. [ADR 0034 v1.6 Agencyの活動循環とTaskManager適用](#section-73)
-74. [ADR 0035 v1.7 Personaの人格特性・外部修正・履歴](#section-74)
-75. [ADR 0036 v1.8 Personaを根拠にしたAgencyの選択](#section-75)
-76. [ADR 0037 v1.9 Sleepの初期統合・忘却・夢・人格修正案](#section-76)
-77. [ADR 0038 v1.10 睡眠活動循環と音声観測](#section-77)
-78. [ADR 0039 NTK Runtime ライブ診断画面のアダプタ契約](#section-78)
-79. [ADR 0040 Discord Bot確認の受入クリア](#section-79)
-80. [ADR 0041 v1.12のブラウザーランチャー](#section-80)
-81. [ADR 0042 ブラウザーからのRuntime停止・再起動](#section-81)
-82. [ADR 0046 v1.13の固定日本語教材と独立評価](#section-82)
-83. [ADR 0047 v1.13の日本語分節と教師語彙](#section-83)
-84. [ADR 0048 v1.13の教師入力アダプター](#section-84)
-85. [ADR 0049 ローカル予定表の保存と期間照会](#section-85)
-86. [ADR 0050 予定表のローカル入力画面と時間帯の利用例](#section-86)
-87. [ADR 0051 教師語彙と助詞を使う日本語短文の解釈](#section-87)
-88. [ADR 0052 出典付き観測と日本語短文の照合](#section-88)
-89. [ADR 0053 短文の根拠を使う会話別の応答と確認](#section-89)
-90. [ADR 0054 教師が確認する日本語教材の候補](#section-90)
-91. [ADR 0055 教師判断前後の版付き評価](#section-91)
-92. [ADR 0056 入力候補の期限、採用、来歴](#section-92)
-93. [ADR 0057 テキストPDFのページ取得と明示取込](#section-93)
-94. [ADR 0058 常駐運転に向けた診断配信の再接続](#section-94)
-95. [ADR 0059 Windowsの常駐所有と起動記録](#section-95)
-96. [ADR 0060 Windowsサインイン時の起動と常駐コマンド](#section-96)
-97. [NTK開発ロードマップ](#section-97)
-98. [受入基準・検討案と検証記録](#section-98)
-99. [Core採用事項と検証証拠の対応](#section-99)
-100. [顧客向け契約・利用ガイドの検証記録](#section-100)
-101. [v1.3候補までの実装機能と資料の整合点検](#section-101)
-102. [v0.9.0利用者向けDocsの検証記録](#section-102)
-103. [v0.2 Runtime受入記録](#section-103)
-104. [v0.3受入記録](#section-104)
-105. [v0.4の受入記録](#section-105)
-106. [v0.5の受入確認と検証経過](#section-106)
-107. [v0.6の受入確認と検証経過](#section-107)
-108. [v0.7の受入確認と検証経過](#section-108)
-109. [v0.8 統合・障害・負荷検証記録](#section-109)
-110. [v0.9 Core機能完成の検証記録](#section-110)
-111. [v1.0 Core接続契約の検証](#section-111)
-112. [v1.1 Memoryの受入記録](#section-112)
-113. [v1.10 睡眠活動・音声観測の検証記録](#section-113)
-114. [B13-01 固定教材の基準結果](#section-114)
-115. [B13-01 日本語分節の検証](#section-115)
-116. [B13-02 教師入力の検証](#section-116)
-117. [B14-03 予定表の入力画面と活動選択の検証](#section-117)
-118. [B14-03 予定表の保存・照会の検証](#section-118)
-119. [B14-02 短文と出典付き観測の照合](#section-119)
-120. [B14-01 短文の役割・時制・否定の検証](#section-120)
-121. [B15-01 短い日本語対話の検証](#section-121)
-122. [B16-01・02 教師による候補判断と容量の検証](#section-122)
-123. [B16-01・02 固定評価版1の結果](#section-123)
-124. [B17-01 入力候補台帳の検証](#section-124)
-125. [B17-03 診断配信の停止と再接続](#section-125)
-126. [B17-02 PDFのページ出典と明示取込](#section-126)
-127. [B17-03・04 Windows常駐所有の検証](#section-127)
-128. [B17-03・04 Windowsサインイン設定と常駐コマンドの検証](#section-128)
-129. [v1.2 Document Adapterの受入・検証記録](#section-129)
-130. [v1.3 Cognitionの受入・検証記録](#section-130)
-131. [v1.4 B04実装・検証記録](#section-131)
-132. [v1.5 Agencyの検証記録](#section-132)
-133. [v1.6 Agency活動循環の検証記録](#section-133)
-134. [v1.7 Personaの検証記録](#section-134)
-135. [v1.8 Persona連携の検証記録](#section-135)
-136. [v1.9 Sleep初期機能の検証記録](#section-136)
-137. [WindowsのTCP終了処理の修正・検証（#94）](#section-137)
-138. [開発準備とGit運用](#section-138)
-139. [マイルストーンと親子Issueの運用](#section-139)
-140. [公開準備とリリース手順](#section-140)
-141. [変更履歴](#section-141)
-142. [Apache License 2.0（原文）](#section-142)
+31. [アダプタZIPの導入規格](#section-31)
+32. [v1.10.0までの実装・検証の進捗](#section-32)
+33. [Cognition Subsystem — v1.3の初期学習](#section-33)
+34. [Document Adapter — v1.2の文書入力とMemory連携](#section-34)
+35. [Memory Subsystem v1.1](#section-35)
+36. [Core APIと利用上の契約](#section-36)
+37. [公開APIの実装一覧](#section-37)
+38. [v1.0 Core接続契約](#section-38)
+39. [v0.9からv1.0への移行](#section-39)
+40. [ADR索引と更新方法](#section-40)
+41. [ADR 0001 Coreと統合リポジトリ](#section-41)
+42. [ADR 0002 実行モデル](#section-42)
+43. [ADR 0003 通信経路](#section-43)
+44. [ADR 0004 活動の決定権](#section-44)
+45. [ADR 0005 初期実装の範囲](#section-45)
+46. [ADR 0006 v1.0.0のCore接続契約](#section-46)
+47. [ADR 0007 v1.x以降のリリース運用と開発順序](#section-47)
+48. [ADR 0008 v1.xのSubsystem・Adapter責務案](#section-48)
+49. [ADR 0009 単一リポジトリと段階的な配布パッケージ分割](#section-49)
+50. [ADR 0010 Nymphの最終ビジョンと実装範囲の区別](#section-50)
+51. [ADR 0011 自作コード・Contracts・設計文書へのApache-2.0適用](#section-51)
+52. [ADR 0012 個人アカウントでのv0.1.0公開と参加方針](#section-52)
+53. [ADR 0013 マイルストーン・親子Issueを前提とするコード変更](#section-53)
+54. [ADR 0014 v0.2の開発環境と最小Runtime](#section-54)
+55. [ADR 0015 Coreが許可する直接通信の採用](#section-55)
+56. [ADR 0016 v0.3のRegistryと複数対象のライフサイクル](#section-56)
+57. [ADR 0017 接続先の選定・固定とヘルスチェック](#section-57)
+58. [ADR 0018 要求側の接続選定・稼働管理・履歴保存と救命措置](#section-58)
+59. [ADR 0019 v0.4のConnections実装判断](#section-59)
+60. [ADR 0020 v0.5のTaskManager基本機能と活動判断の境界](#section-60)
+61. [ADR 0021 v0.6の活動変更の採用範囲と詳細設計](#section-61)
+62. [ADR 0022 v0.9までのハイブリッド実行・ストリーム・Core完成条件](#section-62)
+63. [ADR 0023 v0.7の実装契約](#section-63)
+64. [ADR 0024 v0.8の統合・障害・負荷検証条件](#section-64)
+65. [ADR 0025 v0.9のCore完成監査と配布前判定](#section-65)
+66. [ADR 0026 v1.0のCore接続契約と互換性境界](#section-66)
+67. [ADR 0027 v1.1 Memoryの最小保存・取得](#section-67)
+68. [ADR 0028 v1.2 Document AdapterとMemory連携](#section-68)
+69. [ADR 0029 v1.3 Cognitionの初期学習とMemory連携](#section-69)
+70. [ADR 0030 顧客向けMarkdown・PDF・HTMLを主要Docsとして同期する](#section-70)
+71. [ADR 0031 v1.4 対話・Web入力と学習注釈の訂正](#section-71)
+72. [ADR 0032 v1.5 Agencyの根拠付き活動決定](#section-72)
+73. [ADR 0033 入力候補の共通契約と前処理アダプタ](#section-73)
+74. [ADR 0034 v1.6 Agencyの活動循環とTaskManager適用](#section-74)
+75. [ADR 0035 v1.7 Personaの人格特性・外部修正・履歴](#section-75)
+76. [ADR 0036 v1.8 Personaを根拠にしたAgencyの選択](#section-76)
+77. [ADR 0037 v1.9 Sleepの初期統合・忘却・夢・人格修正案](#section-77)
+78. [ADR 0038 v1.10 睡眠活動循環と音声観測](#section-78)
+79. [ADR 0039 NTK Runtime ライブ診断画面のアダプタ契約](#section-79)
+80. [ADR 0040 Discord Bot確認の受入クリア](#section-80)
+81. [ADR 0041 v1.12のブラウザーランチャー](#section-81)
+82. [ADR 0042 ブラウザーからのRuntime停止・再起動](#section-82)
+83. [ADR 0046 v1.13の固定日本語教材と独立評価](#section-83)
+84. [ADR 0047 v1.13の日本語分節と教師語彙](#section-84)
+85. [ADR 0048 v1.13の教師入力アダプター](#section-85)
+86. [ADR 0049 ローカル予定表の保存と期間照会](#section-86)
+87. [ADR 0050 予定表のローカル入力画面と時間帯の利用例](#section-87)
+88. [ADR 0051 教師語彙と助詞を使う日本語短文の解釈](#section-88)
+89. [ADR 0052 出典付き観測と日本語短文の照合](#section-89)
+90. [ADR 0053 短文の根拠を使う会話別の応答と確認](#section-90)
+91. [ADR 0054 教師が確認する日本語教材の候補](#section-91)
+92. [ADR 0055 教師判断前後の版付き評価](#section-92)
+93. [ADR 0056 入力候補の期限、採用、来歴](#section-93)
+94. [ADR 0057 テキストPDFのページ取得と明示取込](#section-94)
+95. [ADR 0058 常駐運転に向けた診断配信の再接続](#section-95)
+96. [ADR 0059 Windowsの常駐所有と起動記録](#section-96)
+97. [ADR 0060 Windowsサインイン時の起動と常駐コマンド](#section-97)
+98. [ADR 0061 アダプタZIPの導入規格初版](#section-98)
+99. [NTK開発ロードマップ](#section-99)
+100. [受入基準・検討案と検証記録](#section-100)
+101. [Core採用事項と検証証拠の対応](#section-101)
+102. [顧客向け契約・利用ガイドの検証記録](#section-102)
+103. [v1.3候補までの実装機能と資料の整合点検](#section-103)
+104. [v0.9.0利用者向けDocsの検証記録](#section-104)
+105. [v0.2 Runtime受入記録](#section-105)
+106. [v0.3受入記録](#section-106)
+107. [v0.4の受入記録](#section-107)
+108. [v0.5の受入確認と検証経過](#section-108)
+109. [v0.6の受入確認と検証経過](#section-109)
+110. [v0.7の受入確認と検証経過](#section-110)
+111. [v0.8 統合・障害・負荷検証記録](#section-111)
+112. [v0.9 Core機能完成の検証記録](#section-112)
+113. [v1.0 Core接続契約の検証](#section-113)
+114. [v1.1 Memoryの受入記録](#section-114)
+115. [v1.10 睡眠活動・音声観測の検証記録](#section-115)
+116. [B13-01 固定教材の基準結果](#section-116)
+117. [B13-01 日本語分節の検証](#section-117)
+118. [B13-02 教師入力の検証](#section-118)
+119. [B14-03 予定表の入力画面と活動選択の検証](#section-119)
+120. [B14-03 予定表の保存・照会の検証](#section-120)
+121. [B14-02 短文と出典付き観測の照合](#section-121)
+122. [B14-01 短文の役割・時制・否定の検証](#section-122)
+123. [B15-01 短い日本語対話の検証](#section-123)
+124. [B16-01・02 教師による候補判断と容量の検証](#section-124)
+125. [B16-01・02 固定評価版1の結果](#section-125)
+126. [B17-05 アダプタZIP導入前検証](#section-126)
+127. [B17-01 入力候補台帳の検証](#section-127)
+128. [B17-03 診断配信の停止と再接続](#section-128)
+129. [B17-02 PDFのページ出典と明示取込](#section-129)
+130. [B17-03・04 Windows常駐所有の検証](#section-130)
+131. [B17-03・04 Windowsサインイン設定と常駐コマンドの検証](#section-131)
+132. [v1.2 Document Adapterの受入・検証記録](#section-132)
+133. [v1.3 Cognitionの受入・検証記録](#section-133)
+134. [v1.4 B04実装・検証記録](#section-134)
+135. [v1.5 Agencyの検証記録](#section-135)
+136. [v1.6 Agency活動循環の検証記録](#section-136)
+137. [v1.7 Personaの検証記録](#section-137)
+138. [v1.8 Persona連携の検証記録](#section-138)
+139. [v1.9 Sleep初期機能の検証記録](#section-139)
+140. [WindowsのTCP終了処理の修正・検証（#94）](#section-140)
+141. [開発準備とGit運用](#section-141)
+142. [マイルストーンと親子Issueの運用](#section-142)
+143. [公開準備とリリース手順](#section-143)
+144. [変更履歴](#section-144)
+145. [Apache License 2.0（原文）](#section-145)
 
 ---
 
@@ -254,6 +257,8 @@ PDF対応を有効にすると、テキスト層のあるPDFからページを�
 Windowsの常駐所有側は、同じプロファイルの二重起動を防ぎ、前回の正常停止・異常終了・停止未確認を起動IDで照会できます。Windows常駐所有（`docs/resident-runtime.md`）
 
 常駐コマンドでは利用者がサインイン起動を設定し、Runtimeの開始・協調停止と、診断配信の開始・停止を操作できます。Windows常駐コマンド（`docs/resident-runtime.md#resident-commands`）
+
+アダプタZIPのリフレッシュで、導入済みの配布物、対応環境、提供契約、設定と依存先の宣言を確認できます。ZIP導入規格（`docs/adapter-zip.md`）
 
 ### v1.16.0開発候補 — 教師が確認する日本語教材候補
 
@@ -826,7 +831,7 @@ NTKは人工人格Nymphの成長を支えるPython基盤です。本書は導入
 | Coreの構成・配置・起動停止 | 01〜03 |
 | 登録・接続・操作・ストリーム | 04〜07 |
 | 活動・失敗・保存・再起動・設定 | 08〜13 |
-| 接続契約・学習・入力・常駐 | 14〜18W |
+| 接続契約・学習・入力・配布 | 14〜18X |
 | 導入・実行例・開発者向けAPI | 19〜23 |
 | 適用範囲・検証・参照先 | 24 |
 
@@ -2036,6 +2041,32 @@ flowchart LR
 常駐コマンドの起動・診断配信・協調停止をWindowsの別プロセスで確認しました。実サインインは別途検証します。
 
 常駐コマンドとサインイン設定（`docs/resident-runtime.md#resident-commands`）
+
+<!-- pagebreak -->
+
+### 18X アダプタZIPの宣言を確認する
+
+アダプタのZIPを所定のinboxに置きます。リフレッシュで、対応環境、提供契約、必要な設定と依存を確認できます。
+
+```mermaid
+flowchart LR
+    Z["公式・自作・第三者のZIP"] --> V["宣言と整合性を確認"]
+    V --> A["導入済み一覧"]
+    V --> E["拒否理由"]
+```
+
+図37では、同じ手順で複数の配布元のZIPを検査します。
+
+| 照会項目 | 確認できる内容 |
+|---|---|
+| 配布物 | ID、版、作者の配布元ラベル、ZIPのSHA-256 |
+| 起動条件 | 対応NTK・CPython・OS、接続先の役割、Python依存 |
+| APIと設定 | 提供契約、操作、設定の型 |
+| 拒否理由 | 壊れたZIP、対応環境の違い、展開先の競合など |
+
+検証済みのZIPと展開内容はID・版・ハッシュで保持します。リフレッシュは宣言を読み、アダプタを実行する構成は次の工程で選びます。
+
+導入方法と作者向けの定義（`docs/adapter-zip.md`）
 
 <!-- pagebreak -->
 
@@ -5287,6 +5318,52 @@ Windowsのサインイン時に起動するには `autostart enable`、設定の
 
 <a id="section-31"></a>
 
+収録元 `docs/adapter-zip.md`
+
+## アダプタZIPの導入規格
+
+v1.17の開発候補では、公式形式・自作・第三者のZIPを、構成ルートの `adapters/inbox/` へ置いて検査します。NTKを入れたPython環境で実行します。
+
+```powershell
+python -m nymph_toolkit.adapter_packages --root 'D:/ntk-config' refresh
+```
+
+JSONの `installed` に配布物ID、版、配布元を示す作者のラベル、ZIPのSHA-256、格納先、宣言が入ります。 `rejected` は対象ファイルと理由を返します。元のZIPはinboxに残ります。格納先は `adapters/packages/<package>/<version>/<sha256>/` です。後から同じZIPを入れ直すと同じハッシュを返します。
+
+### 作者向けの最小例
+
+ZIPに `adapter.toml` と `src/my_calendar/__init__.py` を入れます。 `src/` にはアダプタの実装・関連資産を置きます。任意の `README.md` と `LICENSE` はZIP直下に置けます。
+
+```toml
+schema_version = 1
+package = "my.calendar"
+version = "1.0.0"
+source = "self"
+factory = "my_calendar:factory"
+
+[compatibility]
+ntk = ["1.17.0"]
+python = ["3.12", "3.13", "3.14", "3.15"]
+platforms = ["win32", "linux"]
+
+[[provides]]
+id = "my.calendar.read"
+version = "1"
+operations = { list_schedule = "async" }
+
+[config.time_zone]
+type = "text"
+required = true
+```
+
+ファクトリは既存の登録契約に従います。接続先を選ぶ必要がある場合は設定の役割名を `[dependencies.<役割名>]` で定義し、契約の `id` と `version` を指定します。設定に応じた提供またはPython依存には `when` でbooleanの設定名を使います。 `credential_ref` 型は資格情報への参照を宣言します。モジュール登録と接続（`docs/module-contracts.md`）・定義の全項目（`docs/adr/0061-v1.17-adapter-zip-catalog.md`）
+
+検査はZIP最大16 MiB、展開サイズ32 MiB、512項目を扱います。ファイルを展開する前にパス、重複、設定型、ファクトリの所在、対応環境を検査します。リフレッシュでは宣言を読み、アダプタの実行は構成の適用時に扱います。検証（`docs/validation/v1.17-adapter-zip-catalog.md`）
+
+---
+
+<a id="section-32"></a>
+
 収録元 `docs/implementation-progress.md`
 
 ## v1.10.0までの実装・検証の進捗
@@ -5364,9 +5441,11 @@ v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues
 
 [#246](https://github.com/Tao-pyth/nymph-toolkit/issues/246)でWindowsサインイン起動の登録・解除と、プロファイルを指定する常駐コマンドを追加した。隔離したレジストリキーとWindowsの別プロセスで登録の有無と配信・停止を確認した。実サインインの受入を追跡する。コマンドの検証（`docs/validation/v1.17-resident-signin.md`）
 
+[#247](https://github.com/Tao-pyth/nymph-toolkit/issues/247)でアダプタZIPの規格初版と、コードを実行する前の宣言検査・対応環境照合・保管を追加した。ユーザー構成への適用とDocumentの独立配布は次の対応単位。ZIPの検証（`docs/validation/v1.17-adapter-zip-catalog.md`）
+
 ---
 
-<a id="section-32"></a>
+<a id="section-33"></a>
 
 収録元 `docs/cognition.md`
 
@@ -5554,7 +5633,7 @@ Cognitionは、教師語彙で分節した短文で、助詞「が」「は」�
 
 ---
 
-<a id="section-33"></a>
+<a id="section-34"></a>
 
 収録元 `docs/document.md`
 
@@ -5675,7 +5754,7 @@ URIには `#page=N&sha256=...` が付く。 `read_page` の `input` は 入力�
 
 ---
 
-<a id="section-34"></a>
+<a id="section-35"></a>
 
 収録元 `docs/memory.md`
 
@@ -5818,7 +5897,7 @@ v1.9 Sleep（`docs/sleep.md`）は記録を読み、独自の統合状態と周�
 
 ---
 
-<a id="section-35"></a>
+<a id="section-36"></a>
 
 収録元 `docs/core-api.md`
 
@@ -5921,7 +6000,7 @@ ActivityStateはPENDING、STARTING（遠隔の実開始待ち）、RUNNING、PAU
 
 ---
 
-<a id="section-36"></a>
+<a id="section-37"></a>
 
 収録元 `docs/api-reference.md`
 
@@ -7451,7 +7530,7 @@ Usage(state: nymph_toolkit.contracts.connections.OperatingState = <OperatingStat
 
 ---
 
-<a id="section-37"></a>
+<a id="section-38"></a>
 
 収録元 `docs/module-contracts.md`
 
@@ -7545,7 +7624,7 @@ python tools/check_contracts.py
 
 ---
 
-<a id="section-38"></a>
+<a id="section-39"></a>
 
 収録元 `docs/migration-v1.md`
 
@@ -7568,7 +7647,7 @@ R29で「必要な破壊的API整理も今回に含める」と明示された�
 
 ---
 
-<a id="section-39"></a>
+<a id="section-40"></a>
 
 収録元 `docs/adr/README.md`
 
@@ -7696,9 +7775,11 @@ ADR 0059（`docs/adr/0059-v1.17-resident-owner.md`）は、Windowsでの一台�
 
 ADR 0060（`docs/adr/0060-v1.17-resident-signin.md`）は、Windowsユーザーのサインイン設定と所有世代に結び付く操作コマンドを [#246](https://github.com/Tao-pyth/nymph-toolkit/issues/246) で具体化した。
 
+ADR 0061（`docs/adr/0061-v1.17-adapter-zip-catalog.md`）は、アダプタZIPの導入規格とマニフェスト、先行検証を [#247](https://github.com/Tao-pyth/nymph-toolkit/issues/247) で具体化した。
+
 ---
 
-<a id="section-40"></a>
+<a id="section-41"></a>
 
 収録元 `docs/adr/0001-core-and-repository.md`
 
@@ -7752,7 +7833,7 @@ R2の確定事項と統合リポジトリの指定、R3の文書・配置計画�
 
 ---
 
-<a id="section-41"></a>
+<a id="section-42"></a>
 
 収録元 `docs/adr/0002-execution-model.md`
 
@@ -7790,7 +7871,7 @@ R2のハイブリッド実行と技術の方向性、R5の接続契約整備の�
 
 ---
 
-<a id="section-42"></a>
+<a id="section-43"></a>
 
 収録元 `docs/adr/0003-communication-routing.md`
 
@@ -7853,7 +7934,7 @@ R2に記載された正式採用と後発提案の関係、R4の通信方式の�
 
 ---
 
-<a id="section-43"></a>
+<a id="section-44"></a>
 
 収録元 `docs/adr/0004-activity-authority.md`
 
@@ -7920,7 +8001,7 @@ ADR 0032（`docs/adr/0032-v1.5-agency-decisions.md`）で、Agencyの初期の�
 
 ---
 
-<a id="section-44"></a>
+<a id="section-45"></a>
 
 収録元 `docs/adr/0005-initial-scope.md`
 
@@ -7956,7 +8037,7 @@ R2の初期スコープ、R3のバージョン目標、R5のv1.x計画との適�
 
 ---
 
-<a id="section-45"></a>
+<a id="section-46"></a>
 
 収録元 `docs/adr/0006-core-connection-contracts.md`
 
@@ -8007,7 +8088,7 @@ R5「Codex編集依頼書：NTK v1.0.0以降の開発ロードマップ案」の
 
 ---
 
-<a id="section-46"></a>
+<a id="section-47"></a>
 
 収録元 `docs/adr/0007-v1-release-roadmap.md`
 
@@ -8054,7 +8135,7 @@ R5のリリース運用案、推奨ロードマップ、実装順序とAdapter�
 
 ---
 
-<a id="section-47"></a>
+<a id="section-48"></a>
 
 収録元 `docs/adr/0008-subsystem-adapter-boundaries.md`
 
@@ -8146,7 +8227,7 @@ ADR 0038（`docs/adr/0038-v1.10-sleep-cycle-and-voice.md`）により、Nymph側
 
 ---
 
-<a id="section-48"></a>
+<a id="section-49"></a>
 
 収録元 `docs/adr/0009-package-distribution.md`
 
@@ -8205,7 +8286,7 @@ ADR 0027（`docs/adr/0027-v1.1-memory.md`）により、追加外部依存のな
 
 ---
 
-<a id="section-49"></a>
+<a id="section-50"></a>
 
 収録元 `docs/adr/0010-project-vision.md`
 
@@ -8258,7 +8339,7 @@ R7の添付「Project Vision — 人工人格Nymphの最終到達目標」と、
 
 ---
 
-<a id="section-50"></a>
+<a id="section-51"></a>
 
 収録元 `docs/adr/0011-apache-2.0-license.md`
 
@@ -8312,7 +8393,7 @@ R8の「Apache-2.0で進めてください。自作コード・Contracts・設�
 
 ---
 
-<a id="section-51"></a>
+<a id="section-52"></a>
 
 収録元 `docs/adr/0012-v0.1-publication.md`
 
@@ -8352,7 +8433,7 @@ R9の「個人アカウント配下で、現在の資料を中心にpublic公開
 
 ---
 
-<a id="section-52"></a>
+<a id="section-53"></a>
 
 収録元 `docs/adr/0013-milestone-issue-workflow.md`
 
@@ -8395,7 +8476,7 @@ R10の「コードの修正を行うような変更」には「各バージョ�
 
 ---
 
-<a id="section-53"></a>
+<a id="section-54"></a>
 
 収録元 `docs/adr/0014-v0.2-runtime.md`
 
@@ -8464,7 +8545,7 @@ R11の実施指示、ロードマップV0.2、Issue #22〜#25。技術的な参�
 
 ---
 
-<a id="section-54"></a>
+<a id="section-55"></a>
 
 収録元 `docs/adr/0015-core-authorized-direct-communication.md`
 
@@ -8535,7 +8616,7 @@ R12の明示的な採用指示、R4の「Coreが許可した直接通信」と�
 
 ---
 
-<a id="section-55"></a>
+<a id="section-56"></a>
 
 収録元 `docs/adr/0016-v0.3-registry.md`
 
@@ -8613,7 +8694,7 @@ Runtimeの開始待機・停止待機が取消された場合もADR 0014の後�
 
 ---
 
-<a id="section-56"></a>
+<a id="section-57"></a>
 
 収録元 `docs/adr/0017-connection-binding-and-health.md`
 
@@ -8686,7 +8767,7 @@ ADR 0015の直接通信採用とADR 0016のRegistry・ModuleGroupを前提とす
 
 ---
 
-<a id="section-57"></a>
+<a id="section-58"></a>
 
 収録元 `docs/adr/0018-connection-selection-health-and-recovery.md`
 
@@ -8810,7 +8891,7 @@ R15：Docsの根拠一覧（`docs/README.md`）に記録した、本チャット
 
 ---
 
-<a id="section-58"></a>
+<a id="section-59"></a>
 
 収録元 `docs/adr/0019-v0.4-connections.md`
 
@@ -8935,7 +9016,7 @@ R16は本チャットのv0.4着手指示。R15の採用方針はADR 0018、既�
 
 ---
 
-<a id="section-59"></a>
+<a id="section-60"></a>
 
 収録元 `docs/adr/0020-v0.5-task-manager.md`
 
@@ -9104,7 +9185,7 @@ Docsの根拠表（`docs/README.md`）のR2・R4・R10・R16・R17。R17はv0.5�
 
 ---
 
-<a id="section-60"></a>
+<a id="section-61"></a>
 
 収録元 `docs/adr/0021-v0.6-activity-changes.md`
 
@@ -9286,7 +9367,7 @@ Docs根拠表（`docs/README.md`）のR18、ロードマップ（`docs/roadmap.m
 
 ---
 
-<a id="section-61"></a>
+<a id="section-62"></a>
 
 収録元 `docs/adr/0022-v0.7-v0.9-hybrid-and-completion.md`
 
@@ -9457,7 +9538,7 @@ R19：v0.9までの一問一答、確認事項1〜64の一覧、ユーザーに�
 
 ---
 
-<a id="section-62"></a>
+<a id="section-63"></a>
 
 収録元 `docs/adr/0023-v0.7-implementation-contracts.md`
 
@@ -9551,7 +9632,7 @@ A07-01〜14に対応する実TCP・実子プロセスの検証を行う。ロー
 
 ---
 
-<a id="section-63"></a>
+<a id="section-64"></a>
 
 収録元 `docs/adr/0024-v0.8-integration-validation.md`
 
@@ -9624,7 +9705,7 @@ Windows/Linux × CPython 3.12〜3.15で、ソース、通常wheelインストー
 
 ---
 
-<a id="section-64"></a>
+<a id="section-65"></a>
 
 収録元 `docs/adr/0025-v0.9-core-completion.md`
 
@@ -9682,7 +9763,7 @@ R25でユーザーがPR #86のレビュー、問題解消後のマージとv0.9.
 
 ---
 
-<a id="section-65"></a>
+<a id="section-66"></a>
 
 収録元 `docs/adr/0026-v1.0-core-connection-contracts.md`
 
@@ -9768,7 +9849,7 @@ Core/Contractsの明示exportと、module-contractsに記す利用者向けメ�
 
 ---
 
-<a id="section-66"></a>
+<a id="section-67"></a>
 
 収録元 `docs/adr/0027-v1.1-memory.md`
 
@@ -9854,7 +9935,7 @@ ADR 0029（`docs/adr/0029-v1.3-cognition-learning.md`）のCognitionがrecords/1
 
 ---
 
-<a id="section-67"></a>
+<a id="section-68"></a>
 
 収録元 `docs/adr/0028-v1.2-document-adapter.md`
 
@@ -9921,7 +10002,7 @@ PR #116のレビュー・マージ・v1.2.0公開指示により、公開確認�
 
 ---
 
-<a id="section-68"></a>
+<a id="section-69"></a>
 
 収録元 `docs/adr/0029-v1.3-cognition-learning.md`
 
@@ -9995,7 +10076,7 @@ learn/inspect共通で同時受付1件。追加要求はTemporaryUnavailable。S
 
 ---
 
-<a id="section-69"></a>
+<a id="section-70"></a>
 
 収録元 `docs/adr/0030-customer-docs-as-primary.md`
 
@@ -10033,7 +10114,7 @@ Node・pnpm・Chromium・日本語フォント・PDF検査ライブラリは文�
 
 ---
 
-<a id="section-70"></a>
+<a id="section-71"></a>
 
 収録元 `docs/adr/0031-v1.4-text-web-and-correction.md`
 
@@ -10103,7 +10184,7 @@ Adapterの共有補助は新規Adapter内部に閉じ、Coreや別Subsystemのpr
 
 ---
 
-<a id="section-71"></a>
+<a id="section-72"></a>
 
 収録元 `docs/adr/0032-v1.5-agency-decisions.md`
 
@@ -10199,7 +10280,7 @@ Agencyがconfigured提供先を候補/契約/稼働情報から確認し、Core�
 
 ---
 
-<a id="section-72"></a>
+<a id="section-73"></a>
 
 収録元 `docs/adr/0033-input-candidate-contract.md`
 
@@ -10368,7 +10449,7 @@ python -I tools/compare_input_ai.py summarize .local/ai-comparison-responses/run
 
 ---
 
-<a id="section-73"></a>
+<a id="section-74"></a>
 
 収録元 `docs/adr/0034-v1.6-agency-execution.md`
 
@@ -10447,7 +10528,7 @@ statusはafter（0〜128）/limit（1〜16、既定8）で登録順の活動要�
 
 ---
 
-<a id="section-74"></a>
+<a id="section-75"></a>
 
 収録元 `docs/adr/0035-v1.7-persona.md`
 
@@ -10517,7 +10598,7 @@ SQLiteエラーはpersona.storage。適用途中の失敗はrollbackし、過去
 
 ---
 
-<a id="section-75"></a>
+<a id="section-76"></a>
 
 収録元 `docs/adr/0036-v1.8-persona-agency.md`
 
@@ -10582,7 +10663,7 @@ Personaの業務失敗・TemporaryUnavailable・LinkFailure/結果不明はMemor
 
 ---
 
-<a id="section-76"></a>
+<a id="section-77"></a>
 
 収録元 `docs/adr/0037-v1.9-sleep.md`
 
@@ -10670,7 +10751,7 @@ Sleep v1.9は修正案を生成・保存するだけで、Persona.applyを呼ば
 
 ---
 
-<a id="section-77"></a>
+<a id="section-78"></a>
 
 収録元 `docs/adr/0038-v1.10-sleep-cycle-and-voice.md`
 
@@ -10793,7 +10874,7 @@ confはUTF-8のJSONオブジェクトで、標準保存先はWindowsでは`%LOCA
 
 ---
 
-<a id="section-78"></a>
+<a id="section-79"></a>
 
 収録元 `docs/adr/0039-runtime-live-diagnostics-adapter-contract.md`
 
@@ -10944,7 +11025,7 @@ WindowsとLinuxで、同一マシン・Python・Core設定ごとに比較する�
 
 ---
 
-<a id="section-79"></a>
+<a id="section-80"></a>
 
 収録元 `docs/adr/0040-discord-bot-acceptance.md`
 
@@ -10991,7 +11072,7 @@ README、音声ガイド、受入基準、ロードマップ、進捗、公開�
 
 ---
 
-<a id="section-80"></a>
+<a id="section-81"></a>
 
 収録元 `docs/adr/0041-browser-runtime-launcher.md`
 
@@ -11030,7 +11111,7 @@ ADR 0042（`docs/adr/0042-browser-runtime-stop-and-restart.md`）で、同じラ
 
 ---
 
-<a id="section-81"></a>
+<a id="section-82"></a>
 
 収録元 `docs/adr/0042-browser-runtime-stop-and-restart.md`
 
@@ -11054,7 +11135,7 @@ ADR 0042（`docs/adr/0042-browser-runtime-stop-and-restart.md`）で、同じラ
 
 ---
 
-<a id="section-82"></a>
+<a id="section-83"></a>
 
 収録元 `docs/adr/0046-v1.13-japanese-curriculum.md`
 
@@ -11080,7 +11161,7 @@ UTF-8 JSONで、学習用、訂正用、評価用の区分を固定する。各�
 
 ---
 
-<a id="section-83"></a>
+<a id="section-84"></a>
 
 収録元 `docs/adr/0047-v1.13-japanese-segmentation.md`
 
@@ -11114,7 +11195,7 @@ Cognitionの任意設定 `japanese_path` は既存の `path` と異なる絶対�
 
 ---
 
-<a id="section-84"></a>
+<a id="section-85"></a>
 
 収録元 `docs/adr/0048-v1.13-teacher-input.md`
 
@@ -11138,7 +11219,7 @@ Memoryは原文を保存し、Cognitionは教師語彙と履歴を保存する�
 
 ---
 
-<a id="section-85"></a>
+<a id="section-86"></a>
 
 収録元 `docs/adr/0049-v1.14-local-calendar.md`
 
@@ -11169,7 +11250,7 @@ SQLiteの初期化は空のDBで行い、識別子 `0x4e544b54` と形式1を使
 
 ---
 
-<a id="section-86"></a>
+<a id="section-87"></a>
 
 収録元 `docs/adr/0050-v1.14-calendar-input.md`
 
@@ -11193,7 +11274,7 @@ SQLiteの初期化は空のDBで行い、識別子 `0x4e544b54` と形式1を使
 
 ---
 
-<a id="section-87"></a>
+<a id="section-88"></a>
 
 収録元 `docs/adr/0051-v1.14-japanese-structure.md`
 
@@ -11217,7 +11298,7 @@ Cognitionの設定 `japanese_predicates` は、1〜64件の `surface`、`base_fo
 
 ---
 
-<a id="section-88"></a>
+<a id="section-89"></a>
 
 収録元 `docs/adr/0052-v1.14-event-alignment.md`
 
@@ -11245,7 +11326,7 @@ Cognitionは `japanese_predicates` を設定し、さらに `enable_observation_
 
 ---
 
-<a id="section-89"></a>
+<a id="section-90"></a>
 
 収録元 `docs/adr/0053-v1.15-japanese-dialogue.md`
 
@@ -11279,7 +11360,7 @@ Cognitionは `japanese_predicates` があり、`enable_japanese_dialogue=true` �
 
 ---
 
-<a id="section-90"></a>
+<a id="section-91"></a>
 
 収録元 `docs/adr/0054-v1.16-japanese-review.md`
 
@@ -11309,7 +11390,7 @@ Cognitionは `japanese_path` を指定し `enable_japanese_review=true` の場�
 
 ---
 
-<a id="section-91"></a>
+<a id="section-92"></a>
 
 収録元 `docs/adr/0055-v1.16-review-evaluation.md`
 
@@ -11325,7 +11406,7 @@ Cognitionは `japanese_path` を指定し `enable_japanese_review=true` の場�
 
 ---
 
-<a id="section-92"></a>
+<a id="section-93"></a>
 
 収録元 `docs/adr/0056-v1.17-input-candidate-ledger.md`
 
@@ -11353,7 +11434,7 @@ Cognitionは `japanese_path` を指定し `enable_japanese_review=true` の場�
 
 ---
 
-<a id="section-93"></a>
+<a id="section-94"></a>
 
 収録元 `docs/adr/0057-v1.17-document-pdf.md`
 
@@ -11373,7 +11454,7 @@ pypdfはstrictモードで開き、xrefの項目上限を指定する。抽出�
 
 ---
 
-<a id="section-94"></a>
+<a id="section-95"></a>
 
 収録元 `docs/adr/0058-v1.17-diagnostic-reconnect.md`
 
@@ -11391,7 +11472,7 @@ HTTP子の再接続と停止は親のロックで直列化する。Loopbackの�
 
 ---
 
-<a id="section-95"></a>
+<a id="section-96"></a>
 
 収録元 `docs/adr/0059-v1.17-resident-owner.md`
 
@@ -11415,7 +11496,7 @@ Windows実行時の二重所有・異常終了後のロック回収、正常停�
 
 ---
 
-<a id="section-96"></a>
+<a id="section-97"></a>
 
 収録元 `docs/adr/0060-v1.17-resident-signin.md`
 
@@ -11441,7 +11522,34 @@ Windows実行時の二重所有・異常終了後のロック回収、正常停�
 
 ---
 
-<a id="section-97"></a>
+<a id="section-98"></a>
+
+収録元 `docs/adr/0061-v1.17-adapter-zip-catalog.md`
+
+## ADR 0061 アダプタZIPの導入規格初版
+
+状態は [#247](https://github.com/Tao-pyth/nymph-toolkit/issues/247) の実装判断。利用者が個別ZIPを選ぶ採用方針は [計画PR #184](https://github.com/Tao-pyth/nymph-toolkit/pull/184) のADR 0045を参照する。
+
+### ZIPとマニフェスト
+
+ZIPは直下の `adapter.toml`、 `src/` のPython実装と関連資産、任意の `LICENSE` と `README.md` で構成する。作者は配布物IDと版、配布元ラベル、対象NTK・CPython・OS、起動ファクトリ、提供契約、必要な接続先の役割、設定型とPython依存を宣言する。配布元ラベルは作者の宣言として表示する。
+
+- 形式版 `schema_version = 1`。 `package` はドット区切りの小文字ID、 `version` は `X.Y.Z`、 `source` は小文字の配布元ラベル、 `factory` は `module:attribute`。ZIP内に対応するPythonファイルを置く。
+- `[compatibility]` の `ntk` と `python` に対応する版の一覧、 `platforms` にPythonの `sys.platform` 値の一覧を指定する。NTKは正確な `X.Y.Z`、CPythonは `X.Y` で照合する。
+- `[[provides]]` は `id`、 `version`、 `operations` の対応表（`sync` / `async`）。任意の `when` は提供が有効になる既定falseのboolean設定名。
+- `[dependencies.<設定名>]` は先行接続先の契約 `id` と `version`。 `[config.<設定名>]` の `type` は `text`、 `integer`、 `boolean`、 `credential_ref`。 `required` は省略時true。 `[[python_requirements]]` は配布名の `name`、正確な `version`、任意の `when` を持つ。導入時は宣言を読み、起動構成で実際の依存を照合する。
+
+### 導入
+
+構成ルートの `adapters/inbox/` にZIPを置く。 `refresh` はファイルを変更せず検査し、 `adapters/packages/<package>/<version>/<sha256>/` に検証済みZIPと展開物を別々に保持する。環境が非対応のZIPや壊れたZIPは個別に理由を返す。導入のためにアダプタのPythonコードを実行しない。同じZIPを再度置いても、同じハッシュの格納先を返す。ハッシュ違いは別候補として残す。
+
+ZIPは16 MiB、展開内容は合計32 MiB、512項目、マニフェストは32768バイトまで。絶対パス、親移動、Windowsで同じ扱いになる名前、別ファイルと衝突する経路、特殊ファイルを拒否する。検証済みの一時ディレクトリから導入先へ移す。ファイルのCRCと保存先のハッシュも照合する。
+
+`python -m nymph_toolkit.adapter_packages --root PATH refresh` で導入済みと拒否理由を表示する。 `ntk.toml` の構成適用、起動確認後の `ntk.lock`、本体からのDocument分離は別の対応単位で具体化する。
+
+---
+
+<a id="section-99"></a>
 
 収録元 `docs/roadmap.md`
 
@@ -11790,7 +11898,7 @@ R33の開発に続き、PR #116のレビュー・マージ・公開が指示さ�
 
 ---
 
-<a id="section-98"></a>
+<a id="section-100"></a>
 
 収録元 `docs/acceptance.md`
 
@@ -12286,9 +12394,13 @@ ADR 0042（`docs/adr/0042-browser-runtime-stop-and-restart.md`）では同じURL
 
 Windowsの独立レジストリキーと実プロセスで、自動起動の登録・解除と照会、二重起動、診断配信の停止・再開、協調停止を確認する。実際のWindowsサインインでの起動結果は別に記録する。設定・コマンドの検証（`docs/validation/v1.17-resident-signin.md`）
 
+### B17-05 アダプタZIPの導入前検証
+
+公式形式、利用者、第三者のZIPを同じ入口に置いて、配布物、版、ハッシュ、必要な依存を照合する。非対応環境、破損、展開先の衝突、展開内容の改変を確認する。ZIPの検証（`docs/validation/v1.17-adapter-zip-catalog.md`）
+
 ---
 
-<a id="section-99"></a>
+<a id="section-101"></a>
 
 収録元 `docs/validation/core-coverage.md`
 
@@ -12383,7 +12495,7 @@ v1.xの案、本番Subsystem/Adapter、分散実行や複製・移植・伝播�
 
 ---
 
-<a id="section-100"></a>
+<a id="section-102"></a>
 
 収録元 `docs/validation/customer-guide.md`
 
@@ -12493,7 +12605,7 @@ Agencyの初期判断・根拠・決定保存・実行との境界を18C節/図1
 
 ---
 
-<a id="section-101"></a>
+<a id="section-103"></a>
 
 収録元 `docs/validation/docs-current.md`
 
@@ -12550,7 +12662,7 @@ v1.3.0のレビュー・マージ・公開後確認は未完了。Cognitionの�
 
 ---
 
-<a id="section-102"></a>
+<a id="section-104"></a>
 
 収録元 `docs/validation/docs-onboarding.md`
 
@@ -12629,7 +12741,7 @@ git diff --check
 
 ---
 
-<a id="section-103"></a>
+<a id="section-105"></a>
 
 収録元 `docs/validation/v0.2.md`
 
@@ -12699,7 +12811,7 @@ Windows・Linuxの上記Python版以外、macOS、別Python実装、別プロセ
 
 ---
 
-<a id="section-104"></a>
+<a id="section-106"></a>
 
 収録元 `docs/validation/v0.3.md`
 
@@ -12770,7 +12882,7 @@ CIではWindows/Linux × CPython 3.12・3.13・3.14・3.15で同じ確認を行�
 
 ---
 
-<a id="section-105"></a>
+<a id="section-107"></a>
 
 収録元 `docs/validation/v0.4.md`
 
@@ -12849,7 +12961,7 @@ Windows 11（10.0.26200）・CPython 3.15.2、同一プロセスのechoダミー
 
 ---
 
-<a id="section-106"></a>
+<a id="section-108"></a>
 
 収録元 `docs/validation/v0.5.md`
 
@@ -12901,7 +13013,7 @@ Windows 11（10.0.26200）・CPython 3.15.2、同一プロセスのechoダミー
 
 ---
 
-<a id="section-107"></a>
+<a id="section-109"></a>
 
 収録元 `docs/validation/v0.6.md`
 
@@ -12962,7 +13074,7 @@ IPC、本番Subsystem/Adapter、稼働中の実体着脱、プロセスを越え
 
 ---
 
-<a id="section-108"></a>
+<a id="section-110"></a>
 
 収録元 `docs/validation/v0.7.md`
 
@@ -13023,7 +13135,7 @@ v0.8のA08（網羅的な障害の組合せ、性能・メモリ測定、長時�
 
 ---
 
-<a id="section-109"></a>
+<a id="section-111"></a>
 
 収録元 `docs/validation/v0.8.md`
 
@@ -13152,7 +13264,7 @@ R22時点ではv0.8.0タグ・Releaseを作成していなかった。後続R23�
 
 ---
 
-<a id="section-110"></a>
+<a id="section-112"></a>
 
 収録元 `docs/validation/v0.9.md`
 
@@ -13240,7 +13352,7 @@ Windows/Linux × CPython 3.12〜3.15の全8環境で、ソース・通常wheel�
 
 ---
 
-<a id="section-111"></a>
+<a id="section-113"></a>
 
 収録元 `docs/validation/v1.0.md`
 
@@ -13311,7 +13423,7 @@ PR #103のhead cc445daをレビューし、契約型と実体、検証の副作�
 
 ---
 
-<a id="section-112"></a>
+<a id="section-114"></a>
 
 収録元 `docs/validation/v1.1.md`
 
@@ -13383,7 +13495,7 @@ R32の公開指示により、[#110](https://github.com/Tao-pyth/nymph-toolkit/i
 
 ---
 
-<a id="section-113"></a>
+<a id="section-115"></a>
 
 収録元 `docs/validation/v1.10.md`
 
@@ -13574,7 +13686,7 @@ v1.9のCI 45414242583はWindows3.13のCognition終了確認で1件失敗。子#1
 
 ---
 
-<a id="section-114"></a>
+<a id="section-116"></a>
 
 収録元 `docs/validation/v1.13-curriculum.md`
 
@@ -13606,7 +13718,7 @@ python -W error -m unittest tests.subsystems.test_japanese_curriculum -v
 
 ---
 
-<a id="section-115"></a>
+<a id="section-117"></a>
 
 収録元 `docs/validation/v1.13-segmentation.md`
 
@@ -13630,7 +13742,7 @@ python -W error -m unittest tests.subsystems.test_japanese_curriculum tests.subs
 
 ---
 
-<a id="section-116"></a>
+<a id="section-118"></a>
 
 収録元 `docs/validation/v1.13-teacher-input.md`
 
@@ -13651,7 +13763,7 @@ python examples/teacher_input_demo.py
 
 ---
 
-<a id="section-117"></a>
+<a id="section-119"></a>
 
 収録元 `docs/validation/v1.14-calendar-input.md`
 
@@ -13672,7 +13784,7 @@ python examples/calendar_demo.py
 
 ---
 
-<a id="section-118"></a>
+<a id="section-120"></a>
 
 収録元 `docs/validation/v1.14-calendar.md`
 
@@ -13690,7 +13802,7 @@ python -W error -m unittest tests.subsystems.test_calendar -v
 
 ---
 
-<a id="section-119"></a>
+<a id="section-121"></a>
 
 収録元 `docs/validation/v1.14-event-alignment.md`
 
@@ -13710,7 +13822,7 @@ python -W error -m unittest tests.adapters.test_event_alignment tests.subsystems
 
 ---
 
-<a id="section-120"></a>
+<a id="section-122"></a>
 
 収録元 `docs/validation/v1.14-japanese-structure.md`
 
@@ -13730,7 +13842,7 @@ python -W error -m unittest tests.subsystems.test_japanese_structure tests.subsy
 
 ---
 
-<a id="section-121"></a>
+<a id="section-123"></a>
 
 収録元 `docs/validation/v1.15-text-dialogue.md`
 
@@ -13745,7 +13857,7 @@ python -W error -m unittest tests.subsystems.test_japanese_structure tests.subsy
 
 ---
 
-<a id="section-122"></a>
+<a id="section-124"></a>
 
 収録元 `docs/validation/v1.16-japanese-review.md`
 
@@ -13760,7 +13872,7 @@ python -W error -m unittest tests.subsystems.test_japanese_structure tests.subsy
 
 ---
 
-<a id="section-123"></a>
+<a id="section-125"></a>
 
 収録元 `docs/validation/v1.16-review-evaluation.md`
 
@@ -13781,7 +13893,22 @@ python -W error -m unittest tests.subsystems.test_japanese_structure tests.subsy
 
 ---
 
-<a id="section-124"></a>
+<a id="section-126"></a>
+
+収録元 `docs/validation/v1.17-adapter-zip-catalog.md`
+
+## B17-05 アダプタZIP導入前検証
+
+対象は [#247](https://github.com/Tao-pyth/nymph-toolkit/issues/247) と ADR 0061（`docs/adr/0061-v1.17-adapter-zip-catalog.md`）。 テスト（`tests/adapters/test_adapter_zip_catalog.py`） は合成の公式形式・利用者・第三者ZIPを共通のinboxに置く。
+
+- マニフェストから提供契約、設定型、接続先の役割、条件付きPython依存を読む。テスト用Pythonの読込時に失敗する命令を置き、リフレッシュで実行されないことを確認する。
+- 同じZIPを再取得して同じハッシュを返し、同版でハッシュ違いのZIPは別候補として保持する。元のZIPをinboxから外した後も、確認済みの格納先を照会する。
+- 破損、無効な形式、対応環境違い、ファクトリファイルなし、範囲外のパス、ファイル／ディレクトリの衝突、展開項目数、多義的な大文字小文字を表すZIPを拒否する。保管後にファイルが増えた場合も検証済み一覧から除外する。
+- 実行する構成の選択、起動後のロックと前回成功への復旧、Documentの独立配布は別途受入を用意する。
+
+---
+
+<a id="section-127"></a>
 
 収録元 `docs/validation/v1.17-candidate-ledger.md`
 
@@ -13796,7 +13923,7 @@ ADR 0056（`docs/adr/0056-v1.17-input-candidate-ledger.md`） の条件を 台�
 
 ---
 
-<a id="section-125"></a>
+<a id="section-128"></a>
 
 収録元 `docs/validation/v1.17-diagnostic-reconnect.md`
 
@@ -13811,7 +13938,7 @@ ADR 0056（`docs/adr/0056-v1.17-input-candidate-ledger.md`） の条件を 台�
 
 ---
 
-<a id="section-126"></a>
+<a id="section-129"></a>
 
 収録元 `docs/validation/v1.17-document-pdf.md`
 
@@ -13826,7 +13953,7 @@ ADR 0056（`docs/adr/0056-v1.17-input-candidate-ledger.md`） の条件を 台�
 
 ---
 
-<a id="section-127"></a>
+<a id="section-130"></a>
 
 収録元 `docs/validation/v1.17-resident-owner.md`
 
@@ -13841,7 +13968,7 @@ ADR 0056（`docs/adr/0056-v1.17-input-candidate-ledger.md`） の条件を 台�
 
 ---
 
-<a id="section-128"></a>
+<a id="section-131"></a>
 
 収録元 `docs/validation/v1.17-resident-signin.md`
 
@@ -13856,7 +13983,7 @@ ADR 0056（`docs/adr/0056-v1.17-input-candidate-ledger.md`） の条件を 台�
 
 ---
 
-<a id="section-129"></a>
+<a id="section-132"></a>
 
 収録元 `docs/validation/v1.2.md`
 
@@ -13929,7 +14056,7 @@ B02-01〜06の初期実装受入は合格。今回の実装判断、公開Core/M
 
 ---
 
-<a id="section-130"></a>
+<a id="section-133"></a>
 
 収録元 `docs/validation/v1.3.md`
 
@@ -13994,7 +14121,7 @@ B03-01〜06の初期実装受入は合格。今回の実装判断と未採用範
 
 ---
 
-<a id="section-131"></a>
+<a id="section-134"></a>
 
 収録元 `docs/validation/v1.4.md`
 
@@ -14049,7 +14176,7 @@ artifact 14914438438を取得し、clean対象SHA・132入力・Markdown/PDF/HTM
 
 ---
 
-<a id="section-132"></a>
+<a id="section-135"></a>
 
 収録元 `docs/validation/v1.5.md`
 
@@ -14108,7 +14235,7 @@ python tools/check_docs.py
 
 ---
 
-<a id="section-133"></a>
+<a id="section-136"></a>
 
 収録元 `docs/validation/v1.6.md`
 
@@ -14165,7 +14292,7 @@ PR #143 / d0f22ebe642b2601b98f2b1376640d404f7dba1eでB06-01〜06の採用範囲�
 
 ---
 
-<a id="section-134"></a>
+<a id="section-137"></a>
 
 収録元 `docs/validation/v1.7.md`
 
@@ -14227,7 +14354,7 @@ python tools/check_dist.py --dist-dir .git/v17-dist
 
 ---
 
-<a id="section-135"></a>
+<a id="section-138"></a>
 
 収録元 `docs/validation/v1.8.md`
 
@@ -14282,7 +14409,7 @@ PR [#156](https://github.com/Tao-pyth/nymph-toolkit/pull/156)、9d690ea001df6a1d
 
 ---
 
-<a id="section-136"></a>
+<a id="section-139"></a>
 
 収録元 `docs/validation/v1.9.md`
 
@@ -14370,7 +14497,7 @@ v1.9ブランチ限定のWindows/Python3.13診断ジョブで実行し、成否�
 
 ---
 
-<a id="section-137"></a>
+<a id="section-140"></a>
 
 収録元 `docs/validation/windows-shutdown.md`
 
@@ -14445,7 +14572,7 @@ PR初回pushで結果追記後の引継ぎ書生成が一時的なファイル�
 
 ---
 
-<a id="section-138"></a>
+<a id="section-141"></a>
 
 収録元 `docs/development.md`
 
@@ -14676,7 +14803,7 @@ v1.7時点の手順では`python -m pip install -e .`後に配布版1.7.0を確�
 
 ---
 
-<a id="section-139"></a>
+<a id="section-142"></a>
 
 収録元 `docs/issue-workflow.md`
 
@@ -15019,7 +15146,7 @@ Runtime停止・再起動は同じ親とマイルストーンの[#188](https://g
 
 ---
 
-<a id="section-140"></a>
+<a id="section-143"></a>
 
 収録元 `docs/release.md`
 
@@ -15321,7 +15448,7 @@ v1.4 PR #131へ積み重ねたAgencyの開発候補。親#15・子#132〜#136・
 
 ---
 
-<a id="section-141"></a>
+<a id="section-144"></a>
 
 収録元 `CHANGELOG.md`
 
@@ -15334,6 +15461,7 @@ v1.4 PR #131へ積み重ねたAgencyの開発候補。親#15・子#132〜#136・
 - 診断配信の明示停止と再接続を、動作中のRuntimeを継続したまま行う任意設定を追加。ADR 0058（`docs/adr/0058-v1.17-diagnostic-reconnect.md`）
 - Windowsでプロファイルごとの常駐所有、起動・停止結果の記録、異常や未確認の起動に対する明示照合を追加。ADR 0059（`docs/adr/0059-v1.17-resident-owner.md`）
 - Windowsユーザーのサインイン起動を明示設定し、状態・停止・診断配信を操作する常駐コマンドを追加。ADR 0060（`docs/adr/0060-v1.17-resident-signin.md`）
+- アダプタZIPのマニフェスト検査、対応環境の確認、検証済みZIPと展開データの保存を追加。ADR 0061（`docs/adr/0061-v1.17-adapter-zip-catalog.md`）
 
 ### v1.16.0（開発候補）
 
@@ -15597,7 +15725,7 @@ v1.4 PR #131へ積み重ねたAgencyの開発候補。親#15・子#132〜#136・
 
 ---
 
-<a id="section-142"></a>
+<a id="section-145"></a>
 
 収録元 `LICENSE`
 
