@@ -121,3 +121,5 @@ Memory原本とCognition学習の削除、睡眠活動の循環、人格の自�
 [ADR 0059](0059-v1.17-resident-owner.md)は、Windowsでの一台制御、起動記録、異常後の開始条件を [#243](https://github.com/Tao-pyth/nymph-toolkit/issues/243) で具体化した。
 
 [ADR 0060](0060-v1.17-resident-signin.md)は、Windowsユーザーのサインイン設定と所有世代に結び付く操作コマンドを [#246](https://github.com/Tao-pyth/nymph-toolkit/issues/246) で具体化した。
+
+[ADR 0061](0061-v1.17-adapter-zip-catalog.md)は、アダプタZIPの導入規格とマニフェスト、先行検証を [#247](https://github.com/Tao-pyth/nymph-toolkit/issues/247) で具体化した。
