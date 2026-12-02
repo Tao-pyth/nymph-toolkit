@@ -12,6 +12,7 @@
 - 準備済みの互換版を次回起動で選び、成功した版と取得元を記録する。[ADR 0069](docs/adr/0069-v1.18-apply-prepared-adapters.md)
 - 公式Document ZIPのv1.18.0候補は、v1.17.0とv1.18.0に対応する。
 - 公式Web実装を個別ZIPへ移し、Documentと同じ構成・公開索引・互換更新で利用できるようにする。[ADR 0070](docs/adr/0070-v1.18-official-web-zip.md)
+- Text Interaction実装を個別ZIPへ移し、Cognitionの学習と訂正契約を同じ接続先で確認する。[ADR 0071](docs/adr/0071-v1.18-official-text-interaction-zip.md)
 
 ## v1.17.0（開発候補）
 

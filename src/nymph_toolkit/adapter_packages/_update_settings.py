@@ -18,7 +18,7 @@ def interface(manifest):
         row.contract.key: (row.when, frozenset(row.contract.operations))
         for row in manifest.provides
     }
-    return (manifest.factory, provided, dict(manifest.dependencies), dict(manifest.config),
+    return (manifest.factory, provided, dict(manifest.dependencies), frozenset(manifest.additional_dependencies), dict(manifest.config),
             frozenset(manifest.python_requirements))
 
 

@@ -4,7 +4,7 @@
 import argparse
 import asyncio
 from concurrent.futures import Future
-from contextlib import nullcontext
+from contextlib import asynccontextmanager, nullcontext
 from dataclasses import asdict, is_dataclass
 import json
 from pathlib import Path
@@ -12,13 +12,17 @@ import sys
 import tempfile
 import threading
 
+from nymph_toolkit.adapter_packages import AdapterCatalog, start_configuration
+from nymph_toolkit.contracts import Placement
 from nymph_toolkit.contracts.text_interaction import TEXT_INTERACTION_KEY
 from nymph_toolkit.core import Runtime
 
 if __package__:
+    from .adapter_zip_setup import adapter_selection, stage_official, write_configuration
     from .interaction_setup import group_at
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from adapter_zip_setup import adapter_selection, stage_official, write_configuration
     from interaction_setup import group_at
 
 
@@ -60,9 +64,10 @@ def decode_command(line):
 class ConsoleHost:
     """Keep stdin on the main thread, so waiting for input never stalls Core."""
     def __init__(self, root, *, create_group=group_at, contract_key=TEXT_INTERACTION_KEY,
-                 module_id="text", decoder=decode_command):
+                 module_id="text", decoder=decode_command, adapter_zip=None):
         self.root, self.create_group = root, create_group
         self.contract_key, self.module_id, self.decoder = contract_key, module_id, decoder
+        self.adapter_zip = adapter_zip
         self.started, self.completed = Future(), Future()
         self.thread = threading.Thread(target=self._run, name="ntk-console-runtime")
 
@@ -75,18 +80,33 @@ class ConsoleHost:
         else:
             self.completed.set_result(None)
 
-    async def _serve(self):
-        self.loop, self.finish = asyncio.get_running_loop(), asyncio.Event()
+    @asynccontextmanager
+    async def _open_group(self):
+        if self.adapter_zip is not None:
+            catalog = AdapterCatalog(self.root / "composition")
+            text = stage_official(catalog, self.adapter_zip, "ntk.text_interaction")
+            write_configuration(catalog, adapter_selection(
+                "text", text, Placement.LOCAL,
+                dependencies={"memory_module_id": "memory", "cognition_module_id": "cognition"}, settings={},
+            ))
+            async with start_configuration(catalog, lambda: self.create_group(self.root, text_from_zip=True)) as active:
+                yield active.group
+            return
         group = self.create_group(self.root)
         runtime = Runtime(group)
         try:
             await runtime.start()
+            yield group
+        finally:
+            await runtime.stop()
+
+    async def _serve(self):
+        self.loop, self.finish = asyncio.get_running_loop(), asyncio.Event()
+        async with self._open_group() as group:
             self.client = group.client("requester")
             await self.client.bind(self.contract_key, self.module_id, timeout=5)
             self.started.set_result(None)
             await self.finish.wait()
-        finally:
-            await runtime.stop()
         if not all(group.process(name).cleanup_confirmed for name in group.modules):
             raise RuntimeError("Runtime cleanup was not confirmed")
 
@@ -120,13 +140,14 @@ def json_default(value):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--interactive",action="store_true",help="Read JSON commands from stdin until EOF; output one JSON result per line")
+    parser.add_argument("--adapter-zip", type=Path, help="Official Text Interaction ZIP")
     parser.add_argument("--data-dir",type=Path,help="Persistent directory; otherwise an explicitly temporary demo is used")
     options = parser.parse_args()
     if options.data_dir is not None and not options.interactive:
         parser.error("--data-dir requires --interactive; the default demonstration uses temporary data")
     if options.data_dir is not None: options.data_dir.mkdir(parents=True,exist_ok=True)
     storage = nullcontext(str(options.data_dir)) if options.data_dir is not None else tempfile.TemporaryDirectory(prefix="ntk-text-demo-")
-    with storage as directory, ConsoleHost(Path(directory).resolve()) as host:
+    with storage as directory, ConsoleHost(Path(directory).resolve(), adapter_zip=options.adapter_zip) as host:
         if options.interactive:
             for line in sys.stdin:
                 try:
