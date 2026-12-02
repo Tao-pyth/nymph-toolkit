@@ -67,6 +67,8 @@ jobs:
       - run: python examples/voice_audio_demo.py
       - run: python examples/input_candidate_demo.py
       - run: python examples/runtime_diagnostics_demo.py --seconds 2
+      - if: matrix.os == 'windows-latest' && matrix.python == '3.12'
+        run: python -W error tools/validate_resident_continuity.py --root output/resident-smoke --commit ${{ github.event.pull_request.head.sha || github.sha }} --conditions "Windows CI short isolated probe" --duration 6 --interval 1
       - run: python -W error tools/validate_hybrid_load.py --duration 1 --requests 8 --chunks 4 --cycle-requests 4 --cycle-chunks 2 --sample-interval 1 --output .git/v09-load-smoke.json
       - run: python tools/check_docs.py
       - run: python tools/check_api.py

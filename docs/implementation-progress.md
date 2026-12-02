@@ -86,3 +86,5 @@ v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues
 ## v1.18 — 根拠参照・連続運転・候補更新
 
 親[#257](https://github.com/Tao-pyth/nymph-toolkit/issues/257)でB18-01〜07を追跡する。[#258](https://github.com/Tao-pyth/nymph-toolkit/issues/258)で出典付き検索を追加し、固定の問い合わせで原本と同じ出典を返すかを既存DB・2配置で照合する。原本改訂・忘却、実機24時間運転、互換更新、WebとText InteractionのZIPは別の受入単位とする。[検索の検証](validation/v1.18-memory-search.md)
+
+[#260](https://github.com/Tao-pyth/nymph-toolkit/issues/260)でWindows常駐の計測手順を用意した。合成活動を同じ起動内で実行し、保存済み完了履歴、Memoryの出典、診断再接続を照合する。[測定と受入](validation/v1.18-resident-continuity.md)

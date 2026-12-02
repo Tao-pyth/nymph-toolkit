@@ -1224,6 +1224,8 @@ flowchart LR
 
 常駐コマンドの起動・診断配信・協調停止をWindowsの別プロセスで確認しました。状態照会と競合した制御ファイルの更新には短い再試行を行います。実サインインは別途検証します。
 
+[長時間計測](validation/v1.18-resident-continuity.md)では、合成教材で活動の完了と保存を照合し、診断配信を止めてから同じ起動IDへ再接続します。
+
 [常駐コマンドとサインイン設定](resident-runtime.md#resident-commands)
 
 <!-- pagebreak -->
