@@ -2290,7 +2290,7 @@ Registryの`available`、稼働報告の`state`、受付の`accepting`、接続�
 
 ## 顧客向け主要Docsの更新・同期・配布
 
-R36・ADR 0030（`docs/adr/0030-customer-docs-as-primary.md`）により、customer-guide.md（`docs/customer-guide.md`）・PDF・HTMLは主要Docsである。対象ブランチ/コミットの実装と同時に更新する。この資料は公開版v1.12.0と、v1.14.0開発候補の機能を説明する。読者は導入担当者・開発担当者の両方。
+R36・ADR 0030（`docs/adr/0030-customer-docs-as-primary.md`）により、customer-guide.md（`docs/customer-guide.md`）・PDF・HTMLは主要Docsである。対象ブランチ/コミットの実装と同時に更新する。この資料は公開版v1.12.0と、v1.18.0開発候補の機能を説明する。読者は導入担当者・開発担当者の両方。
 
 ### 正本と同期対象
 
@@ -12120,6 +12120,20 @@ R33の開発に続き、PR #116のレビュー・マージ・公開が指示さ�
 | 個体データ | 版未割当 | 記憶・発達状態の復元と、複製・移植・伝播に必要な同一性・由来・責務を決定 |
 
 版未割当の課題は、先行契約・検証法を具体化してから配分する。配分の変更は理由、依存関係、受入への影響をIssue・ADR・ロードマップへ記録する。
+
+### v1.18.0 現在の採用範囲（2026年12月3日）
+
+R37に記録したv1.10.0までの反復実装は当時の目標として保持する。現在の最新採用範囲はv1.18.0で、親[#257](https://github.com/Tao-pyth/nymph-toolkit/issues/257)とマイルストーン配下のB18-01〜07が追跡元である。
+
+| 段階 | 採用範囲 | Issue |
+|---|---|---|
+| B18-01 | 原本IDと出典を返すMemory検索、固定評価セット | [#258](https://github.com/Tao-pyth/nymph-toolkit/issues/258) |
+| B18-02 | Memory原本・Cognition/Sleep派生参照の改訂、論理忘却、失敗時の保持 | [#269](https://github.com/Tao-pyth/nymph-toolkit/issues/269)・[#271](https://github.com/Tao-pyth/nymph-toolkit/issues/271) |
+| B18-03 | Windows実機の24時間常駐、診断再接続、協調停止。スリープ/復帰と実サインインは別記録 | [#260](https://github.com/Tao-pyth/nymph-toolkit/issues/260) |
+| B18-04〜05 | 公開Release索引の互換候補、検証済みZIPの次回起動適用と前回成功構成の回復 | [#262](https://github.com/Tao-pyth/nymph-toolkit/issues/262)・[#264](https://github.com/Tao-pyth/nymph-toolkit/issues/264) |
+| B18-06〜07 | 公式Web/Document併用とText Interactionの個別ZIP、既存契約・データの再現 | [#266](https://github.com/Tao-pyth/nymph-toolkit/issues/266)・[#268](https://github.com/Tao-pyth/nymph-toolkit/issues/268) |
+
+これらは開発候補であり、公開版はv1.12.0である。段階別のPR・検証・未完了条件は実装進捗（`docs/implementation-progress.md`）を参照する。2026年12月3日時点では、v1.19以降の採用済みマイルストーン/親Issueは確認していない。
 
 ---
 
