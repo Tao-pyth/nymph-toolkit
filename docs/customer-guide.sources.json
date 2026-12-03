@@ -4,7 +4,7 @@
   "status": "development",
   "published_version": "1.12.0",
   "reviewed_on": "2026-12-03",
-  "review_note": "v1.18 #269/#255: Memory lifecycleとWindows常駐JSONの共有拒否時のエラー境界を、ADR・利用ガイド・検証記録と照合した。",
+  "review_note": "Reviewed adapter ZIP update guidance (18X) against B18-05. This private helper import/call change retains the fsynced same-directory atomic replacement and the existing bounded Windows sharing retries; no customer-facing contract or steps change.",
   "sources": {
     "AGENTS.md": "7feab6b78eae2645346f26c265f9f977c12453c59f9c209885b9e03f7687eccd",
     "CHANGELOG.md": "038218d811e6c50f2ff90e931a30ee316fc674acc6e18ece977f1a88a5d8e6c0",
@@ -184,7 +184,7 @@
     "src/nymph_toolkit/adapter_packages/_plan.py": "db1f994db04f4d3bdecccb57077c4102810e459b2703b44974b728f218c435ae",
     "src/nymph_toolkit/adapter_packages/_release_index.py": "2bbc103f82d7c2ced92687ae822a521f883173b3e964054f8860eb565bd3fa35",
     "src/nymph_toolkit/adapter_packages/_runtime.py": "e2c9a79d1b4a998a55657616a7778011ce318b998519a767bbfd22464a3e8a6b",
-    "src/nymph_toolkit/adapter_packages/_state_files.py": "392ba711a7f4e43286c67289f11ebe37c891c1d9f53999ef0589d7534f56570b",
+    "src/nymph_toolkit/adapter_packages/_state_files.py": "d495a3b0420b973e9d58ff75dd55504c1700150cd756e50f4268ee64cb9a5116",
     "src/nymph_toolkit/adapter_packages/_update_settings.py": "c110348e26fcec1ac6aea1fcf4b5a42436d0dc0d03b2e8f03958fd4cf62673b6",
     "src/nymph_toolkit/adapter_packages/_updates.py": "776b86547881f81fc35fdd81fd7c93d5ff16bd4a560b123f899ed250b4db5153",
     "src/nymph_toolkit/adapter_support.py": "13f78f57d497ef55dc35360464373c48d02c669f91495db78f5bf8f617828b1a",
