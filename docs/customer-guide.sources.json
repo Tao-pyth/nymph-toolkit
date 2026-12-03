@@ -4,7 +4,7 @@
   "status": "released",
   "published_version": "1.12.0",
   "reviewed_on": "2026-12-03",
-  "review_note": "公開v1.12.0とPR #184のロードマップを統合した。受入のB11・LD、起動・接続、音声・入力候補・診断の図と通常導入を公開版ガイドと照合した。B13以降のアダプタ個別配布・更新や常駐運転は将来の計画であり、ガイドは公開v1.12.0で利用できる手順を示す。",
+  "review_note": "Customer Docsの取得手順をPRの先頭コミットと既定ブランチ・タグのpushに合わせた。公開v1.12.0のガイド本文・図、配布物の種類と検証方法を確認し、変更はCIの起動条件と取得手順に限る。",
   "sources": {
     "AGENTS.md": "7feab6b78eae2645346f26c265f9f977c12453c59f9c209885b9e03f7687eccd",
     "CHANGELOG.md": "89c122e323e7d6e496e539569179486457f399293a3513d1511668eb29208821",
@@ -64,7 +64,7 @@
     "docs/connections.md": "68d65dae4a21503d07a601bcbe040e444dfddbf8fe26b2c45e1059e023e64e87",
     "docs/contracts-v1.json": "b29b9a7ecb827d3cd5afb9de7e5dac254c19fde88a289686ed2e60decbd3d0ba",
     "docs/core-api.md": "aef7b2b5948ea84ece4c79a8a73754fdf897291db4a0e9d7f3d4124c88ffaf11",
-    "docs/customer-guide-authoring.md": "be4760e5b65a0d05554dac24e9a14ecf48c5ce64601557cbfdfffc2f098f93fc",
+    "docs/customer-guide-authoring.md": "cbcc8c25293f61b6caff1bbec2036fa614ca7068db4f9e011db2d4b06c6b93bb",
     "docs/customer-guide.md": "f908cbb949e06ac7791086a4f5ea3faa363405cdd8536ae099fd4b5437c37afb",
     "docs/development.md": "f59cafb50ac2d0e5419a288e3798d3e8b1819667d1bad57f24a9c36be9dd932e",
     "docs/document.md": "95f0a12797e6c058a25719ac34d0d4fbb7b7d8cb94eafa6cde12c95d5c431c19",
