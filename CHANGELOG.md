@@ -1,5 +1,9 @@
 # 変更履歴
 
+## v1.14.0（開発候補）
+
+- ローカル予定表の登録、期間照会、SQLite保存と再起動後の参照を追加。[ADR 0049](docs/adr/0049-v1.14-local-calendar.md)
+
 ## v1.13.0
 
 - 固定日本語教材と独立評価を追加。Cognitionに教師語彙の教示・訂正、短文の分節と根拠照会を追加。[ADR 0046](docs/adr/0046-v1.13-japanese-curriculum.md)・[ADR 0047](docs/adr/0047-v1.13-japanese-segmentation.md)
