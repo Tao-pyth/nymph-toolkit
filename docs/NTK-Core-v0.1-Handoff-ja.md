@@ -15589,7 +15589,7 @@ PR #265では前head run #568が成功しているが、#267の新head CIは別�
 
 ### 結果
 
-tests.subsystems.test_memory_lifecycle_evidence を実行し、4配置すべてで成功した。Memoryの有効状態、原本置換・論理忘却後の照会、Cognitionの既存revision維持、失効IDを使う学習・訂正とSleep周期の拒否、置換先への明示学習後の新周期、Memory検索からの除外、再起動後の履歴と拒否を確認した。
+tests.subsystems.test_memory_lifecycle_evidence を実行し、4配置すべてで成功した。Memoryの有効状態、原本置換・論理忘却後の照会、Cognitionの既存revision維持を確認した。失効IDを使う学習は拒否され、公開 inspect の件数・既知状態・根拠が変わらない。失効IDへの訂正も拒否され、revisionとSQLite corrections命令履歴に部分保存がない。失効原本を使うSleep周期の拒否、置換先への明示学習後の新周期、Memory検索からの除外、再起動後の履歴と拒否も照合した。
 
 ~~~powershell
 python -W error -m unittest tests.subsystems.test_memory_lifecycle_evidence -v
