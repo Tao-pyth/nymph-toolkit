@@ -58,10 +58,12 @@ class Store:
             connection.execute("BEGIN IMMEDIATE")
             identity = connection.execute("PRAGMA application_id").fetchone()[0]
             version = connection.execute("PRAGMA user_version").fetchone()[0]
-            objects = connection.execute(
-                "SELECT name FROM sqlite_master WHERE name NOT LIKE 'sqlite_%'",
-            ).fetchall()
-            if identity == 0 and version == 0 and not objects:
+            # GLOB treats the underscore in SQLite's reserved prefix literally.
+            # An unmarked database with any application object belongs to its creator.
+            user_object = connection.execute(
+                "SELECT 1 FROM sqlite_master WHERE lower(name) NOT GLOB 'sqlite_*' LIMIT 1",
+            ).fetchone()
+            if identity == 0 and version == 0 and user_object is None:
                 connection.execute("""
                     CREATE TABLE schedules (
                         sequence INTEGER PRIMARY KEY,

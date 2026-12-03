@@ -55,7 +55,7 @@ class _EventObservation(InputAdapter):
 def factory(context: ModuleContextProtocol, config: object) -> RuntimeService[object]:
     """Register record/get_observation and return an unstarted input service.
 
-    Pass Core's initialization context and a mapping with memory_module_id.
+    Pass Core's initialization context and a dict containing only memory_module_id.
     Invalid settings raise ValueError before admission. On first use the
     service binds the selected Memory provider through Core. A storage or
     transport failure reaches the caller, who can read the same ID after an

@@ -2,8 +2,10 @@
 
 # SPDX-License-Identifier: Apache-2.0
 import asyncio
+from contextlib import closing
 from datetime import timedelta
 from pathlib import Path
+import sqlite3
 import tempfile
 import threading
 from types import SimpleNamespace
@@ -139,6 +141,25 @@ class CalendarIntegrationTests(unittest.IsolatedAsyncioTestCase):
 
 
 class CalendarLifecycleTests(unittest.IsolatedAsyncioTestCase):
+    async def test_start_preserves_an_existing_database_with_application_tables(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        path = root / "existing.db"
+        with closing(sqlite3.connect(path)) as db, db:
+            db.execute("CREATE TABLE SQLiteNotes (note TEXT)")
+            db.execute("INSERT INTO SQLiteNotes VALUES (?)", ("keep",))
+        context = SimpleNamespace(settings=SimpleNamespace(max_frame_bytes=65536), provide=lambda *args: None)
+        calendar = factory(context, {"path": str(path)})
+        try:
+            with self.assertRaisesRegex(ValueError, "identity or version"):
+                await calendar.start()
+        finally:
+            await calendar.stop()
+        with closing(sqlite3.connect(f"{path.as_uri()}?mode=ro", uri=True)) as db:
+            self.assertEqual(db.execute("PRAGMA application_id").fetchone(), (0,))
+            self.assertEqual(db.execute("PRAGMA user_version").fetchone(), (0,))
+            self.assertEqual(db.execute("SELECT name FROM sqlite_master").fetchall(), [("SQLiteNotes",)])
+            self.assertEqual(db.execute("SELECT note FROM SQLiteNotes").fetchall(), [("keep",)])
+
     async def test_cancelling_request_preserves_in_flight_write_until_stop_drains(self):
         with tempfile.TemporaryDirectory() as directory:
             settings = SimpleNamespace(max_frame_bytes=65536)

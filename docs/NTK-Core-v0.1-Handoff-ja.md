@@ -13426,6 +13426,8 @@ python examples/calendar_demo.py
 
 同時点を異なるオフセットで登録し、同じ受領結果を取得した。開始と終了の大小、明示オフセット、半開区間の境界、ページ、競合、予定がない照会、読取障害を確認した。受付済みの書込は呼出側の取消後も完了まで止まらず、Runtimeの停止処理が待つ。
 
+予定表の識別子・版を持たない一時DBに利用者の表がある場合、初期化を拒否する。起動を試みた後も表・行・識別子・版を照合する。
+
 ```powershell
 python -W error -m unittest tests.subsystems.test_calendar -v
 ```
