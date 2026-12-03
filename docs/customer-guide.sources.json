@@ -4,7 +4,7 @@
   "status": "development",
   "published_version": "1.13.0",
   "reviewed_on": "2026-12-05",
-  "review_note": "B18-04 run #568と最新#263 head bbbb9ceを確認し、B18-05の次回起動適用・成功ロック更新・失敗時回復を実装・ADR・図37と照合した。#265最終head 0e2ab上でfocused tests、Docs/API/contracts/completionとclean資料・50頁比較が成功。",
+  "review_note": "B18-05の旧head #470解消、新#267 run #574/#575、新#277固定版併用テストを確認。#277候補のclean資料50ページ/37図を生成し、#267基準成果物と全50画像SHA-256一致を照合。顧客ガイド本文・図の契約変更なし。",
   "sources": {
     "AGENTS.md": "1e3876c12059e0da1b3201bf0bcdb4fdd4887b92b521063333400722eae8e6f9",
     "CHANGELOG.md": "ce8369358773dc9409428f90a80e58b6886dc9845985b919e7ed5a788e9c7ad2",
@@ -99,7 +99,7 @@
     "docs/event-alignment.md": "f2a0bd39ab5e20636965313fa6fca2fae1ded9723522791f0ccabab7720cf024",
     "docs/getting-started.md": "a33c20c580b08c6930b7e10cb1ddc874c535f1b5e6e3129f24a80431327a018a",
     "docs/hybrid.md": "fae74a53f5c0ae1b9be69381484565f170c639bdea4a1034d27e273129e6001d",
-    "docs/implementation-progress.md": "f611c495411973057fec95ad1771a6ee85059579d54b4e086bd7d9fc41913179",
+    "docs/implementation-progress.md": "67c6887114cd2bf75a7aab4326230b9826b06474ab6e957f40af344ae25a46f1",
     "docs/interaction.md": "35b786759fd51cf79cbc85937a21b52ca77494afcc6c2c5ca9b6b8b9d081ff42",
     "docs/issue-workflow.md": "c7e736fc8964dce988c64a1e347342d392cee0999ece823a02b793709ee69e6d",
     "docs/japanese-review.md": "a64f0d41eb809c8845b8c465cd9e01b462335fa91ee79ef67407e43d4178ecb2",

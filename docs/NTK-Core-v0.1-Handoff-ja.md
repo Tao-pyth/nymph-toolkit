@@ -5650,7 +5650,7 @@ v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues
 | B18-02 [#269](https://github.com/Tao-pyth/nymph-toolkit/issues/269)・[#271](https://github.com/Tao-pyth/nymph-toolkit/issues/271) | 原本の改訂・論理忘却とCognition/Sleep派生根拠を分けて検証。[PR #273](https://github.com/Tao-pyth/nymph-toolkit/pull/273)、[#274](https://github.com/Tao-pyth/nymph-toolkit/pull/274)、[#275](https://github.com/Tao-pyth/nymph-toolkit/pull/275)は各必須28件成功・4件スキップ。積み上げ先への統合・受入が残る。 |
 | B18-03 [#260](https://github.com/Tao-pyth/nymph-toolkit/issues/260) | 修正版成果物CI run #47401121612（commit 70de9ab）は16成功・3任意skip。source 70de9ab、wheel/sdist SHA-256固定の24時間run c8373f2d36aa4265812a0b940a81a1c4は2026-12-05 04:29 JST開始、05:17:46 JST時点49/1,440・sequence 49・offset 2,880秒で継続中。最新sampleは`resident-0048`（2026-12-04T20:17:46.973Z / 05:17:46.973 JST）で、measurements.jsonlとmemory.dbの最終更新も同時刻。24時間受入は未完了（予定終了12月6日04:29 JST）。旧validator run 3cbdc8c66e304c94b2a53899b0a00defは04:44 JSTに1,228/1,440まで確認したが、配布物来歴を証明できないため合格には使わない。OSスリープ/復帰と実サインインは別受入。検証記録（`docs/validation/v1.18-resident-continuity.md`） |
 | B18-04 [#262](https://github.com/Tao-pyth/nymph-toolkit/issues/262) | 登録済みRelease索引・互換候補の準備。PR run #566（head 32b7652）のUbuntu/Python 3.13〜3.15は基準ZIPのPython minor不一致で失敗したため、fixtureを実行中のPython minorに合わせた。修正head a8fc5eaのrun #568ではCustomer Docs/PDF/Voice/手動転送とUbuntu/Python 3.12〜3.15が成功し、Windows matrixは実行中（失敗なし）。#263最新head bbbb9ceを取り込んだ新headのPR/push CI待ち。Windows focused 16件/3.12・8件/3.15成功。公開Release実取得・統合/公開受入が残る。検証記録（`docs/validation/v1.18-adapter-release-index.md`） |
-| B18-05 [#264](https://github.com/Tao-pyth/nymph-toolkit/issues/264) | 次回起動への更新適用と前回成功構成の回復。旧headのWindows/Python 3.13失敗メモは後続の旧head CI run #47252263278（#470）で解消し、Windows 3.13を含む全必須jobとCustomer Docsが成功。#265最終head `0e2abbd4`上の候補 `62e04f6` でWindows/Python 3.12.10 focused tests 28件、Docs/API/contracts/completion checksが成功。clean Customer Docsは50ページ・37図、旧clean候補との全50ページ画像SHA-256が一致（最小余白15 px、43ページ70 px）。新PR headのPush CIは未実施。#265 run #568の結果はB18-04の検証記録と区別する。検証記録（`docs/validation/v1.18-adapter-update-application.md`） |
+| B18-05 [#264](https://github.com/Tao-pyth/nymph-toolkit/issues/264) | 次回起動への更新適用と前回成功構成の回復。旧headのWindows/Python 3.13失敗メモは後続CI run #47252263278（#470）で解消し、Windows 3.13を含む全必須job・Customer Docsが成功。#265最終head `0e2abbd4`上で28件・Docs/API/contracts/completion・clean資料の全50ページ比較が成功。新#267 head `b21af61c`のpush run #574はQuick checks成功、条件付きjobはskip。PR run #575はqueued。PR #277の3件moduleはWindows/Python 3.12.10で成功、clean資料50ページ/37図と全50画像比較も成功。ローカルPython 3.15.2は未導入。新PR CI待ち。検証記録（`docs/validation/v1.18-adapter-update-application.md`） |
 | B18-06 [#266](https://github.com/Tao-pyth/nymph-toolkit/issues/266) | Document併用での公式Web個別ZIP。[PR #270](https://github.com/Tao-pyth/nymph-toolkit/pull/270)は必須28件成功・4件スキップ。統合・配布受入が残る。 |
 | B18-07 [#268](https://github.com/Tao-pyth/nymph-toolkit/issues/268) | Webに依存しない公式Text Interaction個別ZIP。[PR #272](https://github.com/Tao-pyth/nymph-toolkit/pull/272)はWindows/Python 3.12で`owner.json`の一時共有拒否によりresident sign-in試験が失敗。#259最終候補には再試行修正があるため、基点更新後にCIを再確認する。 |
 | B18-08 [#310](https://github.com/Tao-pyth/nymph-toolkit/issues/310) | Agencyの状態待ちテストは対象OS/Pythonで成功。積上げPR #311のWindows CIは別のHTTP切断、Memory LOCAL→PROCESS結果不明、Cognition起動timeout、Hybrid停止timeoutで失敗。2 runで再発したMemory現象以外は症状が異なり共通原因は未確定。#310外を切り分け、別Issueの要否を確認中。 |
@@ -15264,6 +15264,7 @@ Ubuntu/Python 3.13・3.14・3.15の全体テストでIncompleteRead回帰が失�
 | 再度の準備 | 同じ設定では、すでに成功した版が照会の基準になる |
 | 初期化失敗・ZIP欠損 | 起動失敗と成功ロック保持を照合し、前回成功した構成を明示起動する |
 | 構成の編集・候補ファイル破損 | 過去の構成の候補を適用せず、壊れた候補は失敗として報告する |
+| 明示SHA256固定と自動更新の併用 | Documentだけを次回起動で更新し、同時にReleaseへ新ZIPがあるCalendarは元の版・digestに固定する |
 
 試験用のアダプタと配布元を使う。実際の公開添付と配布後の匿名取得は別の工程で記録する。
 
@@ -15281,7 +15282,17 @@ py -3.12 -W error -m unittest tests.adapters.test_adapter_state_files tests.adap
 
 `tools/check_docs.py`、`tools/check_customer_docs.py`、`tools/check_api.py`、`tools/check_contracts.py`、`tools/check_completion.py`も成功した。clean worktreeの候補commit `62e04f6628976c5389c67b95b1a76c29605250ce`からCustomer Markdown/PDF/HTMLを生成し、`--require-clean`に成功した。manifestは同commitを参照し、`working_tree_dirty=false`、50ページ・37図を記録した。旧clean候補 `2fead843c59f1ca3f211ca81ba8cf39b99e4bccc` と全50ページPNGのSHA-256を比較し、50ページすべて一致した。全ページの最小配置余白は15 px、ページ43は70 pxで、拡大表示に欠け・重なりがないことを確認した。
 
-PR #265では前head run #568が成功しているが、#267の新head CIは別途確認する。PR #267の公開中の旧headに対するrun #47252263278（#470）の成功も、新headのCI結果を代替しない。
+PR #265では前head run #568が成功している。新#267 head `b21af61c163d4f7ca7207161ba389eae7e545fcd` のpush run #47420590878（#574）はQuick checksに成功し、条件付きmatrix/Customer Docs等はskipした。PR run #47420602413（#575）はqueuedとして確認した。PR #267の公開中の旧headに対するrun #47252263278（#470）の成功、およびPR #265 run #568は、それぞれ新headのCI結果と区別する。
+
+### PR #277 — SHA256固定と互換更新の併用
+
+PR #277はB18-05に残した明示SHA256固定のCalendarとRelease更新候補のDocumentを同時に扱う受入を追加する。準備中は成功ロックと稼働中構成を維持し、Calendarの新ZIPを取得せず、次回起動ではDocumentのみ更新する。Calendar/Documentそれぞれの成功ロックdigestを検証する。
+
+PR #277をPR #267 head `b21af61c163d4f7ca7207161ba389eae7e545fcd` 上へ積み直した。旧PR #277 head `3ce2a4e0ee3e38493c0ca3c3064e4ba98eb2ea13` のWindows/Python 3.15.2 focused module 3件成功は旧headの証跡として保持する。新headではWindows/Python 3.12.10の`test_adapter_update_application` 3件が成功した。現在のWindows環境にはPython 3.15.2がないため、同minorのローカル再実行はできない。
+
+新head候補 `c8dac31a8a5a821677ea93afa3203a183f758d08` で`tools/build_handoff.py`、`check_docs.py`、`check_customer_docs.py`、`check_api.py`、`check_contracts.py`、`check_completion.py`が成功した。clean worktreeからCustomer Markdown/PDF/HTMLを生成し、`--require-clean`は成功した。manifestは同commit参照、`working_tree_dirty=false`、50ページ・37図を記録。PR #267 head `b21af61c`のclean成果物と全50ページPNGをSHA-256比較し、全件一致した。最小配置余白は15 px、ページ43は70 px。
+
+PR #267のpush run #47420590878（#574）はQuick checksに成功し、条件付きjobはskip。PR run #47420602413（#575）はqueued。PR #277の新head CIはpush後に別途確認する。
 
 ---
 

@@ -121,8 +121,9 @@ class AdapterUpdateApplicationTests(unittest.IsolatedAsyncioTestCase):
         async with self._start() as running:
             self.assertEqual(self._versions(running), {"document": _UPDATED_VERSION, "calendar": _BASE_VERSION})
             self.assertEqual(running.plan.changed, ("document",))
-            locked = json.loads(self.lock.read_bytes())["adapters"]["calendar"]
-            self.assertEqual(locked["sha256"], calendar_base.sha256)
+            locked = json.loads(self.lock.read_bytes())["adapters"]
+            self.assertEqual(locked["calendar"]["sha256"], calendar_base.sha256)
+            self.assertEqual(locked["document"]["sha256"], document[0]["sha256"])
         self.assertEqual(self.config.read_text(encoding="utf-8"), authored)
 
     async def test_broken_start_and_missing_zip_keep_last_success_and_can_be_bypassed(self):
