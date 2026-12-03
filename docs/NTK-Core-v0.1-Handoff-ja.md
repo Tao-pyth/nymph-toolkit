@@ -371,6 +371,7 @@ NTKは、人工人格Nymphの成長を支える基盤を開発するプロジェ
 
 ### Pull Request
 
+- 修正中は変更箇所のテストから実行し、受入候補でソース・配布wheelの全件を確認してください。ローカルのコマンド例とpush・PRごとの検証範囲は開発手順（`docs/development.md`）を参照してください。
 - 文書修正は小さな単位で送れます。変更した内容と理由、確認した項目を記載してください。
 - 設計変更はメンテナーと議論し、採用された判断をADRへ記録します。提案段階の内容を確定仕様として記載しないでください。
 - 実装変更は合意した段階・範囲に合わせ、対応する子Issue、必要な検証結果と関連Docsの更新を含めてください。完了時は子IssueへコミットまたはPR・検証結果・残課題を記録します。
@@ -1986,7 +1987,9 @@ python tools/check_customer_docs.py --artifacts output/pdf --render-dir output/p
 
 PDFはA4、HTMLはCSSと描画済みSVGを内包する。本文と図の閲覧はオフラインで可能だが、GitHubの参照リンクはネット接続を使う。PDFメタデータやSVG ID等によりバイト単位の再現を約束せず、内容とハッシュ・生成条件で識別する。
 
-[Core checks workflow](https://github.com/Tao-pyth/nymph-toolkit/actions/workflows/ci.yml)の**Customer Docs**を全push/PRで実行し、成功したrunの`customer-docs-<SHA>` artifactから一式とページPNGを取得する。対象SHAを確認して取得する。CI artifactの保持は90日で、期限切れ後は同コミットから再生成する。正式公開時は同タグから生成・検証した一式をReleaseへ保存する。公開済みタグ/添付は置換しない。
+[Core checks workflow](https://github.com/Tao-pyth/nymph-toolkit/actions/workflows/ci.yml)の**Customer Docs**は、作業ブランチではPRを開いたときと更新・再オープンしたときに、PRの先頭コミットで1回実行する。既定ブランチやタグへのpushでも、そのコミットの資料を生成・検証する。
+
+成功したCustomer Docsジョブと同じrunの`customer-docs-<SHA>` artifactから一式とページPNGを取得する。対象SHAを確認して取得する。CI artifactの保持は90日で、期限切れ後は同コミットから再生成する。正式公開時は同タグから生成・検証した一式をReleaseへ保存する。公開済みタグ/添付は置換しない。
 
 Git管理対象は原稿・証跡・生成/検査コードで、重複する生成PDF/HTMLとnode_modulesは対象外。引継ぎ書には原稿・本手順・ADR・検証記録を収録する。検証結果は顧客資料の検証記録（`docs/validation/customer-guide.md`）へ残す。
 
@@ -13618,6 +13621,30 @@ python --version
 python -m venv .venv
 .venv/Scripts/python.exe -m pip install -r requirements-dev.txt
 .venv/Scripts/python.exe -m pip install -e .
+```
+
+Linuxでは `.venv/Scripts/python.exe` を `.venv/bin/python` に置き換える。Pythonの下限はpyproject.tomlに記録する。Coreの実行に外部依存はない。テストは標準のunittest、配布物のビルドにはbuild 1.6.1とHatchling 1.33.0を使う。
+
+### 修正中の対象テスト
+
+修正中は、変更した動作を確かめるテストから実行する。例えば接続契約を変更した場合は最初のコマンドで該当モジュールを確認する。登録契約の一つの動作を調べる場合は、2番目のようにメソッドまで指定できる。
+
+```powershell
+.venv/Scripts/python.exe -W error -m unittest tests.core.test_connection_contracts -v
+.venv/Scripts/python.exe -W error -m unittest tests.core.test_registry_contracts.RegistryContractTests.test_spec_copies_dependencies_and_is_immutable -v
+```
+
+Docsを変更した場合は引継ぎ書を同期する。顧客資料の確認対象を変更した場合は本文と図を照合して証跡を更新し、`.venv/Scripts/python.exe tools/check_docs.py` で確認する。文書の更新方法（`docs/README.md`）
+
+### 受入候補の全件検証
+
+受入候補がまとまったら文書同期・API・契約・採用64項目の照合を先に行い、その後にソースの全件テストと配布検証を実行する。以下はCoreと関連機能の確認例。各版に追加された実行例と負荷試験の条件はCI設定（`.github/workflows/ci.yml`）で確認できる。
+
+```powershell
+.venv/Scripts/python.exe tools/check_docs.py
+.venv/Scripts/python.exe tools/check_api.py
+.venv/Scripts/python.exe tools/check_contracts.py
+.venv/Scripts/python.exe tools/check_completion.py
 .venv/Scripts/python.exe -W error -m unittest discover -s tests -t . -v
 .venv/Scripts/python.exe examples/runtime_demo.py
 .venv/Scripts/python.exe examples/registry_demo.py
@@ -13630,19 +13657,23 @@ python -m venv .venv
 .venv/Scripts/python.exe examples/document_demo.py
 .venv/Scripts/python.exe examples/cognition_demo.py
 .venv/Scripts/python.exe -W error tools/validate_hybrid_load.py --output .git/v08-short.json
-.venv/Scripts/python.exe tools/check_api.py
-.venv/Scripts/python.exe tools/check_contracts.py
-.venv/Scripts/python.exe tools/check_completion.py
-.venv/Scripts/python.exe tools/check_docs.py
 .venv/Scripts/python.exe -m build
 .venv/Scripts/python.exe tools/check_dist.py
 ```
 
-Linuxでは `.venv/Scripts/python.exe` を `.venv/bin/python` に置き換える。Pythonの下限はpyproject.tomlにも記録する。実行時の外部依存はなく、build 1.6.1とHatchling 1.33.0をビルド時だけ使う。テストは標準unittestを用いる。
+distには対象版のwheelとsdistを一つずつ置く。古い版が残っている場合は対象を確認して作業フォルダ外へ保管する。check_distは新規仮想環境へwheelを通常インストールして全件テストを実行し、公開import・LICENSE・メタデータ、sdistから同一wheelへの再ビルドを確認する。ソースとwheelの両方で、SQLiteへ4,096件を実際に保存する履歴上限の試験を行う。
 
-distには対象版のwheelとsdistを一つずつ置く。古い版が残っている場合は対象を確認して作業フォルダ外へ保管する。check_distは新規仮想環境を作り、wheelの通常インストール、公開import・LICENSE・メタデータ、sdistから同一wheelへの再ビルドを確認する。開発用のeditable installだけで配布検証を済ませない。
+### CIが実行する検証
 
-CIはWindowsとLinux、Python 3.12〜3.15で全テスト、Core/接続契約/Memory/Document/Cognitionの10実行例、短い4配置負荷、API・契約基準・64項目・文書同期、ビルドと通常配布検証を行う。Runtimeの操作・キャンセル・失敗通知はruntime.md（`docs/runtime.md`）、登録・依存管理と複数対象の実行はregistry.md（`docs/registry.md`）、接続・保存はconnections.md（`docs/connections.md`）、活動管理はtask-manager.md（`docs/task-manager.md`）に記載する。v0.5は当時の検証記録（`docs/validation/v0.5.md`）、v0.6の変更・中断再開はv0.6の検証記録（`docs/validation/v0.6.md`）を参照する。
+| 対象 | 検証内容 |
+| --- | --- |
+| 作業ブランチへのpush | Ubuntu・Python 3.12の1環境で文書同期、公開API・契約・採用64項目、Runtimeの基本動作と接続・登録契約を確認する。 |
+| PRの作成・更新・再オープン | マージ予定の状態をWindows・Ubuntu × Python 3.12〜3.15の8環境で検証する。各環境で文書同期を先に確認し、ソースとwheelの全件テスト、実行例、短い4配置負荷を実行する。VoiceとAIの依存別検証も行う。Customer DocsはPRの先頭コミットから1回生成する。 |
+| 既定ブランチまたはタグへのpush | 対象コミットでPRと同じ全件・配布・依存別検証を行い、Customer Docsを生成する。 |
+
+同じ通常PRを更新すると古い実行は自動で中止される。既定ブランチ・タグへのpush、手動の再実行、#169の診断対象ブランチ（`codex/v1.9-sleep`）のPR、Runtime診断の受入（PR #204または`codex/181-runtime-diagnostics`のPR）はそれぞれ独立して完了まで実行できる。
+
+Runtimeの操作・キャンセル・失敗通知はruntime.md（`docs/runtime.md`）、登録・依存管理と複数対象の実行はregistry.md（`docs/registry.md`）、接続・保存はconnections.md（`docs/connections.md`）、活動管理はtask-manager.md（`docs/task-manager.md`）に記載する。v0.5は当時の検証記録（`docs/validation/v0.5.md`）、v0.6の変更・中断再開はv0.6の検証記録（`docs/validation/v0.6.md`）を参照する。
 
 接続の性能測定は `python tools/benchmark_connections.py --iterations 5000 --initial-connections 20 --samples 3` で行う。実行環境・生の各標本・中央値をJSONで表示する。初回確立の設定保存、継続直接呼出し、Core経由、稼働通知と履歴排出、ヘルス申請を分ける。測定値は環境依存で、合否を固定の速度閾値で判定しない。
 
