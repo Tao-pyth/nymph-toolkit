@@ -73,8 +73,7 @@ class RunJournal:
                 connection.execute(f"PRAGMA application_id={APPLICATION_ID}")
                 connection.execute("PRAGMA user_version=1")
                 return
-            if (identity != APPLICATION_ID or version != 1 or tables != {"runs", "sqlite_sequence"}
-                    or connection.execute("PRAGMA quick_check").fetchone()[0] != "ok"):
+            if identity != APPLICATION_ID or version != 1 or tables != {"runs", "sqlite_sequence"}:
                 raise sqlite3.DatabaseError("Unsupported or corrupt resident run journal")
             previous = self._latest(connection)
             if previous is not None:
