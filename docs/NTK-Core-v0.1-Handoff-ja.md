@@ -138,37 +138,43 @@ R37でv1.10まで実装・検証を反復する目標が指示された。v1.4�
 76. [ADR 0043 v1.14のローカル予定表と共通ユーザープロフィール](#section-76)
 77. [ADR 0044 常駐運転のロードマップ配分](#section-77)
 78. [ADR 0045 利用者が選ぶアダプタ構成とZIP配布](#section-78)
-79. [NTK開発ロードマップ](#section-79)
-80. [受入基準・検討案と検証記録](#section-80)
-81. [Core採用事項と検証証拠の対応](#section-81)
-82. [顧客向け契約・利用ガイドの検証記録](#section-82)
-83. [v1.3候補までの実装機能と資料の整合点検](#section-83)
-84. [v0.9.0利用者向けDocsの検証記録](#section-84)
-85. [v0.2 Runtime受入記録](#section-85)
-86. [v0.3受入記録](#section-86)
-87. [v0.4の受入記録](#section-87)
-88. [v0.5の受入確認と検証経過](#section-88)
-89. [v0.6の受入確認と検証経過](#section-89)
-90. [v0.7の受入確認と検証経過](#section-90)
-91. [v0.8 統合・障害・負荷検証記録](#section-91)
-92. [v0.9 Core機能完成の検証記録](#section-92)
-93. [v1.0 Core接続契約の検証](#section-93)
-94. [v1.1 Memoryの受入記録](#section-94)
-95. [v1.10 睡眠活動・音声観測の検証記録](#section-95)
-96. [v1.2 Document Adapterの受入・検証記録](#section-96)
-97. [v1.3 Cognitionの受入・検証記録](#section-97)
-98. [v1.4 B04実装・検証記録](#section-98)
-99. [v1.5 Agencyの検証記録](#section-99)
-100. [v1.6 Agency活動循環の検証記録](#section-100)
-101. [v1.7 Personaの検証記録](#section-101)
-102. [v1.8 Persona連携の検証記録](#section-102)
-103. [v1.9 Sleep初期機能の検証記録](#section-103)
-104. [WindowsのTCP終了処理の修正・検証（#94）](#section-104)
-105. [開発準備とGit運用](#section-105)
-106. [マイルストーンと親子Issueの運用](#section-106)
-107. [公開準備とリリース手順](#section-107)
-108. [変更履歴](#section-108)
-109. [Apache License 2.0（原文）](#section-109)
+79. [ADR 0046 v1.13の固定日本語教材と独立評価](#section-79)
+80. [ADR 0047 v1.13の日本語分節と教師語彙](#section-80)
+81. [ADR 0048 v1.13の教師入力アダプター](#section-81)
+82. [NTK開発ロードマップ](#section-82)
+83. [受入基準・検討案と検証記録](#section-83)
+84. [Core採用事項と検証証拠の対応](#section-84)
+85. [顧客向け契約・利用ガイドの検証記録](#section-85)
+86. [v1.3候補までの実装機能と資料の整合点検](#section-86)
+87. [v0.9.0利用者向けDocsの検証記録](#section-87)
+88. [v0.2 Runtime受入記録](#section-88)
+89. [v0.3受入記録](#section-89)
+90. [v0.4の受入記録](#section-90)
+91. [v0.5の受入確認と検証経過](#section-91)
+92. [v0.6の受入確認と検証経過](#section-92)
+93. [v0.7の受入確認と検証経過](#section-93)
+94. [v0.8 統合・障害・負荷検証記録](#section-94)
+95. [v0.9 Core機能完成の検証記録](#section-95)
+96. [v1.0 Core接続契約の検証](#section-96)
+97. [v1.1 Memoryの受入記録](#section-97)
+98. [v1.10 睡眠活動・音声観測の検証記録](#section-98)
+99. [B13-01 固定教材の基準結果](#section-99)
+100. [B13-01 日本語分節の検証](#section-100)
+101. [B13-02 教師入力の検証](#section-101)
+102. [v1.2 Document Adapterの受入・検証記録](#section-102)
+103. [v1.3 Cognitionの受入・検証記録](#section-103)
+104. [v1.4 B04実装・検証記録](#section-104)
+105. [v1.5 Agencyの検証記録](#section-105)
+106. [v1.6 Agency活動循環の検証記録](#section-106)
+107. [v1.7 Personaの検証記録](#section-107)
+108. [v1.8 Persona連携の検証記録](#section-108)
+109. [v1.9 Sleep初期機能の検証記録](#section-109)
+110. [WindowsのTCP終了処理の修正・検証（#94）](#section-110)
+111. [開発準備とGit運用](#section-111)
+112. [マイルストーンと親子Issueの運用](#section-112)
+113. [公開準備とリリース手順](#section-113)
+114. [変更履歴](#section-114)
+115. [Apache License 2.0（原文）](#section-115)
 
 ---
 
@@ -209,6 +215,10 @@ Nymph Toolkit（NTK）は、人間との継続的な交流や外部環境での�
 | Runtimeライブ診断 | 実行状態、任意報告、状態照会。同じローカル画面からRuntime起動・停止・再起動と既存活動の中断・再開・終了 | v1.12.0から同梱。ランチャー（`docs/adr/0041-browser-runtime-launcher.md`）・停止と再起動（`docs/adr/0042-browser-runtime-stop-and-restart.md`） |
 
 Agencyの初期決定・保存・照会に加え、v1.6段階で活動登録・変更・中断再開・結果を使う継続判断を実装しています。Personaの保持・参照・外部修正をv1.7段階で追加しました。v1.8ではPersonaの特性をAgencyの選択へ反映します。睡眠活動の循環とDiscord Voiceはv1.10で追加しました。Desktop Adapterは後続です。v1.5の実装受入はB05記録（`docs/validation/v1.5.md`）、各版の検証状況は進捗（`docs/implementation-progress.md`）へ記録します。将来案と各段階の採用範囲はロードマップ（`docs/roadmap.md`）にあります。
+
+### v1.13.0開発候補 — 日本語教材と分節
+
+版付き教材で学習・訂正・独立評価を分け、Cognitionが教師語彙を使って短文の候補、基本形、未知範囲、原文の根拠を照会できるようにしました。教師入力アダプターでは、原文IDを指定して注釈・訂正・根拠を照会できます。統合検証はv1.13の親Issueで追跡します。利用ガイド（`docs/cognition.md#japanese-segmentation`）・[親Issue #210](https://github.com/Tao-pyth/nymph-toolkit/issues/210)
 
 ### v1.12.0 — Runtimeライブ診断と実AI前処理
 
@@ -752,20 +762,20 @@ v1.5は親#15・子#132〜#136を先行登録し、ADR 0032（`docs/adr/0032-v1.
 
 ## NTK 契約・利用ガイド
 
-**Nymph Toolkit / 対象 v1.12.0（公開済み） / 公開版 v1.12.0 / 2026-12-03**
+**Nymph Toolkit / 対象 v1.13.0（開発候補） / 公開版 v1.12.0 / 2026-12-03**
 
 ### この資料で分かること
 
 NTKは人工人格Nymphの成長を支えるPython基盤です。本書は導入担当者と開発担当者に向けて、Core・接続契約・Memory・Document・Cognition・Text/Web・Agency・Persona・Sleep・睡眠活動・音声観測の実装、使い方、制約をまとめます。
 
-**Nymphが活動を決め、Coreが実行を管理します。** Agencyの活動循環・特性反映とSleepの初期統合を含みます。自然な会話や人格を備えたNymph全体は未完成です。Cognitionは区切りと概念ラベルを与える初期学習であり、一般的な意味理解の完成を示しません。
+**Nymphが活動を決め、Coreが実行を管理します。** Agencyの活動循環・特性反映とSleepの初期統合を含みます。自然な会話や人格を備えたNymph全体は未完成です。Cognitionは注釈付きの例から学びます。v1.13開発候補の日本語分節は、教師が与える語の区切りと基本形を使います。
 
 | 読みたい内容 | 章 |
 |---|---|
 | Coreの構成・配置・起動停止 | 01〜03 |
 | 登録・接続・操作・ストリーム | 04〜07 |
 | 活動・失敗・保存・再起動・設定 | 08〜13 |
-| 6区分の接続契約・実機能・睡眠活動・音声 | 14〜18L |
+| 6区分の接続契約・実機能・睡眠活動・音声 | 14〜18N |
 | 導入・実行例・開発者向けAPI | 19〜23 |
 | 適用範囲・検証・参照先 | 24 |
 
@@ -1294,7 +1304,7 @@ flowchart TB
 | concepts / support_ratio | 語とラベルを共に含む例の割合。真偽・理解の確率ではない |
 | source_counts / evidence | 出典区分、Memory ID・fingerprint・学習sequence |
 
-語の区切りと概念ラベルは教師情報です。自律的な分節・概念形成、完全な構文/意味理解、会話生成を実現したものではありません。LLM・外部モデルを使いません。Cognitionガイド（`docs/cognition.md`）
+この学習方式では語の区切りと概念ラベルを教師情報として渡します。v1.13開発候補の日本語分節は18Mを参照してください。Cognitionガイド（`docs/cognition.md`）
 
 <!-- pagebreak -->
 
@@ -1680,6 +1690,61 @@ Windowsのサインイン時にサンプル画面を開くには、ランチャ�
 
 <!-- pagebreak -->
 
+### 18M Cognitionで日本語の短文を区切る
+
+v1.13の開発候補では、要求側がMemoryに保存した短文を使って、日本語の表層形と基本形を教えられます。
+
+```mermaid
+flowchart LR
+    U["要求側<br/>教示・照会"] -->|"原文ID・語の注釈"| C["Cognition<br/>日本語契約"]
+    C -->|"原文IDを照合"| M["Memory<br/>出典付き原文"]
+    C -->|"注釈・版・履歴を保存"| D[("日本語学習DB")]
+    D -->|"語の支持と根拠"| C
+    C -->|"分節候補・根拠"| U
+```
+
+図26では、要求側が教示し、Cognitionが原文を照合して学びます。Coreは接続と実行を管理します。
+
+| 操作 | 確認する内容 |
+|---|---|
+| teach / correct | 原文の復元、表層形と基本形、命令IDと版、確定済みの受領結果 |
+| get_annotation | 現在の版・教師注釈・原文ID・fingerprint |
+| segment | 64 UTF-8バイト以内の短文。上位3候補まで。容量で省略した場合は `truncated: true` |
+| inspect_form | 表層形と基本形を一緒に教えた原文IDと出典区分 |
+
+SQLiteの補助ファイル名とも重ならない `japanese_path` を設定し、`ntk.cognition.japanese/1` を広告します。教師例は256件、訂正命令は4096件までです。付けた基本形を再利用し、未登録の表層形は未知範囲として扱います。
+
+日本語分節の設定と利用手順（`docs/cognition.md#japanese-segmentation`）
+
+<!-- pagebreak -->
+
+### 18N 原文IDで教師注釈を送る
+
+Teacher Input Adapterは、利用者が指定した原文IDで日本語の教示、訂正、照会を受け付けます。
+
+```mermaid
+flowchart TB
+    U["教師の明示操作"] -->|"原文ID・注釈・版"| T["Teacher Input"]
+    T -->|"日本語の公開契約"| C["Cognition<br/>注釈・根拠・改訂"]
+    C -->|"記録IDで照合"| M["Memory<br/>原文と出典"]
+    C -->|"受領結果・注釈"| T
+    T --> U
+```
+
+図27では、教師の入力と受領結果を、同じ原文IDで結び付けます。
+
+| 手順 | 操作 |
+|---|---|
+| 原文を用意 | Text Interactionのobserveで原文と出典を登録 |
+| 教示・訂正 | teach / correctに原文IDと注釈を渡し、訂正は命令IDと版を指定 |
+| 結果を照会 | get_annotationで現在版と注釈を確認。同じ訂正の再提出は、未受付なら書き込みを行う |
+
+`ntk.teacher.input/1` を登録し、`cognition_module_id` に接続する機能を指定します。22番目の実行例は、一時領域の原文を使って教示と訂正を試せます。JSON Lines対話モードでは、既存の原文を含むデータフォルダーを指定します。
+
+実行例とJSON Linesの操作（`docs/interaction.md#japanese-teacher-input`）
+
+<!-- pagebreak -->
+
 ### 19 使い始める：公開版で動きを確認する
 
 CPython 3.12以上を用意します。現行版で検証済みなのはWindows／Linux × CPython 3.12〜3.15です。実行時の外部Python依存はありません。導入するwheelと実行例の版を揃えます。
@@ -1863,7 +1928,7 @@ Registryの`available`、稼働報告の`state`、受付の`accepting`、接続�
 
 手順は導入（`docs/getting-started.md`）・実行例（`docs/tutorials.md`）・問題解決（`docs/troubleshooting.md`）、契約はCore API（`docs/core-api.md`）・API一覧（`docs/api-reference.md`）、判断はADR索引（`docs/adr/README.md`）、証拠はB00（`docs/validation/v1.0.md`）・B01（`docs/validation/v1.1.md`）・B02（`docs/validation/v1.2.md`）・B03（`docs/validation/v1.3.md`）・B04（`docs/validation/v1.4.md`）・B05（`docs/validation/v1.5.md`）・B06（`docs/validation/v1.6.md`）・B07（`docs/validation/v1.7.md`）・B08（`docs/validation/v1.8.md`）・B09（`docs/validation/v1.9.md`）・B10（`docs/validation/v1.10.md`）を参照してください。Windows終了時の修正は検証記録（`docs/validation/windows-shutdown.md`）にあります。
 
-本資料とNTKの自作コード・Contracts・設計文書にはApache-2.0（`LICENSE`）を適用します。第三者成果物とNymphの個体データは、それぞれの条件で扱います。本資料はv1.12.0の配布内容を説明します。
+本資料とNTKの自作コード・Contracts・設計文書にはApache-2.0（`LICENSE`）を適用します。第三者成果物とNymphの個体データは、それぞれの条件で扱います。本資料はv1.12.0の配布内容とv1.13.0開発候補の日本語分節と教師入力を説明します。
 
 ---
 
@@ -1873,7 +1938,7 @@ Registryの`available`、稼働報告の`state`、受付の`accepting`、接続�
 
 ## 顧客向け主要Docsの更新・同期・配布
 
-R36・ADR 0030（`docs/adr/0030-customer-docs-as-primary.md`）により、customer-guide.md（`docs/customer-guide.md`）・PDF・HTMLは主要Docsである。対象ブランチ/コミットの実装と同時に更新する。この版はv1.12.0の配布範囲を示す。読者は導入担当者・開発担当者の両方。
+R36・ADR 0030（`docs/adr/0030-customer-docs-as-primary.md`）により、customer-guide.md（`docs/customer-guide.md`）・PDF・HTMLは主要Docsである。対象ブランチ/コミットの実装と同時に更新する。この資料は公開版v1.12.0と、v1.13.0開発候補の機能を説明する。読者は導入担当者・開発担当者の両方。
 
 ### 正本と同期対象
 
@@ -2287,6 +2352,10 @@ PASS: Memory persistence, provenance, direct/Core RPC, restart, cleanup
 長時間使う場合は `python -I -W error nymph_toolkit-1.12.0/examples/runtime_diagnostics_demo.py --launcher --stay-open --port 49744 --open` でサンプル構成のランチャーを開きます。URLは `http://127.0.0.1:49744/` です。ポートは省略するとOSが割り当てます。使用中のポートを指定した場合は起動が失敗します。ブラウザーを閉じてもランチャーは稼働し、同じURLを開き直せます。
 
 Windowsのサインイン時に開く場合は、現在のユーザーのサインインをトリガーに、対話セッションで上のコマンドを実行するタスクを登録します。実行ファイルには導入済みPythonの絶対パス、開始場所には導入フォルダの絶対パスを指定します。タスクの実行時間制限を外し、多重起動は新しいインスタンスを開始しない設定にします。自動で開くのは画面までで、Runtimeは「Runtimeを起動」を押してから稼働します。自動起動を止めるときはタスクを無効化します。
+
+### v1.13開発候補の22番目の実行例
+
+`python examples/teacher_input_demo.py` は、一時フォルダーの原文で、教師注釈、訂正、短文の分節、基本形の根拠照会を実行します。成功時は `PASS: Teacher Input lesson, correction, segmentation and evidence` と表示し、Runtimeを停止します。対話モードと既存原文の指定（`docs/interaction.md#japanese-teacher-input`）
 
 ---
 
@@ -4572,7 +4641,7 @@ command_idはCognition内で一意、非空・前後空白なし・UTF-8 128 byt
 
 ### 取消・終了・連携エラー
 
-各Adapterは同時受付1件。所有worker/taskと窓口の後処理が終わるまでstopは待つ。受付済み処理の呼出側を取り消しても、処理は保存まで進む場合があるため、未保存保証とはしない。結果不明・期限切れでも自動再送しない。Memory IDまたは訂正命令IDと現在版を明示照会する。
+各Adapterは同時受付1件。所有worker/taskと窓口の後処理が終わるまでstopは待つ。受付済み処理の呼出側を取り消しても、処理は保存まで進む場合があるため、未保存保証とはしない。結果不明・期限切れでも自動再送しない。Memory IDで原本を取得し、訂正後の現在版は原文IDで照会する。
 
 LinkFailureでは窓口close、要求元の中断完了報告、対象のhealth申請を行う。新しい明示要求から再接続し、元の操作を再実行しない。後処理やusage報告が重ねて失敗しても、元のOutcomeUnknownを通常の保存失敗へ置換しない。
 
@@ -4596,6 +4665,48 @@ python examples/text_interaction_demo.py --interactive --data-dir .local/text-se
 ```
 
 保存・学習・訂正のreceiptと、最後にsleepへの関連・根拠付き集計を返す。OperationFailure等の値には`type`を添えてJSON化し、不正コマンドや例外は`error`・`message`で返す。入力待ちはCoreのイベントループを止めない。自由文へ自動返答するチャットではない。
+
+<a id="japanese-teacher-input"></a>
+
+### v1.13開発候補の教師入力
+
+Teacher Input Adapterは、利用者の教示、訂正、分節、根拠照会をCognitionに渡します。`nymph_toolkit.adapters.teacher_input:factory` で登録し、`nymph_toolkit.contracts.teacher_input` の `TEACHER_INPUT_CONTRACT` を広告します。設定の `cognition_module_id` に `ntk.cognition.japanese/1` を提供する機能を指定します。日本語分節の登録手順（`docs/cognition.md#japanese-segmentation`）
+
+| 操作 | 引数 |
+|---|---|
+| teach | `record_id, *, annotation` |
+| correct | `record_id, *, command_id, expected_revision, annotation` |
+| get_annotation | `record_id` |
+| segment | `text, *, limit=3`。容量のため下位候補を省いた場合は `truncated: true` |
+| inspect_form | `surface, base_form, *, after=0, limit=8` |
+
+先に既存のMemoryかText Interactionのobserveで原文を保存します。次に同じ原文IDと教師注釈を提出します。受領結果と現在の注釈はCognitionが保持します。タイムアウトや取消後は、原文IDで現在の注釈と版を確認してください。既存Text Interactionの5操作はそのまま使えます。ADR 0048（`docs/adr/0048-v1.13-teacher-input.md`）
+
+自作の入力画面では、原文IDと注釈の集め方を変更できます。構成例（`examples/interaction_setup.py`）の `enable_teacher=True` は、Cognitionの `japanese_path` と提供契約を合わせて登録します。Teacher Inputのfactoryは初期化中に5操作を登録し、最初の要求時に設定されたID・提供契約・空き容量を照合します。入力を受け付けたらJSON値を複製し、同一プロセスの呼出元が後から注釈を書き換えても提出内容を保ちます。
+
+自作側で長い結果を返す場合は `nymph_toolkit.contracts.framing.result_frame_budget(value)` でNTK符号化後の返信予算を求め、`context.settings.max_frame_bytes` と照合できます。分節結果には、容量のために候補を省いた場合だけ `truncated: true` が付きます。
+
+処理中に呼出元が待機を取り消した場合、書き込みは完了し得ます。`get_annotation` で現在版・注釈を確認し、訂正を改めて実行する意思がある場合は、元と同じ命令ID・版・注釈で明示的に再提出します。保存済みなら同じ受領結果が返り、未受付で版が一致すればこの提出で初めて適用されます。停止時は受付を閉じ、処理中の要求を待ってから接続を解放します。Teacher Inputの実装（`src/nymph_toolkit/adapters/teacher_input/__init__.py`）・Coreの登録契約（`docs/module-contracts.md`）
+
+通常例は一時フォルダーに合成原文を作り、教示、訂正、分節、出典照合を行います。
+
+```powershell
+python examples/teacher_input_demo.py
+```
+
+対話モードは、既存の `memory.db` を使う明示フォルダーで起動します。先に `text_interaction_demo.py --interactive --data-dir lesson-work` で原文を登録して終了します。同じフォルダーは一度に一つのRuntimeで開いてください。
+
+```powershell
+python examples/teacher_input_demo.py --interactive --data-dir lesson-work
+```
+
+UTF-8のJSONを一行ずつ送ります。下の行は `dog-ran` が原文「犬が走った」の記録IDの場合です。
+
+```json
+{"operation":"teach","args":["dog-ran"],"kwargs":{"annotation":[["犬","犬"],["が","が"],["走った","走る"]]}}
+```
+
+各行に一つのJSON結果が返ります。入力を閉じるとRuntimeが停止し、次回起動時に教示・訂正を照会できます。B13-02の検証（`docs/validation/v1.13-teacher-input.md`）
 
 ---
 
@@ -4636,6 +4747,14 @@ v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues
 
 固定の採点基準で構造化版の修正を反復した。[途中の20/21件](https://github.com/Tao-pyth/nymph-toolkit/issues/198#issuecomment-7350065849)・[18/21件](https://github.com/Tao-pyth/nymph-toolkit/issues/198#issuecomment-7350257951)を受け、版と設定プロファイルの区別、原文の適用範囲・出典の保持、値を含む節の照合を追加した。 `9f60823` をGPT-5.4の固定版で測定し、21/21件合格、重大な誤りと処理失敗は0件だった。確定版の配布・CIと公開後確認は対応課題に記録する。[最終実測 #198](https://github.com/Tao-pyth/nymph-toolkit/issues/198#issuecomment-7350527593)・[配布 #182](https://github.com/Tao-pyth/nymph-toolkit/issues/182)・[公開 #183](https://github.com/Tao-pyth/nymph-toolkit/issues/183)
 
+### v1.13の日本語教材
+
+[#212](https://github.com/Tao-pyth/nymph-toolkit/issues/212)でB13-01の教材版1と独立評価の基準を用意した。既存のMemory・Cognitionで学習12文、訂正2文と原文照合を確認し、独立評価10文の期待値を固定した。日本語の分節機能と教師入力は親[#210](https://github.com/Tao-pyth/nymph-toolkit/issues/210)で追跡する。ADR 0046（`docs/adr/0046-v1.13-japanese-curriculum.md`）・教材の基準結果（`docs/validation/v1.13-curriculum.md`）
+
+[#214](https://github.com/Tao-pyth/nymph-toolkit/issues/214)で任意の日本語分節契約を実装し、学習・訂正による語彙の変化を比較した。固定評価10文では、訂正後に境界22/22、基本形28/28、未知語4/4が一致した。分節の検証（`docs/validation/v1.13-segmentation.md`）
+
+[#216](https://github.com/Tao-pyth/nymph-toolkit/issues/216)で原文ID付きの教師入力、訂正、照会とJSON Linesの実行例を追加した。既存のText Interactionと同じ原文を利用し、両方の注釈を照合できる。教師入力の検証（`docs/validation/v1.13-teacher-input.md`）
+
 ---
 
 <a id="section-26"></a>
@@ -4665,7 +4784,7 @@ flowchart LR
 
 ### 登録・前提
 
-ModuleKind.SUBSYSTEM。公開入口は`nymph_toolkit.subsystems.cognition:factory`、設定は絶対ファイルパス`path`と、選択済みの提供先ID`memory_module_id`の2項目のみ。DBの親ディレクトリは先に作り、Memory/Coreと異なるファイルを使う。1つのDBは1つのCognition実体が所有する。max_frame_bytesは65536以上。
+ModuleKind.SUBSYSTEM。公開入口は`nymph_toolkit.subsystems.cognition:factory`、設定は絶対ファイルパス`path`と、選択済みの提供先ID`memory_module_id`が基本設定。追加契約の設定は後述する。DBの親ディレクトリは先に作り、Memory/Coreと異なるファイルを使う。1つのDBは1つのCognition実体が所有する。max_frame_bytesは65536以上。
 
 ```python
 from pathlib import Path
@@ -4778,6 +4897,30 @@ R35当初の訂正対象外を、R37・ADR 0031（`docs/adr/0031-v1.4-text-web-a
 ### Sleepからの参照
 
 v1.9 Sleep（`docs/sleep.md`）はrevision/1の教師注釈とMemory根拠を照合する。Sleepの現在根拠が減衰してもCognitionの学習は削除されない。Sleepの16-token対応範囲とCognitionの32-token契約を区別する。
+
+<a id="japanese-segmentation"></a>
+
+### v1.13開発候補の日本語分節
+
+空白のない短文を、教師が示した表層形と基本形に基づいて分節します。要求側は `ntk.cognition.japanese/1` に接続し、同じMemoryの原文IDで教示できます。既存の学習・訂正を併用する構成では、それぞれの契約を広告します。ADR 0047（`docs/adr/0047-v1.13-japanese-segmentation.md`）
+
+1. `subsystems.cognition:factory` の設定に、従来の `path` とは異なる絶対パス `japanese_path` を追加します。DB本体とSQLiteが使う `-journal`・`-wal`・`-shm` の名前も互いに重ならない場所を選びます。
+2. `nymph_toolkit.contracts.cognition_japanese` の `COGNITION_JAPANESE_CONTRACT` をCognitionの広告に追加します。
+3. 要求側で指定のCognitionへ接続します。Memoryに原文「犬が走った」を保存してから教示します。
+
+```python
+receipt = await japanese.acall(
+    "teach", "dog-ran",
+    annotation=[["犬", "犬"], ["が", "が"], ["走った", "走る"]],
+    timeout=10,
+)
+result = await japanese.acall("segment", "猫が走った", limit=3, timeout=5)
+evidence = await japanese.acall("inspect_form", "走った", "走る", limit=8, timeout=5)
+```
+
+`segment` の候補は `candidates` の上位から読みます。各候補の `tokens` に表層形、基本形、コードポイントの位置、支持例数が入ります。未知範囲の基本形は `null` で支持例数は0件です。最上位で根拠と分節の条件が並ぶときは `ambiguous` が真になります。文章全体は64 UTF-8バイトまでです。要求した上位候補が通信予算に収まらないときは、収まる先頭の候補を返して `truncated: true` を付けます。順位と `ambiguous` は省略前の結果に従います。
+
+訂正は `correct` に原文ID、`command_id`、`expected_revision`、新しい `annotation` を渡します。`get_annotation` は原文IDに対応する現在版・注釈・fingerprintを返します。訂正を明示的に再提出すると、同じ要求が保存済みならその受領結果が返り、未受付で版が一致すれば訂正が適用されます。用例は256件、訂正命令は4096件までです。学習や訂正で保存した注釈とは別に、Memoryの原文と出典が残ります。既存の通信取消・期限切れ時の結果照会に従います。B13-01の検証（`docs/validation/v1.13-segmentation.md`）
 
 ---
 
@@ -6868,6 +7011,14 @@ ADR 0033（`docs/adr/0033-input-candidate-contract.md`）とADR 0039（`docs/adr
 
 ADR 0041（`docs/adr/0041-browser-runtime-launcher.md`）は、v1.12の同一画面にRuntime起動と既存活動への明示操作を追加する判断。実装・受入を[#187](https://github.com/Tao-pyth/nymph-toolkit/issues/187)で追跡する。
 ADR 0042（`docs/adr/0042-browser-runtime-stop-and-restart.md`）は、同じ画面でのRuntime停止・再起動を追加する判断。実装・受入を[#188](https://github.com/Tao-pyth/nymph-toolkit/issues/188)で追跡する。
+
+### v1.13の固定教材と独立評価
+
+ADR 0046（`docs/adr/0046-v1.13-japanese-curriculum.md`）は、親[#210](https://github.com/Tao-pyth/nymph-toolkit/issues/210)と子[#212](https://github.com/Tao-pyth/nymph-toolkit/issues/212)で、B13-01の教材版、学習・訂正・評価の分離、採点方法を具体化した。基準結果（`docs/validation/v1.13-curriculum.md`）を起点とする。
+
+ADR 0047（`docs/adr/0047-v1.13-japanese-segmentation.md`）は、Cognitionの日本語教師注釈、分節候補と根拠照会、任意設定と保存形式を [#214](https://github.com/Tao-pyth/nymph-toolkit/issues/214) で具体化した。
+
+ADR 0048（`docs/adr/0048-v1.13-teacher-input.md`）は、教師入力の公開入口とJSON Linesの扱いを [#216](https://github.com/Tao-pyth/nymph-toolkit/issues/216) で具体化した。
 
 ---
 
@@ -10412,6 +10563,92 @@ placement = "process"
 
 <a id="section-79"></a>
 
+収録元 `docs/adr/0046-v1.13-japanese-curriculum.md`
+
+## ADR 0046 v1.13の固定日本語教材と独立評価
+
+状態は [#212の実装前の判断](https://github.com/Tao-pyth/nymph-toolkit/issues/212#issuecomment-7353789435) に基づく、B13-01の教材・採点方法の採用。[v1.13の親Issue](https://github.com/Tao-pyth/nymph-toolkit/issues/210)
+
+### 教材版 1
+
+UTF-8 JSONで、学習用、訂正用、評価用の区分を固定する。各ケースは原文ID、出典、空白を含まない短い原文を持つ。注釈は順序付きの表層形と基本形の組であり、表層形の連結で原文を復元する。未知語の基本形には `null` を使う。訂正の前後は同じIDの同じ原文を参照する。評価用の曖昧な境界には、許容する読み方の一覧を持たせる。
+
+教材全体で記録IDを重複させない。区分間の原文重複は、NFKCで正規化して空白とUnicodeの句読点を除いた文字列で検査する。照会する原文や表示する範囲は元の文字列を使う。評価では学習済みの表層形を新しい文で使い、未知語は学習・訂正後の教材に出現しない表層形とする。学習と訂正だけを既存の公開契約に渡す。
+
+固定ケースは新規に書いた合成文である。Memoryの区分は知識 `knowledge`、出典区分は `imagined` とする。Cognitionの1例32語と256例の上限を守る。実行には Memory（`docs/memory.md`）、初期学習（`docs/adr/0029-v1.3-cognition-learning.md`）、明示訂正（`docs/adr/0031-v1.4-text-web-and-correction.md`） の契約を使う。
+
+### 採点と基準結果
+
+境界は文頭と文末を除くUnicodeコードポイント位置とする。基本形は開始・終了位置と基本形の組、未知語は開始・終了位置の組を照合する。各項目で一致数、予測数、期待数を集計し、適合率と再現率を別々に計算できるようにする。分母が0の値は未定義とする。曖昧なケースは予測との差の件数を境界、基本形、未知語の順で比べ、差が最小の候補を採る。同点では教材の記載順を使い、選んだ同じ候補で全項目を測る。
+
+公開版v1.12.0では未分節文を照会する公開操作が利用できない。比較基準は全文を1つの未知語とする参照出力である。公開版を用いた実測では、教材の保存、教師付き学習、注釈訂正、結果照会、原文と根拠の照合を実施する。分節実装の追加後は同じ評価版を使い、学習前後を測る。
+
+教材・採点方法と既存契約での基準結果をこの段階で固定する。新しい公開分節契約と教師入力は [#210](https://github.com/Tao-pyth/nymph-toolkit/issues/210) の後続の対応単位で具体化する。
+
+---
+
+<a id="section-80"></a>
+
+収録元 `docs/adr/0047-v1.13-japanese-segmentation.md`
+
+## ADR 0047 v1.13の日本語分節と教師語彙
+
+状態は [#214](https://github.com/Tao-pyth/nymph-toolkit/issues/214) の実装判断。教材版1の採点は ADR 0046（`docs/adr/0046-v1.13-japanese-curriculum.md`） に従う。
+
+### 公開契約
+
+Cognitionの任意設定 `japanese_path` は既存の `path` と異なる絶対パスを指定する。設定済みの構成は `ntk.cognition.japanese/1` を広告する。既存のlearning/1・revision/1の利用と保存を継続する。日本語教師注釈は原文IDでMemoryと結び付け、専用のSQLiteファイルに保存する。ストア固有の識別子は `0x4e544b4a`。既存ファイルの識別子・版と内容・Memoryの指定先を確認する。既存記録の取込と、自動学習を行う操作は本契約に含めない。
+
+| 操作 | 入力と結果 |
+|---|---|
+| `teach` | `record_id, *, annotation`。1〜32組の表層形・基本形。各値は空白なしで64 UTF-8バイト以内。表層形の連結をMemory本文から空白を除いた文字列と照合し、ID・学習順・fingerprintを返す。 |
+| `correct` | 同じ注釈に `command_id, expected_revision` を加える。訂正と受付結果を一つのSQLiteトランザクションで保存する。既存の訂正契約と同じ再送・旧版・競合の動作を使う。 |
+| `get_annotation` | `record_id`。表層形・基本形の対、現在のrevision、原文ID・fingerprint・出典区分を返す。 |
+| `segment` | `text, *, limit=3`。空白のない最大64 UTF-8バイトの原文を、一致した表層形に基づき分節する。候補は1〜3件。範囲はUnicodeコードポイントの半開区間。 |
+| `inspect_form` | `surface, base_form, *, after=0, limit=8`。その組を含む教師例の件数、学習順・原文ID・fingerprint・出典区分、続きのカーソルを返す。 |
+
+2026年12月3日の[統合レビューと利用者判断](https://github.com/Tao-pyth/nymph-toolkit/issues/218#issuecomment-7367216473)で、`segment` は指定件数のうち通信予算に収まる最長の上位候補列を返すと決めた。NTKの値エンコード後のUTF-8本文にRPCヘッダ用128バイトを加え、設定の `max_frame_bytes` と照合する。LOCALとPROCESS、Core経由と直接通信で共通の予算を使う。候補を容量のために省いたときだけ `truncated: true` を返す。各候補は完全な形で返し、曖昧さは省略前の上位2件で評価する。DB初期化時には、通常DBと日本語DBの本体・SQLite補助ファイルのパスが重なる設定を拒否する。
+
+全操作はASYNC。教師注釈は最大256例、訂正命令は最大4096件。教示・訂正でMemoryの出典付き原本を読み、現在の注釈・履歴・受領結果をCognitionの既存ワーカーとSQLite処理で確定する。通信取消後の結果は照会する。未知語を含む推論結果や評価用原文は保存しない。
+
+### 分節候補の順位
+
+同じ表層形・基本形を含む教師例1件を支持1件として数える。原文を連続した範囲へ区切り、教師語彙と一致する範囲を既知語、残る連続範囲を未知語とする。既知語は複数の基本形候補を持てる。未知語の基本形はnull、支持0。候補は①未知のコードポイント数が少ない順、②区切った語・未知範囲の合計数が少ない順、③支持例数の和が多い順、④範囲終端・表層形・基本形の並びの辞書順で決める。上位2件の①〜③が一致すれば曖昧と返す。1件だけ要求したときも曖昧さは判定する。
+
+根拠照会は読取時点の教師注釈に基づく。同じ表層形で基本形が複数ある場合や、教師例にない表記も扱える。習得対象は明示された表層形・基本形の組である。活用を新たに推定する規則や外部辞書は使わない。
+
+### 検証
+
+教材版1で学習前、学習後、訂正後の独立10文を固定採点する。訂正後は許容した分節の範囲内で、境界・基本形・未知語の正解をすべて照合する。教師注釈の訂正、原文・根拠、曖昧な基本形、入力上限、既存契約、再起動、未学習原文の扱いも確認する。教師向けアダプターは親 [#210](https://github.com/Tao-pyth/nymph-toolkit/issues/210) の後続工程で扱う。
+
+---
+
+<a id="section-81"></a>
+
+収録元 `docs/adr/0048-v1.13-teacher-input.md`
+
+## ADR 0048 v1.13の教師入力アダプター
+
+状態は [#216](https://github.com/Tao-pyth/nymph-toolkit/issues/216) の実装判断。Cognitionの日本語分節と学習注釈は ADR 0047（`docs/adr/0047-v1.13-japanese-segmentation.md`） に従う。
+
+Teacher Inputは、教師の教示・訂正・照会をCognitionへ渡す入力窓口とする。設定は選んだCognitionの `cognition_module_id`。 `ntk.teacher.input/1` を広告し、 `ntk.cognition.japanese/1` を選んだ接続先から利用する。提供先はCoreが管理する接続で確定し、稼働中の最初に選んだ相手を使う。
+
+### 操作と失敗の扱い
+
+`teach`、`correct`、`get_annotation`、`segment`、`inspect_form` をASYNCで提供する。引数と成功値は日本語契約に揃え、原文ID、注釈、命令IDや版を付けて渡す。受付したJSON値を複製し、不正なJSON値には `teacher.invalid` を返す。Cognitionの結果、容量不足、中断と結果不明は既存の入力アダプターの扱いで伝える。接続障害への後処理には既存のclose・中断完了報告・対象ヘルス確認を使う。教示や訂正の結果はCognitionの受領結果と現在注釈で照合する。
+
+Memoryは原文を保存し、Cognitionは教師語彙と履歴を保存する。利用者は既存のMemoryまたはText Interactionで原文を登録し、そのIDをTeacher Inputへ渡す。Teacher Inputの状態は接続と処理中の要求に限る。既存のText Interactionでは同じ5操作を引き続き利用できる。
+
+### JSON Linesと検証
+
+ローカル実行例の対話モードは、標準入力のUTF-8 JSON一行を一要求とし、成功・業務失敗・入力エラーを標準出力のJSON一行として返す。指定済みの作業ディレクトリで原文DBと日本語DBを開き、EOFでRuntimeを協調停止する。通常の実行例は一時フォルダーに合成原文を保存し、教示、訂正、分節、根拠の照会を実行する。
+
+原文との対応、同一命令の受領結果、古い版、不正入力、現在注釈と再起動、LOCAL/PROCESSと両通信経路を検証する。既存Text Interactionと通常配布の回帰を確認し、顧客資料と引継ぎ書を同期する。
+
+---
+
+<a id="section-82"></a>
+
 収録元 `docs/roadmap.md`
 
 ## NTK開発ロードマップ
@@ -10776,7 +11013,7 @@ Cognitionは分節・語彙・学習、文と会話の解釈、応答内容を�
 | **v1.15 文脈付きの短い対話**（項目5・6）。v1.14の文解釈・経験との対応 | 話題・指示・省略を追い、短い質問、確認、説明を生成する。解釈が一意に定まらないときは確認する。 | **テキスト対話アダプタの新設案**。会話IDと発話ターンの入出力を担当する。文脈の保持・解釈と応答内容はCognitionの公開契約に委ね、教師注釈は教師入力から提出する。 | B15 |
 | **v1.16 継続学習・再評価**（項目7）。v1.13〜v1.15の学習・対話と版付き評価 | 未知語・低確信の解釈などを教材候補にし、承認済みの訂正を学習へ反映する。現行256例上限の扱いを定め、既習課題の成績も再評価する。 | **教師入力アダプタの拡張案**。教師による候補の採否と訂正結果の照会を担当する。Document／Webの継続収集を提案する場合、入力源の取得と、重複・更新・再開位置の管理を独立した対応単位にする。 | B16 |
 
-まずv1.13の教材と受入評価に着手し、基準結果を固定する。子Issueは教材・評価、分節・基本形・未知語、教師入力・訂正・照会、統合検証に分ける。各段階でアダプタを提案できる。提案には外部接点、入出力、依存する公開契約、設定と失敗時の動作、受入条件を記録する。実装前に対象マイルストーン、親Issue、同じマイルストーンの子Issueを設定し、具体的な契約と評価方法をADRで定める。 Issue運用（`docs/issue-workflow.md`）
+v1.13の開発候補では教材・分節・教師入力のB13-01・02を採用した。教材の基準（`docs/validation/v1.13-curriculum.md`）・日本語分節（`docs/validation/v1.13-segmentation.md`）・教師入力（`docs/validation/v1.13-teacher-input.md`）に検証結果を記録する。子Issueは教材・評価、分節・基本形・未知語、教師入力・訂正・照会、統合検証に分ける。各段階でアダプタを提案できる。提案には外部接点、入出力、依存する公開契約、設定と失敗時の動作、受入条件を記録する。実装前に対象マイルストーン、親Issue、同じマイルストーンの子Issueを設定し、具体的な契約と評価方法をADRで定める。 Issue運用（`docs/issue-workflow.md`）
 
 <a id="adapter-development-roadmap"></a>
 
@@ -10857,7 +11094,7 @@ v1.18では単一Runtimeの24時間連続運転と、スリープ復帰・協調
 
 ---
 
-<a id="section-80"></a>
+<a id="section-83"></a>
 
 収録元 `docs/acceptance.md`
 
@@ -11325,6 +11562,14 @@ ADR 0042（`docs/adr/0042-browser-runtime-stop-and-restart.md`）では同じURL
 
 各段階の統合検証では、公開契約で接続し、採用した配置と通信経路で同じ結果を確認する。不正入力・取消・通信結果不明を試し、明示的な結果照会で確定状態を確認する。既存の安定API、Memory原記録と新旧入口の互換性を回帰検証する。
 
+#### B13-01 日本語教材と分節
+
+教材版1と基準値（`docs/validation/v1.13-curriculum.md`）の独立10文で、空の語彙、教師学習後、訂正後の境界・基本形・未知語を比較する。訂正後に許容した分節と全項目を照合し、教示・訂正で原文と根拠を追えることを確認する。分節の受入（`docs/validation/v1.13-segmentation.md`）・[教師入力を含む親課題](https://github.com/Tao-pyth/nymph-toolkit/issues/210)
+
+#### B13-02 日本語の教師入力と訂正
+
+教師入力から原文IDを指定し、教示の受領結果、訂正前後、同じ命令の再送と古い版の拒否を照合する。既存Text Interactionの5操作、原文と出典の保持、LOCAL/PROCESSと両通信経路、JSON Lines終了後の再開を確認する。教師入力の受入（`docs/validation/v1.13-teacher-input.md`）
+
 <a id="adapter-development-acceptance"></a>
 
 #### B13-03〜04 個人開発向けアダプタの雛形・適合試験案
@@ -11402,7 +11647,7 @@ B19-01〜02では、各開発ガイドに従って資格情報と追加資産を
 
 ---
 
-<a id="section-81"></a>
+<a id="section-84"></a>
 
 収録元 `docs/validation/core-coverage.md`
 
@@ -11497,7 +11742,7 @@ v1.xの案、本番Subsystem/Adapter、分散実行や複製・移植・伝播�
 
 ---
 
-<a id="section-82"></a>
+<a id="section-85"></a>
 
 収録元 `docs/validation/customer-guide.md`
 
@@ -11607,7 +11852,7 @@ Agencyの初期判断・根拠・決定保存・実行との境界を18C節/図1
 
 ---
 
-<a id="section-83"></a>
+<a id="section-86"></a>
 
 収録元 `docs/validation/docs-current.md`
 
@@ -11664,7 +11909,7 @@ v1.3.0のレビュー・マージ・公開後確認は未完了。Cognitionの�
 
 ---
 
-<a id="section-84"></a>
+<a id="section-87"></a>
 
 収録元 `docs/validation/docs-onboarding.md`
 
@@ -11743,7 +11988,7 @@ git diff --check
 
 ---
 
-<a id="section-85"></a>
+<a id="section-88"></a>
 
 収録元 `docs/validation/v0.2.md`
 
@@ -11813,7 +12058,7 @@ Windows・Linuxの上記Python版以外、macOS、別Python実装、別プロセ
 
 ---
 
-<a id="section-86"></a>
+<a id="section-89"></a>
 
 収録元 `docs/validation/v0.3.md`
 
@@ -11884,7 +12129,7 @@ CIではWindows/Linux × CPython 3.12・3.13・3.14・3.15で同じ確認を行�
 
 ---
 
-<a id="section-87"></a>
+<a id="section-90"></a>
 
 収録元 `docs/validation/v0.4.md`
 
@@ -11963,7 +12208,7 @@ Windows 11（10.0.26200）・CPython 3.15.2、同一プロセスのechoダミー
 
 ---
 
-<a id="section-88"></a>
+<a id="section-91"></a>
 
 収録元 `docs/validation/v0.5.md`
 
@@ -12015,7 +12260,7 @@ Windows 11（10.0.26200）・CPython 3.15.2、同一プロセスのechoダミー
 
 ---
 
-<a id="section-89"></a>
+<a id="section-92"></a>
 
 収録元 `docs/validation/v0.6.md`
 
@@ -12076,7 +12321,7 @@ IPC、本番Subsystem/Adapter、稼働中の実体着脱、プロセスを越え
 
 ---
 
-<a id="section-90"></a>
+<a id="section-93"></a>
 
 収録元 `docs/validation/v0.7.md`
 
@@ -12137,7 +12382,7 @@ v0.8のA08（網羅的な障害の組合せ、性能・メモリ測定、長時�
 
 ---
 
-<a id="section-91"></a>
+<a id="section-94"></a>
 
 収録元 `docs/validation/v0.8.md`
 
@@ -12266,7 +12511,7 @@ R22時点ではv0.8.0タグ・Releaseを作成していなかった。後続R23�
 
 ---
 
-<a id="section-92"></a>
+<a id="section-95"></a>
 
 収録元 `docs/validation/v0.9.md`
 
@@ -12354,7 +12599,7 @@ Windows/Linux × CPython 3.12〜3.15の全8環境で、ソース・通常wheel�
 
 ---
 
-<a id="section-93"></a>
+<a id="section-96"></a>
 
 収録元 `docs/validation/v1.0.md`
 
@@ -12425,7 +12670,7 @@ PR #103のhead cc445daをレビューし、契約型と実体、検証の副作�
 
 ---
 
-<a id="section-94"></a>
+<a id="section-97"></a>
 
 収録元 `docs/validation/v1.1.md`
 
@@ -12497,7 +12742,7 @@ R32の公開指示により、[#110](https://github.com/Tao-pyth/nymph-toolkit/i
 
 ---
 
-<a id="section-95"></a>
+<a id="section-98"></a>
 
 収録元 `docs/validation/v1.10.md`
 
@@ -12688,7 +12933,85 @@ v1.9のCI 45414242583はWindows3.13のCognition終了確認で1件失敗。子#1
 
 ---
 
-<a id="section-96"></a>
+<a id="section-99"></a>
+
+収録元 `docs/validation/v1.13-curriculum.md`
+
+## B13-01 固定教材の基準結果
+
+教材・評価の対象は [#212](https://github.com/Tao-pyth/nymph-toolkit/issues/212) と ADR 0046（`docs/adr/0046-v1.13-japanese-curriculum.md`） で定める。教材版1（`tests/fixtures/japanese_learning/v1.json`） は学習12文、訂正2文、評価10文。評価10文のうち4文に未知語を含め、1文に受入可能な2通りの区切りを指定した。
+
+教材ファイルのSHA-256は `602a52e715518b791354cdea076b9aa41bdcb397477d3651febe1bf560f0e89f`。UTF-8、改行はLF。語と原文はCognitionの公開契約の範囲に収め、教材版1の原文を64 UTF-8バイト以下とした。合成文を使い、原文の照会や外部接続による取得を必要としない。
+
+### 基準の測定方法
+
+v1.12.0の既存公開契約で、学習12文と訂正2文を保存・学習した。訂正2文は初回注釈のrevision 0から修正版のrevision 1へ進み、Memory原文とfingerprintが一致した。評価10文の原文IDはMemoryとCognitionの照会で未登録だった。
+
+分節照会を持たない段階の比較基準として、各原文を全体で一つの未知語とする出力を採点した。
+
+| 項目 | 一致数 | 予測数 | 期待数 |
+|---|---:|---:|---:|
+| 境界 | 0 | 0 | 22 |
+| 基本形 | 0 | 0 | 28 |
+| 未知語 | 0 | 10 | 4 |
+
+未知語は同じ範囲の語を一致として数えるため、全文を未知語とする基準は未知語4語と一致しない。採点器は許容した読み方のいずれでも全項目が一致することを別に確認した。採点と公開契約の試験（`tests/subsystems/test_japanese_curriculum.py`）
+
+```powershell
+python -W error -m unittest tests.subsystems.test_japanese_curriculum -v
+```
+
+後続の分節実装では同じ教材版と採点器を使い、学習前後の境界・基本形・未知語を比較する。初期基準は固定された合成短文に対する値である。教師入力の受入とv1.13の統合検証は [親Issue #210](https://github.com/Tao-pyth/nymph-toolkit/issues/210) で追跡する。
+
+---
+
+<a id="section-100"></a>
+
+収録元 `docs/validation/v1.13-segmentation.md`
+
+## B13-01 日本語分節の検証
+
+[#214](https://github.com/Tao-pyth/nymph-toolkit/issues/214) と ADR 0047（`docs/adr/0047-v1.13-japanese-segmentation.md`） の対象は、Cognitionの日本語分節・基本形・未知語・原文根拠。教師アダプターとv1.13の統合検証は [#210](https://github.com/Tao-pyth/nymph-toolkit/issues/210) で追跡する。
+
+教材版1（`docs/validation/v1.13-curriculum.md`） の独立10文を使い、候補の第1位を固定基準で採点した。各欄は一致数 / 予測数 / 期待数。
+
+| 段階 | 境界 | 基本形 | 未知語 |
+|---|---:|---:|---:|
+| 空の語彙 | 0 / 0 / 22 | 0 / 0 / 28 | 0 / 10 / 4 |
+| 12文を学習 | 22 / 22 / 22 | 24 / 24 / 28 | 4 / 8 / 4 |
+| 2文の教示と訂正後 | 22 / 22 / 22 | 28 / 28 / 28 | 4 / 4 / 4 |
+
+LOCAL・PROCESSのCognitionとMemoryで、公開の接続を使って再現する。同じ訂正命令の受領結果、古い版の拒否、訂正後の原本と根拠、再起動後の一致、同じ表層形で両立する基本形、入力上限を試す。日本語の同音異義語3候補で、返信予算の境界と1バイト不足、上位1〜3件の完全性、曖昧さを照合する。小さな論理返信予算を使うテスト用factoryでも、通常のCore通信設定のまま両配置のTeacher Inputへ直接・Core経由で同じ候補を返すことを確認する。DB本体とSQLite補助ファイル名の衝突は、どちらの指定順でも初期化中に拒否する。固定教材の学習・訂正と評価の区分を保ち、評価用の原文IDはMemoryへ登録しない。検証コード（`tests/subsystems/test_japanese_segmentation.py`）
+
+```powershell
+python -W error -m unittest tests.subsystems.test_japanese_curriculum tests.subsystems.test_japanese_segmentation -v
+```
+
+---
+
+<a id="section-101"></a>
+
+収録元 `docs/validation/v1.13-teacher-input.md`
+
+## B13-02 教師入力の検証
+
+対象は [#216](https://github.com/Tao-pyth/nymph-toolkit/issues/216) と ADR 0048（`docs/adr/0048-v1.13-teacher-input.md`） のTeacher Input AdapterとJSON Lines実行例。Cognitionの先行受入は B13-01（`docs/validation/v1.13-segmentation.md`） で確認する。
+
+- Teacher Inputと保存側のLOCAL/PROCESSを4通りに組み、DirectLinkとCore経由で教示・訂正・照会を確認した。原文、保存時のfingerprint、根拠のIDと出典区分を照合した。
+- 同じ命令の受領結果、古い版の拒否、原文不在、不正な注釈、既存Text Interactionの5操作を確認した。
+- 実SQLiteの訂正確定後に応答を保留し、呼出元の取消と結果不明を個別に作る。現在版・注釈・fingerprintとMemory原本を読み直し、再送が発生しないことを照合する。
+- 実際のJSON Linesプロセスで原文をText Interactionから登録し、教師窓口から教示、訂正と根拠を照会した。EOFで停止し、同じデータで再開後の現在注釈と受領結果を確認した。
+
+```powershell
+python -W error -m unittest tests.adapters.test_teacher_input tests.adapters.test_interaction_integration.ConsoleTests -v
+python examples/teacher_input_demo.py
+```
+
+統合テスト（`tests/adapters/test_teacher_input.py`）・実行例（`examples/teacher_input_demo.py`）・[v1.13の親Issue](https://github.com/Tao-pyth/nymph-toolkit/issues/210)
+
+---
+
+<a id="section-102"></a>
 
 収録元 `docs/validation/v1.2.md`
 
@@ -12761,7 +13084,7 @@ B02-01〜06の初期実装受入は合格。今回の実装判断、公開Core/M
 
 ---
 
-<a id="section-97"></a>
+<a id="section-103"></a>
 
 収録元 `docs/validation/v1.3.md`
 
@@ -12826,7 +13149,7 @@ B03-01〜06の初期実装受入は合格。今回の実装判断と未採用範
 
 ---
 
-<a id="section-98"></a>
+<a id="section-104"></a>
 
 収録元 `docs/validation/v1.4.md`
 
@@ -12881,7 +13204,7 @@ artifact 14914438438を取得し、clean対象SHA・132入力・Markdown/PDF/HTM
 
 ---
 
-<a id="section-99"></a>
+<a id="section-105"></a>
 
 収録元 `docs/validation/v1.5.md`
 
@@ -12940,7 +13263,7 @@ python tools/check_docs.py
 
 ---
 
-<a id="section-100"></a>
+<a id="section-106"></a>
 
 収録元 `docs/validation/v1.6.md`
 
@@ -12997,7 +13320,7 @@ PR #143 / d0f22ebe642b2601b98f2b1376640d404f7dba1eでB06-01〜06の採用範囲�
 
 ---
 
-<a id="section-101"></a>
+<a id="section-107"></a>
 
 収録元 `docs/validation/v1.7.md`
 
@@ -13059,7 +13382,7 @@ python tools/check_dist.py --dist-dir .git/v17-dist
 
 ---
 
-<a id="section-102"></a>
+<a id="section-108"></a>
 
 収録元 `docs/validation/v1.8.md`
 
@@ -13114,7 +13437,7 @@ PR [#156](https://github.com/Tao-pyth/nymph-toolkit/pull/156)、9d690ea001df6a1d
 
 ---
 
-<a id="section-103"></a>
+<a id="section-109"></a>
 
 収録元 `docs/validation/v1.9.md`
 
@@ -13202,7 +13525,7 @@ v1.9ブランチ限定のWindows/Python3.13診断ジョブで実行し、成否�
 
 ---
 
-<a id="section-104"></a>
+<a id="section-110"></a>
 
 収録元 `docs/validation/windows-shutdown.md`
 
@@ -13277,7 +13600,7 @@ PR初回pushで結果追記後の引継ぎ書生成が一時的なファイル�
 
 ---
 
-<a id="section-105"></a>
+<a id="section-111"></a>
 
 収録元 `docs/development.md`
 
@@ -13536,7 +13859,7 @@ v1.7時点の手順では`python -m pip install -e .`後に配布版1.7.0を確�
 
 ---
 
-<a id="section-106"></a>
+<a id="section-112"></a>
 
 収録元 `docs/issue-workflow.md`
 
@@ -13881,7 +14204,7 @@ Runtime停止・再起動は同じ親とマイルストーンの[#188](https://g
 
 ---
 
-<a id="section-107"></a>
+<a id="section-113"></a>
 
 収録元 `docs/release.md`
 
@@ -14205,11 +14528,16 @@ v1.4 PR #131へ積み重ねたAgencyの開発候補。親#15・子#132〜#136・
 
 ---
 
-<a id="section-108"></a>
+<a id="section-114"></a>
 
 収録元 `CHANGELOG.md`
 
 ## 変更履歴
+
+### v1.13.0（開発候補）
+
+- 固定日本語教材と独立評価を追加。Cognitionに教師語彙の教示・訂正、短文の分節と根拠照会を追加。ADR 0046（`docs/adr/0046-v1.13-japanese-curriculum.md`）・ADR 0047（`docs/adr/0047-v1.13-japanese-segmentation.md`）
+- Teacher Input AdapterとJSON Linesの実行例を追加。原文IDによる教示、訂正と根拠照会を提供。ADR 0048（`docs/adr/0048-v1.13-teacher-input.md`）
 
 ### v1.12.0
 
@@ -14453,7 +14781,7 @@ v1.4 PR #131へ積み重ねたAgencyの開発候補。親#15・子#132〜#136・
 
 ---
 
-<a id="section-109"></a>
+<a id="section-115"></a>
 
 収録元 `LICENSE`
 

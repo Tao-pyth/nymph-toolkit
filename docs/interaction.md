@@ -76,7 +76,7 @@ command_idはCognition内で一意、非空・前後空白なし・UTF-8 128 byt
 
 ## 取消・終了・連携エラー
 
-各Adapterは同時受付1件。所有worker/taskと窓口の後処理が終わるまでstopは待つ。受付済み処理の呼出側を取り消しても、処理は保存まで進む場合があるため、未保存保証とはしない。結果不明・期限切れでも自動再送しない。Memory IDまたは訂正命令IDと現在版を明示照会する。
+各Adapterは同時受付1件。所有worker/taskと窓口の後処理が終わるまでstopは待つ。受付済み処理の呼出側を取り消しても、処理は保存まで進む場合があるため、未保存保証とはしない。結果不明・期限切れでも自動再送しない。Memory IDで原本を取得し、訂正後の現在版は原文IDで照会する。
 
 LinkFailureでは窓口close、要求元の中断完了報告、対象のhealth申請を行う。新しい明示要求から再接続し、元の操作を再実行しない。後処理やusage報告が重ねて失敗しても、元のOutcomeUnknownを通常の保存失敗へ置換しない。
 
@@ -100,3 +100,45 @@ python examples/text_interaction_demo.py --interactive --data-dir .local/text-se
 ```
 
 保存・学習・訂正のreceiptと、最後にsleepへの関連・根拠付き集計を返す。OperationFailure等の値には`type`を添えてJSON化し、不正コマンドや例外は`error`・`message`で返す。入力待ちはCoreのイベントループを止めない。自由文へ自動返答するチャットではない。
+
+<a id="japanese-teacher-input"></a>
+
+## v1.13開発候補の教師入力
+
+Teacher Input Adapterは、利用者の教示、訂正、分節、根拠照会をCognitionに渡します。`nymph_toolkit.adapters.teacher_input:factory` で登録し、`nymph_toolkit.contracts.teacher_input` の `TEACHER_INPUT_CONTRACT` を広告します。設定の `cognition_module_id` に `ntk.cognition.japanese/1` を提供する機能を指定します。[日本語分節の登録手順](cognition.md#japanese-segmentation)
+
+| 操作 | 引数 |
+|---|---|
+| teach | `record_id, *, annotation` |
+| correct | `record_id, *, command_id, expected_revision, annotation` |
+| get_annotation | `record_id` |
+| segment | `text, *, limit=3`。容量のため下位候補を省いた場合は `truncated: true` |
+| inspect_form | `surface, base_form, *, after=0, limit=8` |
+
+先に既存のMemoryかText Interactionのobserveで原文を保存します。次に同じ原文IDと教師注釈を提出します。受領結果と現在の注釈はCognitionが保持します。タイムアウトや取消後は、原文IDで現在の注釈と版を確認してください。既存Text Interactionの5操作はそのまま使えます。[ADR 0048](adr/0048-v1.13-teacher-input.md)
+
+自作の入力画面では、原文IDと注釈の集め方を変更できます。[構成例](../examples/interaction_setup.py)の `enable_teacher=True` は、Cognitionの `japanese_path` と提供契約を合わせて登録します。Teacher Inputのfactoryは初期化中に5操作を登録し、最初の要求時に設定されたID・提供契約・空き容量を照合します。入力を受け付けたらJSON値を複製し、同一プロセスの呼出元が後から注釈を書き換えても提出内容を保ちます。
+
+自作側で長い結果を返す場合は `nymph_toolkit.contracts.framing.result_frame_budget(value)` でNTK符号化後の返信予算を求め、`context.settings.max_frame_bytes` と照合できます。分節結果には、容量のために候補を省いた場合だけ `truncated: true` が付きます。
+
+処理中に呼出元が待機を取り消した場合、書き込みは完了し得ます。`get_annotation` で現在版・注釈を確認し、訂正を改めて実行する意思がある場合は、元と同じ命令ID・版・注釈で明示的に再提出します。保存済みなら同じ受領結果が返り、未受付で版が一致すればこの提出で初めて適用されます。停止時は受付を閉じ、処理中の要求を待ってから接続を解放します。[Teacher Inputの実装](../src/nymph_toolkit/adapters/teacher_input/__init__.py)・[Coreの登録契約](module-contracts.md)
+
+通常例は一時フォルダーに合成原文を作り、教示、訂正、分節、出典照合を行います。
+
+```powershell
+python examples/teacher_input_demo.py
+```
+
+対話モードは、既存の `memory.db` を使う明示フォルダーで起動します。先に `text_interaction_demo.py --interactive --data-dir lesson-work` で原文を登録して終了します。同じフォルダーは一度に一つのRuntimeで開いてください。
+
+```powershell
+python examples/teacher_input_demo.py --interactive --data-dir lesson-work
+```
+
+UTF-8のJSONを一行ずつ送ります。下の行は `dog-ran` が原文「犬が走った」の記録IDの場合です。
+
+```json
+{"operation":"teach","args":["dog-ran"],"kwargs":{"annotation":[["犬","犬"],["が","が"],["走った","走る"]]}}
+```
+
+各行に一つのJSON結果が返ります。入力を閉じるとRuntimeが停止し、次回起動時に教示・訂正を照会できます。[B13-02の検証](validation/v1.13-teacher-input.md)

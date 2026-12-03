@@ -21,7 +21,7 @@ flowchart LR
 
 ## 登録・前提
 
-ModuleKind.SUBSYSTEM。公開入口は`nymph_toolkit.subsystems.cognition:factory`、設定は絶対ファイルパス`path`と、選択済みの提供先ID`memory_module_id`の2項目のみ。DBの親ディレクトリは先に作り、Memory/Coreと異なるファイルを使う。1つのDBは1つのCognition実体が所有する。max_frame_bytesは65536以上。
+ModuleKind.SUBSYSTEM。公開入口は`nymph_toolkit.subsystems.cognition:factory`、設定は絶対ファイルパス`path`と、選択済みの提供先ID`memory_module_id`が基本設定。追加契約の設定は後述する。DBの親ディレクトリは先に作り、Memory/Coreと異なるファイルを使う。1つのDBは1つのCognition実体が所有する。max_frame_bytesは65536以上。
 
 ```python
 from pathlib import Path
@@ -134,3 +134,27 @@ R35当初の訂正対象外を、R37・[ADR 0031](adr/0031-v1.4-text-web-and-cor
 ## Sleepからの参照
 
 [v1.9 Sleep](sleep.md)はrevision/1の教師注釈とMemory根拠を照合する。Sleepの現在根拠が減衰してもCognitionの学習は削除されない。Sleepの16-token対応範囲とCognitionの32-token契約を区別する。
+
+<a id="japanese-segmentation"></a>
+
+## v1.13開発候補の日本語分節
+
+空白のない短文を、教師が示した表層形と基本形に基づいて分節します。要求側は `ntk.cognition.japanese/1` に接続し、同じMemoryの原文IDで教示できます。既存の学習・訂正を併用する構成では、それぞれの契約を広告します。[ADR 0047](adr/0047-v1.13-japanese-segmentation.md)
+
+1. `subsystems.cognition:factory` の設定に、従来の `path` とは異なる絶対パス `japanese_path` を追加します。DB本体とSQLiteが使う `-journal`・`-wal`・`-shm` の名前も互いに重ならない場所を選びます。
+2. `nymph_toolkit.contracts.cognition_japanese` の `COGNITION_JAPANESE_CONTRACT` をCognitionの広告に追加します。
+3. 要求側で指定のCognitionへ接続します。Memoryに原文「犬が走った」を保存してから教示します。
+
+```python
+receipt = await japanese.acall(
+    "teach", "dog-ran",
+    annotation=[["犬", "犬"], ["が", "が"], ["走った", "走る"]],
+    timeout=10,
+)
+result = await japanese.acall("segment", "猫が走った", limit=3, timeout=5)
+evidence = await japanese.acall("inspect_form", "走った", "走る", limit=8, timeout=5)
+```
+
+`segment` の候補は `candidates` の上位から読みます。各候補の `tokens` に表層形、基本形、コードポイントの位置、支持例数が入ります。未知範囲の基本形は `null` で支持例数は0件です。最上位で根拠と分節の条件が並ぶときは `ambiguous` が真になります。文章全体は64 UTF-8バイトまでです。要求した上位候補が通信予算に収まらないときは、収まる先頭の候補を返して `truncated: true` を付けます。順位と `ambiguous` は省略前の結果に従います。
+
+訂正は `correct` に原文ID、`command_id`、`expected_revision`、新しい `annotation` を渡します。`get_annotation` は原文IDに対応する現在版・注釈・fingerprintを返します。訂正を明示的に再提出すると、同じ要求が保存済みならその受領結果が返り、未受付で版が一致すれば訂正が適用されます。用例は256件、訂正命令は4096件までです。学習や訂正で保存した注釈とは別に、Memoryの原文と出典が残ります。既存の通信取消・期限切れ時の結果照会に従います。[B13-01の検証](validation/v1.13-segmentation.md)
