@@ -1,5 +1,13 @@
 # 顧客向け契約・利用ガイドの検証記録
 
+## v1.18候補・B18-02のbase更新（#271 / PR #274）
+
+2026年12月4日、PR #273の共有ファイル更新helper修正をPR #274候補へ取り込み、`_state_files.py` が resident の共有拒否再試行helperを呼ぶことを照合した。Memory referencesを現在状態の正本として扱い、Cognition/Sleepの履歴を維持する18Kの説明と図、公開v1.12.0・候補v1.18.0の区別を確認した。顧客資料の297入力を再レビューし、引継ぎ書169収録元、Markdown 169件・リンク2,126件を照合した。
+
+Windows / CPython 3.15.2で `tests.adapters.test_adapter_state_files` と `tests.subsystems.test_memory_lifecycle_evidence` が成功した。`tools/check_api.py`、`tools/check_contracts.py`、`tools/check_completion.py`、`tools/check_docs.py` も成功した。Customer Docsの候補プレビューは50ページ・37図で、Markdown/PDF/HTMLとページ寸法・本文検査が一致した。全50ページのレンダーをコンタクトシートで目視し、1・42・50ページを拡大した。42・50ページの上下端も別レンダーで照合し、ヘッダーとフッターを確認した。
+
+これはmerge候補のプレビューであり、配布証跡ではない。commit後にcleanな作業ツリーから再生成し、manifestの参照SHA・clean状態・全ページ画像ハッシュを再照合する。PR #274 / #275の最新CI結果は候補の反映後に記録する。
+
 ## v1.12.0配布用スナップショット（#183）
 
 公開版の表紙・ヘッダー、同梱機能、Responses APIの合成文書21件合格、Runtime診断、導入時の版と21例を対応する本文と図に照合した。WindowsとEdgeでMarkdown・PDF・HTMLの一致を確認した。全38ページを再描画してヘッダーを確認し、本文が変わった1、2、18、30〜34、38ページを目視した。残る29ページの本文は前候補と同じ表示だった。タグと同じ成果物の照合は[公開課題 #183](https://github.com/Tao-pyth/nymph-toolkit/issues/183)に記録する。
