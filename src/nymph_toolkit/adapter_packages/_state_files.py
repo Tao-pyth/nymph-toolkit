@@ -9,7 +9,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 import tomllib
 
-from nymph_toolkit.resident._control import _update_file
+from nymph_toolkit.resident._control import _retry_sharing_conflict
 from ._manifest import VERSION, _match, _table
 from ._release_index import _DIGEST, _FILE
 from ._update_settings import _REPOSITORY
@@ -57,7 +57,7 @@ def write_state(root, name, encoded):
             file.write(encoded)
             file.flush()
             os.fsync(file.fileno())
-        _update_file(temporary.replace, root / name)
+        _retry_sharing_conflict(temporary.replace, root / name)
     finally:
         if temporary is not None:
             temporary.unlink(missing_ok=True)
