@@ -1,6 +1,6 @@
 # NTK 契約・利用ガイド
 
-**Nymph Toolkit / 対象 v1.13.0（開発候補） / 公開版 v1.12.0 / 2026-12-03**
+**Nymph Toolkit / 対象 v1.14.0（開発候補） / 公開版 v1.12.0 / 2026-12-03**
 
 ## この資料で分かること
 
@@ -13,7 +13,7 @@ NTKは人工人格Nymphの成長を支えるPython基盤です。本書は導入
 | Coreの構成・配置・起動停止 | 01〜03 |
 | 登録・接続・操作・ストリーム | 04〜07 |
 | 活動・失敗・保存・再起動・設定 | 08〜13 |
-| 6区分の接続契約・実機能・睡眠活動・音声 | 14〜18N |
+| 6区分の接続契約・実機能・睡眠活動・音声 | 14〜18Q |
 | 導入・実行例・開発者向けAPI | 19〜23 |
 | 適用範囲・検証・参照先 | 24 |
 
@@ -983,6 +983,86 @@ flowchart TB
 
 <!-- pagebreak -->
 
+## 18O ローカル予定表の登録と照会
+
+v1.14の開発候補は、利用者が指定した予定の開始・終了時刻をローカルのSQLiteに保存します。
+
+```mermaid
+flowchart LR
+    U["利用者側のローカル画面"] -->|"登録契約"| C["Calendar"]
+    C -->|"原子的に保存"| D[("予定表DB")]
+    N["Nymph側"] -->|"読取契約"| C
+    C -->|"期間内の予定"| N
+```
+
+図28では、利用者側の登録とNymph側の読み取りに別の契約を使います。
+
+| 操作 | 内容 |
+|---|---|
+| register | 予定ID・開始・終了を指定。UTCへ変換して保存 |
+| query | 開始・終了の範囲に重なる予定を保存順で照会 |
+| 結果の区別 | 予定なしは空の一覧。読取障害は `calendar.storage` |
+
+時刻は秒とタイムゾーン付きで指定します。再起動後も同じ時点を照会でき、同じIDと同じ区間は既存の結果を返します。ブラウザー画面から期間を照会できます。通常の実行例ではNymph役が空き時間を選び、TaskManagerへ活動を登録します。
+
+[予定表の設定・画面・公開契約](local-calendar.md)
+
+<!-- pagebreak -->
+
+## 18P 教師語彙と助詞から短文の構造を読む
+
+v1.14開発候補は、教師の語彙と明示した述語情報を使い、短文の行為者、対象、行為、時制、否定を照会できます。
+
+```mermaid
+flowchart LR
+    T["入力短文"] --> S["教師語彙で分節"]
+    S --> C["助詞で役割を判定"]
+    V["教師が設定した時制と否定"] --> C
+    C --> O["行為者・対象・行為<br/>時制と否定"]
+```
+
+図29では、「犬が魚を食べた」と「魚を犬が食べた」を助詞から同じ役割として判定します。
+
+| 結果 | 内容 |
+|---|---|
+| interpreted | 行為者・対象の原文範囲と助詞、行為の基本形・支持件数、時制・否定 |
+| ambiguous | 分節の最高順位が並ぶ |
+| insufficient_evidence | 語彙の根拠が不足 |
+| unsupported_structure | 助詞、文末述語、対象とする一節の条件が合わない |
+
+Cognitionに `japanese_predicates` を設定し、`ntk.cognition.japanese.structure/1` を広告します。短文の構造の検証は独立した合成例で行います。
+
+[設定と解釈結果](cognition.md#japanese-structure)
+
+<!-- pagebreak -->
+
+## 18Q 出典付き観測と短文を照合する
+
+教師が選んだ原文と観測を、Cognitionが行為者・対象・行為・否定で照合します。
+
+```mermaid
+flowchart LR
+    E["明示的な観測入力"] --> M["Memory<br/>出典・発生時刻"]
+    T["教師が選ぶ2つの記録ID"] --> C["Cognition<br/>短文構造と観測を照合"]
+    M -->|"原文と選択した観測"| C
+    C --> O["判定・差分・根拠"]
+```
+
+図30では、選んだ観測のID・出典・発生時刻を、照合結果から確認できます。
+
+| 結果 | 何を確認できるか |
+|---|---|
+| matches | 行為者、対象、行為、否定が一致 |
+| differs | 食い違った項目と双方の値 |
+| missing_observation | 指定先の観測が未登録 |
+| insufficient_evidence | 短文の解釈に必要な根拠が不足 |
+
+観測の保存応答が途切れたら、同じ観測IDを読み取り、出典・時刻・内容を確認します。照合では文の時制と観測の時刻を参照できます。設定ガイドの実行例で、合成原文の教示から観測の照合まで試せます。
+
+[観測と照合の設定](event-alignment.md)
+
+<!-- pagebreak -->
+
 ## 19 使い始める：公開版で動きを確認する
 
 CPython 3.12以上を用意します。現行版で検証済みなのはWindows／Linux × CPython 3.12〜3.15です。実行時の外部Python依存はありません。導入するwheelと実行例の版を揃えます。
@@ -1166,4 +1246,4 @@ Registryの`available`、稼働報告の`state`、受付の`accepting`、接続�
 
 手順は[導入](getting-started.md)・[実行例](tutorials.md)・[問題解決](troubleshooting.md)、契約は[Core API](core-api.md)・[API一覧](api-reference.md)、判断は[ADR索引](adr/README.md)、証拠は[B00](validation/v1.0.md)・[B01](validation/v1.1.md)・[B02](validation/v1.2.md)・[B03](validation/v1.3.md)・[B04](validation/v1.4.md)・[B05](validation/v1.5.md)・[B06](validation/v1.6.md)・[B07](validation/v1.7.md)・[B08](validation/v1.8.md)・[B09](validation/v1.9.md)・[B10](validation/v1.10.md)を参照してください。Windows終了時の修正は[検証記録](validation/windows-shutdown.md)にあります。
 
-本資料とNTKの自作コード・Contracts・設計文書には[Apache-2.0](../LICENSE)を適用します。第三者成果物とNymphの個体データは、それぞれの条件で扱います。本資料はv1.12.0の配布内容とv1.13.0開発候補の日本語分節と教師入力を説明します。
+本資料とNTKの自作コード・Contracts・設計文書には[Apache-2.0](../LICENSE)を適用します。第三者成果物とNymphの個体データは、それぞれの条件で扱います。本資料はv1.12.0の配布内容と、開発中の日本語分節、教師入力、短文構造と観測照合、ローカル予定表を説明します。

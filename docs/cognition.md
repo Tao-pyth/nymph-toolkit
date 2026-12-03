@@ -158,3 +158,24 @@ evidence = await japanese.acall("inspect_form", "走った", "走る", limit=8, 
 `segment` の候補は `candidates` の上位から読みます。各候補の `tokens` に表層形、基本形、コードポイントの位置、支持例数が入ります。未知範囲の基本形は `null` で支持例数は0件です。最上位で根拠と分節の条件が並ぶときは `ambiguous` が真になります。文章全体は64 UTF-8バイトまでです。要求した上位候補が通信予算に収まらないときは、収まる先頭の候補を返して `truncated: true` を付けます。順位と `ambiguous` は省略前の結果に従います。
 
 訂正は `correct` に原文ID、`command_id`、`expected_revision`、新しい `annotation` を渡します。`get_annotation` は原文IDに対応する現在版・注釈・fingerprintを返します。訂正を明示的に再提出すると、同じ要求が保存済みならその受領結果が返り、未受付で版が一致すれば訂正が適用されます。用例は256件、訂正命令は4096件までです。学習や訂正で保存した注釈とは別に、Memoryの原文と出典が残ります。既存の通信取消・期限切れ時の結果照会に従います。[B13-01の検証](validation/v1.13-segmentation.md)
+
+<a id="japanese-structure"></a>
+
+## v1.14開発候補の短文構造
+
+Cognitionは、教師語彙で分節した短文で、助詞「が」「は」に対応する行為者と、「を」に対応する対象を読み取ります。対象を先に置いた文でも、役割は助詞に従います。文末の述語は教師語彙に含まれ、同じ表層形・基本形の組を設定します。[ADR 0051](adr/0051-v1.14-japanese-structure.md)
+
+`japanese_path` に加え、`japanese_predicates` に次のような形で1〜64件の述語情報を指定し、`nymph_toolkit.contracts.cognition_structure` の `COGNITION_STRUCTURE_CONTRACT` を広告します。
+
+```python
+{
+    "surface": "食べなかった",
+    "base_form": "食べる",
+    "tense": "past",
+    "negated": True,
+}
+```
+
+接続済みの構造契約で `await link.acall("interpret", "魚を犬が食べなかった", timeout=5)` を呼びます。教師語彙にある語の組合せなら、行為者「犬」、対象「魚」、行為「食べる」、過去、否定を取得できます。原文範囲はUnicodeコードポイントの半開区間で、行為者・対象はそれぞれの助詞も返します。行為の根拠は表層形と基本形を使って `inspect_form` で辿れます。
+
+分節候補が並ぶと `ambiguous`、未知語があると `insufficient_evidence`、助詞と文末述語の条件に合わないと `unsupported_structure` を返します。読み取りは現在の教示済み語彙を使います。[B14-01の検証](validation/v1.14-japanese-structure.md)

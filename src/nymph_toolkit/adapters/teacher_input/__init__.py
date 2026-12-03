@@ -5,8 +5,9 @@ from nymph_toolkit.contracts import ModuleContextProtocol, OperationFailure, Run
 from nymph_toolkit.contracts.cognition_japanese import COGNITION_JAPANESE_CONTRACT
 from nymph_toolkit.contracts.teacher_input import TEACHER_INPUT_CONTRACT
 from .._interaction import InputAdapter, provider_id, snapshot
+from ._event_alignment import alignment_factory
 
-__all__ = ["factory"]
+__all__ = ["factory", "alignment_factory"]
 
 
 class _TeacherInput(InputAdapter):
