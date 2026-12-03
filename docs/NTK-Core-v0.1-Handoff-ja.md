@@ -13530,7 +13530,7 @@ python -W error -m unittest tests.subsystems.test_japanese_structure tests.subsy
 | #223 ローカル画面 | `32bb9bc` | [12件成功](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47114217364) | [Quick checks](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47114206650) |
 | #225 日本語の短文構造 | `85da245` | [12件成功](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47116253064) | [Quick checks](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47116241425) |
 
-#227の実装コミットは `b1a2b4773922977a1d8bd963f72d00df07a7d0c6`。Linuxでソースとインストール済みwheelのテストがそれぞれ644件成功し、展開したsdistのCalendar画面と静的資産も動作した。Windows 3.14の初回はAgencyの予定変更テストで期待する20秒を確認する前に旧期間15秒を観測した。各実行の成否を最終受入の記録に残す。[Linux配布検証](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47124531232/job/144317180574)・[Windows 3.14初回](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47124531232/job/144317180679)
+#227の実装コミットは `b1a2b4773922977a1d8bd963f72d00df07a7d0c6`。Linuxでソースとインストール済みwheelのテストがそれぞれ644件成功し、展開したsdistのCalendar画面と静的資産も動作した。Windows 3.14の初回はAgencyの予定変更テストで期待する20秒を確認する前に旧期間15秒を観測した。同じSHAの再実行でWindows 3.14の644件と配布検査が成功し、対象12ジョブが通った。[Windows 3.14再実行](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47124531232/job/144345592719)。[Linux配布検証](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47124531232/job/144317180574)・[Windows 3.14初回](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47124531232/job/144317180679)
 
 再現にはリポジトリのビルド依存を入れ、次を実行する。顧客資料の検証には同じコミットから生成したMarkdown・PDF・HTML・manifestと全ページの描画を使う。
 
@@ -13542,6 +13542,8 @@ python tools/check_customer_docs.py --artifacts output/pdf --require-clean --ren
 ```
 
 sdistから再構築した `nymph_toolkit-1.14.0-py3-none-any.whl` のSHA-256は `7a3a453442976d755dd1a599083cb51100223516d8ffa4a949f8a1259506328b`。クリーン環境でCore単体の起動と停止、観測を明示登録した構成の照合、Calendarから選択した活動の実行を確認した。
+
+同じ実装コミットの[顧客資料](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47124531232/artifacts/15729064783)は43ページ・30図。全ページを表示確認した記録があり、アーカイブのSHA-256は `5fc8feb3add2ca489cb4bc4e70997cc662739a427b0df007feb02f0fed90d14f`。固定済みhatchling 1.33.0による2回のwheelビルドでも同じハッシュを得た。作業中の配布検査では4配置の負荷計測が1.117秒で完了した。実装レビューが指摘した旧SHAと受入起点の記載を修正した。
 
 受入文書も `nymph_toolkit-1.14.0.tar.gz` に入るため、自身のハッシュと最終コミットSHAは外部に固定する。#227の最終PR先端とマージ後のmain、両方のCI、独立した契約・互換性レビューと失敗経路・自作者向け説明のレビュー、顧客PDFの全ページ確認、配布物ごとのSHA-256とRelease下書きの参照先は[統合受入・配布の照合記録](https://github.com/Tao-pyth/nymph-toolkit/issues/228#issuecomment-7381732258)にまとめる。
 
