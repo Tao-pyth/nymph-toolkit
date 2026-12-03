@@ -2,8 +2,10 @@
 
 # SPDX-License-Identifier: Apache-2.0
 import asyncio
+from contextlib import closing
 from datetime import timedelta
 from pathlib import Path
+import sqlite3
 import tempfile
 import unittest
 
@@ -128,6 +130,7 @@ class MemoryDerivedEvidenceTests(unittest.IsolatedAsyncioTestCase):
                             )
                             self.assertEqual(corrected["revision"], 1)
                             original_revision = await calls(COGNITION_REVISION_KEY, "get_revision", "original")
+                            original_model = await calls(COGNITION_KEY, "inspect", "猫")
                             first_cycle = await calls(
                                 SLEEP_KEY, "cycle",
                                 {"cycle_id": "before-change", "expected_revision": 0, "record_ids": ["original"]},
@@ -155,6 +158,7 @@ class MemoryDerivedEvidenceTests(unittest.IsolatedAsyncioTestCase):
                             )
                             self.assertIsInstance(rejected_learning, OperationFailure)
                             self.assertEqual(rejected_learning.code, "memory.inactive")
+                            self.assertEqual(await calls(COGNITION_KEY, "inspect", "猫"), original_model)
                             self.assertEqual(await calls(COGNITION_REVISION_KEY, "get_revision", "original"),
                                              original_revision)
                             rejected_correction = await calls(
@@ -164,6 +168,13 @@ class MemoryDerivedEvidenceTests(unittest.IsolatedAsyncioTestCase):
                             )
                             self.assertIsInstance(rejected_correction, OperationFailure)
                             self.assertEqual(rejected_correction.code, "memory.inactive")
+                            self.assertEqual(await calls(COGNITION_REVISION_KEY, "get_revision", "original"),
+                                             original_revision)
+                            with closing(sqlite3.connect(root / "cognition.db")) as connection:
+                                receipt = connection.execute(
+                                    "SELECT 1 FROM corrections WHERE command_id=?", ("late-fix",),
+                                ).fetchone()
+                            self.assertIsNone(receipt)
                             rejected_cycle = await calls(
                                 SLEEP_KEY, "cycle",
                                 {"cycle_id": "blocked-original", "expected_revision": 1, "record_ids": ["original"]},
