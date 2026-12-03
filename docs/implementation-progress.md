@@ -1,6 +1,6 @@
 # v1.18.0までの実装・検証の進捗
 
-R37（2026年11月24日）に定めたv1.10.0までの反復実装は履歴上の目標である。2026年12月3日現在の最新採用範囲は、v1.18.0マイルストーンの親[#257](https://github.com/Tao-pyth/nymph-toolkit/issues/257)とB18-01〜07で追跡する。公開版はv1.12.0で、v1.18.0は開発候補である。各段階の具体値/APIは実装前にADRへ記録し、Nymph/Core境界と研究方針を維持する。Issue・PRが開いている間は実装・受入・公開を完了として扱わない。
+R37（2026年11月24日）に定めたv1.10.0までの反復実装は履歴上の目標である。2026年12月4日現在の最新採用範囲は、v1.18.0マイルストーンの親[#257](https://github.com/Tao-pyth/nymph-toolkit/issues/257)とB18-01〜07で追跡する。公開版はv1.12.0で、v1.18.0は開発候補である。各段階の具体値/APIは実装前にADRへ記録し、Nymph/Core境界と研究方針を維持する。Issue・PRが開いている間は実装・受入・公開を完了として扱わない。
 
 | 段階 | 実施・確認する範囲 | 現在の証拠・残作業 |
 |---|---|---|
@@ -85,11 +85,11 @@ v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues
 
 ## v1.18 — 根拠参照・連続運転・候補更新
 
-親[#257](https://github.com/Tao-pyth/nymph-toolkit/issues/257)の子Issueはすべて未完了である。2026-12-03時点の実装・検証状況を示す。PRの合格CIは個別変更の証拠であり、統合・受入・公開の完了を意味しない。
+親[#257](https://github.com/Tao-pyth/nymph-toolkit/issues/257)の子Issueはすべて未完了である。2026-12-04時点の実装・検証状況を示す。PRの合格CIは個別変更の証拠であり、統合・受入・公開の完了を意味しない。
 
 | 対応 | 対象と現在の状態 |
 |---|---|
-| B18-01 [#258](https://github.com/Tao-pyth/nymph-toolkit/issues/258) | 固定評価データによる出典付きMemory検索を[PR #261](https://github.com/Tao-pyth/nymph-toolkit/pull/261)で実装。最新[#259](https://github.com/Tao-pyth/nymph-toolkit/pull/259)基点との文書統合後、CI再確認中。 |
+| B18-01 [#258](https://github.com/Tao-pyth/nymph-toolkit/issues/258) | 固定評価データによる出典付きMemory検索を[PR #261](https://github.com/Tao-pyth/nymph-toolkit/pull/261)で実装。実装SHA `1c9ea848c8c4e3a4772cb6b57a16796deda1d833`のPR/push CIは各14成功・2診断skip。PRはdraft、Issueはopenで統合受入が残る。[検証記録](validation/v1.18-memory-search.md) |
 | B18-02 [#269](https://github.com/Tao-pyth/nymph-toolkit/issues/269)・[#271](https://github.com/Tao-pyth/nymph-toolkit/issues/271) | 原本の改訂・論理忘却とCognition/Sleep派生根拠を分けて検証。[PR #273](https://github.com/Tao-pyth/nymph-toolkit/pull/273)はCI必須28件成功、4件スキップ。[PR #274](https://github.com/Tao-pyth/nymph-toolkit/pull/274)/[#275](https://github.com/Tao-pyth/nymph-toolkit/pull/275)はローカル試験済み。古い積み上げ基点のCI失敗を解消し、統合CIを再実行する作業が残る。 |
 | B18-03 [#260](https://github.com/Tao-pyth/nymph-toolkit/issues/260) | Windows実機の24時間常駐計測を2026-12-03に開始し、計測継続中。スリープ/復帰と実サインインの操作記録は別受入として未完了。 |
 | B18-04 [#262](https://github.com/Tao-pyth/nymph-toolkit/issues/262) | 公開Release索引と互換更新準備。[PR #265](https://github.com/Tao-pyth/nymph-toolkit/pull/265)のCIは必須28件成功、4件スキップ。上限超過受入を追加した[PR #276](https://github.com/Tao-pyth/nymph-toolkit/pull/276)はCI実行中。 |

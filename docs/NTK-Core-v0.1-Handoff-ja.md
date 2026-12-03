@@ -588,6 +588,7 @@ v1.2のDocument Adapterは利用ガイド（`docs/document.md`）・ADR 0028（`
 | sleep-activity.md（`docs/sleep-activity.md`） | 睡眠活動・人格案適用・結果照合 |
 | voice.md（`docs/voice.md`） | 音声導入・同意・契約・保持/削除 |
 | validation/v1.10.md（`docs/validation/v1.10.md`） | B10の試験と未検証範囲 |
+| validation/v1.18-memory-search.md（`docs/validation/v1.18-memory-search.md`） | B18-01固定評価データ・出典付き検索・PR/push CI結果と未完了範囲 |
 | validation/v1.17-resident-control-sharing.md（`docs/validation/v1.17-resident-control-sharing.md`） | Windows常駐JSONの共有拒否、有限再試行、CI再発の検証記録 |
 | validation/v1.9.md（`docs/validation/v1.9.md`） | B09の確認状況 |
 | persona-agency.md（`docs/persona-agency.md`） | v1.8の人格特性と活動選択・保存互換・再評価 |
@@ -839,7 +840,7 @@ v1.5は親#15・子#132〜#136を先行登録し、ADR 0032（`docs/adr/0032-v1.
 
 ## NTK 契約・利用ガイド
 
-**Nymph Toolkit / 対象 v1.18.0（開発候補） / 公開版 v1.12.0 / 2026-12-03**
+**Nymph Toolkit / 対象 v1.18.0（開発候補） / 公開版 v1.12.0 / 2026-12-04**
 
 ### この資料で分かること
 
@@ -5439,7 +5440,7 @@ Runtimeの初期化を確認してから、構成ルートの `ntk.lock` に選�
 
 ## v1.18.0までの実装・検証の進捗
 
-R37（2026年11月24日）に定めたv1.10.0までの反復実装は履歴上の目標である。2026年12月3日現在の最新採用範囲は、v1.18.0マイルストーンの親[#257](https://github.com/Tao-pyth/nymph-toolkit/issues/257)とB18-01〜07で追跡する。公開版はv1.12.0で、v1.18.0は開発候補である。各段階の具体値/APIは実装前にADRへ記録し、Nymph/Core境界と研究方針を維持する。Issue・PRが開いている間は実装・受入・公開を完了として扱わない。
+R37（2026年11月24日）に定めたv1.10.0までの反復実装は履歴上の目標である。2026年12月4日現在の最新採用範囲は、v1.18.0マイルストーンの親[#257](https://github.com/Tao-pyth/nymph-toolkit/issues/257)とB18-01〜07で追跡する。公開版はv1.12.0で、v1.18.0は開発候補である。各段階の具体値/APIは実装前にADRへ記録し、Nymph/Core境界と研究方針を維持する。Issue・PRが開いている間は実装・受入・公開を完了として扱わない。
 
 | 段階 | 実施・確認する範囲 | 現在の証拠・残作業 |
 |---|---|---|
@@ -5524,11 +5525,11 @@ v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues
 
 ### v1.18 — 根拠参照・連続運転・候補更新
 
-親[#257](https://github.com/Tao-pyth/nymph-toolkit/issues/257)の子Issueはすべて未完了である。2026-12-03時点の実装・検証状況を示す。PRの合格CIは個別変更の証拠であり、統合・受入・公開の完了を意味しない。
+親[#257](https://github.com/Tao-pyth/nymph-toolkit/issues/257)の子Issueはすべて未完了である。2026-12-04時点の実装・検証状況を示す。PRの合格CIは個別変更の証拠であり、統合・受入・公開の完了を意味しない。
 
 | 対応 | 対象と現在の状態 |
 |---|---|
-| B18-01 [#258](https://github.com/Tao-pyth/nymph-toolkit/issues/258) | 固定評価データによる出典付きMemory検索を[PR #261](https://github.com/Tao-pyth/nymph-toolkit/pull/261)で実装。最新[#259](https://github.com/Tao-pyth/nymph-toolkit/pull/259)基点との文書統合後、CI再確認中。 |
+| B18-01 [#258](https://github.com/Tao-pyth/nymph-toolkit/issues/258) | 固定評価データによる出典付きMemory検索を[PR #261](https://github.com/Tao-pyth/nymph-toolkit/pull/261)で実装。実装SHA `1c9ea848c8c4e3a4772cb6b57a16796deda1d833`のPR/push CIは各14成功・2診断skip。PRはdraft、Issueはopenで統合受入が残る。検証記録（`docs/validation/v1.18-memory-search.md`） |
 | B18-02 [#269](https://github.com/Tao-pyth/nymph-toolkit/issues/269)・[#271](https://github.com/Tao-pyth/nymph-toolkit/issues/271) | 原本の改訂・論理忘却とCognition/Sleep派生根拠を分けて検証。[PR #273](https://github.com/Tao-pyth/nymph-toolkit/pull/273)はCI必須28件成功、4件スキップ。[PR #274](https://github.com/Tao-pyth/nymph-toolkit/pull/274)/[#275](https://github.com/Tao-pyth/nymph-toolkit/pull/275)はローカル試験済み。古い積み上げ基点のCI失敗を解消し、統合CIを再実行する作業が残る。 |
 | B18-03 [#260](https://github.com/Tao-pyth/nymph-toolkit/issues/260) | Windows実機の24時間常駐計測を2026-12-03に開始し、計測継続中。スリープ/復帰と実サインインの操作記録は別受入として未完了。 |
 | B18-04 [#262](https://github.com/Tao-pyth/nymph-toolkit/issues/262) | 公開Release索引と互換更新準備。[PR #265](https://github.com/Tao-pyth/nymph-toolkit/pull/265)のCIは必須28件成功、4件スキップ。上限超過受入を追加した[PR #276](https://github.com/Tao-pyth/nymph-toolkit/pull/276)はCI実行中。 |
@@ -14317,7 +14318,13 @@ PR #259の最終head `f3ca93a3ea00d28c6cee885a68b94dcef068d637` で全体CIが�
 python -W error -m unittest tests.subsystems.test_memory_search tests.subsystems.test_memory tests.subsystems.test_memory_integration -v
 ```
 
-確定コミットのローカル・CI・配布結果は子Issueで追跡する。B18-02以降はそれぞれの実装と受入を記録する。
+### CI結果（実装SHA `1c9ea848c8c4e3a4772cb6b57a16796deda1d833`）
+
+2026-12-03の同一SHAに対し、[PR run #47027681494](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47027681494)と[push run #47027674391](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47027674391)はそれぞれ16ジョブ中14件が成功、任意診断2件がskip、失敗0件だった。Windows/LinuxのPython 3.12〜3.15全組合せ、全テストと実行例、Document PDF、Customer Docs、Voice依存、オフラインAIのジョブが成功した。
+
+`cognition-shutdown-diagnostic`とRuntime diagnosticsは両runでskipされたため、その診断範囲の合格証拠とはしない。PR #261はdraft、子Issue #258はopenのままであり、このCI結果だけではB18-01の統合受入・完了・v1.18公開を示さない。
+
+確定コミットの追加ローカル・配布結果は子Issueで追跡する。B18-02以降はそれぞれの実装と受入を記録する。
 
 ---
 
