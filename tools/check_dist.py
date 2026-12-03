@@ -139,6 +139,7 @@ def main() -> None:
         subprocess.run([str(python), "-I", str(work / "examples/cognition_demo.py")], cwd=work, env=env, check=True)
         subprocess.run([str(python), "-I", str(work / "examples/text_interaction_demo.py")], cwd=work, env=env, check=True)
         subprocess.run([str(python), "-I", str(work / "examples/teacher_input_demo.py")], cwd=work, env=env, check=True)
+        subprocess.run([str(python), "-I", str(work / "examples/calendar_demo.py")], cwd=work, env=env, check=True)
         subprocess.run([str(python), "-I", str(work / "examples/web_demo.py")], cwd=work, env=env, check=True)
         subprocess.run([str(python), "-I", str(work / "examples/agency_demo.py")], cwd=work, env=env, check=True)
         subprocess.run([str(python), "-I", str(work / "examples/agency_execution_demo.py")], cwd=work, env=env, check=True)
@@ -166,11 +167,46 @@ def main() -> None:
             package.extractall(source, filter="data")
         directories = list(source.iterdir())
         assert len(directories) == 1 and directories[0].is_dir()
-        assert (directories[0] / "LICENSE").read_bytes() == (root / "LICENSE").read_bytes()
-        assert not (directories[0] / "src/nymph_toolkit/adapters/input_candidate/_codex.py").exists()
+        source_root = directories[0]
+        assert (source_root / "LICENSE").read_bytes() == (root / "LICENSE").read_bytes()
+        assert not (source_root / "src/nymph_toolkit/adapters/input_candidate/_codex.py").exists()
+        sdist_calendar_example = source_root / "examples/calendar_demo.py"
+        sdist_calendar_assets = source_root / "examples/calendar_ui"
+        assert sdist_calendar_example.is_file(), "The Calendar demo must be included in the sdist"
+        for name in ("index.html", "calendar.css", "calendar.js"):
+            assert (sdist_calendar_assets / name).is_file(), (
+                f"The Calendar UI asset {name} must be included in the sdist"
+            )
+        subprocess.run([str(python), "-I", str(sdist_calendar_example)], cwd=work, env=env, check=True)
+        browser_probe = f"""\
+import asyncio
+import sys
+import tempfile
+from pathlib import Path
+from urllib.request import urlopen
+sys.path.insert(0, {str(source_root)!r})
+from examples.calendar_demo import running_calendar, serve_calendar
+async def main():
+    with tempfile.TemporaryDirectory() as directory:
+        async with running_calendar(Path(directory)) as (_, operator, _):
+            async with serve_calendar(operator) as url:
+                for path, content_type, marker in (
+                    ("/", "text/html", b'id="register"'),
+                    ("/calendar.css", "text/css", b"color-scheme"),
+                    ("/calendar.js", "text/javascript", b"registerForm"),
+                ):
+                    with urlopen(url.rstrip("/") + path, timeout=5) as response:
+                        body = response.read()
+                        assert response.status == 200
+                        assert response.headers.get_content_type() == content_type
+                        assert marker in body
+asyncio.run(main())
+"""
+        subprocess.run([str(python), "-I", "-W", "error", "-c", browser_probe], cwd=work, env=env, check=True)
+        print("PASS: extracted sdist Calendar demo and UI assets")
         rebuilt = work / "rebuilt"
         subprocess.run(
-            [sys.executable, "-m", "build", "--wheel", "--outdir", str(rebuilt), str(directories[0])],
+            [sys.executable, "-m", "build", "--wheel", "--outdir", str(rebuilt), str(source_root)],
             cwd=work, env=env, check=True,
         )
         rebuilt_wheel = next(rebuilt.glob("*.whl"))

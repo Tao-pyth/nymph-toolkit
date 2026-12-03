@@ -143,41 +143,43 @@ R37でv1.10まで実装・検証を反復する目標が指示された。v1.4�
 81. [ADR 0047 v1.13の日本語分節と教師語彙](#section-81)
 82. [ADR 0048 v1.13の教師入力アダプター](#section-82)
 83. [ADR 0049 ローカル予定表の保存と期間照会](#section-83)
-84. [NTK開発ロードマップ](#section-84)
-85. [受入基準・検討案と検証記録](#section-85)
-86. [Core採用事項と検証証拠の対応](#section-86)
-87. [顧客向け契約・利用ガイドの検証記録](#section-87)
-88. [v1.3候補までの実装機能と資料の整合点検](#section-88)
-89. [v0.9.0利用者向けDocsの検証記録](#section-89)
-90. [v0.2 Runtime受入記録](#section-90)
-91. [v0.3受入記録](#section-91)
-92. [v0.4の受入記録](#section-92)
-93. [v0.5の受入確認と検証経過](#section-93)
-94. [v0.6の受入確認と検証経過](#section-94)
-95. [v0.7の受入確認と検証経過](#section-95)
-96. [v0.8 統合・障害・負荷検証記録](#section-96)
-97. [v0.9 Core機能完成の検証記録](#section-97)
-98. [v1.0 Core接続契約の検証](#section-98)
-99. [v1.1 Memoryの受入記録](#section-99)
-100. [v1.10 睡眠活動・音声観測の検証記録](#section-100)
-101. [B13-01 固定教材の基準結果](#section-101)
-102. [B13-01 日本語分節の検証](#section-102)
-103. [B13-02 教師入力の検証](#section-103)
-104. [B14-03 予定表の保存・照会の検証](#section-104)
-105. [v1.2 Document Adapterの受入・検証記録](#section-105)
-106. [v1.3 Cognitionの受入・検証記録](#section-106)
-107. [v1.4 B04実装・検証記録](#section-107)
-108. [v1.5 Agencyの検証記録](#section-108)
-109. [v1.6 Agency活動循環の検証記録](#section-109)
-110. [v1.7 Personaの検証記録](#section-110)
-111. [v1.8 Persona連携の検証記録](#section-111)
-112. [v1.9 Sleep初期機能の検証記録](#section-112)
-113. [WindowsのTCP終了処理の修正・検証（#94）](#section-113)
-114. [開発準備とGit運用](#section-114)
-115. [マイルストーンと親子Issueの運用](#section-115)
-116. [公開準備とリリース手順](#section-116)
-117. [変更履歴](#section-117)
-118. [Apache License 2.0（原文）](#section-118)
+84. [ADR 0050 予定表のローカル入力画面と時間帯の利用例](#section-84)
+85. [NTK開発ロードマップ](#section-85)
+86. [受入基準・検討案と検証記録](#section-86)
+87. [Core採用事項と検証証拠の対応](#section-87)
+88. [顧客向け契約・利用ガイドの検証記録](#section-88)
+89. [v1.3候補までの実装機能と資料の整合点検](#section-89)
+90. [v0.9.0利用者向けDocsの検証記録](#section-90)
+91. [v0.2 Runtime受入記録](#section-91)
+92. [v0.3受入記録](#section-92)
+93. [v0.4の受入記録](#section-93)
+94. [v0.5の受入確認と検証経過](#section-94)
+95. [v0.6の受入確認と検証経過](#section-95)
+96. [v0.7の受入確認と検証経過](#section-96)
+97. [v0.8 統合・障害・負荷検証記録](#section-97)
+98. [v0.9 Core機能完成の検証記録](#section-98)
+99. [v1.0 Core接続契約の検証](#section-99)
+100. [v1.1 Memoryの受入記録](#section-100)
+101. [v1.10 睡眠活動・音声観測の検証記録](#section-101)
+102. [B13-01 固定教材の基準結果](#section-102)
+103. [B13-01 日本語分節の検証](#section-103)
+104. [B13-02 教師入力の検証](#section-104)
+105. [B14-03 予定表の入力画面と活動選択の検証](#section-105)
+106. [B14-03 予定表の保存・照会の検証](#section-106)
+107. [v1.2 Document Adapterの受入・検証記録](#section-107)
+108. [v1.3 Cognitionの受入・検証記録](#section-108)
+109. [v1.4 B04実装・検証記録](#section-109)
+110. [v1.5 Agencyの検証記録](#section-110)
+111. [v1.6 Agency活動循環の検証記録](#section-111)
+112. [v1.7 Personaの検証記録](#section-112)
+113. [v1.8 Persona連携の検証記録](#section-113)
+114. [v1.9 Sleep初期機能の検証記録](#section-114)
+115. [WindowsのTCP終了処理の修正・検証（#94）](#section-115)
+116. [開発準備とGit運用](#section-116)
+117. [マイルストーンと親子Issueの運用](#section-117)
+118. [公開準備とリリース手順](#section-118)
+119. [変更履歴](#section-119)
+120. [Apache License 2.0（原文）](#section-120)
 
 ---
 
@@ -222,7 +224,7 @@ Agencyの初期決定・保存・照会に加え、v1.6段階で活動登録・�
 
 ### v1.14.0開発候補 — ローカル予定表の保存と期間照会
 
-Calendarが予定の開始・終了時刻をUTCで保存し、再起動後も指定期間と重なる予定を照会できるようにしました。利用者側の登録とNymph側の読み取りは別の契約です。予定入力画面と活動選択は親Issueで追跡します。予定表（`docs/local-calendar.md`）・[親Issue #219](https://github.com/Tao-pyth/nymph-toolkit/issues/219)
+Calendarが予定の開始・終了時刻をUTCで保存し、再起動後も指定期間と重なる予定を照会できるようにしました。利用者側の登録とNymph側の読み取りは別の契約です。ローカル画面で予定を登録・照会でき、実行例ではNymph役が空き時間を選びTaskManagerで活動を実行します。予定表（`docs/local-calendar.md`）・[親Issue #219](https://github.com/Tao-pyth/nymph-toolkit/issues/219)
 
 ### v1.13.0 — 日本語教材と分節
 
@@ -1759,7 +1761,7 @@ v1.14の開発候補は、利用者が指定した予定の開始・終了時刻
 
 ```mermaid
 flowchart LR
-    U["利用者側"] -->|"登録契約"| C["Calendar"]
+    U["利用者側のローカル画面"] -->|"登録契約"| C["Calendar"]
     C -->|"原子的に保存"| D[("予定表DB")]
     N["Nymph側"] -->|"読取契約"| C
     C -->|"期間内の予定"| N
@@ -1773,9 +1775,9 @@ flowchart LR
 | query | 開始・終了の範囲に重なる予定を保存順で照会 |
 | 結果の区別 | 予定なしは空の一覧。読取障害は `calendar.storage` |
 
-時刻は秒とタイムゾーン付きで指定します。再起動後も同じ時点を照会でき、同じIDと同じ区間は既存の結果を返します。起動時にDBの識別子・形式版・スキーマ・整合性を検査し、不一致や破損があれば起動に失敗します。自動移行・再作成・上書きはしません。利用者の入力画面と、Nymphが読み取った時間帯の活動への反映は後続の作業です。
+時刻は秒とタイムゾーン付きで指定します。再起動後も同じ時点を照会でき、同じIDと同じ区間は既存の結果を返します。起動時にDBの識別子・形式版・スキーマ・整合性を検査し、不一致や破損があれば起動に失敗します。自動移行・再作成・上書きはしません。ブラウザー画面から期間を照会できます。通常の実行例ではNymph役が空き時間を選び、TaskManagerへ活動を登録します。
 
-予定表の設定と公開契約（`docs/local-calendar.md`）
+予定表の設定・画面・公開契約（`docs/local-calendar.md`）
 
 <!-- pagebreak -->
 
@@ -2391,6 +2393,10 @@ Windowsのサインイン時に開く場合は、現在のユーザーのサイ�
 ### 22. Teacher Inputの教示・訂正・照会
 
 `python -I -W error nymph_toolkit-1.13.0/examples/teacher_input_demo.py` は、一時フォルダーの原文で、教師注釈、訂正、短文の分節、基本形の根拠照会を実行します。成功時は `PASS: Teacher Input lesson, correction, segmentation and evidence` と表示し、Runtimeを停止します。対話モードと既存原文の指定（`docs/interaction.md#japanese-teacher-input`）
+
+### v1.14開発候補の23番目の実行例
+
+`python examples/calendar_demo.py` は、予定を登録し、Nymph役が空き時間を選び、TaskManagerで活動の実行を確認します。`--browser --data-dir` を指定すると、ローカルブラウザーから明示登録と期間照会ができます。予定表の使い方（`docs/local-calendar.md`）
 
 ---
 
@@ -3746,7 +3752,25 @@ IDは非空で128 UTF-8バイト以内です。前後空白やNULを含むIDは�
 | `calendar.storage` | 保存または参照がSQLiteで失敗 |
 | `TemporaryUnavailable` | 停止中または同時に別の操作を処理中 |
 
-期限切れや通信取消後は同じ予定IDで照合します。入力画面、予定を使う活動選択、共通プロフィールは親課題の関連事項です。検証（`docs/validation/v1.14-calendar.md`）・[親Issue #219](https://github.com/Tao-pyth/nymph-toolkit/issues/219)
+期限切れや通信取消後は同じ予定IDで照合します。共通プロフィールは親課題で追跡します。検証（`docs/validation/v1.14-calendar.md`）・[親Issue #219](https://github.com/Tao-pyth/nymph-toolkit/issues/219)
+
+### ローカル画面
+
+v1.14の開発候補の実行例で、予定表をブラウザーから登録・照会できます。データフォルダーは利用者が選び、同じ予定表を使うときは次の起動でも同じフォルダーを指定します。
+
+```powershell
+python examples/calendar_demo.py --browser --data-dir calendar-work
+```
+
+出力されたループバックURLを開きます。開始と終了に秒とタイムゾーンまで入力し、予定IDとともに保存します。「期間を照会」で対象の開始・終了を指定すると、保存した時刻をUTCで確認できます。終了するときは実行した端末でCtrl+Cを使います。
+
+通常の実行例は、一時フォルダーへ合成の予定を保存します。Nymph役は空き時間を選び、その時刻で既存TaskManagerに活動を登録し、終了と結果を照合します。
+
+```powershell
+python examples/calendar_demo.py
+```
+
+両方の実行例は同じ公開Calendar契約を利用します。画面と時間帯の利用例の検証（`docs/validation/v1.14-calendar-input.md`）
 
 ---
 
@@ -4837,7 +4861,11 @@ v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues
 
 ### v1.14のローカル予定表
 
-[#220](https://github.com/Tao-pyth/nymph-toolkit/issues/220)でローカル予定表の登録、UTC時刻の保存、期間照会を実装した。公開済みmain `f276d6b` を基準に #221 → #223 → #225 → #227 の順で統合し、受入・配布・Docsを[#228](https://github.com/Tao-pyth/nymph-toolkit/issues/228)で確認する。入力画面と活動への反映、日本語文の解釈と観測の照合は同じ親Issueで追跡する。検証（`docs/validation/v1.14-calendar.md`）
+[#220](https://github.com/Tao-pyth/nymph-toolkit/issues/220)でローカル予定表の登録、UTC時刻の保存、期間照会を実装した。公開済みmain `f276d6b` を基準に #221 → #223 → #225 → #227 の順で統合し、受入・配布・Docsを[#228](https://github.com/Tao-pyth/nymph-toolkit/issues/228)で確認する。検証（`docs/validation/v1.14-calendar.md`）
+
+[#222](https://github.com/Tao-pyth/nymph-toolkit/issues/222)で同じ予定表のローカル画面と、読み取りから空き時間を選んで活動を実行する例を追加した。画面の受入（`docs/validation/v1.14-calendar-input.md`）
+
+日本語文の解釈と観測の照合は親[#219](https://github.com/Tao-pyth/nymph-toolkit/issues/219)で追跡する。
 
 ---
 
@@ -7107,6 +7135,8 @@ ADR 0048（`docs/adr/0048-v1.13-teacher-input.md`）は、教師入力の公開�
 ### v1.14のローカル予定表
 
 ADR 0049（`docs/adr/0049-v1.14-local-calendar.md`）は、ローカル予定表の書込・読取契約と時刻・保存を [#220](https://github.com/Tao-pyth/nymph-toolkit/issues/220) で具体化した。
+
+ADR 0050（`docs/adr/0050-v1.14-calendar-input.md`）は、画面の登録と照会、Nymph役が空き時間を選んで既存TaskManagerを使う流れを [#222](https://github.com/Tao-pyth/nymph-toolkit/issues/222) で具体化した。
 
 ---
 
@@ -10768,6 +10798,30 @@ SQLiteの初期化は空のDBで行い、識別子 `0x4e544b54` と形式1を使
 
 <a id="section-84"></a>
 
+収録元 `docs/adr/0050-v1.14-calendar-input.md`
+
+## ADR 0050 予定表のローカル入力画面と時間帯の利用例
+
+状態は [#222](https://github.com/Tao-pyth/nymph-toolkit/issues/222) の実装判断。予定表の永続契約は ADR 0049（`docs/adr/0049-v1.14-local-calendar.md`） に従う。
+
+### 画面と範囲
+
+構成例 `examples/calendar_demo.py --browser --data-dir <フォルダー>` は、同じRuntimeにCalendar、利用者側とNymph役を組み立てる。画面を明示起動し、表示するlocalhostのURLで予定登録と期間照会を行う。カレンダーDBは指定フォルダーに置く。登録は予定IDと秒・タイムゾーン付きの開始・終了、照会は指定期間とページカーソルを使う。
+
+画面のサーバーはループバック上の一時ポートを使う。POSTは同じHostとOrigin、ページの操作トークン、JSONの入力長と形式を照合し、宣言済みの登録・照会だけを利用者のCore接続から呼ぶ。結果画面は空の一覧、操作失敗、結果不明を区別する。読み取り開始、登録と次のページは画面の明示操作で行う。終了時は画面の受付を停止し、Runtimeを協調停止する。
+
+### Nymph役による予定の利用
+
+通常の実行例は一時フォルダーの合成予定を使う。Nymph役はCalendarの読取契約から、照会した期間と重なる予定をページ単位で読み取る。時間区間をまとめ、予定の空きのうち所要時間が収まる最も早い時刻を選ぶ。読取障害や空きなしでは活動登録を行わない。選んだ時刻を既存TaskManagerに一件登録し、終了時の結果と照合する。合成例と入力画面は同じCalendarの公開契約を使う。実利用者の活動選択と登録はNymphの要件に従い、独立して拡張する。
+
+### 検証
+
+画面による保存、時間帯、無効区間とページ、再起動、読取障害、Nymph役の空き時間の選択と既存TaskManagerでの実行を確認する。通常配布の実行例と顧客ガイドを同期する。共通プロフィールと外部カレンダーは [親 #219](https://github.com/Tao-pyth/nymph-toolkit/issues/219) で追跡する。
+
+---
+
+<a id="section-85"></a>
+
 収録元 `docs/roadmap.md`
 
 ## NTK開発ロードマップ
@@ -11213,7 +11267,7 @@ v1.18では単一Runtimeの24時間連続運転と、スリープ復帰・協調
 
 ---
 
-<a id="section-85"></a>
+<a id="section-86"></a>
 
 収録元 `docs/acceptance.md`
 
@@ -11706,7 +11760,7 @@ B13-03〜04の引継ぎには、第三者が使ったソース配置と雛形、
 
 #### B14-03 ローカル予定表の基盤（#220）
 
-この節は[#220](https://github.com/Tao-pyth/nymph-toolkit/issues/220)の基盤受入を扱う。利用者側の登録とNymph側の読取契約で、時間帯、同じ時点の別オフセット、再起動、無効入力と障害を照合する。基盤の検証（`docs/validation/v1.14-calendar.md`）。画面からの登録とNymphの活動選択・TaskManager実行を含む統合受入は[#228](https://github.com/Tao-pyth/nymph-toolkit/issues/228)で確認する。
+この節は[#220](https://github.com/Tao-pyth/nymph-toolkit/issues/220)の基盤受入を扱う。利用者側の登録とNymph側の読取契約で、時間帯、同じ時点の別オフセット、再起動、無効入力と障害を照合する。基盤の検証（`docs/validation/v1.14-calendar.md`）。[#222](https://github.com/Tao-pyth/nymph-toolkit/issues/222)で実装した画面と活動選択の記録は入力画面・活動選択の検証（`docs/validation/v1.14-calendar-input.md`）にまとめる。画面からの登録とNymphの活動選択・TaskManager実行を含む統合受入は[#228](https://github.com/Tao-pyth/nymph-toolkit/issues/228)で確認する。
 
 <a id="follow-up-acceptance"></a>
 
@@ -11772,7 +11826,7 @@ B19-01〜02では、各開発ガイドに従って資格情報と追加資産を
 
 ---
 
-<a id="section-86"></a>
+<a id="section-87"></a>
 
 収録元 `docs/validation/core-coverage.md`
 
@@ -11867,7 +11921,7 @@ v1.xの案、本番Subsystem/Adapter、分散実行や複製・移植・伝播�
 
 ---
 
-<a id="section-87"></a>
+<a id="section-88"></a>
 
 収録元 `docs/validation/customer-guide.md`
 
@@ -11977,7 +12031,7 @@ Agencyの初期判断・根拠・決定保存・実行との境界を18C節/図1
 
 ---
 
-<a id="section-88"></a>
+<a id="section-89"></a>
 
 収録元 `docs/validation/docs-current.md`
 
@@ -12034,7 +12088,7 @@ v1.3.0のレビュー・マージ・公開後確認は未完了。Cognitionの�
 
 ---
 
-<a id="section-89"></a>
+<a id="section-90"></a>
 
 収録元 `docs/validation/docs-onboarding.md`
 
@@ -12113,7 +12167,7 @@ git diff --check
 
 ---
 
-<a id="section-90"></a>
+<a id="section-91"></a>
 
 収録元 `docs/validation/v0.2.md`
 
@@ -12183,7 +12237,7 @@ Windows・Linuxの上記Python版以外、macOS、別Python実装、別プロセ
 
 ---
 
-<a id="section-91"></a>
+<a id="section-92"></a>
 
 収録元 `docs/validation/v0.3.md`
 
@@ -12254,7 +12308,7 @@ CIではWindows/Linux × CPython 3.12・3.13・3.14・3.15で同じ確認を行�
 
 ---
 
-<a id="section-92"></a>
+<a id="section-93"></a>
 
 収録元 `docs/validation/v0.4.md`
 
@@ -12333,7 +12387,7 @@ Windows 11（10.0.26200）・CPython 3.15.2、同一プロセスのechoダミー
 
 ---
 
-<a id="section-93"></a>
+<a id="section-94"></a>
 
 収録元 `docs/validation/v0.5.md`
 
@@ -12385,7 +12439,7 @@ Windows 11（10.0.26200）・CPython 3.15.2、同一プロセスのechoダミー
 
 ---
 
-<a id="section-94"></a>
+<a id="section-95"></a>
 
 収録元 `docs/validation/v0.6.md`
 
@@ -12446,7 +12500,7 @@ IPC、本番Subsystem/Adapter、稼働中の実体着脱、プロセスを越え
 
 ---
 
-<a id="section-95"></a>
+<a id="section-96"></a>
 
 収録元 `docs/validation/v0.7.md`
 
@@ -12507,7 +12561,7 @@ v0.8のA08（網羅的な障害の組合せ、性能・メモリ測定、長時�
 
 ---
 
-<a id="section-96"></a>
+<a id="section-97"></a>
 
 収録元 `docs/validation/v0.8.md`
 
@@ -12636,7 +12690,7 @@ R22時点ではv0.8.0タグ・Releaseを作成していなかった。後続R23�
 
 ---
 
-<a id="section-97"></a>
+<a id="section-98"></a>
 
 収録元 `docs/validation/v0.9.md`
 
@@ -12724,7 +12778,7 @@ Windows/Linux × CPython 3.12〜3.15の全8環境で、ソース・通常wheel�
 
 ---
 
-<a id="section-98"></a>
+<a id="section-99"></a>
 
 収録元 `docs/validation/v1.0.md`
 
@@ -12795,7 +12849,7 @@ PR #103のhead cc445daをレビューし、契約型と実体、検証の副作�
 
 ---
 
-<a id="section-99"></a>
+<a id="section-100"></a>
 
 収録元 `docs/validation/v1.1.md`
 
@@ -12867,7 +12921,7 @@ R32の公開指示により、[#110](https://github.com/Tao-pyth/nymph-toolkit/i
 
 ---
 
-<a id="section-100"></a>
+<a id="section-101"></a>
 
 収録元 `docs/validation/v1.10.md`
 
@@ -13058,7 +13112,7 @@ v1.9のCI 45414242583はWindows3.13のCognition終了確認で1件失敗。子#1
 
 ---
 
-<a id="section-101"></a>
+<a id="section-102"></a>
 
 収録元 `docs/validation/v1.13-curriculum.md`
 
@@ -13090,7 +13144,7 @@ python -W error -m unittest tests.subsystems.test_japanese_curriculum -v
 
 ---
 
-<a id="section-102"></a>
+<a id="section-103"></a>
 
 収録元 `docs/validation/v1.13-segmentation.md`
 
@@ -13114,7 +13168,7 @@ python -W error -m unittest tests.subsystems.test_japanese_curriculum tests.subs
 
 ---
 
-<a id="section-103"></a>
+<a id="section-104"></a>
 
 収録元 `docs/validation/v1.13-teacher-input.md`
 
@@ -13136,7 +13190,29 @@ python examples/teacher_input_demo.py
 
 ---
 
-<a id="section-104"></a>
+<a id="section-105"></a>
+
+収録元 `docs/validation/v1.14-calendar-input.md`
+
+## B14-03 予定表の入力画面と活動選択の検証
+
+[#222](https://github.com/Tao-pyth/nymph-toolkit/issues/222) と ADR 0050（`docs/adr/0050-v1.14-calendar-input.md`） の実行例を確認する。基盤の契約は ADR 0049（`docs/adr/0049-v1.14-local-calendar.md`） と 保存・照会の検証（`docs/validation/v1.14-calendar.md`） で追跡する。
+
+- 実際のローカルHTTP画面に時刻とIDを登録し、UTCでの照会、再起動後の同じ受領結果、オフセット違い、無効区間、登録前の空の期間、読取障害を確認した。
+- Nymph役は空の時間帯に活動の所要時間が収まることを確認した。活動を配置できない時間帯と読取障害を区別し、固定の合成予定の後ろを選んでTaskManagerの実行結果と照合した。
+- WindowsのEdgeで保存結果とUTC一覧を操作し、1280pxと390pxの横幅でフォームと予定項目を確認した。
+- `tools/check_dist.py` は抽出したsdist内のCalendar例を新規環境で実行し、同じアーカイブ内のHTML/CSS/JavaScriptがローカル画面から配信されることも確認する。
+
+```powershell
+python -W error -m unittest tests.subsystems.test_calendar tests.subsystems.test_calendar_browser -v
+python examples/calendar_demo.py
+```
+
+実行例（`examples/calendar_demo.py`） ・ 公開契約の利用ガイド（`docs/local-calendar.md`）
+
+---
+
+<a id="section-106"></a>
 
 収録元 `docs/validation/v1.14-calendar.md`
 
@@ -13156,7 +13232,7 @@ python -W error -m unittest tests.subsystems.test_calendar -v
 
 ---
 
-<a id="section-105"></a>
+<a id="section-107"></a>
 
 収録元 `docs/validation/v1.2.md`
 
@@ -13229,7 +13305,7 @@ B02-01〜06の初期実装受入は合格。今回の実装判断、公開Core/M
 
 ---
 
-<a id="section-106"></a>
+<a id="section-108"></a>
 
 収録元 `docs/validation/v1.3.md`
 
@@ -13294,7 +13370,7 @@ B03-01〜06の初期実装受入は合格。今回の実装判断と未採用範
 
 ---
 
-<a id="section-107"></a>
+<a id="section-109"></a>
 
 収録元 `docs/validation/v1.4.md`
 
@@ -13349,7 +13425,7 @@ artifact 14914438438を取得し、clean対象SHA・132入力・Markdown/PDF/HTM
 
 ---
 
-<a id="section-108"></a>
+<a id="section-110"></a>
 
 収録元 `docs/validation/v1.5.md`
 
@@ -13408,7 +13484,7 @@ python tools/check_docs.py
 
 ---
 
-<a id="section-109"></a>
+<a id="section-111"></a>
 
 収録元 `docs/validation/v1.6.md`
 
@@ -13465,7 +13541,7 @@ PR #143 / d0f22ebe642b2601b98f2b1376640d404f7dba1eでB06-01〜06の採用範囲�
 
 ---
 
-<a id="section-110"></a>
+<a id="section-112"></a>
 
 収録元 `docs/validation/v1.7.md`
 
@@ -13527,7 +13603,7 @@ python tools/check_dist.py --dist-dir .git/v17-dist
 
 ---
 
-<a id="section-111"></a>
+<a id="section-113"></a>
 
 収録元 `docs/validation/v1.8.md`
 
@@ -13582,7 +13658,7 @@ PR [#156](https://github.com/Tao-pyth/nymph-toolkit/pull/156)、9d690ea001df6a1d
 
 ---
 
-<a id="section-112"></a>
+<a id="section-114"></a>
 
 収録元 `docs/validation/v1.9.md`
 
@@ -13670,7 +13746,7 @@ v1.9ブランチ限定のWindows/Python3.13診断ジョブで実行し、成否�
 
 ---
 
-<a id="section-113"></a>
+<a id="section-115"></a>
 
 収録元 `docs/validation/windows-shutdown.md`
 
@@ -13745,7 +13821,7 @@ PR初回pushで結果追記後の引継ぎ書生成が一時的なファイル�
 
 ---
 
-<a id="section-114"></a>
+<a id="section-116"></a>
 
 収録元 `docs/development.md`
 
@@ -14004,7 +14080,7 @@ v1.7時点の手順では`python -m pip install -e .`後に配布版1.7.0を確�
 
 ---
 
-<a id="section-115"></a>
+<a id="section-117"></a>
 
 収録元 `docs/issue-workflow.md`
 
@@ -14349,7 +14425,7 @@ Runtime停止・再起動は同じ親とマイルストーンの[#188](https://g
 
 ---
 
-<a id="section-116"></a>
+<a id="section-118"></a>
 
 収録元 `docs/release.md`
 
@@ -14679,7 +14755,7 @@ v1.4 PR #131へ積み重ねたAgencyの開発候補。親#15・子#132〜#136・
 
 ---
 
-<a id="section-117"></a>
+<a id="section-119"></a>
 
 収録元 `CHANGELOG.md`
 
@@ -14688,6 +14764,7 @@ v1.4 PR #131へ積み重ねたAgencyの開発候補。親#15・子#132〜#136・
 ### v1.14.0（開発候補）
 
 - ローカル予定表の登録、期間照会、SQLite保存と再起動後の参照を追加。ADR 0049（`docs/adr/0049-v1.14-local-calendar.md`）
+- ローカルの予定入力画面と、Nymph役が空き時間を選びTaskManagerで実行する例を追加。ADR 0050（`docs/adr/0050-v1.14-calendar-input.md`）
 
 ### v1.13.0
 
@@ -14936,7 +15013,7 @@ v1.4 PR #131へ積み重ねたAgencyの開発候補。親#15・子#132〜#136・
 
 ---
 
-<a id="section-118"></a>
+<a id="section-120"></a>
 
 収録元 `LICENSE`
 

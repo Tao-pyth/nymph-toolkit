@@ -33,4 +33,22 @@ IDは非空で128 UTF-8バイト以内です。前後空白やNULを含むIDは�
 | `calendar.storage` | 保存または参照がSQLiteで失敗 |
 | `TemporaryUnavailable` | 停止中または同時に別の操作を処理中 |
 
-期限切れや通信取消後は同じ予定IDで照合します。入力画面、予定を使う活動選択、共通プロフィールは親課題の関連事項です。[検証](validation/v1.14-calendar.md)・[親Issue #219](https://github.com/Tao-pyth/nymph-toolkit/issues/219)
+期限切れや通信取消後は同じ予定IDで照合します。共通プロフィールは親課題で追跡します。[検証](validation/v1.14-calendar.md)・[親Issue #219](https://github.com/Tao-pyth/nymph-toolkit/issues/219)
+
+## ローカル画面
+
+v1.14の開発候補の実行例で、予定表をブラウザーから登録・照会できます。データフォルダーは利用者が選び、同じ予定表を使うときは次の起動でも同じフォルダーを指定します。
+
+```powershell
+python examples/calendar_demo.py --browser --data-dir calendar-work
+```
+
+出力されたループバックURLを開きます。開始と終了に秒とタイムゾーンまで入力し、予定IDとともに保存します。「期間を照会」で対象の開始・終了を指定すると、保存した時刻をUTCで確認できます。終了するときは実行した端末でCtrl+Cを使います。
+
+通常の実行例は、一時フォルダーへ合成の予定を保存します。Nymph役は空き時間を選び、その時刻で既存TaskManagerに活動を登録し、終了と結果を照合します。
+
+```powershell
+python examples/calendar_demo.py
+```
+
+両方の実行例は同じ公開Calendar契約を利用します。[画面と時間帯の利用例の検証](validation/v1.14-calendar-input.md)
