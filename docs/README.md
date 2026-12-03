@@ -286,6 +286,10 @@ v1.5は親#15・子#132〜#136を先行登録し、[ADR 0032](adr/0032-v1.5-agen
 
 親#20・子#163〜#168をコード変更前に実親子関係付きで登録し、ADR 0038で睡眠活動・音声観測・依存/モデル識別・B10を具体化した。APIや数値はCodex判断として記録し、実装受入と個別ユーザー承認を区別する。2026年11月28日のユーザー指示を[ADR 0040](adr/0040-discord-bot-acceptance.md)へ記録し、Discord Bot確認はクリア、追加実機確認は不要とした。実測履歴とこの受入判断を分け、先行#169と全体の最終確認は別途残す。睡眠活動・音声ガイド・新ADRを引継ぎ書へ全文収録する。
 
+## R38：v1.19音声候補の同意・保持
+
+親[#283](https://github.com/Tao-pyth/nymph-toolkit/issues/283)・設計子[#284](https://github.com/Tao-pyth/nymph-toolkit/issues/284)を確認し、[ADR 0074](adr/0074-v1.19-voice-consent-and-candidate-retention.md)で音声取得/ASR、候補保持、Memory保持の同意を分ける。候補の採用は要求側Nymphの明示操作とし、撤回後の未採用候補は無効化、採用済みMemoryは論理forgetする。v1.19では音声起点学習と外部AI送信を行わない。Cognition/Sleepの派生履歴と物理消去の限界をADR 0073との境界として記録し、実装子[#287](https://github.com/Tao-pyth/nymph-toolkit/issues/287)へ公開API・保持値・照合動作を先に記録する。
+
 ## v1.11以降の標準化
 
 2026年11月28日の指示を根拠に、[ロードマップ](roadmap.md)にv1.11の入力候補とv1.12のRuntime診断報告を配分した。設計と標準化は[ADR 0033](adr/0033-input-candidate-contract.md)・[ADR 0039](adr/0039-runtime-live-diagnostics-adapter-contract.md)および親#174/#175で追跡する。旧未確定事項の照合結果と版未割当の依存関係はロードマップに収録する。

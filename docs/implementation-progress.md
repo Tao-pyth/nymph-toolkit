@@ -102,3 +102,7 @@ v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues
 ## v1.18 B18-02 Cognition/Sleep根拠の現在性
 
 [#271](https://github.com/Tao-pyth/nymph-toolkit/issues/271)・[ADR 0073](adr/0073-v1.18-derived-evidence-validity.md)で、Memoryの原本状態、Cognitionの学習履歴、Sleepの周期履歴を区別した。LOCAL/PROCESSの4配置と再起動で、原本置換・論理忘却後のstatus照会、失効IDでの新規学習・Sleep周期の拒否、明示学習後に置換先を使う周期、過去履歴の保持を確認する。[検証記録](validation/v1.18-memory-derived-evidence.md)
+
+## v1.19 — 同意したDiscord音声から入力候補を作る
+
+親[#283](https://github.com/Tao-pyth/nymph-toolkit/issues/283)の子[#284](https://github.com/Tao-pyth/nymph-toolkit/issues/284)で同意・撤回・保持の設計を進めている。[ADR 0074](adr/0074-v1.19-voice-consent-and-candidate-retention.md)では音声観測、候補保存、Memory採用を別許可とし、撤回時の候補無効化とMemoryの論理forgetを定義した。現在は設計段階で、B19-01〜04の実装・受入・配布は未完了。音声起点学習と外部送信は範囲外であり、Cognition/Sleep履歴と物理消去には既知の限界がある。
