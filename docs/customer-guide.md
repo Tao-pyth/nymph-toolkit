@@ -994,6 +994,8 @@ CPython 3.12以上を用意します。現行版で検証済みなのはWindows�
 
 コマンド一式は[通常導入ガイド](getting-started.md)にあります。開発用の`pip install -e .`は作業ツリーを読む方式で、公開wheelの通常導入とは分けます。
 
+**v1.19以降の更新**。Core・Contracts・同梱Subsystemは本体を、個別配布されたアダプタは対象のZIPを更新します。どちらも互換修正はpatch、互換機能追加はminor、非互換変更はmajorです。更新時はReleaseで対象の配布物と版、対応本体版、検証済みの組み合わせを確認します。[採番と公開記録](release.md#distribution-versioning)
+
 | 実行例 | 確認できること |
 |---|---|
 | runtime_demo.py | start→run→stop、戻り値、残存タスク0 |

@@ -16,6 +16,8 @@ R10・[ADR 0013](adr/0013-milestone-issue-workflow.md)により、コード変�
 
 マイルストーンはリリース段階、親Issueは成果のまとまり、子Issueは実際の対応単位を表す。初回は既存ロードマップの各段階に一つの親Issueを設け、必要に応じて同じマイルストーンへ複数の親Issueを追加できる。
 
+v1.19以降は、親Issueに利用者が何をできるようになるか、または既存のどの動作を修正するかを記す。公開時は、対象の子Issue・受入項目、配布物名、公開版、前の公開版からの変更と採番理由を親Issueで対応付ける。NTK本体と個別配布アダプタを同時に公開する場合も、各配布物の版を記録する。[配布物ごとの採番](release.md#distribution-versioning)
+
 親子関係はGitHubのsub-issue機能で設定する。本文の参照だけで済ませず、子Issue自身にも対象マイルストーンを設定して確認する。先行する子Issueは本文で参照し、着手前に完了状況を確認する。[GitHubのsub-issue説明](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/adding-sub-issues)
 
 ## 対応開始から完了まで
