@@ -86,7 +86,7 @@ R37でv1.10まで実装・検証を反復する目標が指示された。v1.4�
 24. [Agency：根拠と内部状態から活動を決める](#section-24)
 25. [Text Interaction・Web入力と学習訂正（v1.8.0）](#section-25)
 26. [出典付き観測と短文の照合（v1.14開発候補）](#section-26)
-27. [v1.13.0までの実装・検証の進捗](#section-27)
+27. [v1.14開発候補までの実装・検証の進捗](#section-27)
 28. [Cognition Subsystem — v1.3の初期学習](#section-28)
 29. [Document Adapter — v1.2の文書入力とMemory連携](#section-29)
 30. [Memory Subsystem v1.1](#section-30)
@@ -3792,7 +3792,7 @@ Calendar Subsystemは、利用者が明示した開始・終了時刻を予定ID
 
 `nymph_toolkit.subsystems.calendar:factory` を `ModuleKind.SUBSYSTEM` として登録します。設定は専用SQLiteファイルへの絶対パス `path` です。親フォルダーを先に用意してください。一つのDBファイルは一つの稼働モジュールが所有し、`max_frame_bytes` は65536以上とします。
 
-起動時に既存DBの識別子・形式版・予定表スキーマ全体・整合性を検査します。不一致や破損があればCalendarの起動に失敗し、自動移行・再作成・上書きはしません。必要なデータを保全したうえで、対応するDBを戻してから再起動してください。
+起動時に既存DBの識別子・形式版、`schedules` テーブルの定義と必須列を照合し、SQLiteの `quick_check` で整合性を検査します。不一致や破損があればCalendarの起動に失敗し、自動移行・再作成・上書きはしません。必要なデータを保全したうえで、対応するDBを戻してから再起動してください。
 
 `nymph_toolkit.contracts.calendar` の `CALENDAR_READ_CONTRACT` と `CALENDAR_WRITE_CONTRACT` を広告し、利用者側とNymph側はそれぞれ選んだ契約に接続します。以下は接続を準備したときの例です。
 
@@ -4940,7 +4940,7 @@ result = await teacher.acall("compare", "text-001", "event-001", timeout=20)
 
 収録元 `docs/implementation-progress.md`
 
-## v1.13.0までの実装・検証の進捗
+## v1.14開発候補までの実装・検証の進捗
 
 R37（2026年11月24日）の目標は、既存ロードマップに沿ってv1.10.0まで実装と検証を反復すること。途中版の完成を全体の達成としない。v1.3〜v1.8の成果は[v1.8.0](https://github.com/Tao-pyth/nymph-toolkit/releases/tag/v1.8.0)に収録する。[公開課題 #201](https://github.com/Tao-pyth/nymph-toolkit/issues/201)で確定コミットの検証と配布を追跡する。各段階の具体値/APIは実装前にADRへ記録する。Nymph/Core境界と研究方針を維持し、マージ/公開済みと開発候補を区別する。
 
@@ -4985,7 +4985,7 @@ v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues
 
 ### v1.14のローカル予定表
 
-[#220](https://github.com/Tao-pyth/nymph-toolkit/issues/220)でローカル予定表の登録、UTC時刻の保存、期間照会を実装した。公開済みmain `f276d6b` を基準に #221 → #223 → #225 → #227 の順で統合し、受入・配布・Docsを[#228](https://github.com/Tao-pyth/nymph-toolkit/issues/228)で確認する。検証（`docs/validation/v1.14-calendar.md`）
+[#220](https://github.com/Tao-pyth/nymph-toolkit/issues/220)でローカル予定表の登録、UTC時刻の保存、期間照会を実装した。専用ブランチの作成時点はmain `4baec53`。v1.13.0公開後の `f276d6b` を正式受入の比較元にして #221 → #223 → #225 → #227 の順で統合し、受入・配布・Docsを[#228](https://github.com/Tao-pyth/nymph-toolkit/issues/228)で確認する。検証（`docs/validation/v1.14-calendar.md`）
 
 [#222](https://github.com/Tao-pyth/nymph-toolkit/issues/222)で同じ予定表のローカル画面と、読み取りから空き時間を選んで活動を実行する例を追加した。画面の受入（`docs/validation/v1.14-calendar-input.md`）
 
@@ -4999,7 +4999,7 @@ v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues
 
 ### v1.14の統合受入
 
-予定表・入力画面・短文構造・出典付き観測照合を公開済みv1.13.0のmain `f276d6b` を起点に統合し、空でないSQLite初期化拒否とPROCESS配置の読取障害を回帰に追加した。最終SHA、必須CI、独立レビュー、顧客PDF全ページ、配布checksumは[#228](https://github.com/Tao-pyth/nymph-toolkit/issues/228)で記録する。統合受入記録（`docs/validation/v1.14.md`）。共通プロフィールB14-04は提案のままで、この統合範囲に含めない。
+予定表・入力画面・短文構造・出典付き観測照合を公開タグv1.13.0のmain `f276d6b` と照合し、空でないSQLite初期化拒否とPROCESS配置の読取障害を回帰に追加した。最終SHA、必須CI、独立レビュー、顧客PDF全ページ、配布checksumは[#228](https://github.com/Tao-pyth/nymph-toolkit/issues/228)で記録する。統合受入記録（`docs/validation/v1.14.md`）。共通プロフィールB14-04は提案のままで、この統合範囲に含めない。
 
 ---
 
@@ -13486,7 +13486,7 @@ python -W error -m unittest tests.adapters.test_event_alignment tests.subsystems
 
 [#224](https://github.com/Tao-pyth/nymph-toolkit/issues/224) と ADR 0051（`docs/adr/0051-v1.14-japanese-structure.md`） の対象範囲を、固定の合成教材版1（`tests/fixtures/japanese_structure/v1.json`） で確認した。教示10文と独立評価13文は原文が重ならない。述語は表層形・基本形に時制と否定を設定する。
 
-- 判定できる10文で行為者、対象、行為、時制、否定の各項目50/50を照合した。役割が入れ替わる文、対象が先の文、過去と否定の組合せを含む。
+- 判定できる10文で行為者、対象、行為、時制、否定の各項目10/10、合計50/50を照合した。役割が入れ替わる文、対象が先の文、過去と否定の組合せを含む。
 - 未知語、範囲外、同順位の分節を各1文で区別した。教示前、LOCAL/PROCESS、再起動後、既存の日本語分節と設定制約を確認した。
 - 判定に使った助詞と、役割・行為の原文範囲を照合した。行為の教師例を支持件数から確認できる。
 
@@ -13508,7 +13508,7 @@ python -W error -m unittest tests.subsystems.test_japanese_structure tests.subsy
 
 ### 個別の固定ケース
 
-- B14-01は合成教材版1（`docs/validation/v1.14-japanese-structure.md`）を使う。教示10文と独立評価13文から判定可能な10文を選び、行為者・対象・行為・時制・否定を各50/50照合する。未知語・範囲外・同順位、LOCAL/PROCESS、再起動、原文範囲と支持例数は個別記録に従う。
+- B14-01は合成教材版1（`docs/validation/v1.14-japanese-structure.md`）を使う。教示10文と独立評価13文から判定可能な10文を選び、行為者・対象・行為・時制・否定を各10/10、合計50/50照合する。未知語・範囲外・同順位、LOCAL/PROCESS、再起動、原文範囲と支持例数は個別記録に従う。
 - B14-02は固定の合成観測（`docs/validation/v1.14-event-alignment.md`）を使う。一致・不一致、未登録・未知語・形式不一致・原文不在・読取障害を区別し、出典・UTC発生時刻・差分・record_id/observation_id・Memory ID/fingerprintを照合する。保存応答を失った後はID照会で確認し、再保存しない。
 - B14-03は保存・照会（`docs/validation/v1.14-calendar.md`）と入力画面・活動選択（`docs/validation/v1.14-calendar-input.md`）の固定ケースを使う。予定ID・UTC区間・保存順・選択時間帯・TaskManagerの実行結果を照合する。読み取り障害はLOCAL/PROCESSとも空一覧と区別する。
 
@@ -13520,19 +13520,30 @@ python -W error -m unittest tests.subsystems.test_japanese_structure tests.subsy
 
 最小の統合例は `python examples/teacher_input_demo.py --event-alignment`。合成原文を教示し、観測をMemoryへ明示保存して取得し、教師指定の原文IDと観測IDで照合する。Calendar例は利用者が指定した予定のみから空き時間を選び、既存TaskManagerへ活動を登録する。
 
-### 配布・回帰検証
+### 統合と配布の照合
 
-最終候補の正確なGit SHA、必須CI、独立レビュー2件、wheelとsdistの最終識別子は、最終コミット後にここへ追記する。現在の実装修正は `e8806ac624785b5541fbee765adf274ff01dec93` を基にし、受入文書・顧客ガイド・PROCESS障害回帰を含む作業ツリー上で確認した。最終の不変SHAはまだ確定していない。
+作業ツリーを作成したときのmainは `4baec53b4ea593762bb2f3b5d221b9fbd15a409d`。正式受入では公開タグv1.13.0の `f276d6ba3813d2f6fd9c694d692b0758771b5755` を比較元とした。各段のPR CIは次の組合せで12ジョブすべて成功した。
 
-作業ツリー上で `py -3.12 tools/check_dist.py` を実行し、全644テスト、通常例、4配置の負荷測定、Calendar画面例、抽出したsdist内のCalendar画面/静的資産、sdistからのwheel再構築照合が成功した。負荷測定は4配置で1.117秒。パッケージ検査の結果は `PASS: extracted sdist Calendar demo and UI assets` および `PASS: wheel metadata, LICENSE, isolated installation, sdist rebuild`。続いて公開API一覧、v1契約基準、採用済み64判断と299参照試験、126 Markdown文書・1,986ローカルリンク、顧客ガイド236入力を照合し成功した。
+| 対象 | head | PR CI | push CI |
+| --- | --- | --- | --- |
+| #221 予定表 | `99e0ed8` | [12件成功](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47107743938) | [Quick checks](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47107734009) |
+| #223 ローカル画面 | `32bb9bc` | [12件成功](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47114217364) | [Quick checks](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47114206650) |
+| #225 日本語の短文構造 | `85da245` | [12件成功](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47116253064) | [Quick checks](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47116241425) |
 
-更新した顧客ガイドのローカルpreviewは43ページ・30図。`tools/check_customer_docs.py --artifacts output/pdf --render-dir output/pdf/pages` で全ページの寸法、タイトル、本文、図数、配置検査を通し、43ページのコンタクトシートと追加した予定表の34ページ、索引の43ページを表示確認した。レイアウトの崩れや文字欠けは見つからなかった。このpreviewはdirtyな作業ツリー由来であり、配布証跡には使わない。最終clean commitのCI artifactを別に確認する。
+#227の実装コミットは `b1a2b4773922977a1d8bd963f72d00df07a7d0c6`。Linuxでソースとインストール済みwheelのテストがそれぞれ644件成功し、展開したsdistのCalendar画面と静的資産も動作した。Windows 3.14の初回はAgencyの予定変更テストで期待する20秒を確認する前に旧期間15秒を観測した。各実行の成否を最終受入の記録に残す。[Linux配布検証](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47124531232/job/144317180574)・[Windows 3.14初回](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47124531232/job/144317180679)
 
-この実行時のwheel/sdistは統合検証書追加前の作業ツリーから生成したため、最終添付として扱わない。最終候補をGitHubで検証した後、wheelのSHA-256は本記録に記載する。sdistのSHA-256は自己参照を避けるため検証書外のIssue #228コメントとRelease下書きに記録し、ここからその証跡へリンクする。GitHub連携によるIssue更新・コメント追加は現在403 `Resource not accessible by integration` で拒否されており、外部証跡は未完了である。
+再現にはリポジトリのビルド依存を入れ、次を実行する。顧客資料の検証には同じコミットから生成したMarkdown・PDF・HTML・manifestと全ページの描画を使う。
 
-### 状態
+```sh
+python -W error -m unittest discover -s tests -t . -v
+python -m build
+python tools/check_dist.py
+python tools/check_customer_docs.py --artifacts output/pdf --require-clean --render-dir output/pdf/pages
+```
 
-この記録時点では最終候補のpush後CI・独立レビュー2件・顧客資料のclean commit artifactの確認が未完了であり、Issue #228の受入も未完了である。GitHub連携はIssue編集とコメント投稿を403で拒否した。sdist checksumはユーザーが外部証跡方式を承認済みで、API書込みが使える方法で記録する必要がある。v1.14.0は引き続き開発候補であり、Release公開は行っていない。
+sdistから再構築した `nymph_toolkit-1.14.0-py3-none-any.whl` のSHA-256は `7a3a453442976d755dd1a599083cb51100223516d8ffa4a949f8a1259506328b`。クリーン環境でCore単体の起動と停止、観測を明示登録した構成の照合、Calendarから選択した活動の実行を確認した。
+
+受入文書も `nymph_toolkit-1.14.0.tar.gz` に入るため、自身のハッシュと最終コミットSHAは外部に固定する。#227の最終PR先端とマージ後のmain、両方のCI、独立した契約・互換性レビューと失敗経路・自作者向け説明のレビュー、顧客PDFの全ページ確認、配布物ごとのSHA-256とRelease下書きの参照先は[統合受入・配布の照合記録](https://github.com/Tao-pyth/nymph-toolkit/issues/228#issuecomment-7381732258)にまとめる。
 
 ---
 
