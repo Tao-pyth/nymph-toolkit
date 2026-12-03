@@ -1,5 +1,10 @@
 # 変更履歴
 
+## v1.13.0（開発候補）
+
+- 固定日本語教材と独立評価を追加。Cognitionに教師語彙の教示・訂正、短文の分節と根拠照会を追加。[ADR 0046](docs/adr/0046-v1.13-japanese-curriculum.md)・[ADR 0047](docs/adr/0047-v1.13-japanese-segmentation.md)
+- Teacher Input AdapterとJSON Linesの実行例を追加。原文IDによる教示、訂正と根拠照会を提供。[ADR 0048](docs/adr/0048-v1.13-teacher-input.md)
+
 ## v1.12.0
 
 - Runtimeライブ診断に任意報告、基本状態、アダプタ出力、許可済み状態照会を追加。業務処理とローカル画面を別プロセスに分離。

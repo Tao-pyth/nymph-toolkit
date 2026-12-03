@@ -53,6 +53,7 @@ jobs:
       - run: python examples/document_demo.py
       - run: python examples/cognition_demo.py
       - run: python examples/text_interaction_demo.py
+      - run: python examples/teacher_input_demo.py
       - run: python examples/web_demo.py
       - run: python examples/agency_demo.py
       - run: python examples/agency_execution_demo.py

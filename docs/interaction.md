@@ -100,3 +100,43 @@ python examples/text_interaction_demo.py --interactive --data-dir .local/text-se
 ```
 
 保存・学習・訂正のreceiptと、最後にsleepへの関連・根拠付き集計を返す。OperationFailure等の値には`type`を添えてJSON化し、不正コマンドや例外は`error`・`message`で返す。入力待ちはCoreのイベントループを止めない。自由文へ自動返答するチャットではない。
+
+<a id="japanese-teacher-input"></a>
+
+## v1.13開発候補の教師入力
+
+Teacher Input Adapterは、利用者の教示、訂正、分節、根拠照会をCognitionに渡します。`nymph_toolkit.adapters.teacher_input:factory` で登録し、`nymph_toolkit.contracts.teacher_input` の `TEACHER_INPUT_CONTRACT` を広告します。設定の `cognition_module_id` に `ntk.cognition.japanese/1` を提供する機能を指定します。[日本語分節の登録手順](cognition.md#japanese-segmentation)
+
+| 操作 | 引数 |
+|---|---|
+| teach | `record_id, *, annotation` |
+| correct | `record_id, *, command_id, expected_revision, annotation` |
+| get_annotation | `record_id` |
+| segment | `text, *, limit=3` |
+| inspect_form | `surface, base_form, *, after=0, limit=8` |
+
+先に既存のMemoryかText Interactionのobserveで原文を保存します。次に同じ原文IDと教師注釈を提出します。受領結果と現在の注釈はCognitionが保持します。タイムアウトや取消後は、現在の注釈や受領結果を照会してください。既存Text Interactionの5操作はそのまま使えます。[ADR 0048](adr/0048-v1.13-teacher-input.md)
+
+自作の入力画面では、原文IDと注釈の集め方を変更できます。[構成例](../examples/interaction_setup.py)の `enable_teacher=True` は、Cognitionの `japanese_path` と提供契約を合わせて登録します。Teacher Inputのfactoryは初期化中に5操作を登録し、最初の要求時に設定されたID・提供契約・空き容量を照合します。入力を受け付けたらJSON値を複製し、同一プロセスの呼出元が後から注釈を書き換えても提出内容を保ちます。
+
+処理中に呼出元が待機を取り消した場合、書き込みは完了し得ます。`get_annotation` で現在版・注釈を確認し、同じ訂正の受領結果が必要な場合は元の命令ID・版・注釈で照合します。停止時は受付を閉じ、処理中の要求を待ってから接続を解放します。[Teacher Inputの実装](../src/nymph_toolkit/adapters/teacher_input/__init__.py)・[Coreの登録契約](module-contracts.md)
+
+通常例は一時フォルダーに合成原文を作り、教示、訂正、分節、出典照合を行います。
+
+```powershell
+python examples/teacher_input_demo.py
+```
+
+対話モードは、既存の `memory.db` を使う明示フォルダーで起動します。先に `text_interaction_demo.py --interactive --data-dir lesson-work` で原文を登録して終了します。同じフォルダーは一度に一つのRuntimeで開いてください。
+
+```powershell
+python examples/teacher_input_demo.py --interactive --data-dir lesson-work
+```
+
+UTF-8のJSONを一行ずつ送ります。下の行は `dog-ran` が原文「犬が走った」の記録IDの場合です。
+
+```json
+{"operation":"teach","args":["dog-ran"],"kwargs":{"annotation":[["犬","犬"],["が","が"],["走った","走る"]]}}
+```
+
+各行に一つのJSON結果が返ります。入力を閉じるとRuntimeが停止し、次回起動時に教示・訂正を照会できます。[B13-02の検証](validation/v1.13-teacher-input.md)

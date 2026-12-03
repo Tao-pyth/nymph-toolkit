@@ -462,6 +462,14 @@ LD-09の初回 `dbfef2b` はWindows Server 2025とLinux、CPython 3.15.2で条�
 
 各段階の統合検証では、公開契約で接続し、採用した配置と通信経路で同じ結果を確認する。不正入力・取消・通信結果不明を試し、明示的な結果照会で確定状態を確認する。既存の安定API、Memory原記録と新旧入口の互換性を回帰検証する。
 
+### B13-01 日本語教材と分節
+
+[教材版1と基準値](validation/v1.13-curriculum.md)の独立10文で、空の語彙、教師学習後、訂正後の境界・基本形・未知語を比較する。訂正後に許容した分節と全項目を照合し、教示・訂正で原文と根拠を追えることを確認する。[分節の受入](validation/v1.13-segmentation.md)・[教師入力を含む親課題](https://github.com/Tao-pyth/nymph-toolkit/issues/210)
+
+### B13-02 日本語の教師入力と訂正
+
+教師入力から原文IDを指定し、教示の受領結果、訂正前後、同じ命令の再送と古い版の拒否を照合する。既存Text Interactionの5操作、原文と出典の保持、LOCAL/PROCESSと両通信経路、JSON Lines終了後の再開を確認する。[教師入力の受入](validation/v1.13-teacher-input.md)
+
 <a id="adapter-development-acceptance"></a>
 
 ### B13-03〜04 個人開発向けアダプタの雛形・適合試験案
