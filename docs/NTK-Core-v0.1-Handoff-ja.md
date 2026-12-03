@@ -86,7 +86,7 @@ R37でv1.10まで実装・検証を反復する目標が指示された。v1.4�
 24. [Agency：根拠と内部状態から活動を決める](#section-24)
 25. [Text Interaction・Web入力と学習訂正（v1.8.0）](#section-25)
 26. [出典付き観測と短文の照合（v1.14開発候補）](#section-26)
-27. [v1.14.0開発候補までの実装・検証の進捗](#section-27)
+27. [v1.13.0までの実装・検証の進捗](#section-27)
 28. [Cognition Subsystem — v1.3の初期学習](#section-28)
 29. [Document Adapter — v1.2の文書入力とMemory連携](#section-29)
 30. [Memory Subsystem v1.1](#section-30)
@@ -171,20 +171,21 @@ R37でv1.10まで実装・検証を反復する目標が指示された。v1.4�
 109. [B14-03 予定表の保存・照会の検証](#section-109)
 110. [B14-02 短文と出典付き観測の照合](#section-110)
 111. [B14-01 短文の役割・時制・否定の検証](#section-111)
-112. [v1.2 Document Adapterの受入・検証記録](#section-112)
-113. [v1.3 Cognitionの受入・検証記録](#section-113)
-114. [v1.4 B04実装・検証記録](#section-114)
-115. [v1.5 Agencyの検証記録](#section-115)
-116. [v1.6 Agency活動循環の検証記録](#section-116)
-117. [v1.7 Personaの検証記録](#section-117)
-118. [v1.8 Persona連携の検証記録](#section-118)
-119. [v1.9 Sleep初期機能の検証記録](#section-119)
-120. [WindowsのTCP終了処理の修正・検証（#94）](#section-120)
-121. [開発準備とGit運用](#section-121)
-122. [マイルストーンと親子Issueの運用](#section-122)
-123. [公開準備とリリース手順](#section-123)
-124. [変更履歴](#section-124)
-125. [Apache License 2.0（原文）](#section-125)
+112. [v1.14 統合受入記録（開発候補）](#section-112)
+113. [v1.2 Document Adapterの受入・検証記録](#section-113)
+114. [v1.3 Cognitionの受入・検証記録](#section-114)
+115. [v1.4 B04実装・検証記録](#section-115)
+116. [v1.5 Agencyの検証記録](#section-116)
+117. [v1.6 Agency活動循環の検証記録](#section-117)
+118. [v1.7 Personaの検証記録](#section-118)
+119. [v1.8 Persona連携の検証記録](#section-119)
+120. [v1.9 Sleep初期機能の検証記録](#section-120)
+121. [WindowsのTCP終了処理の修正・検証（#94）](#section-121)
+122. [開発準備とGit運用](#section-122)
+123. [マイルストーンと親子Issueの運用](#section-123)
+124. [公開準備とリリース手順](#section-124)
+125. [変更履歴](#section-125)
+126. [Apache License 2.0（原文）](#section-126)
 
 ---
 
@@ -531,6 +532,7 @@ v1.2のDocument Adapterは利用ガイド（`docs/document.md`）・ADR 0028（`
 | sleep-activity.md（`docs/sleep-activity.md`） | 睡眠活動・人格案適用・結果照合 |
 | voice.md（`docs/voice.md`） | 音声導入・同意・契約・保持/削除 |
 | validation/v1.10.md（`docs/validation/v1.10.md`） | B10の試験と未検証範囲 |
+| validation/v1.14.md（`docs/validation/v1.14.md`） | B14-01〜03の統合候補・配布・CI・顧客資料の確認状況 |
 | validation/v1.9.md（`docs/validation/v1.9.md`） | B09の確認状況 |
 | persona-agency.md（`docs/persona-agency.md`） | v1.8の人格特性と活動選択・保存互換・再評価 |
 | validation/v1.8.md（`docs/validation/v1.8.md`） | B08の確認状況 |
@@ -1784,7 +1786,9 @@ flowchart LR
 | query | 開始・終了の範囲に重なる予定を保存順で照会 |
 | 結果の区別 | 予定なしは空の一覧。読取障害は `calendar.storage` |
 
-時刻は秒とタイムゾーン付きで指定します。再起動後も同じ時点を照会でき、同じIDと同じ区間は既存の結果を返します。ブラウザー画面から期間を照会できます。通常の実行例ではNymph役が空き時間を選び、TaskManagerへ活動を登録します。
+時刻は秒とタイムゾーン付きで指定します。再起動後も同じ時点を照会でき、同じIDと同じ区間は既存の結果を返します。起動時にDBの識別子・形式版・スキーマ・整合性を検査し、不一致や破損があれば起動に失敗します。自動移行・再作成・上書きはしません。ブラウザー画面から期間を照会できます。通常の実行例ではNymph役が空き時間を選び、TaskManagerへ活動を登録します。
+
+識別子のないDBに別用途のテーブルがある場合も初期化を拒否します。既存テーブルや行を予定表として扱ったり変更したりしません。
 
 予定表の設定・画面・公開契約（`docs/local-calendar.md`）
 
@@ -2026,9 +2030,9 @@ Registryの`available`、稼働報告の`state`、受付の`accepting`、接続�
 | 協調的中断 | 実行側が安全な区切りと後処理を担当して止まること |
 | 結果不明 | 処理が失敗したと確定できず、照会が必要な状態 |
 
-手順は導入（`docs/getting-started.md`）・実行例（`docs/tutorials.md`）・問題解決（`docs/troubleshooting.md`）、契約はCore API（`docs/core-api.md`）・API一覧（`docs/api-reference.md`）、判断はADR索引（`docs/adr/README.md`）、証拠はB00（`docs/validation/v1.0.md`）・B01（`docs/validation/v1.1.md`）・B02（`docs/validation/v1.2.md`）・B03（`docs/validation/v1.3.md`）・B04（`docs/validation/v1.4.md`）・B05（`docs/validation/v1.5.md`）・B06（`docs/validation/v1.6.md`）・B07（`docs/validation/v1.7.md`）・B08（`docs/validation/v1.8.md`）・B09（`docs/validation/v1.9.md`）・B10（`docs/validation/v1.10.md`）を参照してください。Windows終了時の修正は検証記録（`docs/validation/windows-shutdown.md`）にあります。
+手順は導入（`docs/getting-started.md`）・実行例（`docs/tutorials.md`）・問題解決（`docs/troubleshooting.md`）、契約はCore API（`docs/core-api.md`）・API一覧（`docs/api-reference.md`）、判断はADR索引（`docs/adr/README.md`）、証拠はB00（`docs/validation/v1.0.md`）・B01（`docs/validation/v1.1.md`）・B02（`docs/validation/v1.2.md`）・B03（`docs/validation/v1.3.md`）・B04（`docs/validation/v1.4.md`）・B05（`docs/validation/v1.5.md`）・B06（`docs/validation/v1.6.md`）・B07（`docs/validation/v1.7.md`）・B08（`docs/validation/v1.8.md`）・B09（`docs/validation/v1.9.md`）・B10（`docs/validation/v1.10.md`）・B14統合受入（`docs/validation/v1.14.md`）を参照してください。Windows終了時の修正は検証記録（`docs/validation/windows-shutdown.md`）にあります。
 
-本資料とNTKの自作コード・Contracts・設計文書にはApache-2.0（`LICENSE`）を適用します。第三者成果物とNymphの個体データは、それぞれの条件で扱います。本資料は公開版v1.13.0の配布内容と、v1.14.0開発候補の短文構造・観測照合・ローカル予定表を説明します。
+本資料とNTKの自作コード・Contracts・設計文書にはApache-2.0（`LICENSE`）を適用します。第三者成果物とNymphの個体データは、それぞれの条件で扱います。本資料は公開版v1.13.0の内容と、開発中の日本語短文構造・出典付き観測照合・ローカル予定表を説明します。
 
 ---
 
@@ -2038,7 +2042,7 @@ Registryの`available`、稼働報告の`state`、受付の`accepting`、接続�
 
 ## 顧客向け主要Docsの更新・同期・配布
 
-R36・ADR 0030（`docs/adr/0030-customer-docs-as-primary.md`）により、customer-guide.md（`docs/customer-guide.md`）・PDF・HTMLは主要Docsである。対象ブランチ/コミットの実装と同時に更新する。この資料は公開版v1.13.0と、v1.14.0開発候補の機能を説明する。読者は導入担当者・開発担当者の両方。
+R36・ADR 0030（`docs/adr/0030-customer-docs-as-primary.md`）により、customer-guide.md（`docs/customer-guide.md`）・PDF・HTMLは主要Docsである。対象ブランチ/コミットの実装と同時に更新する。この資料は公開版v1.13.0とv1.14.0開発候補の機能を説明する。読者は導入担当者・開発担当者の両方。
 
 ### 正本と同期対象
 
@@ -3788,6 +3792,8 @@ Calendar Subsystemは、利用者が明示した開始・終了時刻を予定ID
 
 `nymph_toolkit.subsystems.calendar:factory` を `ModuleKind.SUBSYSTEM` として登録します。設定は専用SQLiteファイルへの絶対パス `path` です。親フォルダーを先に用意してください。一つのDBファイルは一つの稼働モジュールが所有し、`max_frame_bytes` は65536以上とします。
 
+起動時に既存DBの識別子・形式版・予定表スキーマ全体・整合性を検査します。不一致や破損があればCalendarの起動に失敗し、自動移行・再作成・上書きはしません。必要なデータを保全したうえで、対応するDBを戻してから再起動してください。
+
 `nymph_toolkit.contracts.calendar` の `CALENDAR_READ_CONTRACT` と `CALENDAR_WRITE_CONTRACT` を広告し、利用者側とNymph側はそれぞれ選んだ契約に接続します。以下は接続を準備したときの例です。
 
 ```python
@@ -4934,7 +4940,7 @@ result = await teacher.acall("compare", "text-001", "event-001", timeout=20)
 
 収録元 `docs/implementation-progress.md`
 
-## v1.14.0開発候補までの実装・検証の進捗
+## v1.13.0までの実装・検証の進捗
 
 R37（2026年11月24日）の目標は、既存ロードマップに沿ってv1.10.0まで実装と検証を反復すること。途中版の完成を全体の達成としない。v1.3〜v1.8の成果は[v1.8.0](https://github.com/Tao-pyth/nymph-toolkit/releases/tag/v1.8.0)に収録する。[公開課題 #201](https://github.com/Tao-pyth/nymph-toolkit/issues/201)で確定コミットの検証と配布を追跡する。各段階の具体値/APIは実装前にADRへ記録する。Nymph/Core境界と研究方針を維持し、マージ/公開済みと開発候補を区別する。
 
@@ -4975,11 +4981,11 @@ v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues
 
 [#216](https://github.com/Tao-pyth/nymph-toolkit/issues/216)で原文ID付きの教師入力、訂正、照会とJSON Linesの実行例を追加した。既存のText Interactionと同じ原文を利用し、両方の注釈を照合できる。教師入力の検証（`docs/validation/v1.13-teacher-input.md`）
 
-v1.13.0の統合受入と22例の通常配布を確認した。公開タグは `f276d6b` を指し、公開時のmain CIと配布物8点の匿名取得・チェックサム照合は[親 #210 の公開後記録](https://github.com/Tao-pyth/nymph-toolkit/issues/210#issuecomment-7377656496)を参照する。B13-03・04のアダプタ雛形は別途採否を判断する。
+統合受入、22例の通常配布、main `f276d6b` のCI成功を確認した。2026年12月3日にv1.13.0をこのSHAから公開し、タグとmain先端の一致、認証なしの8添付取得、SHA-256照合を確認した。公開後確認は親[#210](https://github.com/Tao-pyth/nymph-toolkit/issues/210)に記録して完了した。B13-03・04のアダプタ雛形は今回の公開範囲に含めず、採用には別途判断と対応Issueを要する。
 
 ### v1.14のローカル予定表
 
-[#220](https://github.com/Tao-pyth/nymph-toolkit/issues/220)でローカル予定表の登録、UTC時刻の保存、期間照会を用意した。入力画面と活動への反映、日本語文の解釈と観測の照合は [親 #219](https://github.com/Tao-pyth/nymph-toolkit/issues/219) で追跡する。検証（`docs/validation/v1.14-calendar.md`）
+[#220](https://github.com/Tao-pyth/nymph-toolkit/issues/220)でローカル予定表の登録、UTC時刻の保存、期間照会を実装した。公開済みmain `f276d6b` を基準に #221 → #223 → #225 → #227 の順で統合し、受入・配布・Docsを[#228](https://github.com/Tao-pyth/nymph-toolkit/issues/228)で確認する。検証（`docs/validation/v1.14-calendar.md`）
 
 [#222](https://github.com/Tao-pyth/nymph-toolkit/issues/222)で同じ予定表のローカル画面と、読み取りから空き時間を選んで活動を実行する例を追加した。画面の受入（`docs/validation/v1.14-calendar-input.md`）
 
@@ -4988,6 +4994,12 @@ v1.13.0の統合受入と22例の通常配布を確認した。公開タグは `
 [#224](https://github.com/Tao-pyth/nymph-toolkit/issues/224)で行為者・対象・述語の基本形・否定・時制を照会する契約を追加した。独立13文の判定と、役割・行為の原文範囲を確認した。B14-01の検証（`docs/validation/v1.14-japanese-structure.md`）
 
 [#226](https://github.com/Tao-pyth/nymph-toolkit/issues/226)で、短文の選択と観測の出典付き照合を追加した。一致、食い違い、観測なしと根拠不足を固定の合成観測で確認した。B14-02の検証（`docs/validation/v1.14-event-alignment.md`）
+
+日本語文の解釈と観測の照合は親[#219](https://github.com/Tao-pyth/nymph-toolkit/issues/219)で追跡する。
+
+### v1.14の統合受入
+
+予定表・入力画面・短文構造・出典付き観測照合を公開済みv1.13.0のmain `f276d6b` を起点に統合し、空でないSQLite初期化拒否とPROCESS配置の読取障害を回帰に追加した。最終SHA、必須CI、独立レビュー、顧客PDF全ページ、配布checksumは[#228](https://github.com/Tao-pyth/nymph-toolkit/issues/228)で記録する。統合受入記録（`docs/validation/v1.14.md`）。共通プロフィールB14-04は提案のままで、この統合範囲に含めない。
 
 ---
 
@@ -13410,6 +13422,7 @@ python examples/teacher_input_demo.py
 - 実際のローカルHTTP画面に時刻とIDを登録し、UTCでの照会、再起動後の同じ受領結果、オフセット違い、無効区間、登録前の空の期間、読取障害を確認した。
 - Nymph役は空の時間帯に活動の所要時間が収まることを確認した。活動を配置できない時間帯と読取障害を区別し、固定の合成予定の後ろを選んでTaskManagerの実行結果と照合した。
 - WindowsのEdgeで保存結果とUTC一覧を操作し、1280pxと390pxの横幅でフォームと予定項目を確認した。
+- `tools/check_dist.py` は抽出したsdist内のCalendar例を新規環境で実行し、同じアーカイブ内のHTML/CSS/JavaScriptがローカル画面から配信されることも確認する。
 
 ```powershell
 python -W error -m unittest tests.subsystems.test_calendar tests.subsystems.test_calendar_browser -v
@@ -13430,7 +13443,11 @@ python examples/calendar_demo.py
 
 同時点を異なるオフセットで登録し、同じ受領結果を取得した。開始と終了の大小、明示オフセット、半開区間の境界、ページ、競合、予定がない照会、読取障害を確認した。受付済みの書込は呼出側の取消後も完了まで止まらず、Runtimeの停止処理が待つ。
 
-予定表の識別子・版を持たない一時DBに利用者の表がある場合、初期化を拒否する。起動を試みた後も表・行・識別子・版を照合する。
+同じ識別子・形式版・列名/型を持つ一方、保存順の主キー、必須列、予定IDの一意制約を欠く既存DBは起動時に拒否し、そこにある行を変更しないことを確認した。
+
+予定表の識別子・版を持たない一時DBに利用者の表がある場合、初期化を拒否し、表・行・識別子・版が変わらないことを確認した。
+
+PROCESS配置の読取中にCalendarのDBファイルを退避した場合も、`calendar.storage` の失敗が返り、空一覧にならないことを確認した。
 
 ```powershell
 python -W error -m unittest tests.subsystems.test_calendar -v
@@ -13482,6 +13499,44 @@ python -W error -m unittest tests.subsystems.test_japanese_structure tests.subsy
 ---
 
 <a id="section-112"></a>
+
+収録元 `docs/validation/v1.14.md`
+
+## v1.14 統合受入記録（開発候補）
+
+対象は統合受入 [#228](https://github.com/Tao-pyth/nymph-toolkit/issues/228)、親 [#219](https://github.com/Tao-pyth/nymph-toolkit/issues/219)、ADR 0049〜0052で定めたB14-01〜03である。v1.13.0の公開版と区別し、正式公開を示す記録ではない。
+
+### 個別の固定ケース
+
+- B14-01は合成教材版1（`docs/validation/v1.14-japanese-structure.md`）を使う。教示10文と独立評価13文から判定可能な10文を選び、行為者・対象・行為・時制・否定を各50/50照合する。未知語・範囲外・同順位、LOCAL/PROCESS、再起動、原文範囲と支持例数は個別記録に従う。
+- B14-02は固定の合成観測（`docs/validation/v1.14-event-alignment.md`）を使う。一致・不一致、未登録・未知語・形式不一致・原文不在・読取障害を区別し、出典・UTC発生時刻・差分・record_id/observation_id・Memory ID/fingerprintを照合する。保存応答を失った後はID照会で確認し、再保存しない。
+- B14-03は保存・照会（`docs/validation/v1.14-calendar.md`）と入力画面・活動選択（`docs/validation/v1.14-calendar-input.md`）の固定ケースを使う。予定ID・UTC区間・保存順・選択時間帯・TaskManagerの実行結果を照合する。読み取り障害はLOCAL/PROCESSとも空一覧と区別する。
+
+個別の教材、期待値、コマンド、試験コードは上記の各記録を正とする。分野間に新しい共通ID・fingerprint・相関フィールドは追加せず、統合記録の検証キーで対応を示す。
+
+### 統合時に加えた回帰
+
+予定表初期化では、識別子・版のないSQLiteに利用者テーブルがあれば初期化を拒否し、既存テーブルと行を保持する。識別子・版を持つDBでも必須制約の欠落を拒否する。さらに、PROCESS配置で起動後にDBファイルが退避された場合、読取を `calendar.storage` の失敗として返し、空の予定一覧に変換しない。この挙動は `tests/subsystems/test_calendar.py` で確認する。
+
+最小の統合例は `python examples/teacher_input_demo.py --event-alignment`。合成原文を教示し、観測をMemoryへ明示保存して取得し、教師指定の原文IDと観測IDで照合する。Calendar例は利用者が指定した予定のみから空き時間を選び、既存TaskManagerへ活動を登録する。
+
+### 配布・回帰検証
+
+最終候補の正確なGit SHA、必須CI、独立レビュー2件、wheelとsdistの最終識別子は、最終コミット後にここへ追記する。現在の実装修正は `e8806ac624785b5541fbee765adf274ff01dec93` を基にし、受入文書・顧客ガイド・PROCESS障害回帰を含む作業ツリー上で確認した。最終の不変SHAはまだ確定していない。
+
+作業ツリー上で `py -3.12 tools/check_dist.py` を実行し、全644テスト、通常例、4配置の負荷測定、Calendar画面例、抽出したsdist内のCalendar画面/静的資産、sdistからのwheel再構築照合が成功した。負荷測定は4配置で1.117秒。パッケージ検査の結果は `PASS: extracted sdist Calendar demo and UI assets` および `PASS: wheel metadata, LICENSE, isolated installation, sdist rebuild`。続いて公開API一覧、v1契約基準、採用済み64判断と299参照試験、126 Markdown文書・1,986ローカルリンク、顧客ガイド236入力を照合し成功した。
+
+更新した顧客ガイドのローカルpreviewは43ページ・30図。`tools/check_customer_docs.py --artifacts output/pdf --render-dir output/pdf/pages` で全ページの寸法、タイトル、本文、図数、配置検査を通し、43ページのコンタクトシートと追加した予定表の34ページ、索引の43ページを表示確認した。レイアウトの崩れや文字欠けは見つからなかった。このpreviewはdirtyな作業ツリー由来であり、配布証跡には使わない。最終clean commitのCI artifactを別に確認する。
+
+この実行時のwheel/sdistは統合検証書追加前の作業ツリーから生成したため、最終添付として扱わない。最終候補をGitHubで検証した後、wheelのSHA-256は本記録に記載する。sdistのSHA-256は自己参照を避けるため検証書外のIssue #228コメントとRelease下書きに記録し、ここからその証跡へリンクする。GitHub連携によるIssue更新・コメント追加は現在403 `Resource not accessible by integration` で拒否されており、外部証跡は未完了である。
+
+### 状態
+
+この記録時点では最終候補のpush後CI・独立レビュー2件・顧客資料のclean commit artifactの確認が未完了であり、Issue #228の受入も未完了である。GitHub連携はIssue編集とコメント投稿を403で拒否した。sdist checksumはユーザーが外部証跡方式を承認済みで、API書込みが使える方法で記録する必要がある。v1.14.0は引き続き開発候補であり、Release公開は行っていない。
+
+---
+
+<a id="section-113"></a>
 
 収録元 `docs/validation/v1.2.md`
 
@@ -13554,7 +13609,7 @@ B02-01〜06の初期実装受入は合格。今回の実装判断、公開Core/M
 
 ---
 
-<a id="section-113"></a>
+<a id="section-114"></a>
 
 収録元 `docs/validation/v1.3.md`
 
@@ -13619,7 +13674,7 @@ B03-01〜06の初期実装受入は合格。今回の実装判断と未採用範
 
 ---
 
-<a id="section-114"></a>
+<a id="section-115"></a>
 
 収録元 `docs/validation/v1.4.md`
 
@@ -13674,7 +13729,7 @@ artifact 14914438438を取得し、clean対象SHA・132入力・Markdown/PDF/HTM
 
 ---
 
-<a id="section-115"></a>
+<a id="section-116"></a>
 
 収録元 `docs/validation/v1.5.md`
 
@@ -13733,7 +13788,7 @@ python tools/check_docs.py
 
 ---
 
-<a id="section-116"></a>
+<a id="section-117"></a>
 
 収録元 `docs/validation/v1.6.md`
 
@@ -13790,7 +13845,7 @@ PR #143 / d0f22ebe642b2601b98f2b1376640d404f7dba1eでB06-01〜06の採用範囲�
 
 ---
 
-<a id="section-117"></a>
+<a id="section-118"></a>
 
 収録元 `docs/validation/v1.7.md`
 
@@ -13852,7 +13907,7 @@ python tools/check_dist.py --dist-dir .git/v17-dist
 
 ---
 
-<a id="section-118"></a>
+<a id="section-119"></a>
 
 収録元 `docs/validation/v1.8.md`
 
@@ -13907,7 +13962,7 @@ PR [#156](https://github.com/Tao-pyth/nymph-toolkit/pull/156)、9d690ea001df6a1d
 
 ---
 
-<a id="section-119"></a>
+<a id="section-120"></a>
 
 収録元 `docs/validation/v1.9.md`
 
@@ -13995,7 +14050,7 @@ v1.9ブランチ限定のWindows/Python3.13診断ジョブで実行し、成否�
 
 ---
 
-<a id="section-120"></a>
+<a id="section-121"></a>
 
 収録元 `docs/validation/windows-shutdown.md`
 
@@ -14070,7 +14125,7 @@ PR初回pushで結果追記後の引継ぎ書生成が一時的なファイル�
 
 ---
 
-<a id="section-121"></a>
+<a id="section-122"></a>
 
 収録元 `docs/development.md`
 
@@ -14329,7 +14384,7 @@ v1.7時点の手順では`python -m pip install -e .`後に配布版1.7.0を確�
 
 ---
 
-<a id="section-122"></a>
+<a id="section-123"></a>
 
 収録元 `docs/issue-workflow.md`
 
@@ -14674,7 +14729,7 @@ Runtime停止・再起動は同じ親とマイルストーンの[#188](https://g
 
 ---
 
-<a id="section-123"></a>
+<a id="section-124"></a>
 
 収録元 `docs/release.md`
 
@@ -15004,7 +15059,7 @@ v1.4 PR #131へ積み重ねたAgencyの開発候補。親#15・子#132〜#136・
 
 ---
 
-<a id="section-124"></a>
+<a id="section-125"></a>
 
 収録元 `CHANGELOG.md`
 
@@ -15264,7 +15319,7 @@ v1.4 PR #131へ積み重ねたAgencyの開発候補。親#15・子#132〜#136・
 
 ---
 
-<a id="section-125"></a>
+<a id="section-126"></a>
 
 収録元 `LICENSE`
 
