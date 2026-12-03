@@ -12,6 +12,13 @@ from nymph_toolkit.contracts import OperationFailure
 APPLICATION_ID = 0x4E544B54
 FORMAT_VERSION = 1
 MAX_SEQUENCE = 2**63 - 1
+SCHEDULES_SCHEMA = """CREATE TABLE schedules (
+    sequence INTEGER PRIMARY KEY,
+    schedule_id TEXT NOT NULL UNIQUE,
+    start_utc TEXT NOT NULL,
+    end_utc TEXT NOT NULL,
+    CHECK (length(start_utc) = 27 AND length(end_utc) = 27 AND start_utc < end_utc)
+)"""
 STAMP = re.compile(
     r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}"
     r"(?:\.[0-9]{1,6})?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])"
@@ -62,22 +69,20 @@ class Store:
                 "SELECT name FROM sqlite_master WHERE name NOT LIKE 'sqlite_%'",
             ).fetchall()
             if identity == 0 and version == 0 and not objects:
-                connection.execute("""
-                    CREATE TABLE schedules (
-                        sequence INTEGER PRIMARY KEY,
-                        schedule_id TEXT NOT NULL UNIQUE,
-                        start_utc TEXT NOT NULL,
-                        end_utc TEXT NOT NULL,
-                        CHECK (length(start_utc) = 27 AND length(end_utc) = 27 AND start_utc < end_utc)
-                    )
-                """)
+                connection.execute(SCHEDULES_SCHEMA)
                 connection.execute(f"PRAGMA application_id={APPLICATION_ID}")
                 connection.execute(f"PRAGMA user_version={FORMAT_VERSION}")
             elif identity != APPLICATION_ID or version != FORMAT_VERSION:
                 raise ValueError("Calendar database identity or version differs")
             columns = [(row[1], row[2]) for row in connection.execute("PRAGMA table_info(schedules)")]
+            stored_schema = connection.execute(
+                "SELECT sql FROM sqlite_master WHERE type='table' AND name='schedules'",
+            ).fetchone()
+            expected_schema = " ".join(SCHEDULES_SCHEMA.split()).casefold()
+            actual_schema = "" if stored_schema is None else " ".join(stored_schema[0].split()).casefold()
             if (columns != [("sequence", "INTEGER"), ("schedule_id", "TEXT"),
                             ("start_utc", "TEXT"), ("end_utc", "TEXT")]
+                    or actual_schema != expected_schema
                     or connection.execute("PRAGMA quick_check").fetchall() != [("ok",)]):
                 raise sqlite3.DatabaseError("Calendar database schema or integrity check failed")
 

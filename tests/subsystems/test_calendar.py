@@ -2,8 +2,10 @@
 
 # SPDX-License-Identifier: Apache-2.0
 import asyncio
+from contextlib import closing
 from datetime import timedelta
 from pathlib import Path
+import sqlite3
 import tempfile
 import threading
 from types import SimpleNamespace
@@ -19,6 +21,7 @@ from nymph_toolkit.contracts.calendar import (
 )
 from nymph_toolkit.core import FileStore, HybridGroup, Runtime
 from nymph_toolkit.subsystems.calendar import factory
+from nymph_toolkit.subsystems.calendar._store import APPLICATION_ID, FORMAT_VERSION, Store
 
 MIDNIGHT = "2026-12-03T00:00:00Z"
 ONE = "2026-12-03T01:00:00Z"
@@ -41,6 +44,37 @@ def group_at(root, placement):
             "examples.interaction_setup:requester_factory", {}, Placement.LOCAL,
         )
     return group
+
+
+class CalendarStoreTests(unittest.TestCase):
+    def test_existing_database_with_missing_constraints_is_rejected_unchanged(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory).resolve() / "calendar.db"
+            with closing(sqlite3.connect(path)) as connection, connection:
+                connection.execute(
+                    "CREATE TABLE schedules (sequence INTEGER, schedule_id TEXT, start_utc TEXT, end_utc TEXT)",
+                )
+                connection.executemany(
+                    "INSERT INTO schedules VALUES (?, ?, ?, ?)",
+                    [
+                        (1, "duplicate", "2026-12-03T00:00:00.000000Z", "2026-12-03T01:00:00.000000Z"),
+                        (2, "duplicate", "2026-12-03T01:00:00.000000Z", "2026-12-03T02:00:00.000000Z"),
+                    ],
+                )
+                connection.execute(f"PRAGMA application_id={APPLICATION_ID}")
+                connection.execute(f"PRAGMA user_version={FORMAT_VERSION}")
+
+            with self.assertRaises(sqlite3.DatabaseError):
+                Store(str(path)).initialize()
+
+            with closing(sqlite3.connect(path)) as connection, connection:
+                rows = connection.execute(
+                    "SELECT sequence, schedule_id, start_utc, end_utc FROM schedules ORDER BY sequence",
+                ).fetchall()
+            self.assertEqual(rows, [
+                (1, "duplicate", "2026-12-03T00:00:00.000000Z", "2026-12-03T01:00:00.000000Z"),
+                (2, "duplicate", "2026-12-03T01:00:00.000000Z", "2026-12-03T02:00:00.000000Z"),
+            ])
 
 
 class CalendarIntegrationTests(unittest.IsolatedAsyncioTestCase):

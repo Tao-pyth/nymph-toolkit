@@ -1773,7 +1773,7 @@ flowchart LR
 | query | 開始・終了の範囲に重なる予定を保存順で照会 |
 | 結果の区別 | 予定なしは空の一覧。読取障害は `calendar.storage` |
 
-時刻は秒とタイムゾーン付きで指定します。再起動後も同じ時点を照会でき、同じIDと同じ区間は既存の結果を返します。利用者の入力画面と、Nymphが読み取った時間帯の活動への反映は後続の作業です。
+時刻は秒とタイムゾーン付きで指定します。再起動後も同じ時点を照会でき、同じIDと同じ区間は既存の結果を返します。起動時にDBの識別子・形式版・スキーマ・整合性を検査し、不一致や破損があれば起動に失敗します。自動移行・再作成・上書きはしません。利用者の入力画面と、Nymphが読み取った時間帯の活動への反映は後続の作業です。
 
 予定表の設定と公開契約（`docs/local-calendar.md`）
 
@@ -3718,6 +3718,8 @@ Calendar Subsystemは、利用者が明示した開始・終了時刻を予定ID
 ### 登録
 
 `nymph_toolkit.subsystems.calendar:factory` を `ModuleKind.SUBSYSTEM` として登録します。設定は専用SQLiteファイルへの絶対パス `path` です。親フォルダーを先に用意してください。一つのDBファイルは一つの稼働モジュールが所有し、`max_frame_bytes` は65536以上とします。
+
+起動時に既存DBの識別子・形式版・予定表スキーマ全体・整合性を検査します。不一致や破損があればCalendarの起動に失敗し、自動移行・再作成・上書きはしません。必要なデータを保全したうえで、対応するDBを戻してから再起動してください。
 
 `nymph_toolkit.contracts.calendar` の `CALENDAR_READ_CONTRACT` と `CALENDAR_WRITE_CONTRACT` を広告し、利用者側とNymph側はそれぞれ選んだ契約に接続します。以下は接続を準備したときの例です。
 
@@ -13143,6 +13145,8 @@ python examples/teacher_input_demo.py
 対象は [#220](https://github.com/Tao-pyth/nymph-toolkit/issues/220) と ADR 0049（`docs/adr/0049-v1.14-local-calendar.md`） で定める。公開契約でLOCAL/PROCESS、書込のCore経由、読取のDirectLink、再起動を確認した。
 
 同時点を異なるオフセットで登録し、同じ受領結果を取得した。開始と終了の大小、明示オフセット、半開区間の境界、ページ、競合、予定がない照会、読取障害を確認した。受付済みの書込は呼出側の取消後も完了まで止まらず、Runtimeの停止処理が待つ。
+
+同じ識別子・形式版・列名/型を持つ一方、保存順の主キー、必須列、予定IDの一意制約を欠く既存DBは起動時に拒否し、そこにある行を変更しないことを確認した。
 
 ```powershell
 python -W error -m unittest tests.subsystems.test_calendar -v
