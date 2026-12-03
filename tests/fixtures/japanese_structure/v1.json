@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "predicates": [
+    {"surface":"食べる","base_form":"食べる","tense":"nonpast","negated":false},
+    {"surface":"食べた","base_form":"食べる","tense":"past","negated":false},
+    {"surface":"食べない","base_form":"食べる","tense":"nonpast","negated":true},
+    {"surface":"食べなかった","base_form":"食べる","tense":"past","negated":true},
+    {"surface":"拾う","base_form":"拾う","tense":"nonpast","negated":false},
+    {"surface":"拾った","base_form":"拾う","tense":"past","negated":false},
+    {"surface":"拾わない","base_form":"拾う","tense":"nonpast","negated":true},
+    {"surface":"拾わなかった","base_form":"拾う","tense":"past","negated":true},
+    {"surface":"きる","base_form":"切る","tense":"nonpast","negated":false},
+    {"surface":"きる","base_form":"着る","tense":"nonpast","negated":false}
+  ],
+  "training": [
+    {"text":"猫が魚を食べる","annotation":[["猫","猫"],["が","が"],["魚","魚"],["を","を"],["食べる","食べる"]],"record_id":"b14-train-1","source":"synthetic:ntk:b14:train:1"},
+    {"text":"鳥が虫を食べた","annotation":[["鳥","鳥"],["が","が"],["虫","虫"],["を","を"],["食べた","食べる"]],"record_id":"b14-train-2","source":"synthetic:ntk:b14:train:2"},
+    {"text":"犬が葉を食べない","annotation":[["犬","犬"],["が","が"],["葉","葉"],["を","を"],["食べない","食べる"]],"record_id":"b14-train-3","source":"synthetic:ntk:b14:train:3"},
+    {"text":"子は魚を食べなかった","annotation":[["子","子"],["は","は"],["魚","魚"],["を","を"],["食べなかった","食べる"]],"record_id":"b14-train-4","source":"synthetic:ntk:b14:train:4"},
+    {"text":"犬は石を拾う","annotation":[["犬","犬"],["は","は"],["石","石"],["を","を"],["拾う","拾う"]],"record_id":"b14-train-5","source":"synthetic:ntk:b14:train:5"},
+    {"text":"鳥が葉を拾った","annotation":[["鳥","鳥"],["が","が"],["葉","葉"],["を","を"],["拾った","拾う"]],"record_id":"b14-train-6","source":"synthetic:ntk:b14:train:6"},
+    {"text":"猫が紙を拾わない","annotation":[["猫","猫"],["が","が"],["紙","紙"],["を","を"],["拾わない","拾う"]],"record_id":"b14-train-7","source":"synthetic:ntk:b14:train:7"},
+    {"text":"子が紙を拾わなかった","annotation":[["子","子"],["が","が"],["紙","紙"],["を","を"],["拾わなかった","拾う"]],"record_id":"b14-train-8","source":"synthetic:ntk:b14:train:8"},
+    {"text":"猫が紙をきる","annotation":[["猫","猫"],["が","が"],["紙","紙"],["を","を"],["きる","切る"]],"record_id":"b14-train-9","source":"synthetic:ntk:b14:train:9"},
+    {"text":"犬が布をきる","annotation":[["犬","犬"],["が","が"],["布","布"],["を","を"],["きる","着る"]],"record_id":"b14-train-10","source":"synthetic:ntk:b14:train:10"}
+  ],
+  "evaluation": [
+    {"text":"魚を犬が食べる","status":"interpreted","actor":"犬","target":"魚","base_form":"食べる","tense":"nonpast","negated":false},
+    {"text":"虫を猫が食べた","status":"interpreted","actor":"猫","target":"虫","base_form":"食べる","tense":"past","negated":false},
+    {"text":"犬が魚を食べない","status":"interpreted","actor":"犬","target":"魚","base_form":"食べる","tense":"nonpast","negated":true},
+    {"text":"鳥は紙を食べなかった","status":"interpreted","actor":"鳥","target":"紙","base_form":"食べる","tense":"past","negated":true},
+    {"text":"猫が石を拾う","status":"interpreted","actor":"猫","target":"石","base_form":"拾う","tense":"nonpast","negated":false},
+    {"text":"葉を子が拾った","status":"interpreted","actor":"子","target":"葉","base_form":"拾う","tense":"past","negated":false},
+    {"text":"犬は石を拾わない","status":"interpreted","actor":"犬","target":"石","base_form":"拾う","tense":"nonpast","negated":true},
+    {"text":"犬が紙を拾わなかった","status":"interpreted","actor":"犬","target":"紙","base_form":"拾う","tense":"past","negated":true},
+    {"text":"猫が犬を拾う","status":"interpreted","actor":"猫","target":"犬","base_form":"拾う","tense":"nonpast","negated":false},
+    {"text":"犬が猫を拾う","status":"interpreted","actor":"犬","target":"猫","base_form":"拾う","tense":"nonpast","negated":false},
+    {"text":"山羊が魚を食べる","status":"insufficient_evidence"},
+    {"text":"犬が魚を猫","status":"unsupported_structure"},
+    {"text":"猫が布をきる","status":"ambiguous"}
+  ]
+}
