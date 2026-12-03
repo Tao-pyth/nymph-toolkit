@@ -12849,6 +12849,12 @@ Windows／Python 3.15の終了時通信切断・後処理未確認は[#94](https
 
 Agencyの初期判断・根拠・決定保存・実行との境界を18C節/図17へ追加し、対象v1.5開発候補と公開v1.2を維持した。本文・表・実行例はAgencyガイド（`docs/agency.md`）とADR 0032に対応する。全28ページ/17図の生成・表示/最終コミット・CI取得はB05記録（`docs/validation/v1.5.md`）と子#136で追跡する。
 
+### v1.18候補のB18-01 CI状況同期（2026-12-04）
+
+`docs/README.md`と`docs/implementation-progress.md`へPR #261の実装SHA `1c9ea848c8c4e3a4772cb6b57a16796deda1d833`の成功CIと未完了状態を追記した。公開v1.12.0・開発候補v1.18.0の機能、契約、導入、制約、公開状態は変わらないと照合したため、顧客ガイド本文・図は変更せず、確認日だけを2026-12-04へ同期した。
+
+Windows・Chromium 151.0.7922.34でMarkdownからHTML/PDFを生成し、`check_customer_docs.py --artifacts output/pdf --render-dir output/pdf/pages`が50ページ・37図で成功した。配置検査・Markdown/HTML/PDF整合性が成功し、全50ページをPNG化して目視した。表紙、詰まりの大きいページ3・47、最終ページ50は拡大して確認し、欠け・重なり・文字化けはなかった。生成時はcommit `c1edd304e2cab79e4288f22573a9966c6a449629`、working tree clean。公開版のRelease添付は変更しない。
+
 ---
 
 <a id="section-108"></a>
