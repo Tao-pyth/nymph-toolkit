@@ -6,7 +6,9 @@ from pathlib import Path
 import sqlite3
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
+from nymph_toolkit.resident._control import Control
 from nymph_toolkit.resident._journal import APPLICATION_ID, RunJournal
 
 
@@ -33,6 +35,12 @@ class ResidentJournalTests(unittest.TestCase):
 
                 # SQLite readers cannot see the uncommitted initial schema.
                 self.assertIsNone(RunJournal(path).latest())
+                control = Control(Path(directory))
+                with patch.object(control, "_owned", return_value=True):
+                    status = control.status()
+                self.assertTrue(status["owned"])
+                self.assertIsNone(status["run"])
+                self.assertEqual(status["delivery"], "stopped")
                 writer.commit()
             finally:
                 writer.close()
