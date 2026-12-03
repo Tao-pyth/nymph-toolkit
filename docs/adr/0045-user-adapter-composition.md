@@ -82,3 +82,5 @@ placement = "process"
 | **v1.19〜v1.20 各対象での適用** | 外部送信・音声処理など、特定の能力で必要になる権限・資格情報・追加資産・後処理を該当する開発ガイドにまとめる。各配布名・import名と移行例を切り替え時に確定し、全利用者向けアダプタと公式サンプルを棚卸しする。 |
 
 各段階の採用判断、受入結果、配布日はそれぞれ記録する。実装へ進む際は対象版のマイルストーン・親Issue・同じマイルストーンの子Issueを用意する。常駐中の構成固定と異常後の再起動は既存方針に従う。 [切り替え順](../roadmap.md#adapter-distribution-roadmap) · [常駐運転の配分](0044-resident-runtime-roadmap.md) · [Issue運用](../issue-workflow.md)
+
+2026年12月3日、v1.19以降の個別配布アダプタは、各ZIPの直前の公開版からの変更で独立採番することを採用した。対応NTK版と提供契約は配布版とは別に宣言する。 [ADR 0026の採番基準](0026-v1.0-core-connection-contracts.md#distribution-version-policy)

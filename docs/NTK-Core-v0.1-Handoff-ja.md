@@ -364,6 +364,7 @@ NTKは、人工人格Nymphの成長を支える基盤を開発するプロジェ
 - 文書修正は小さな単位で送れます。変更した内容と理由、確認した項目を記載してください。
 - 設計変更はメンテナーと議論し、採用された判断をADRへ記録します。提案段階の内容を確定仕様として記載しないでください。
 - 実装変更は合意した段階・範囲に合わせ、対応する子Issue、必要な検証結果と関連Docsの更新を含めてください。完了時は子IssueへコミットまたはPR・検証結果・残課題を記録します。
+- v1.19以降のリリースでは、NTK本体と個別配布アダプタのそれぞれについて、利用者に加わる機能や修正を説明し、直前の公開版からの互換性と採番理由を記録してください。配布物ごとの採番（`docs/release.md#distribution-versioning`）
 - Docsを変更した場合は文書の更新方法（`docs/README.md`）に従い、単一配布用引継ぎ書との整合を確認してください。
 - 顧客向けMarkdown・PDF・HTMLも主要Docsです。機能・契約・利用・制約を変える場合は同じPRで本文と図を更新・照合し、同期・生成手順（`docs/customer-guide-authoring.md`）とCustomer Docs CIを完了してください。公開済み版と開発候補を区別し、過去の公開物は差し替えません。
 
@@ -393,6 +394,8 @@ IssueやPRには、認証情報や他者の非公開データを含めないで�
 4. 子Issueの目的、対象範囲、完了条件、検証方法、先行課題・未決事項を確認する。実装に必要な判断を記録してからコードを変更する。
 
 親Issueだけで実装を始めず、コード変更後に子Issueを後付けしない。新規実装、不具合修正、リファクタリング、テストや実行・配布に影響する設定変更もこの順序で扱う。文書だけの修正は対象外だが、設計判断の変更は関連Issue・ADRへ記録する。
+
+v1.19以降の配布版を決めるときは、利用者が使える機能と互換性を対象の配布物ごとに確認する。ロードマップの候補番号と実際の公開版の対応を関連Issue・受入記録で追跡する。配布物ごとの採番（`docs/release.md#distribution-versioning`）
 
 マイルストーンやIssueの作成は仕様採用を意味しない。確定事項・提案・要決定を区別し、既存ADRを確認する。Nymphの意思決定とCoreの実行管理の境界を維持する。通信はADR 0015（`docs/adr/0015-core-authorized-direct-communication.md`）によりCoreが管理・許可した接続で直接通信を認める。Core経由も利用できる。許可範囲・API・解除時の動作などの詳細は、対象の実装前に記録する。
 
@@ -1686,6 +1689,8 @@ CPython 3.12以上を用意します。現行版で検証済みなのはWindows�
 4. Runtimeから順に例を実行し、出力と終了コードを確認します。
 
 コマンド一式は通常導入ガイド（`docs/getting-started.md`）にあります。開発用の`pip install -e .`は作業ツリーを読む方式で、公開wheelの通常導入とは分けます。
+
+**v1.19以降の更新**。Core・Contracts・同梱Subsystemは本体を、個別配布されたアダプタは対象のZIPを更新します。どちらも互換修正はpatch、互換機能追加はminor、非互換変更はmajorです。更新時はReleaseで対象の配布物と版、対応本体版、検証済みの組み合わせを確認します。採番と公開記録（`docs/release.md#distribution-versioning`）
 
 | 実行例 | 確認できること |
 |---|---|
@@ -6807,7 +6812,7 @@ ADRは設計判断の根拠と履歴を保存する。初稿の記録日は2026�
 | 0023 v0.7の実装契約（`docs/adr/0023-v0.7-implementation-contracts.md`） | R20の実施に伴う実装判断として採用。公開入口・通信・ストリーム・子管理・遠隔活動を具体化。実装とA07は各子Issueで追跡 | R20・#61〜#68、R21・#70のレビュー補足 |
 | 0024 v0.8の統合・障害・負荷検証条件（`docs/adr/0024-v0.8-integration-validation.md`） | R22の実施に伴う検証条件として採用。A08の4配置・障害・保存・計測・30分負荷・通常配布を具体化。受入結果は別記 | R22・#72〜#78・#80 |
 | 0025 v0.9のCore完成監査と配布前判定（`docs/adr/0025-v0.9-core-completion.md`） | R24の実施に伴う具体化として採用。64項目・既存受入・公開API・新規環境を照合。A09-04の公開後判定を分離。R25で停止競合#89・公開#88を追跡 | R24〜R25・#82〜#85・#87〜#89 |
-| 0026 v1.0 Core接続契約・互換性境界（`docs/adr/0026-v1.0-core-connection-contracts.md`） | R29に基づく実装判断として採用。6契約・公開型・登録検証・必要なAPI整理・B00・移行 | R29・親#10・子#98〜#102 |
+| 0026 v1.0 Core接続契約・互換性境界（`docs/adr/0026-v1.0-core-connection-contracts.md`） | R29に基づく実装判断として採用。6契約・公開型・登録検証・必要なAPI整理・B00・移行。v1.19以降の配布物別の採番基準（`docs/adr/0026-v1.0-core-connection-contracts.md#distribution-version-policy`）を追補 | R29・親#10・子#98〜#102、2026年12月3日のユーザー指示 |
 | 0027 v1.1 Memoryの最小保存・取得（`docs/adr/0027-v1.1-memory.md`） | R31の実装判断。出典付き記録・3操作・SQLite・停止/失敗・B01。Coreの安定API維持 | R31・親#11・子#105〜#108 |
 | 0028 v1.2 Document AdapterとMemory連携（`docs/adr/0028-v1.2-document-adapter.md`） | R33の実装判断。UTF-8文書・1記録・出典/hash・接続・失敗/取消・B02。Core/Memory既存契約維持 | R33・親#12・子#112〜#115 |
 | 0029 v1.3 Cognitionの初期学習（`docs/adr/0029-v1.3-cognition-learning.md`） | 区切り/ラベル付き入力はR35補足回答で明示採用。語彙/語順/共起・Memory根拠・保存/失敗・B03の詳細は実装判断 | R35・親#13・子#119〜#122 |
@@ -7375,6 +7380,8 @@ ADR 0027（`docs/adr/0027-v1.1-memory.md`）により、追加外部依存のな
 ### 2026年12月2日の後続計画
 
 ADR 0045（`docs/adr/0045-user-adapter-composition.md`）に、公式・自作・第三者のアダプタを同じZIP形式で導入し、利用者が起動構成を選ぶ方針を記録した。v1.17候補にZIP導入と利用者構成、v1.18候補に任意の互換更新を配分する。公式ZIPは同じリポジトリのReleaseへ添付できる。同日の追加指示によって全利用者向けアダプタを順次分割する。v1.17候補のDocumentを先行とし、Web、Text Interaction、入力候補、Discord Voiceを経てv1.20候補の棚卸しで完了する計画とする。配布名と独立採番の具体仕様は対象の設計時に決める。 切り替え順（`docs/adr/0045-user-adapter-composition.md#adapter-distribution-sequence`）
+
+2026年12月3日、v1.19以降は本体に同梱する機能を本体版に含め、個別配布に移ったアダプタなどは配布物ごとに独立採番する方針を採用した。 ADR 0026の採番基準（`docs/adr/0026-v1.0-core-connection-contracts.md#distribution-version-policy`）
 
 ---
 
@@ -8939,6 +8946,22 @@ Core/Contractsの明示exportと、module-contractsに記す利用者向けメ�
 
 2026年11月23日、PR #103のレビュー・問題解消後のマージ・v1.0.0公開・公開後確認と課題終了が明示指示された。D1〜D6の契約は維持し、R29時点のPRまでという実施範囲を公開段階へ拡張する。公開子#104の結果とReleaseを最終証拠として参照する。
 
+<a id="distribution-version-policy"></a>
+
+### 2026年12月3日採用：v1.19以降の配布版の決め方
+
+利用者が実際に導入・更新する配布物ごとに、直前の公開版からの差分を見て採番する。Core、Contracts、同梱Subsystemおよび個別配布への移行前のアダプタは `nymph-toolkit` 本体の版を使う。個別配布に移ったアダプタはそれぞれのZIPに版を持ち、将来単独配布するSubsystemにも同じ原則を適用する。複数の配布物が変わる場合はそれぞれの差分を判定する。たとえばWebアダプタの修正をZIPだけで届けられる場合、更新するのはWebの版である。 [採用判断 #279](https://github.com/Tao-pyth/nymph-toolkit/issues/279)・配布単位の方針（`docs/adr/0009-package-distribution.md`）・アダプタ分割計画（`docs/adr/0045-user-adapter-composition.md#adapter-distribution-sequence`）
+
+| 直前の公開版から利用者に生じる変更 | 採番 |
+|---|---|
+| 公開済みの操作・引数・戻り値・保証した振る舞いを非互換に変える | major。影響と移行手順を公表する |
+| 後方互換を保ち、利用者が選べる入力や操作などの機能を追加する、または公開APIを非推奨にする | minor。関連する小さな機能は、利用者が一つの目的を最後まで達成できる単位にまとめる |
+| 既存の対応範囲と公開契約のまま、誤った結果や動作を直す | patch。たとえば、既に対応する入力で出典を取り違える不具合の修正が該当する |
+
+本体にも個別配布物にも、この3区分を使う。公開回数や間隔のノルマは設けず、利用を妨げる互換修正は検証が済み次第、patchとして随時届けられる。開発段階や受入項目はロードマップとIssueで追跡する。過去の公開版とv1.18までの開発記録は従来の番号で参照する。
+
+アダプタの配布版、利用できるNTK本体の版、通信の契約ID・版はそれぞれ別に扱う。配布版の変更後も、対応する本体・環境、公開契約、設定、保存形式を既存の規格に従って照合する。 接続時の契約照合（`docs/adr/0019-v0.4-connections.md`）・アダプタの導入・更新（`docs/adr/0045-user-adapter-composition.md`）
+
 ---
 
 <a id="section-60"></a>
@@ -10380,6 +10403,8 @@ placement = "process"
 
 各段階の採用判断、受入結果、配布日はそれぞれ記録する。実装へ進む際は対象版のマイルストーン・親Issue・同じマイルストーンの子Issueを用意する。常駐中の構成固定と異常後の再起動は既存方針に従う。 切り替え順（`docs/roadmap.md#adapter-distribution-roadmap`） · 常駐運転の配分（`docs/adr/0044-resident-runtime-roadmap.md`） · Issue運用（`docs/issue-workflow.md`）
 
+2026年12月3日、v1.19以降の個別配布アダプタは、各ZIPの直前の公開版からの変更で独立採番することを採用した。対応NTK版と提供契約は配布版とは別に宣言する。 ADR 0026の採番基準（`docs/adr/0026-v1.0-core-connection-contracts.md#distribution-version-policy`）
+
 ---
 
 <a id="section-79"></a>
@@ -10549,7 +10574,7 @@ V0.9の完成対象は合意したCore機能である。将来のPC状況取得A
 | 偶数マイナーバージョン | Subsystem間連携の見直し・強化、Adapterの実装・拡張 |
 | パッチバージョン | 不具合修正、小規模改善、互換性を維持した個別修正 |
 
-奇数・偶数の区分は主目的を示す開発規則案で、必要な補助実装や最低限の統合テストを各段階に含められる。偶数マイナーでの新規Adapter追加は必須としない。公開APIの破壊的変更や新機能の扱いは、Semantic Versioningとの整合性を別途判断する。運用案の状態はADR 0007（`docs/adr/0007-v1-release-roadmap.md`）、互換性の判断はrelease.md（`docs/release.md`）を参照する。
+奇数・偶数の区分は主目的を示す当初の開発規則案で、必要な補助実装や最低限の統合テストを各段階に含められる。偶数マイナーでの新規Adapter追加は必須としない。経緯はADR 0007（`docs/adr/0007-v1-release-roadmap.md`）、公開APIの互換性判断はADR 0026（`docs/adr/0026-v1.0-core-connection-contracts.md`）、v1.19以降の採番は配布物ごとの採番（`docs/release.md#distribution-versioning`）を参照する。
 
 #### 推奨する機能配分
 
@@ -10773,6 +10798,8 @@ v1.14では、出来事照合を固定観測データで受入する。並行し
 ### v1.17〜v1.23 残課題の配分案
 
 候補版はレビューの順序と依存関係を示す。名称・版の割当・案件ごとの採否は提案段階とし、日付や工数は設定しない。各段階の検証案は後続版の受入案（`docs/acceptance.md#follow-up-acceptance`）を参照する。
+
+以下のv1.19〜v1.23は引き続き計画上の候補番号として参照する。実際の公開では、利用者が一通り行える操作を単位に成果をまとめ、NTK本体と個別配布アダプタの変更をそれぞれの直前の公開版と比べて採番する。受入項目とIssueには、その成果を初めて収録した配布物と版を対応付ける。配布物ごとの採番（`docs/release.md#distribution-versioning`）
 
 | 候補版 | 範囲と検討順 | 先行条件 | 採用前に決めること |
 |---|---|---|---|
@@ -13500,6 +13527,8 @@ R10・ADR 0013（`docs/adr/0013-milestone-issue-workflow.md`）により、コ�
 
 マイルストーンはリリース段階、親Issueは成果のまとまり、子Issueは実際の対応単位を表す。初回は既存ロードマップの各段階に一つの親Issueを設け、必要に応じて同じマイルストーンへ複数の親Issueを追加できる。
 
+v1.19以降は、親Issueに利用者が何をできるようになるか、または既存のどの動作を修正するかを記す。公開時は、対象の子Issue・受入項目、配布物名、公開版、前の公開版からの変更と採番理由を親Issueで対応付ける。NTK本体と個別配布アダプタを同時に公開する場合も、各配布物の版を記録する。配布物ごとの採番（`docs/release.md#distribution-versioning`）
+
 親子関係はGitHubのsub-issue機能で設定する。本文の参照だけで済ませず、子Issue自身にも対象マイルストーンを設定して確認する。先行する子Issueは本文で参照し、着手前に完了状況を確認する。[GitHubのsub-issue説明](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/adding-sub-issues)
 
 ### 対応開始から完了まで
@@ -13831,6 +13860,28 @@ GitHub公開をV0.1、Core機能完成をV0.9とする目標は確定してい�
 
 公開版v1.12.0は、Runtimeライブ診断と任意のResponses API前処理を追加する。配布後の検証と標準発効は公開課題に記録する。[v1.12.0 Release](https://github.com/Tao-pyth/nymph-toolkit/releases/tag/v1.12.0)・[公開課題 #183](https://github.com/Tao-pyth/nymph-toolkit/issues/183)
 
+<a id="distribution-versioning"></a>
+
+### v1.19以降の配布物ごとの採番
+
+公開担当者は、利用者が更新する配布物ごとに、その直前の正式版からの差分を確認する。Core・Contracts・同梱Subsystemの変更には本体の版、個別配布に移したアダプタの変更にはそのアダプタの版を使う。同梱Subsystemは単独配布を始める時点で独立採番を判断する。採用判断（`docs/adr/0026-v1.0-core-connection-contracts.md#distribution-version-policy`）・[方針Issue #279](https://github.com/Tao-pyth/nymph-toolkit/issues/279)
+
+| 区分 | 公開担当者が確認すること | 例 |
+|---|---|---|
+| patch | 既存利用者が同じ操作で約束どおりの結果を得られるか。修正と回帰検証が済めば随時届ける。 | 音声ZIP内で発話の出典の取り違えを直す。 |
+| minor | 従来の使い方を維持しながら、誰がどの操作を新たに完了できるか。独立して使える追加は小さくても公開できる。公開APIを非推奨にするときもminorにする。 | 同じZIPで新たな音声入力形式を選べる。 |
+| major | 安定した公開契約のどこに非互換があり、既存利用者が何を移行する必要があるか。 | サポートしてきた必須の設定方式を廃止する。 |
+
+複数の変更を一緒に届けるときは、その配布物に含む差分のうち最も大きい区分を使う。開発途中の成果は子Issueと受入項目に残し、一連の操作が成立した時点でまとめて公開できる。次のminorまでのpatch回数や公開間隔は固定しない。過去の候補番号と受入IDはその成果を追跡するために使う。
+
+**公開記録**。公開IssueとPRで下表を配布物ごとに埋め、受入後の実際の版と利用者向けの変更をCHANGELOGとGitHub Releaseに載せる。独立配布の初回は直前版の欄を「初回」とする。
+
+| 配布物・直前の正式版 → 公開版 | 区分・利用者ができること／直ること | 対応本体版・接続契約・検証した組み合わせ | 子Issue・受入結果・必要な移行 |
+|---|---|---|---|
+| 記入例（仮） Discord Voice ZIP 1.2.0 → 1.2.1 | patch。文字起こしから元の発話を正しく参照できる。 | 実際に対応を宣言した本体版・契約と、試験した本体・ZIPの版を記入する。 | 修正Issueと再現・回帰結果を参照する。 |
+
+本体とZIPの両方を更新する機能は、それぞれの変更を別行に記録する。同じReleaseに載せる場合も、利用者が選べるよう添付ごとの配布物名と版を示す。互換性は各配布物が宣言する対応本体版、契約、設定、保存形式と組み合わせ試験の結果で確認する。アダプタ配布方針（`docs/adr/0045-user-adapter-composition.md`）
+
 ### v1.12.0の公開手順
 
 1. Runtime診断の受入（`docs/acceptance.md#ld-runtime-diagnostics`）と[Responses APIの固定21件の結果](https://github.com/Tao-pyth/nymph-toolkit/issues/198#issuecomment-7350527593)を、統合候補へ対応付ける。通常配布・主要Docsの検証と、確定PRとマージ後mainのCIを記録する。[統合受入 #182](https://github.com/Tao-pyth/nymph-toolkit/issues/182)
@@ -14030,11 +14081,11 @@ R10以降はIssue運用（`docs/issue-workflow.md`）に従い、対象マイル
 
 R6・ADR 0009（`docs/adr/0009-package-distribution.md`）で、単一リポジトリと、Core・Contractsを一つの配布パッケージから始める方針を採用した。Subsystem・Adapterは必要に応じて同じリポジトリ内で分割する。GitHub公開のv0.1.0は資料と開発基盤を中心とする節目で、Python配布物の公開を必須条件に加えない。
 
-配布パッケージの正式名称、配布先、ビルド手段は別途決める。将来分割する際は、対象とCore・Contractsの対応バージョン、各配布物のバージョンを同期するか独立させるか、リポジトリのタグ・ロードマップの節目との対応を後続ADRへ記録する。これらの決定と検証結果を基に、そのリリースで公開する配布物を明示する。
+当初の方針では、配布名、配布先、ビルド手段、版を同期するかを分割時の判断としていた。v1.19以降は[配布物ごとの採番](#distribution-versioning)を適用する。各配布物の対応本体版・契約、検証結果、実際のタグ・添付は公開記録に示す。
 
 ### v1.x以降のリリース運用案
 
-R5に基づく未確定の運用案をADR 0007に記録する。v1.0.0の接続契約整備という目標はADR 0006を参照する。
+以下はR5時点の開発順序案（ADR 0007）の記録。v1.0.0の接続契約整備という目標はADR 0006、v1.19以降に適用する公開判断は[配布物ごとの採番](#distribution-versioning)を参照する。
 
 | 区分 | 主目的の案 |
 |---|---|
