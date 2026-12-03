@@ -1,4 +1,4 @@
-# v1.10.0までの実装・検証の進捗
+# v1.13.0までの実装・検証の進捗
 
 R37（2026年11月24日）の目標は、既存ロードマップに沿ってv1.10.0まで実装と検証を反復すること。途中版の完成を全体の達成としない。v1.3〜v1.8の成果は[v1.8.0](https://github.com/Tao-pyth/nymph-toolkit/releases/tag/v1.8.0)に収録する。[公開課題 #201](https://github.com/Tao-pyth/nymph-toolkit/issues/201)で確定コミットの検証と配布を追跡する。各段階の具体値/APIは実装前にADRへ記録する。Nymph/Core境界と研究方針を維持し、マージ/公開済みと開発候補を区別する。
 
@@ -38,3 +38,5 @@ v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues
 [#214](https://github.com/Tao-pyth/nymph-toolkit/issues/214)で任意の日本語分節契約を実装し、学習・訂正による語彙の変化を比較した。固定評価10文では、訂正後に境界22/22、基本形28/28、未知語4/4が一致した。[分節の検証](validation/v1.13-segmentation.md)
 
 [#216](https://github.com/Tao-pyth/nymph-toolkit/issues/216)で原文ID付きの教師入力、訂正、照会とJSON Linesの実行例を追加した。既存のText Interactionと同じ原文を利用し、両方の注釈を照合できる。[教師入力の検証](validation/v1.13-teacher-input.md)
+
+統合受入、22例の通常配布、main `4baec53`の製品CIとCustomer Docs CI成功を確認した。既存のv1.13.0 Release下書きは候補版の資料を添付しているため、この更新で公開版向け本文・図・リンクを同期し、確定コミットから添付を作り直す。匿名取得を含む公開後確認は親[#210](https://github.com/Tao-pyth/nymph-toolkit/issues/210)で追跡する。B13-03・04のアダプタ雛形はこの公開範囲に含めず、採用には別途判断と対応Issueを要する。
