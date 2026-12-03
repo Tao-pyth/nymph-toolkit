@@ -42,6 +42,12 @@ def _validate_correction(command_id, expected_revision):
         raise ValueError("expected_revision requires an integer in 0..2^63-2")
 
 
+def _sqlite_paths(path):
+    # SQLite owns these names even when the files do not exist between transactions.
+    database = Path(path).resolve()
+    return {Path(str(database) + suffix).resolve() for suffix in ("", "-journal", "-wal", "-shm")}
+
+
 class _Cognition:
     def __init__(self, context, config):
         if (type(config) is not dict or not {"path", "memory_module_id"} <= set(config)
@@ -59,12 +65,13 @@ class _Cognition:
         self.japanese_store = None
         if "japanese_path" in config:
             self.japanese_store = JapaneseStore(config["japanese_path"], provider)
-            primary_path = Path(self.store.path).resolve()
-            japanese_path = Path(self.japanese_store.path).resolve()
-            if primary_path == japanese_path or (
-                primary_path.exists() and japanese_path.exists() and primary_path.samefile(japanese_path)
+            primary_files = _sqlite_paths(self.store.path)
+            japanese_files = _sqlite_paths(self.japanese_store.path)
+            if primary_files & japanese_files or any(
+                left.samefile(right) for left in primary_files if left.exists()
+                for right in japanese_files if right.exists()
             ):
-                raise ValueError("Japanese annotations require a separate database")
+                raise ValueError("Japanese annotations require a separate database and SQLite sidecar files")
         self.pool = self.active = self.link = self.stop_task = None
         self.ready = self.closing = self.busy = self.bound = False
         context.provide(COGNITION_KEY, {"learn": self.learn, "inspect": self.inspect})
@@ -188,7 +195,8 @@ class _Cognition:
                 raise ValueError("limit requires an integer in 1..3")
         except (ValueError, TypeError) as error:
             return OperationFailure("cognition.invalid", str(error))
-        return await self._submit("segment", text, limit, store=self.japanese_store)
+        return await self._submit("segment", text, limit, self.context.settings.max_frame_bytes,
+                                  store=self.japanese_store)
 
     async def inspect_japanese_form(self, surface, base_form, *, after=0, limit=8):
         try:

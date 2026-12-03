@@ -947,10 +947,10 @@ flowchart LR
 |---|---|
 | teach / correct | 原文の復元、表層形と基本形、命令IDと版、確定済みの受領結果 |
 | get_annotation | 現在の版・教師注釈・原文ID・fingerprint |
-| segment | 64 UTF-8バイト以内の短文。上位3候補、位置、基本形、未知範囲、支持数 |
+| segment | 64 UTF-8バイト以内の短文。上位3候補まで。容量で省略した場合は `truncated: true` |
 | inspect_form | 表層形と基本形を一緒に教えた原文IDと出典区分 |
 
-Cognitionに別ファイルの `japanese_path` を設定し、`ntk.cognition.japanese/1` を広告します。教師例は256件、訂正命令は4096件までです。付けた基本形を再利用し、未登録の表層形は未知範囲として扱います。
+SQLiteの補助ファイル名とも重ならない `japanese_path` を設定し、`ntk.cognition.japanese/1` を広告します。教師例は256件、訂正命令は4096件までです。付けた基本形を再利用し、未登録の表層形は未知範囲として扱います。
 
 [日本語分節の設定と利用手順](cognition.md#japanese-segmentation)
 
@@ -975,7 +975,7 @@ flowchart TB
 |---|---|
 | 原文を用意 | Text Interactionのobserveで原文と出典を登録 |
 | 教示・訂正 | teach / correctに原文IDと注釈を渡し、訂正は命令IDと版を指定 |
-| 結果を照会 | get_annotationで現在版を取得し、segment / inspect_formで読み方と根拠を確認 |
+| 結果を照会 | get_annotationで現在版と注釈を確認。同じ訂正の再提出は、未受付なら書き込みを行う |
 
 `ntk.teacher.input/1` を登録し、`cognition_module_id` に接続する機能を指定します。22番目の実行例は、一時領域の原文を使って教示と訂正を試せます。JSON Lines対話モードでは、既存の原文を含むデータフォルダーを指定します。
 

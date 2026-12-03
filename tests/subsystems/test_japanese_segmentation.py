@@ -1,9 +1,11 @@
 """B13-01 Japanese annotations and segmentation through public Cognition contracts."""
 
 # SPDX-License-Identifier: Apache-2.0
+from dataclasses import replace
 from datetime import timedelta
 from pathlib import Path
 import tempfile
+from types import SimpleNamespace
 import unittest
 
 from nymph_toolkit.contracts import (
@@ -12,12 +14,28 @@ from nymph_toolkit.contracts import (
 )
 from nymph_toolkit.contracts.cognition import COGNITION_CONTRACT, COGNITION_KEY
 from nymph_toolkit.contracts.cognition_japanese import COGNITION_JAPANESE_CONTRACT, COGNITION_JAPANESE_KEY
+from nymph_toolkit.contracts.framing import result_frame_budget
 from nymph_toolkit.contracts.memory import MEMORY_CONTRACT, MEMORY_KEY
+from nymph_toolkit.contracts.teacher_input import TEACHER_INPUT_CONTRACT, TEACHER_INPUT_KEY
 from nymph_toolkit.core import FileStore, HybridGroup, Runtime
+from nymph_toolkit.subsystems.cognition import factory
+from nymph_toolkit.subsystems.cognition._japanese import segment
 from tests.subsystems.test_japanese_curriculum import load_curriculum, score_evaluation
 
 
-def group_at(root, placement):
+def limited_result_factory(context, config):
+    # Give the model a smaller logical reply budget so ordinary Japanese words
+    # exercise truncation. Core still sends the real RPC frames at the normal limit.
+    settings = context.settings
+    model_context = SimpleNamespace(settings=settings, core=context.core, provide=context.provide)
+    config = dict(config)
+    budget = config.pop("test_result_budget")
+    model = factory(model_context, config)
+    model_context.settings = replace(settings, max_frame_bytes=budget)
+    return model
+
+
+def group_at(root, placement, *, result_budget=None):
     store = FileStore(root / "core", root / "archive", retention=timedelta(days=1),
                       batch_size=16, flush_interval=.05)
     group = HybridGroup(HybridSettings(10, 3, 30, 65536, 32, 4), store)
@@ -27,13 +45,16 @@ def group_at(root, placement):
         "nymph_toolkit.subsystems.memory:factory",
         {"path": str(root / "memory.db")}, placement,
     )
+    config = {"path": str(root / "model.db"), "japanese_path": str(root / "japanese.db"),
+              "memory_module_id": "memory"}
+    provider_factory = "nymph_toolkit.subsystems.cognition:factory"
+    if result_budget is not None:
+        config["test_result_budget"] = result_budget
+        provider_factory = __name__ + ":limited_result_factory"
     group.register_module(
         ModuleSpec("cognition", ModuleKind.SUBSYSTEM, ("memory",)),
         ModuleAdvertisement("cognition", "1.13.0", (COGNITION_CONTRACT, COGNITION_JAPANESE_CONTRACT)),
-        "nymph_toolkit.subsystems.cognition:factory",
-        {"path": str(root / "model.db"), "japanese_path": str(root / "japanese.db"),
-         "memory_module_id": "memory"},
-        placement,
+        provider_factory, config, placement,
     )
     group.register_module(
         ModuleSpec("requester", ModuleKind.SUBSYSTEM, ("cognition",)),
@@ -48,6 +69,45 @@ def original(row):
         "record_id": row["record_id"], "kind": "knowledge", "content": row["text"],
         "source_kind": "imagined", "source": row["source"], "occurred_at": "2026-12-03T00:00:00Z",
     }
+
+
+class JapaneseResultBoundaryTests(unittest.TestCase):
+    def test_frame_budget_returns_the_longest_complete_ranked_prefix(self):
+        samples = [(index, {"tokens": ["はし"], "base_forms": [form]})
+                   for index, form in enumerate(("橋", "箸", "端"), 1)]
+        full = segment(samples, "はし", 3, 65536)
+        self.assertEqual(len(full["candidates"]), 3)
+        self.assertTrue(full["ambiguous"])
+        self.assertNotIn("truncated", full)
+        for count in (1, 2, 3):
+            expected = dict(full, candidates=full["candidates"][:count])
+            if count < 3:
+                expected["truncated"] = True
+            budget = result_frame_budget(expected)
+            with self.subTest(count=count):
+                self.assertEqual(segment(samples, "はし", 3, budget), expected)
+                if count > 1:
+                    below = segment(samples, "はし", 3, budget - 1)
+                    self.assertEqual(below["candidates"], expected["candidates"][:-1])
+                    self.assertTrue(below["truncated"])
+                    self.assertTrue(below["ambiguous"])
+        requested = segment(samples, "はし", 1, 65536)
+        self.assertTrue(requested["ambiguous"])
+        self.assertNotIn("truncated", requested)
+
+    def test_db_and_sidecar_collisions_fail_before_sqlite_is_opened(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            context = SimpleNamespace(settings=SimpleNamespace(max_frame_bytes=65536))
+            main = root / "model.db"
+            for suffix in ("", "-journal", "-wal", "-shm"):
+                auxiliary = root / (main.name + suffix)
+                for first, second in ((main, auxiliary), (auxiliary, main)):
+                    with self.subTest(primary=first.name, japanese=second.name):
+                        config = {"path": str(first), "japanese_path": str(second), "memory_module_id": "memory"}
+                        with self.assertRaisesRegex(ValueError, "separate database"):
+                            factory(context, config)
+            self.assertEqual(list(root.iterdir()), [])
 
 
 class JapaneseSegmentationTests(unittest.IsolatedAsyncioTestCase):
@@ -164,6 +224,43 @@ class JapaneseSegmentationTests(unittest.IsolatedAsyncioTestCase):
                     finally:
                         await runtime.stop()
                         self.assertTrue(all(group.process(name).cleanup_confirmed for name in group.modules))
+
+    async def test_frame_limited_ranked_prefix_through_teacher_in_both_placements(self):
+        forms = ("橋", "箸", "端")
+        samples = [(i, {"tokens": ["はし"], "base_forms": [form]}) for i, form in enumerate(forms, 1)]
+        full = segment(samples, "はし", 3, 65536)
+        expected = dict(full, candidates=full["candidates"][:2], truncated=True)
+        budget = result_frame_budget(expected)
+        self.assertTrue(expected["ambiguous"])
+        for placement in Placement:
+            with self.subTest(placement=placement), tempfile.TemporaryDirectory() as directory:
+                group = group_at(Path(directory).resolve(), placement, result_budget=budget)
+                group.register_module(
+                    ModuleSpec("teacher", ModuleKind.ADAPTER, ("cognition",)),
+                    ModuleAdvertisement("teacher", "1.13.0", (TEACHER_INPUT_CONTRACT,)),
+                    "nymph_toolkit.adapters.teacher_input:factory", {"cognition_module_id": "cognition"}, placement,
+                )
+                runtime = Runtime(group)
+                await runtime.start()
+                try:
+                    client = group.client("requester")
+                    await client.bind(MEMORY_KEY, "memory", timeout=5)
+                    await client.bind(TEACHER_INPUT_KEY, "teacher", timeout=5)
+                    link = await client.prepare(TEACHER_INPUT_KEY, timeout=5)
+                    try:
+                        for index, form in enumerate(forms):
+                            record_id = str(index)
+                            row = {"record_id": record_id, "text": "はし", "source": "test:frame"}
+                            await client.invoke(MEMORY_KEY, "put", original(row), timeout=5)
+                            receipt = await link.acall("teach", record_id, annotation=[["はし", form]], timeout=5)
+                            self.assertEqual(receipt["record_id"], record_id)
+                        self.assertEqual(await link.acall("segment", "はし", timeout=5), expected)
+                        self.assertEqual(await client.invoke(TEACHER_INPUT_KEY, "segment", "はし", timeout=5),
+                                         expected)
+                    finally:
+                        await link.close()
+                finally:
+                    await runtime.stop()
 
     async def test_two_supported_base_forms_and_invalid_input_over_core(self):
         with tempfile.TemporaryDirectory() as directory:

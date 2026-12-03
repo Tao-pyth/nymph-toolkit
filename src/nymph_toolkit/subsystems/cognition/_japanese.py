@@ -4,6 +4,8 @@
 from collections import Counter, defaultdict
 from dataclasses import asdict, dataclass
 
+from nymph_toolkit.contracts.framing import result_frame_budget
+
 from ._model import atom, query, validate_sample
 from ._store import Store
 
@@ -94,16 +96,24 @@ def _ranked_readings(text, lexicon, limit):
     return all_readings[0]
 
 
-def segment(samples, text, limit):
+def segment(samples, text, limit, max_frame_bytes):
     retained = max(2, limit)
     readings = _ranked_readings(text, _lexicon(samples, retained), retained)
-    return {
+    result = {
         "text": text,
         "ambiguous": len(readings) > 1 and readings[0].quality() == readings[1].quality(),
         "candidates": [
             {"tokens": [asdict(token) for token in reading.tokens]} for reading in readings[:limit]
         ],
     }
+
+    # Rank first so capacity cannot change the winner or conceal an ambiguity.
+    # The 64-byte input and base-form limits guarantee one whole reading fits
+    # the minimum 64 KiB frame, including escaped strings and token metadata.
+    while len(result["candidates"]) > 1 and result_frame_budget(result) > max_frame_bytes:
+        result["candidates"].pop()
+        result["truncated"] = True
+    return result
 
 
 class JapaneseStore(Store):
@@ -137,8 +147,8 @@ class JapaneseStore(Store):
             }
         return sample
 
-    def _segment(self, text, limit):
-        return segment(self._samples(), text, limit)
+    def _segment(self, text, limit, max_frame_bytes):
+        return segment(self._samples(), text, limit, max_frame_bytes)
 
     def _inspect_form(self, surface, base_form, after, limit):
         supports = [(sequence, sample) for sequence, sample in self._samples()

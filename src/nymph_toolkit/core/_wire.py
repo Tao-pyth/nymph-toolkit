@@ -8,46 +8,10 @@ from enum import Enum
 import json
 import struct
 
-from nymph_toolkit import contracts
-from nymph_toolkit.contracts.activities import _Unchanged
+from nymph_toolkit.contracts.framing import _encode as encode, _frame_bytes, _types
 from nymph_toolkit.contracts.hybrid import ProtocolError, RemoteError
 
 VERSION = "ntk.ipc.v1"
-
-
-def _types():
-    return {value.__name__: value for name in contracts.__all__
-            if isinstance((value := getattr(contracts, name)), type)
-            and (is_dataclass(value) or issubclass(value, Enum))} | {"_Unchanged": _Unchanged}
-
-
-def encode(value, depth=0):
-    if depth > 64:
-        raise ProtocolError("Value nesting exceeds 64")
-    enc = lambda item: encode(item, depth + 1)
-    if isinstance(value, Enum):
-        return {"$enum": type(value).__name__, "value": value.value}
-    if value is None or type(value) in (bool, int, float, str):
-        return value
-    if isinstance(value, datetime):
-        return {"$datetime": value.isoformat()}
-    if isinstance(value, timedelta):
-        return {"$duration_us": (value.days * 86400 + value.seconds) * 1000000 + value.microseconds}
-    if isinstance(value, BaseException):
-        if isinstance(value, RemoteError):
-            return {"$error": [value.module_id, value.remote_type, value.message]}
-        return {"$error": ["", type(value).__name__, str(value)]}
-    if is_dataclass(value) and type(value).__name__ in _types():
-        return {"$type": type(value).__name__, "fields": {f.name: enc(getattr(value, f.name)) for f in fields(value)}}
-    if isinstance(value, Mapping):
-        return {"$map": [[enc(k), enc(v)] for k, v in value.items()]}
-    if isinstance(value, tuple):
-        return {"$tuple": [enc(v) for v in value]}
-    if isinstance(value, frozenset):
-        return {"$set": [enc(v) for v in sorted(value)]}
-    if isinstance(value, list):
-        return [enc(v) for v in value]
-    raise ProtocolError(f"Unsupported wire value: {type(value).__name__}")
 
 
 def decode(value, depth=0):
@@ -140,10 +104,7 @@ async def read_frame(reader, limit):
 
 
 async def write_frame(writer, value, limit):
-    try:
-        raw = json.dumps(value, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode("utf-8")
-    except (TypeError, ValueError, RecursionError) as exc:
-        raise ProtocolError(str(exc)) from exc
+    raw = _frame_bytes(value)
     if not 0 < len(raw) <= limit:
         raise ProtocolError("Frame exceeds configured maximum")
     writer.write(struct.pack("!I", len(raw)) + raw)

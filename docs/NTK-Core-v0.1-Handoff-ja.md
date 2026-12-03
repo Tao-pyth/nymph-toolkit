@@ -1705,10 +1705,10 @@ flowchart LR
 |---|---|
 | teach / correct | 原文の復元、表層形と基本形、命令IDと版、確定済みの受領結果 |
 | get_annotation | 現在の版・教師注釈・原文ID・fingerprint |
-| segment | 64 UTF-8バイト以内の短文。上位3候補、位置、基本形、未知範囲、支持数 |
+| segment | 64 UTF-8バイト以内の短文。上位3候補まで。容量で省略した場合は `truncated: true` |
 | inspect_form | 表層形と基本形を一緒に教えた原文IDと出典区分 |
 
-Cognitionに別ファイルの `japanese_path` を設定し、`ntk.cognition.japanese/1` を広告します。教師例は256件、訂正命令は4096件までです。付けた基本形を再利用し、未登録の表層形は未知範囲として扱います。
+SQLiteの補助ファイル名とも重ならない `japanese_path` を設定し、`ntk.cognition.japanese/1` を広告します。教師例は256件、訂正命令は4096件までです。付けた基本形を再利用し、未登録の表層形は未知範囲として扱います。
 
 日本語分節の設定と利用手順（`docs/cognition.md#japanese-segmentation`）
 
@@ -1733,7 +1733,7 @@ flowchart TB
 |---|---|
 | 原文を用意 | Text Interactionのobserveで原文と出典を登録 |
 | 教示・訂正 | teach / correctに原文IDと注釈を渡し、訂正は命令IDと版を指定 |
-| 結果を照会 | get_annotationで現在版を取得し、segment / inspect_formで読み方と根拠を確認 |
+| 結果を照会 | get_annotationで現在版と注釈を確認。同じ訂正の再提出は、未受付なら書き込みを行う |
 
 `ntk.teacher.input/1` を登録し、`cognition_module_id` に接続する機能を指定します。22番目の実行例は、一時領域の原文を使って教示と訂正を試せます。JSON Lines対話モードでは、既存の原文を含むデータフォルダーを指定します。
 
@@ -4633,7 +4633,7 @@ command_idはCognition内で一意、非空・前後空白なし・UTF-8 128 byt
 
 ### 取消・終了・連携エラー
 
-各Adapterは同時受付1件。所有worker/taskと窓口の後処理が終わるまでstopは待つ。受付済み処理の呼出側を取り消しても、処理は保存まで進む場合があるため、未保存保証とはしない。結果不明・期限切れでも自動再送しない。Memory IDまたは訂正命令IDと現在版を明示照会する。
+各Adapterは同時受付1件。所有worker/taskと窓口の後処理が終わるまでstopは待つ。受付済み処理の呼出側を取り消しても、処理は保存まで進む場合があるため、未保存保証とはしない。結果不明・期限切れでも自動再送しない。Memory IDで原本を取得し、訂正後の現在版は原文IDで照会する。
 
 LinkFailureでは窓口close、要求元の中断完了報告、対象のhealth申請を行う。新しい明示要求から再接続し、元の操作を再実行しない。後処理やusage報告が重ねて失敗しても、元のOutcomeUnknownを通常の保存失敗へ置換しない。
 
@@ -4669,14 +4669,16 @@ Teacher Input Adapterは、利用者の教示、訂正、分節、根拠照会�
 | teach | `record_id, *, annotation` |
 | correct | `record_id, *, command_id, expected_revision, annotation` |
 | get_annotation | `record_id` |
-| segment | `text, *, limit=3` |
+| segment | `text, *, limit=3`。容量のため下位候補を省いた場合は `truncated: true` |
 | inspect_form | `surface, base_form, *, after=0, limit=8` |
 
-先に既存のMemoryかText Interactionのobserveで原文を保存します。次に同じ原文IDと教師注釈を提出します。受領結果と現在の注釈はCognitionが保持します。タイムアウトや取消後は、現在の注釈や受領結果を照会してください。既存Text Interactionの5操作はそのまま使えます。ADR 0048（`docs/adr/0048-v1.13-teacher-input.md`）
+先に既存のMemoryかText Interactionのobserveで原文を保存します。次に同じ原文IDと教師注釈を提出します。受領結果と現在の注釈はCognitionが保持します。タイムアウトや取消後は、原文IDで現在の注釈と版を確認してください。既存Text Interactionの5操作はそのまま使えます。ADR 0048（`docs/adr/0048-v1.13-teacher-input.md`）
 
 自作の入力画面では、原文IDと注釈の集め方を変更できます。構成例（`examples/interaction_setup.py`）の `enable_teacher=True` は、Cognitionの `japanese_path` と提供契約を合わせて登録します。Teacher Inputのfactoryは初期化中に5操作を登録し、最初の要求時に設定されたID・提供契約・空き容量を照合します。入力を受け付けたらJSON値を複製し、同一プロセスの呼出元が後から注釈を書き換えても提出内容を保ちます。
 
-処理中に呼出元が待機を取り消した場合、書き込みは完了し得ます。`get_annotation` で現在版・注釈を確認し、同じ訂正の受領結果が必要な場合は元の命令ID・版・注釈で照合します。停止時は受付を閉じ、処理中の要求を待ってから接続を解放します。Teacher Inputの実装（`src/nymph_toolkit/adapters/teacher_input/__init__.py`）・Coreの登録契約（`docs/module-contracts.md`）
+自作側で長い結果を返す場合は `nymph_toolkit.contracts.framing.result_frame_budget(value)` でNTK符号化後の返信予算を求め、`context.settings.max_frame_bytes` と照合できます。分節結果には、容量のために候補を省いた場合だけ `truncated: true` が付きます。
+
+処理中に呼出元が待機を取り消した場合、書き込みは完了し得ます。`get_annotation` で現在版・注釈を確認し、訂正を改めて実行する意思がある場合は、元と同じ命令ID・版・注釈で明示的に再提出します。保存済みなら同じ受領結果が返り、未受付で版が一致すればこの提出で初めて適用されます。停止時は受付を閉じ、処理中の要求を待ってから接続を解放します。Teacher Inputの実装（`src/nymph_toolkit/adapters/teacher_input/__init__.py`）・Coreの登録契約（`docs/module-contracts.md`）
 
 通常例は一時フォルダーに合成原文を作り、教示、訂正、分節、出典照合を行います。
 
@@ -4894,7 +4896,7 @@ v1.9 Sleep（`docs/sleep.md`）はrevision/1の教師注釈とMemory根拠を照
 
 空白のない短文を、教師が示した表層形と基本形に基づいて分節します。要求側は `ntk.cognition.japanese/1` に接続し、同じMemoryの原文IDで教示できます。既存の学習・訂正を併用する構成では、それぞれの契約を広告します。ADR 0047（`docs/adr/0047-v1.13-japanese-segmentation.md`）
 
-1. `subsystems.cognition:factory` の設定に、従来の `path` とは異なる絶対パス `japanese_path` を追加します。
+1. `subsystems.cognition:factory` の設定に、従来の `path` とは異なる絶対パス `japanese_path` を追加します。DB本体とSQLiteが使う `-journal`・`-wal`・`-shm` の名前も互いに重ならない場所を選びます。
 2. `nymph_toolkit.contracts.cognition_japanese` の `COGNITION_JAPANESE_CONTRACT` をCognitionの広告に追加します。
 3. 要求側で指定のCognitionへ接続します。Memoryに原文「犬が走った」を保存してから教示します。
 
@@ -4908,9 +4910,9 @@ result = await japanese.acall("segment", "猫が走った", limit=3, timeout=5)
 evidence = await japanese.acall("inspect_form", "走った", "走る", limit=8, timeout=5)
 ```
 
-`segment` の候補は `candidates` の上位から読みます。各候補の `tokens` に表層形、基本形、コードポイントの位置、支持例数が入ります。未知範囲の基本形は `null` で支持例数は0件です。最上位で根拠と分節の条件が並ぶときは `ambiguous` が真になります。文章全体は64 UTF-8バイトまでです。照会は現在の教師注釈を読み取ります。
+`segment` の候補は `candidates` の上位から読みます。各候補の `tokens` に表層形、基本形、コードポイントの位置、支持例数が入ります。未知範囲の基本形は `null` で支持例数は0件です。最上位で根拠と分節の条件が並ぶときは `ambiguous` が真になります。文章全体は64 UTF-8バイトまでです。要求した上位候補が通信予算に収まらないときは、収まる先頭の候補を返して `truncated: true` を付けます。順位と `ambiguous` は省略前の結果に従います。
 
-訂正は `correct` に原文ID、`command_id`、`expected_revision`、新しい `annotation` を渡します。現在の注釈と履歴で結果を照合する際は `get_annotation` を呼びます。用例は256件、訂正命令は4096件までです。学習や訂正で保存した注釈とは別に、Memoryの原文と出典が残ります。既存の通信取消・期限切れ時の結果照会に従います。B13-01の検証（`docs/validation/v1.13-segmentation.md`）
+訂正は `correct` に原文ID、`command_id`、`expected_revision`、新しい `annotation` を渡します。`get_annotation` は原文IDに対応する現在版・注釈・fingerprintを返します。訂正を明示的に再提出すると、同じ要求が保存済みならその受領結果が返り、未受付で版が一致すれば訂正が適用されます。用例は256件、訂正命令は4096件までです。学習や訂正で保存した注釈とは別に、Memoryの原文と出典が残ります。既存の通信取消・期限切れ時の結果照会に従います。B13-01の検証（`docs/validation/v1.13-segmentation.md`）
 
 ---
 
@@ -10577,6 +10579,8 @@ Cognitionの任意設定 `japanese_path` は既存の `path` と異なる絶対�
 | `segment` | `text, *, limit=3`。空白のない最大64 UTF-8バイトの原文を、一致した表層形に基づき分節する。候補は1〜3件。範囲はUnicodeコードポイントの半開区間。 |
 | `inspect_form` | `surface, base_form, *, after=0, limit=8`。その組を含む教師例の件数、学習順・原文ID・fingerprint・出典区分、続きのカーソルを返す。 |
 
+2026年12月3日の[統合レビューと利用者判断](https://github.com/Tao-pyth/nymph-toolkit/issues/218#issuecomment-7367216473)で、`segment` は指定件数のうち通信予算に収まる最長の上位候補列を返すと決めた。NTKの値エンコード後のUTF-8本文にRPCヘッダ用128バイトを加え、設定の `max_frame_bytes` と照合する。LOCALとPROCESS、Core経由と直接通信で共通の予算を使う。候補を容量のために省いたときだけ `truncated: true` を返す。各候補は完全な形で返し、曖昧さは省略前の上位2件で評価する。DB初期化時には、通常DBと日本語DBの本体・SQLite補助ファイルのパスが重なる設定を拒否する。
+
 全操作はASYNC。教師注釈は最大256例、訂正命令は最大4096件。教示・訂正でMemoryの出典付き原本を読み、現在の注釈・履歴・受領結果をCognitionの既存ワーカーとSQLite処理で確定する。通信取消後の結果は照会する。未知語を含む推論結果や評価用原文は保存しない。
 
 ### 分節候補の順位
@@ -12947,7 +12951,7 @@ python -W error -m unittest tests.subsystems.test_japanese_curriculum -v
 | 12文を学習 | 22 / 22 / 22 | 24 / 24 / 28 | 4 / 8 / 4 |
 | 2文の教示と訂正後 | 22 / 22 / 22 | 28 / 28 / 28 | 4 / 4 / 4 |
 
-LOCAL・PROCESSのCognitionとMemoryで、公開の接続を使って再現する。同じ訂正命令の受領結果、古い版の拒否、訂正後の原本と根拠、再起動後の一致、同じ表層形で両立する基本形、入力上限を試す。固定教材の学習・訂正と評価の区分を保ち、評価用の原文IDはMemoryへ登録しない。検証コード（`tests/subsystems/test_japanese_segmentation.py`）
+LOCAL・PROCESSのCognitionとMemoryで、公開の接続を使って再現する。同じ訂正命令の受領結果、古い版の拒否、訂正後の原本と根拠、再起動後の一致、同じ表層形で両立する基本形、入力上限を試す。日本語の同音異義語3候補で、返信予算の境界と1バイト不足、上位1〜3件の完全性、曖昧さを照合する。小さな論理返信予算を使うテスト用factoryでも、通常のCore通信設定のまま両配置のTeacher Inputへ直接・Core経由で同じ候補を返すことを確認する。DB本体とSQLite補助ファイル名の衝突は、どちらの指定順でも初期化中に拒否する。固定教材の学習・訂正と評価の区分を保ち、評価用の原文IDはMemoryへ登録しない。検証コード（`tests/subsystems/test_japanese_segmentation.py`）
 
 ```powershell
 python -W error -m unittest tests.subsystems.test_japanese_curriculum tests.subsystems.test_japanese_segmentation -v
@@ -12965,6 +12969,7 @@ python -W error -m unittest tests.subsystems.test_japanese_curriculum tests.subs
 
 - Teacher Inputと保存側のLOCAL/PROCESSを4通りに組み、DirectLinkとCore経由で教示・訂正・照会を確認した。原文、保存時のfingerprint、根拠のIDと出典区分を照合した。
 - 同じ命令の受領結果、古い版の拒否、原文不在、不正な注釈、既存Text Interactionの5操作を確認した。
+- 実SQLiteの訂正確定後に応答を保留し、呼出元の取消と結果不明を個別に作る。現在版・注釈・fingerprintとMemory原本を読み直し、再送が発生しないことを照合する。
 - 実際のJSON Linesプロセスで原文をText Interactionから登録し、教師窓口から教示、訂正と根拠を照会した。EOFで停止し、同じデータで再開後の現在注釈と受領結果を確認した。
 
 ```powershell

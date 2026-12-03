@@ -58,6 +58,7 @@ def factory(context: ModuleContextProtocol, config: object) -> RuntimeService[ob
     The selected provider must advertise the Japanese Cognition contract. Invalid
     configuration or a frame limit below 65536 raises ValueError at construction.
     A missing or full provider yields TemporaryUnavailable on a request. Transport
-    failures follow the Core link contract. Query Cognition for an uncertain write.
+    failures follow the Core link contract. After an uncertain write, get_annotation
+    reads current state. Resubmitting a correction may apply it for the first time.
     """
     return _TeacherInput(context, config)
