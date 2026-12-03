@@ -4,7 +4,7 @@
   "status": "development",
   "published_version": "1.12.0",
   "reviewed_on": "2026-12-04",
-  "review_note": "2026-12-04にv1.18のCI状態とB18-03実機途中経過を更新し、公開v1.12.0・開発候補v1.18.0の顧客向け本文・図・契約・利用条件・制約・公開状態を再照合した。#263のWindows/Python 3.14 CIで確認した共有競合は開発候補の未解決事項として記録し、公開済み顧客契約は変更しない。",
+  "review_note": "2026-12-04にv1.18のCI最新結果と、終端イベントなく1,303/1,440で中断したB18-03計測の証拠を同期し、公開v1.12.0・開発候補v1.18.0の顧客向け本文・図・契約・利用条件・制約・公開状態を再照合した。未解決事項は開発候補の進捗として記録し、顧客向け契約・本文・図は変えない。",
   "sources": {
     "AGENTS.md": "7feab6b78eae2645346f26c265f9f977c12453c59f9c209885b9e03f7687eccd",
     "CHANGELOG.md": "8ed853156bebb810d64c03636850876dee31117c6e183fadc6d16ea83c24f5f2",
@@ -92,7 +92,7 @@
     "docs/event-alignment.md": "03650dd4e4eacb117b8212f7b10bfecdb9b2c59c42b198ab0f67c340a5dd349e",
     "docs/getting-started.md": "c8c32ccd1214fa3c0f3daca5447c3115cc3b45367e52e77ef0baffd5dc07b543",
     "docs/hybrid.md": "fae74a53f5c0ae1b9be69381484565f170c639bdea4a1034d27e273129e6001d",
-    "docs/implementation-progress.md": "61ec7f93fc74c5e98600543f5e3aa65a1acf53bebd07ab8d3f7263525aad7653",
+    "docs/implementation-progress.md": "e84ea801e9949eaca7300b4a1bef29b2c13ec25abef0398bf97f976c0f7e17cd",
     "docs/interaction.md": "ce2bd03214a1e50c25a71d46f9edc030196ac9f184caf91dbd80b4b8a2d7554c",
     "docs/issue-workflow.md": "ec11b27e1230e3aaa497fa933f1fd68e8e81d968e453ab35dcf4aa1d27513d19",
     "docs/japanese-review.md": "9a899811d294008995c1d05674983c1b68096f19202c5b4c6535cee3d591a712",

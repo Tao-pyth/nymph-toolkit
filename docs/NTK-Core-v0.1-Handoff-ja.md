@@ -5534,13 +5534,13 @@ v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues
 
 ### v1.18 — 根拠参照・連続運転・候補更新
 
-親[#257](https://github.com/Tao-pyth/nymph-toolkit/issues/257)のB18-01〜07はすべて未完了である。2026-12-04 04:10 JST時点の実装・CI・受入状況を示す。各PRの合格CIは個別変更の証拠であり、統合・受入・公開の完了を意味しない。
+親[#257](https://github.com/Tao-pyth/nymph-toolkit/issues/257)のB18-01〜07はすべて未完了である。2026-12-04 07:34 JST時点の実装・CI・受入状況を示す。各PRの合格CIは個別変更の証拠であり、統合・受入・公開の完了を意味しない。
 
 | 対応 | 対象と現在の状態 |
 |---|---|
 | B18-01 [#258](https://github.com/Tao-pyth/nymph-toolkit/issues/258) | 固定評価データによる出典付きMemory検索を[PR #261](https://github.com/Tao-pyth/nymph-toolkit/pull/261)で実装。実装SHA 1c9ea848c8c4e3a4772cb6b57a16796deda1d833と、Docs更新SHA e9a84be057e6d0a84e2f6d3dda765e7bbaa13fe7に対するPR/push CIは、各runで14成功・任意診断2 skip。PRはdraft、Issueはopenで積み上げ統合受入が残る。 |
 | B18-02 [#269](https://github.com/Tao-pyth/nymph-toolkit/issues/269)・[#271](https://github.com/Tao-pyth/nymph-toolkit/issues/271) | 原本改訂・論理忘却とCognition/Sleep派生根拠を分けて検証。[PR #273](https://github.com/Tao-pyth/nymph-toolkit/pull/273)のrun #47014764943は14成功・2 skip。[PR #274](https://github.com/Tao-pyth/nymph-toolkit/pull/274)・[#275](https://github.com/Tao-pyth/nymph-toolkit/pull/275)の古い積み上げ基点でのrun #46998835369・#47018577214は各10失敗・4成功・2 skip。失敗はDocument PDFテストとdocument_demoを含む。#274/#275の基点更新・統合CIをやり直す。 |
-| B18-03 [#260](https://github.com/Tao-pyth/nymph-toolkit/issues/260) | 24時間のWindows常駐計測は2026-12-03 09:41 JST開始。2026-12-04 04:10 JST時点で1,110/1,440サンプル、経過18時間29分、残り約5時間31分。予定offsetの欠落なし。実時間間隔の最大は60.543秒（許容180秒以内）、所有者とMemoryプロセスは応答中。診断配信の停止・再接続各1回はOSスリープ/復帰の証拠に数えない。完了見込みは09:41 JST。スリープ/復帰と実サインインは別受入として未完了。[PR #263](https://github.com/Tao-pyth/nymph-toolkit/pull/263)のPR CI run #47052807249は14成功・2診断skip。push run #47052799328はWindows/Python 3.14のプロセス制御試験で`owner.json`のWinError 5となり失敗した。同じheadのPR成功と分け、#255の共有競合の再発として対処する。[PR #278](https://github.com/Tao-pyth/nymph-toolkit/pull/278)のjournal初回読取修正CI run #47055522551は14成功・2診断skip。各PRはdraftで統合未完了。 |
+| B18-03 [#260](https://github.com/Tao-pyth/nymph-toolkit/issues/260) | 24時間Windows計測（source `8375e6ecd089a7923206f8cc074e7e98c6ba846b`）は2026-12-03 09:41 JST開始。最終記録は2026-12-04 07:23:04 JST、1,303/1,440（21時間42分、予定時間まで2時間18分）。07:34 JSTにrunner/owner/Memoryの各PIDが見つからず、Runs DBは`running`、owner.lockが残存。完了/失敗イベントなしで停止原因不明のため、未完了・不合格として証拠を保持し、新規保存先で再測定する。診断配信の停止・再接続はOSスリープ/復帰を証明せず、スリープ/復帰・実サインインは別受入。[PR #263](https://github.com/Tao-pyth/nymph-toolkit/pull/263)の最新head `4e229ae58efa7595ef63bcf66ac38d2dcdbf97f3`のpush run #47182898586/PR run #47182914555は各14成功・2診断skip。ただし旧headのpush run #47052799328でWindows/Python 3.14の`owner.json` WinError 5を検出したため、#255共有競合の再発評価と修正Issue登録が保留中。[PR #278](https://github.com/Tao-pyth/nymph-toolkit/pull/278)のjournal初回読取修正CI run #47055522551は14成功・2診断skip。各PRはdraftで統合未完了。 |
 | B18-04 [#262](https://github.com/Tao-pyth/nymph-toolkit/issues/262) | Release索引と互換更新準備。[PR #265](https://github.com/Tao-pyth/nymph-toolkit/pull/265)は28 success、4 skipped。[PR #276](https://github.com/Tao-pyth/nymph-toolkit/pull/276)の初回CIはWindows/Python 3.12で初回journal作成中にrunsテーブルが見えない競合により失敗。再実行run #47024809015は14成功・2 skipで完了したが、#278を含む積み上げでの再検証が残る。 |
 | B18-05 [#264](https://github.com/Tao-pyth/nymph-toolkit/issues/264) | 次回起動への更新適用と前回成功構成の回復。[PR #267](https://github.com/Tao-pyth/nymph-toolkit/pull/267)は28 success、4 skipped。[PR #277](https://github.com/Tao-pyth/nymph-toolkit/pull/277)のPR/push run #47024811064・#47024803650は各14成功・2診断skip。統合基点更新後の照合が残る。 |
 | B18-06 [#266](https://github.com/Tao-pyth/nymph-toolkit/issues/266) | Document併用での公式Web個別ZIP。[PR #270](https://github.com/Tao-pyth/nymph-toolkit/pull/270)は28 success、4 skipped。積み上げの統合受入が残る。 |
@@ -12886,7 +12886,7 @@ Windows・Chromium 151.0.7922.34でMarkdownからHTML/PDFを生成し、`check_c
 
 ### 2026-12-04 v1.18候補Docs統合の再確認
 
-PR #261の最新Docs commit e9a84beをPR #263のv1.18候補へ取り込み、実機計測とCIの途中結果を検証記録・進捗表へ反映した。公開v1.12.0と開発候補v1.18.0を区別し、今回のCI再発は開発候補の未解決事項として扱った。顧客ガイドの機能説明・契約・図は変更していない。
+PR #261の最新Docs commit e9a84beをPR #263のv1.18候補へ取り込み、実機計測とCIの途中結果を検証記録・進捗表へ反映した。2026-12-04の追加確認で24時間計測が1,303/1,440サンプル後に終端イベントなしで中断している事実も反映した。公開v1.12.0と開発候補v1.18.0を区別し、CIのWinError 5再発と未完了計測は開発候補の未解決事項として扱った。顧客ガイドの機能説明・契約・図は変更していない。
 
 Windows・Node.js 24・Chromium 151.0.7922.34で同一MarkdownからHTML/PDFを生成し、280入力レビュー、Markdown/PDF/HTML一致、50ページ・37図・配置検査が成功した。全ページをPNG化し、前回レビュー済み画像と照合したところ49ページは一致し、差分のあった42ページは全サイズで表示確認した。常駐所有情報・起動記録の節と図に欠け、重なり、判読不能はなかった。公開v1.12.0のRelease添付は変更しない。コミット `fb9c5ffc3111a9c09726a2837fffd88c1ee3b8f8` 後にclean再生成し、`--require-clean` が成功した。生成JSONは同コミットを参照し、`working_tree_dirty=false`、50ページ・37図を記録する。
 
@@ -14386,13 +14386,17 @@ python -W error tools/validate_resident_continuity.py --root .local/b18-day-run 
 `measurements.jsonl` には予定件数、開始、各間隔のCPU累計・ワーキングセット・履歴サイズ・Memoryの結果、配信の停止・再接続、最終の照会・停止結果を記録します。失敗や中断があった場合は同じ保存先を保持します。専用フォルダーで再試験し、許可した操作と実測時刻を子Issueに追記します。
 
 合否は同じ所有PIDと診断起動ID、予定した全Memory記録と完了履歴の一致、規定の測定間隔、配信再接続、協調停止と子の回収で判定します。実機のスリープ・復帰とサインインは、それぞれの操作と時刻を別に記録します。
-### 実機24時間計測の途中経過（2026-12-04 04:10 JST）
+### 実機24時間計測の不完全な記録（2026-12-04 07:23 JST最終サンプル）
 
 対象はソースコミット 8375e6ecd089a7923206f8cc074e7e98c6ba846b、専用保存先 .local/b18-day-run-8375e6e-retry。環境条件は Windows 11 Pro 10.0.26300、アクティブコンソール、バッテリーなし、Balanced、ACスリープなし、AC画面消灯なし、対象コミットのソースである。
 
-開始は2026-12-03 09:41 JST。2026-12-04 04:10:03 JSTの最新記録はresident-1109、sequence 1110。1,110サンプル、累積offset 66,540秒（18時間29分）、24時間まで残り19,860秒。予定offsetは60秒ごとに連続し、実時間間隔の最大は60.543秒（スクリプト許容値180秒以内）。所有者のCPU累計32.1875秒・ワーキングセット51,654,656 bytes、MemoryプロセスのCPU累計0.015625秒・ワーキングセット3,702,784 bytes、履歴4,710,925 bytesを記録した。所有者とMemoryプロセスは読取時点で応答中で、計測ログに失敗・終了イベントはない。
+開始イベントは2026-12-03 09:41:08 JST（run_id `4c09138f762d421ba5c42172c04db1f8`）。source commitは `8375e6ecd089a7923206f8cc074e7e98c6ba846b`、保存先は `.local/b18-day-run-8375e6e-retry`。環境条件は Windows 11 Pro 10.0.26300、アクティブコンソール、バッテリーなし、Balanced、ACスリープなし、AC画面消灯なし。
 
-診断配信の停止・再接続は各1回記録されたが、OSスリープ/復帰や実サインインの証拠には数えない。24時間計測の完了見込みは2026-12-04 09:41 JST。スリープ/復帰と実サインインの受入は別途未実施である。
+最終サンプルは2026-12-04 07:23:04 JSTのresident-1302、sequence 1303。1,303/1,440サンプル、累積offset 78,120秒（21時間42分）で、予定offsetの欠落なし、実時間間隔の最大60.543秒（スクリプト許容値180秒以内）。最後の観測値は所有者CPU累計43.90625秒・ワーキングセット54,030,336 bytes、Memory CPU累計0.015625秒・ワーキングセット3,702,784 bytes、履歴5,530,491 bytes。
+
+2026-12-04 07:34 JSTの確認でvalidator PID 18320、owner PID 18328、Memory PID 17796はいずれも存在しなかった。計測開始後のOS再起動はなく、Runs DBには同じrunが`running`で残り、`owner.lock`も残存する。JSONL最終更新は07:23:04 JSTで`completed`/`failed`の終端イベントはない。したがって24時間連続計測は未完了であり、停止原因も記録からは特定できない。既存JSONL・DB・履歴を変更せず保持し、原因確認後に新しい保存先で全時間を測り直す。途中値を24時間合格として扱わない。
+
+診断配信の停止・再接続は各1回記録されたが、OSスリープ/復帰や実サインインの証拠には数えない。スリープ/復帰と実サインインの受入は別途未実施である。
 
 ### 同一候補のWindows CIで見つかった別の共有競合（2026-12-04）
 
