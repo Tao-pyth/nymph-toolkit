@@ -142,3 +142,5 @@ UTF-8のJSONを一行ずつ送ります。下の行は `dog-ran` が原文「犬
 ```
 
 各行に一つのJSON結果が返ります。入力を閉じるとRuntimeが停止し、次回起動時に教示・訂正を照会できます。[B13-02の検証](validation/v1.13-teacher-input.md)
+
+v1.14の開発候補では、原文IDと観測IDを選んで行為の照合を求める教師用の操作も使えます。[観測照合](event-alignment.md)

@@ -1,4 +1,4 @@
-# v1.13.0までの実装・検証の進捗
+# v1.14開発候補までの実装・検証の進捗
 
 R37（2026年11月24日）の目標は、既存ロードマップに沿ってv1.10.0まで実装と検証を反復すること。途中版の完成を全体の達成としない。v1.3〜v1.8の成果は[v1.8.0](https://github.com/Tao-pyth/nymph-toolkit/releases/tag/v1.8.0)に収録する。[公開課題 #201](https://github.com/Tao-pyth/nymph-toolkit/issues/201)で確定コミットの検証と配布を追跡する。各段階の具体値/APIは実装前にADRへ記録する。Nymph/Core境界と研究方針を維持し、マージ/公開済みと開発候補を区別する。
 
@@ -39,4 +39,22 @@ v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues
 
 [#216](https://github.com/Tao-pyth/nymph-toolkit/issues/216)で原文ID付きの教師入力、訂正、照会とJSON Linesの実行例を追加した。既存のText Interactionと同じ原文を利用し、両方の注釈を照合できる。[教師入力の検証](validation/v1.13-teacher-input.md)
 
-統合受入、22例の通常配布、main `4baec53`の製品CIとCustomer Docs CI成功を確認した。既存のv1.13.0 Release下書きは候補版の資料を添付しているため、この更新で公開版向け本文・図・リンクを同期し、確定コミットから添付を作り直す。匿名取得を含む公開後確認は親[#210](https://github.com/Tao-pyth/nymph-toolkit/issues/210)で追跡する。B13-03・04のアダプタ雛形はこの公開範囲に含めず、採用には別途判断と対応Issueを要する。
+統合受入、22例の通常配布、main `f276d6b` のCI成功を確認した。2026年12月3日にv1.13.0をこのSHAから公開し、タグとmain先端の一致、認証なしの8添付取得、SHA-256照合を確認した。公開後確認は親[#210](https://github.com/Tao-pyth/nymph-toolkit/issues/210)に記録して完了した。B13-03・04のアダプタ雛形は今回の公開範囲に含めず、採用には別途判断と対応Issueを要する。
+
+## v1.14のローカル予定表
+
+[#220](https://github.com/Tao-pyth/nymph-toolkit/issues/220)でローカル予定表の登録、UTC時刻の保存、期間照会を実装した。専用ブランチの作成時点はmain `4baec53`。v1.13.0公開後の `f276d6b` を正式受入の比較元にして #221 → #223 → #225 → #227 の順で統合し、受入・配布・Docsを[#228](https://github.com/Tao-pyth/nymph-toolkit/issues/228)で確認する。[検証](validation/v1.14-calendar.md)
+
+[#222](https://github.com/Tao-pyth/nymph-toolkit/issues/222)で同じ予定表のローカル画面と、読み取りから空き時間を選んで活動を実行する例を追加した。[画面の受入](validation/v1.14-calendar-input.md)
+
+## v1.14の短文構造
+
+[#224](https://github.com/Tao-pyth/nymph-toolkit/issues/224)で行為者・対象・述語の基本形・否定・時制を照会する契約を追加した。独立13文の判定と、役割・行為の原文範囲を確認した。[B14-01の検証](validation/v1.14-japanese-structure.md)
+
+[#226](https://github.com/Tao-pyth/nymph-toolkit/issues/226)で、短文の選択と観測の出典付き照合を追加した。一致、食い違い、観測なしと根拠不足を固定の合成観測で確認した。[B14-02の検証](validation/v1.14-event-alignment.md)
+
+日本語文の解釈と観測の照合は親[#219](https://github.com/Tao-pyth/nymph-toolkit/issues/219)で追跡する。
+
+## v1.14の統合受入
+
+予定表・入力画面・短文構造・出典付き観測照合を公開タグv1.13.0のmain `f276d6b` と照合し、空でないSQLite初期化拒否とPROCESS配置の読取障害を回帰に追加した。最終SHA、必須CI、独立レビュー、顧客PDF全ページ、配布checksumは[#228](https://github.com/Tao-pyth/nymph-toolkit/issues/228)で記録する。[統合受入記録](validation/v1.14.md)。共通プロフィールB14-04は提案のままで、この統合範囲に含めない。

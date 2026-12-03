@@ -9,6 +9,7 @@ from pathlib import Path
 import sys
 import tempfile
 
+from nymph_toolkit.contracts.event_observation import EVENT_OBSERVATION_KEY, TEACHER_EVENT_ALIGNMENT_KEY
 from nymph_toolkit.contracts.memory import MEMORY_KEY
 from nymph_toolkit.contracts.teacher_input import TEACHER_INPUT_KEY
 from nymph_toolkit.core import Runtime
@@ -83,6 +84,52 @@ async def run_demo(root):
     print("PASS: Teacher Input lesson, correction, segmentation and evidence")
 
 
+async def run_alignment_demo(root):
+    """Teach a synthetic clause, save an observation and compare their provenance.
+
+    Use a fresh writable root. Return after checking both records and stopping
+    the Runtime. Startup, transport and unexpected operation results propagate.
+    """
+    predicate = {"surface": "食べた", "base_form": "食べる", "tense": "past", "negated": False}
+    group = group_at(root, observation_predicates=[predicate])
+    runtime = Runtime(group)
+    try:
+        await runtime.start()
+        client = group.client("requester")
+        for key, name in (
+            (MEMORY_KEY, "memory"), (TEACHER_INPUT_KEY, "teacher"),
+            (EVENT_OBSERVATION_KEY, "observations"), (TEACHER_EVENT_ALIGNMENT_KEY, "alignment"),
+        ):
+            await client.bind(key, name, timeout=5)
+        record = {
+            "record_id": "text-001", "kind": "knowledge", "content": "犬が魚を食べた",
+            "source_kind": "imagined", "source": "example:sentence", "occurred_at": "2026-12-03T00:00:00Z",
+        }
+        saved = await client.invoke(MEMORY_KEY, "put", record, timeout=5)
+        assert isinstance(saved, dict), repr(saved)
+        taught = await client.invoke(
+            TEACHER_INPUT_KEY, "teach", "text-001",
+            annotation=[["犬", "犬"], ["が", "が"], ["魚", "魚"], ["を", "を"], ["食べた", "食べる"]], timeout=10,
+        )
+        assert isinstance(taught, dict), repr(taught)
+        # A custom input supplies its own explicit ID, time and source. Reading
+        # the same ID also reconciles an uncertain save without issuing a write.
+        stored = await client.invoke(
+            EVENT_OBSERVATION_KEY, "record", "event-001",
+            event={"actor": "犬", "target": "魚", "action": "食べる", "negated": False},
+            source="example:observed", occurred_at="2026-12-03T09:10:00+09:00", timeout=10,
+        )
+        assert isinstance(stored, dict), repr(stored)
+        observed = await client.invoke(EVENT_OBSERVATION_KEY, "get_observation", "event-001", timeout=5)
+        assert observed == stored, repr(observed)
+        result = await client.invoke(TEACHER_EVENT_ALIGNMENT_KEY, "compare", "text-001", "event-001", timeout=20)
+        assert isinstance(result, dict) and result["status"] == "matches", repr(result)
+        assert result["text_record"]["source"] == record["source"] and result["observation"] == observed
+    finally:
+        await runtime.stop()
+    print("PASS: Sourced observation and Japanese clause match")
+
+
 def interactive(root):
     """Read UTF-8 JSON lines using the selected directory's Memory and Cognition DBs.
 
@@ -104,9 +151,11 @@ def interactive(root):
 
 
 def main():
-    """Run the temporary example, or use --interactive with an explicit data directory."""
+    """Run a temporary teaching or observation example, or open the selected teaching console."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--interactive", action="store_true", help="Read one UTF-8 JSON request per line")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--interactive", action="store_true", help="Read one UTF-8 JSON request per line")
+    mode.add_argument("--event-alignment", action="store_true", help="Run the synthetic observation comparison")
     parser.add_argument("--data-dir", type=Path, help="Directory containing the selected Memory and Cognition databases")
     options = parser.parse_args()
     if options.interactive:
@@ -119,7 +168,8 @@ def main():
         parser.error("--data-dir requires --interactive")
     else:
         with tempfile.TemporaryDirectory(prefix="ntk-teacher-") as root:
-            asyncio.run(run_demo(Path(root).resolve()))
+            example = run_alignment_demo if options.event_alignment else run_demo
+            asyncio.run(example(Path(root).resolve()))
 
 
 if __name__ == "__main__":
