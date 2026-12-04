@@ -4,7 +4,7 @@
   "status": "development",
   "published_version": "1.13.0",
   "reviewed_on": "2026-12-05",
-  "review_note": "Reviewed the Web individual ZIP setup and migration against ADR 0070, package configuration, tests, and validation record; synchronized the customer guide and generated handoff.",
+  "review_note": "Reviewed the custom adapter example after the Document ZIP helper moved: its import now targets examples.adapter_zip_setup.prepare_document; user-facing instructions and contract are unchanged. Local PDF/PNG generation is deferred during the resident measurement; PR CI will render and validate the guide.",
   "sources": {
     "AGENTS.md": "1e3876c12059e0da1b3201bf0bcdb4fdd4887b92b521063333400722eae8e6f9",
     "CHANGELOG.md": "8a584145554159379295cedfec5f3359758ed8004394e8a27cd9c8c07f1c6db6",
@@ -136,7 +136,7 @@
     "examples/cognition_requester.py": "e75710c33505fb1236cd8f08fd3ea564642f8f24b5b28ec79470b0920f39c416",
     "examples/connections_demo.py": "29613c266afe025a7aa38b3ffc32b3bf09b83583864fbaa9a03e1b4d235d64f9",
     "examples/contract_dummy.py": "dcd6b25ffdd5d99d2bb5b3a5a53ecf5a25005b70e0a568990fbee3f6c3916a74",
-    "examples/custom_adapter_demo.py": "28bdebf5a5b77122f0500361b7081fa61e0e9c059d02a218d438618a3731f3d1",
+    "examples/custom_adapter_demo.py": "722c9d9cd17944886bf19fbc51bcf4db1fe2b5226505bc2bd3164b19a176a992",
     "examples/custom_calendar/adapter.toml": "18213bfa73d5cfec29049d7348ef719d7c4ef129e58bc7a8583444b8004d4ce0",
     "examples/custom_calendar/src/my_calendar/__init__.py": "8d868b30232c29b9077e6c4185352ebf9ee14c959267aab309ff867d7a4b6661",
     "examples/document_demo.py": "d3cb7797b358274245dbeab89735b4b685a90960eeda8da0bc4558f0c24546b4",
