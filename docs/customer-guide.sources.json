@@ -4,7 +4,7 @@
   "status": "development",
   "published_version": "1.13.0",
   "reviewed_on": "2026-12-04",
-  "review_note": "v1.15開発候補と公開v1.13、図31と同一会話の根拠・番号確認・再起動をADR 0053と照合した。最終ターンの明示照合と最新根拠、明示教示からの最小例を確認し、予定表・観測の導入を保持した。",
+  "review_note": "図31と対話の契約広告を実装に照合し、受理後の取消と応答喪失のそれぞれで最終ターンを明示照会する手順を確認した。v1.15開発候補と公開v1.13の区分を維持した。",
   "sources": {
     "AGENTS.md": "1e3876c12059e0da1b3201bf0bcdb4fdd4887b92b521063333400722eae8e6f9",
     "CHANGELOG.md": "e1165e1072e8f8fb5b688508cfcd060088f7cf1235cd42cab1ba16762fff9ee1",
@@ -96,7 +96,7 @@
     "docs/sleep-activity.md": "e2f22ade693e2e4f2d78a61ac6a34700dff6236ecfeed7f482f8fa9a51fadf69",
     "docs/sleep.md": "f696e50443b8a8dc213105930e630b35d32a5aa9134d7f20a57d6400530ea48a",
     "docs/task-manager.md": "2da003b1ce1bb6d372fa0c2e106d229bd77c2c9b553bef91785f28ed439b7eb3",
-    "docs/text-dialogue.md": "5eb6882e511c1b975d0baaefb62339641d7222771058b7dd6e5ef0a14fdabf3e",
+    "docs/text-dialogue.md": "2ebe7bae3c9bff7fefa51eb7a714527d469e01b3e6e248b100c929a39e2d9df8",
     "docs/troubleshooting.md": "4ca127fd1f74525945fa38cb1428d8fb5924527494254718667ee32499bf2e63",
     "docs/tutorials.md": "44add08dc3fcf5e511551ec1f2d294e438a4cf178e33528de245da7862b58266",
     "docs/vision.md": "a2b2c2b097648116d3b774acb650b1fc96d8018a270ec9b64ad7210dbf576d7e",

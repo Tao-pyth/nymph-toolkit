@@ -4986,7 +4986,7 @@ v1.15の開発候補では、テキスト対話アダプタが入力を受け、
 
 ### 構成と呼出し
 
-1. Cognitionの既存設定に `japanese_path`、`japanese_predicates`、`enable_japanese_dialogue: true` を設定し、提供の広告に `COGNITION_DIALOGUE_CONTRACT` を加えます。
+1. Cognitionの既存設定に `japanese_path`、`japanese_predicates`、`enable_japanese_dialogue: true` を設定し、日本語分節の `COGNITION_JAPANESE_CONTRACT`、短文構造の `COGNITION_STRUCTURE_CONTRACT`、対話の `COGNITION_DIALOGUE_CONTRACT` を広告します。短文構造を導入済みの構成では、既存の広告に対話契約を追加します。
 2. Adapterのファクトリに `nymph_toolkit.adapters.text_dialogue:factory` を指定します。設定は `{"cognition_module_id": "cognition"}`、広告は `TEXT_DIALOGUE_CONTRACT`、依存先には選定したCognitionのIDを設定します。両契約は `nymph_toolkit.contracts.text_dialogue` から取得できます。
 3. 運用側のモジュールがAdapterの `TEXT_DIALOGUE_KEY` を選んで接続します。会話IDとターン番号は運用側が指定します。
 
@@ -13697,7 +13697,7 @@ py -3.12 tools/check_customer_docs.py --artifacts output/pdf --require-clean --r
 - 教師入力用10文から語彙を学習し、教材にない対話の3発話を別に解釈する。すべての回答について会話ID、根拠ターン、原文、行為者、対象、行為の基本形、時制、否定を照合する。
 - 一意、選択肢2件、範囲外の確認、再質問後の同じ選択肢、番号による解決、確定後の行為者・対象の参照、未知語、別会話の根拠不足を確認する。
 - 同じ最終ターンの明示照会、本文衝突、不連続な番号、入力境界、上限に達した場合の既存会話、返却値の分離を確認する。再起動後の会話初期化と、既存教材での短文解釈も比較する。
-- LOCALとPROCESSでAdapterからCognitionへの通常経路を実行する。旧Cognition設定で提供契約が増えないことを確認する。Cognition受理直後の応答を失わせ、自動再送がなく、明示照合で同じ受領結果が返ることと、次の質問の根拠を確認する。
+- LOCALとPROCESSでAdapterからCognitionへの通常経路を実行する。旧Cognition設定で提供契約が増えないことを確認する。Cognition受理直後に呼出元を取り消す場合と応答を失う場合のそれぞれで、自動再送がなく、明示照合で同じ受領結果が返ることと、次の質問の根拠を確認する。
 
 `python -W error -m unittest tests.adapters.test_text_dialogue -v` で固定対話を実行できる。`python examples/teacher_input_demo.py --dialogue` は教示から応答・停止までの最小例。最終候補の正規wheel、CI、独立レビューとReleaseの記録は[#230](https://github.com/Tao-pyth/nymph-toolkit/issues/230)にまとめる。
 

@@ -8,7 +8,7 @@ v1.15の開発候補では、テキスト対話アダプタが入力を受け、
 
 ## 構成と呼出し
 
-1. Cognitionの既存設定に `japanese_path`、`japanese_predicates`、`enable_japanese_dialogue: true` を設定し、提供の広告に `COGNITION_DIALOGUE_CONTRACT` を加えます。
+1. Cognitionの既存設定に `japanese_path`、`japanese_predicates`、`enable_japanese_dialogue: true` を設定し、日本語分節の `COGNITION_JAPANESE_CONTRACT`、短文構造の `COGNITION_STRUCTURE_CONTRACT`、対話の `COGNITION_DIALOGUE_CONTRACT` を広告します。短文構造を導入済みの構成では、既存の広告に対話契約を追加します。
 2. Adapterのファクトリに `nymph_toolkit.adapters.text_dialogue:factory` を指定します。設定は `{"cognition_module_id": "cognition"}`、広告は `TEXT_DIALOGUE_CONTRACT`、依存先には選定したCognitionのIDを設定します。両契約は `nymph_toolkit.contracts.text_dialogue` から取得できます。
 3. 運用側のモジュールがAdapterの `TEXT_DIALOGUE_KEY` を選んで接続します。会話IDとターン番号は運用側が指定します。
 

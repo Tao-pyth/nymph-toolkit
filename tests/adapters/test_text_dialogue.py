@@ -1,6 +1,7 @@
 """B15-01 uses held-out utterances through the public text dialogue contract."""
 
 # SPDX-License-Identifier: Apache-2.0
+import asyncio
 from pathlib import Path
 import tempfile
 from types import SimpleNamespace
@@ -127,7 +128,7 @@ class TextDialogueTests(unittest.IsolatedAsyncioTestCase):
                     self.assertTrue(all(group.process(name).cleanup_confirmed for name in group.modules))
 
 
-    async def test_lost_reply_after_turn_is_reconciled_without_an_automatic_retry(self):
+    async def test_cancelled_or_lost_reply_after_turn_is_reconciled_without_an_automatic_retry(self):
         root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
         corpus = load_cases()
         group = group_at(root, Placement.LOCAL, predicates=corpus["predicates"], enable_dialogue=True)
@@ -140,26 +141,42 @@ class TextDialogueTests(unittest.IsolatedAsyncioTestCase):
         dialogue = await client.prepare(TEXT_DIALOGUE_KEY, timeout=5)
         self.addAsyncCleanup(dialogue.close)
         acall = type(dialogue).acall
-        receipts = []
+        for outcome in ("cancelled", "lost"):
+            with self.subTest(outcome=outcome):
+                accepted, release_reply = asyncio.Event(), asyncio.Event()
+                receipts = []
 
-        async def lose_first_reply(link, operation, *args, **kwargs):
-            result = await acall(link, operation, *args, **kwargs)
-            if link is not dialogue and operation == "submit_turn":
-                receipts.append(result)
-                if len(receipts) == 1:
-                    # Cognition has already accepted the turn. Only its reply is lost.
-                    raise OutcomeUnknown("test-dialogue-reply")
-            return result
+                async def delay_first_reply(link, operation, *args, **kwargs):
+                    result = await acall(link, operation, *args, **kwargs)
+                    if link is not dialogue and operation == "submit_turn":
+                        receipts.append(result)
+                        if len(receipts) == 1:
+                            # Cognition already owns the turn when the caller stops waiting.
+                            accepted.set()
+                            await release_reply.wait()
+                            if outcome == "lost":
+                                raise OutcomeUnknown("test-dialogue-reply")
+                    return result
 
-        with patch.object(type(dialogue), "acall", lose_first_reply):
-            with self.assertRaises(OutcomeUnknown):
-                await dialogue.acall("submit_turn", "lost", turn=1, text=CAT["text"], timeout=10)
-            self.assertEqual(len(receipts), 1)
-            recovered = await dialogue.acall("submit_turn", "lost", turn=1, text=CAT["text"], timeout=10)
-            self.assertEqual(receipts, [recovered, recovered])
-            self.assertEqual(recovered["evidence"], CAT)
-            next_reply = await dialogue.acall("submit_turn", "lost", turn=2, text="何をした？", timeout=10)
-            self.assertEqual((next_reply["status"], next_reply["evidence"]), ("answered", CAT))
+                with patch.object(type(dialogue), "acall", delay_first_reply):
+                    request = asyncio.create_task(dialogue.acall(
+                        "submit_turn", outcome, turn=1, text=CAT["text"], timeout=10,
+                    ))
+                    try:
+                        await asyncio.wait_for(accepted.wait(), 5)
+                        if outcome == "cancelled":
+                            request.cancel()
+                    finally:
+                        release_reply.set()
+                    error = asyncio.CancelledError if outcome == "cancelled" else OutcomeUnknown
+                    with self.assertRaises(error):
+                        await request
+                    self.assertEqual(len(receipts), 1)
+                    recovered = await dialogue.acall("submit_turn", outcome, turn=1, text=CAT["text"], timeout=10)
+                    self.assertEqual(receipts, [recovered, recovered])
+                    self.assertEqual(recovered["evidence"], CAT)
+                    reply = await dialogue.acall("submit_turn", outcome, turn=2, text="何をした？", timeout=10)
+                    self.assertEqual((reply["status"], reply["evidence"]), ("answered", CAT))
 
 
 class TextDialogueConfigurationTests(unittest.TestCase):
