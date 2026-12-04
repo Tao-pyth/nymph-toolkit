@@ -505,7 +505,17 @@ Documentと自作Calendarを指定して、接続先の契約、依存順、設�
 | 受入単位 | 検証 |
 |---|---|
 | B18-01 | 既存DBから検索し、実装前に固定した順位・該当なし・原本出典を照合する。[検索](validation/v1.18-memory-search.md) |
-| B18-02 | 原本の改訂・論理忘却と、検索・学習・Sleepに使う参照の扱いを照合する。[原本の課題 #269](https://github.com/Tao-pyth/nymph-toolkit/issues/269) |
+| B18-02 | 原本の改訂・論理忘却と、検索・学習・Sleepに使う参照の扱いを照合する。[原本 #269](https://github.com/Tao-pyth/nymph-toolkit/issues/269)・[派生根拠 #271](https://github.com/Tao-pyth/nymph-toolkit/issues/271) |
 | B18-03 | Windowsで同じRuntimeを24時間計測し、予定した保存・活動完了と再接続・終了を照合する。実サインインとスリープ復帰は別試験。[常駐計測](validation/v1.18-resident-continuity.md) |
 | B18-04・05 | 登録済みReleaseと索引の互換性、準備と次回の適用、失敗時の前回成功構成を照合する。[索引](validation/v1.18-adapter-release-index.md)・[適用](validation/v1.18-adapter-update-application.md) |
 | B18-06・07 | 本体wheelと公式アダプタを独立に導入し、Web＋DocumentとText単独の既存契約・出典・DBを照合する。[Web](validation/v1.18-official-web-zip.md)・[Text](validation/v1.18-official-text-zip.md) |
+
+## B19 — 同意したDiscord音声から入力候補を作る
+
+| 受入単位 | 検証 |
+|---|---|
+| B19-00 #284 | 音声取得/ASR、候補保持、Memory保持の同意を分ける。未同意、途中参加、撤回、期限切れ、採用前後をADR 0074の期待表と照合する。Memory論理忘却、派生履歴、物理消去の限界を結果に記録する |
+| B19-01 #285 | 入力候補アダプタを個別ZIPとして導入し、prepare/1、既定値・模擬AI・採用済み実AI方式、資格情報参照、明示送信許可、候補採用とMemory保存を確認する |
+| B19-02 #286 | #285の導入受入後、Discord Voiceを個別ZIPで導入し、既存の明示接続・同意、期限、撤回、停止とNode/ASR資源回収を確認する |
+| B19-03 #287 | 一人の一観測ごとの文字起こし・出典を候補台帳で照合する。候補同意なしでは保存しない。期限を台帳/本人許可の小さい値にし、撤回で候補を失効、採用後は関連Memoryを論理forgetする。unknown状態の再送なし、学習・外部AI送信なしを確認する |
+| B19-04 #288 | 2つの配布ZIPをWindows常駐構成で組み、再接続・再起動後も音声未接続から開始し、明示同意後だけ候補化する。OS、電源、サインイン、起動ID、時刻を記録する |

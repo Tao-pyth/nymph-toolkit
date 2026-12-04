@@ -37,6 +37,7 @@ v1.2のDocument Adapterは[利用ガイド](document.md)・[ADR 0028](adr/0028-v
 | [customer-guide-authoring.md](customer-guide-authoring.md) | 同じ原稿からPDF・HTMLを再生成し、表示と同期を確認する手順 |
 | [validation/customer-guide.md](validation/customer-guide.md) | 顧客資料の契約照合・PDF表示・実行例・同期の検証範囲 |
 | [validation/windows-shutdown.md](validation/windows-shutdown.md) | #94のWindows終了時エラーの原因・内部修正・制御再現・回帰 |
+| [validation/v1.18-memory-derived-evidence.md](validation/v1.18-memory-derived-evidence.md) | B18-02のCognition/Sleep履歴・失効原本・LOCAL/PROCESS配置の統合確認 |
 | [getting-started.md](getting-started.md) | v1.8.0の通常導入・checksum・版とimport元・最初の実行 |
 | [tutorials.md](tutorials.md) | 16実行例の目的・コマンド・期待結果・終了・保存物 |
 | [troubleshooting.md](troubleshooting.md) | 症状別の確認・対処・回復確認と報告方法 |
@@ -291,6 +292,10 @@ v1.5は親#15・子#132〜#136を先行登録し、[ADR 0032](adr/0032-v1.5-agen
 ## R37のv1.10具体化
 
 親#20・子#163〜#168をコード変更前に実親子関係付きで登録し、ADR 0038で睡眠活動・音声観測・依存/モデル識別・B10を具体化した。APIや数値はCodex判断として記録し、実装受入と個別ユーザー承認を区別する。2026年11月28日のユーザー指示を[ADR 0040](adr/0040-discord-bot-acceptance.md)へ記録し、Discord Bot確認はクリア、追加実機確認は不要とした。実測履歴とこの受入判断を分け、先行#169と全体の最終確認は別途残す。睡眠活動・音声ガイド・新ADRを引継ぎ書へ全文収録する。
+
+## R38：v1.19音声候補の同意・保持
+
+親[#283](https://github.com/Tao-pyth/nymph-toolkit/issues/283)・設計子[#284](https://github.com/Tao-pyth/nymph-toolkit/issues/284)を確認し、[ADR 0074](adr/0074-v1.19-voice-consent-and-candidate-retention.md)で音声取得/ASR、候補保持、Memory保持の同意を分ける。候補の採用は要求側Nymphの明示操作とし、撤回後の未採用候補は無効化、採用済みMemoryは論理forgetする。v1.19では音声起点学習と外部AI送信を行わない。Cognition/Sleepの派生履歴と物理消去の限界をADR 0073との境界として記録し、実装子[#287](https://github.com/Tao-pyth/nymph-toolkit/issues/287)へ公開API・保持値・照合動作を先に記録する。
 
 ## v1.11以降の標準化
 
