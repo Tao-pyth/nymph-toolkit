@@ -1,4 +1,4 @@
-# v1.15開発候補までの実装・検証の進捗
+# v1.16開発候補までの実装・検証の進捗
 
 R37（2026年11月24日）の目標は、既存ロードマップに沿ってv1.10.0まで実装と検証を反復すること。途中版の完成を全体の達成としない。v1.3〜v1.8の成果は[v1.8.0](https://github.com/Tao-pyth/nymph-toolkit/releases/tag/v1.8.0)に収録する。[公開課題 #201](https://github.com/Tao-pyth/nymph-toolkit/issues/201)で確定コミットの検証と配布を追跡する。各段階の具体値/APIは実装前にADRへ記録する。Nymph/Core境界と研究方針を維持し、マージ/公開済みと開発候補を区別する。
 
@@ -61,4 +61,10 @@ v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues
 
 ## v1.15の文脈付きの短い日本語対話
 
-[#230](https://github.com/Tao-pyth/nymph-toolkit/issues/230)で、会話ID、短文の引用に基づく応答、複数候補の聞き返しを実装した。固定の学習外発話で、行為者・対象・時制・否定と会話の分離を照合する。配布と受入の進捗は [親 #229](https://github.com/Tao-pyth/nymph-toolkit/issues/229) で追跡する。[B15-01の検証](validation/v1.15-text-dialogue.md)
+[#233](https://github.com/Tao-pyth/nymph-toolkit/pull/233)で根拠に基づく応答と聞き返しをmainに取り込んだ。64会話のRuntime共有枠と、満杯時の既存会話継続を受入済み。v1.15.0のRelease下書きには検証済みの配布物8点を添付した。[配布記録](https://github.com/Tao-pyth/nymph-toolkit/issues/229#issuecomment-7412515904)・[B15-01の検証](validation/v1.15-text-dialogue.md)
+
+## v1.16の教師による継続学習
+
+[#232](https://github.com/Tao-pyth/nymph-toolkit/issues/232)で候補の出典付き登録、教師の承認と却下、承認と教材の原子的な更新を実装した。候補・教材の容量と状態を独立に確認する。比較評価・配布受入は [親 #231](https://github.com/Tao-pyth/nymph-toolkit/issues/231) で追跡する。[候補と容量の検証](validation/v1.16-japanese-review.md)
+
+[#234](https://github.com/Tao-pyth/nymph-toolkit/issues/234)で固定評価版1を実行した。訂正の効果を、訂正対象と学習外の類似例でそれぞれ観測した。既習と却下対照の結果は変わらず、再起動後も評価と候補を照合できた。[評価の条件と結果](validation/v1.16-review-evaluation.md)

@@ -1,6 +1,7 @@
 """Cognition-owned SQLite evidence; worker calls are serialized by the service."""
 
 # SPDX-License-Identifier: Apache-2.0
+from contextlib import contextmanager
 import json
 from pathlib import Path
 import sqlite3
@@ -126,30 +127,36 @@ class Store:
         except sqlite3.Error:
             return OperationFailure("cognition.storage", "Cognition storage failed; inspect the database before retrying")
 
-    def _learn(self, sample):
+    @contextmanager
+    def _write(self):
         connection = self.connection
         connection.execute("BEGIN IMMEDIATE")
         try:
-            row = connection.execute("SELECT * FROM samples WHERE record_id=?", (sample["record_id"],)).fetchone()
-            if row is not None:
-                sequence, stored = self._row(row)
-                if stored != sample:
-                    result = OperationFailure("cognition.conflict", "record_id already has different evidence or annotations")
-                else:
-                    result = self._receipt(sequence, stored)
-            elif connection.execute("SELECT count(*) FROM samples").fetchone()[0] >= MAX_SAMPLES:
-                result = OperationFailure("cognition.full", "The initial model supports at most 256 examples")
-            else:
-                connection.execute("INSERT INTO samples(record_id,payload) VALUES (?,?)", (sample["record_id"], dump(sample)))
-                if self.version == 2:
-                    connection.execute("INSERT INTO revisions VALUES (?, 0)", (sample["record_id"],))
-                row = connection.execute("SELECT * FROM samples WHERE record_id=?", (sample["record_id"],)).fetchone()
-                result = self._receipt(*self._row(row))
+            yield
             connection.commit()
-            return result
         except BaseException:
             connection.rollback()
             raise
+
+    def _learn(self, sample):
+        with self._write():
+            return self._learn_in_transaction(sample)
+
+    def _learn_in_transaction(self, sample):
+        connection = self.connection
+        row = connection.execute("SELECT * FROM samples WHERE record_id=?", (sample["record_id"],)).fetchone()
+        if row is not None:
+            sequence, stored = self._row(row)
+            if stored != sample:
+                return OperationFailure("cognition.conflict", "record_id already has different evidence or annotations")
+            return self._receipt(sequence, stored)
+        if connection.execute("SELECT count(*) FROM samples").fetchone()[0] >= MAX_SAMPLES:
+            return OperationFailure("cognition.full", "The initial model supports at most 256 examples")
+        connection.execute("INSERT INTO samples(record_id,payload) VALUES (?,?)", (sample["record_id"], dump(sample)))
+        if self.version == 2:
+            connection.execute("INSERT INTO revisions VALUES (?, 0)", (sample["record_id"],))
+        row = connection.execute("SELECT * FROM samples WHERE record_id=?", (sample["record_id"],)).fetchone()
+        return self._receipt(*self._row(row))
 
     @staticmethod
     def _receipt(sequence, sample):
@@ -169,40 +176,37 @@ class Store:
         return dict(sample, revision=revision[0])
 
     def _correct(self, sample, command_id, expected_revision):
+        with self._write():
+            return self._correct_in_transaction(sample, command_id, expected_revision)
+
+    def _correct_in_transaction(self, sample, command_id, expected_revision):
         connection = self.connection
-        connection.execute("BEGIN IMMEDIATE")
-        try:
-            previous = connection.execute("SELECT * FROM corrections WHERE command_id=?", (command_id,)).fetchone()
-            if previous is not None:
-                _, key, expected, _, after, encoded_result = previous
-                if key == sample["record_id"] and expected == expected_revision and json.loads(after) == sample:
-                    result = json.loads(encoded_result)
-                else:
-                    result = OperationFailure("cognition.command_conflict", "command_id has different correction content")
-            else:
-                current = self._get_revision(sample["record_id"])
-                if isinstance(current, OperationFailure):
-                    result = current
-                elif current["fingerprint"] != sample["fingerprint"] or current["source_kind"] != sample["source_kind"]:
-                    result = OperationFailure("cognition.conflict", "Memory evidence changed")
-                elif current["revision"] != expected_revision:
-                    result = OperationFailure("cognition.revision_conflict", "Expected revision is stale; inspect before retrying")
-                elif connection.execute("SELECT count(*) FROM corrections").fetchone()[0] >= MAX_CORRECTIONS:
-                    result = OperationFailure("cognition.history_full", "Correction history is full; existing evidence retained")
-                else:
-                    before = {k: v for k, v in current.items() if k != "revision"}
-                    changed = before != sample
-                    result = {"command_id": command_id, "record_id": sample["record_id"],
-                              "revision": expected_revision + int(changed), "status": "applied" if changed else "no_change"}
-                    connection.execute("UPDATE samples SET payload=? WHERE record_id=?", (dump(sample), sample["record_id"]))
-                    connection.execute("UPDATE revisions SET revision=? WHERE record_id=?", (result["revision"], sample["record_id"]))
-                    connection.execute("INSERT INTO corrections VALUES (?, ?, ?, ?, ?, ?)",
-                                       (command_id, sample["record_id"], expected_revision, dump(before), dump(sample), dump(result)))
-            connection.commit()
-            return result
-        except BaseException:
-            connection.rollback()
-            raise
+        previous = connection.execute("SELECT * FROM corrections WHERE command_id=?", (command_id,)).fetchone()
+        if previous is not None:
+            _, key, expected, _, after, encoded_result = previous
+            if key == sample["record_id"] and expected == expected_revision and json.loads(after) == sample:
+                return json.loads(encoded_result)
+            return OperationFailure("cognition.command_conflict", "command_id has different correction content")
+
+        current = self._get_revision(sample["record_id"])
+        if isinstance(current, OperationFailure):
+            return current
+        if current["fingerprint"] != sample["fingerprint"] or current["source_kind"] != sample["source_kind"]:
+            return OperationFailure("cognition.conflict", "Memory evidence changed")
+        if current["revision"] != expected_revision:
+            return OperationFailure("cognition.revision_conflict", "Expected revision is stale; inspect before retrying")
+        if connection.execute("SELECT count(*) FROM corrections").fetchone()[0] >= MAX_CORRECTIONS:
+            return OperationFailure("cognition.history_full", "Correction history is full; existing evidence retained")
+
+        before = {k: v for k, v in current.items() if k != "revision"}
+        changed = before != sample
+        result = {"command_id": command_id, "record_id": sample["record_id"],
+                  "revision": expected_revision + int(changed), "status": "applied" if changed else "no_change"}
+        connection.execute("UPDATE samples SET payload=? WHERE record_id=?", (dump(sample), sample["record_id"]))
+        connection.execute("UPDATE revisions SET revision=? WHERE record_id=?", (result["revision"], sample["record_id"]))
+        connection.execute("INSERT INTO corrections VALUES (?, ?, ?, ?, ?, ?)",
+                           (command_id, sample["record_id"], expected_revision, dump(before), dump(sample), dump(result)))
+        return result
 
     def close(self):
         if self.connection is not None:

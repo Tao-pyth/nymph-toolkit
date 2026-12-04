@@ -4,6 +4,10 @@
 
 - v1.20のDesktop観測について、Windows 11 x64を初期候補とする設計案、個別ZIPでの実機受入、観測受入後のPC操作の採否をロードマップに記録した。[B20の計画](docs/roadmap.md#desktop-observation-roadmap)・[ADR 0078 提案](docs/adr/0078-desktop-observation-proposal.md)
 
+## v1.16.0（開発候補）
+
+- 教材候補の出典・注釈・期待版を保持し、教師の承認による教示と訂正を判断と同時に保存する契約を追加。[ADR 0054](docs/adr/0054-v1.16-japanese-review.md)
+
 ## v1.15.0（開発候補）
 
 - 会話別の発話に基づく短い日本語の応答、指示語と省略の解釈、複数候補の番号による確認を追加。[ADR 0053](docs/adr/0053-v1.15-japanese-dialogue.md)

@@ -65,7 +65,7 @@ def main() -> None:
         metadata_path = next(n for n in names if n.endswith(".dist-info/METADATA"))
         metadata = email.message_from_bytes(package.read(metadata_path))
         assert metadata["Name"] == "nymph-toolkit"
-        assert metadata["Version"] == "1.15.0"
+        assert metadata["Version"] == "1.16.0"
         assert metadata["Requires-Python"] == ">=3.12"
         assert metadata["License-Expression"] == "Apache-2.0"
         requirements = {tuple(part.strip().replace("'", '"') for part in entry.split(";"))
@@ -96,7 +96,7 @@ def main() -> None:
             "import nymph_toolkit.subsystems.sleep as sleep; from nymph_toolkit.contracts.sleep import SLEEP_CONTRACT; "
             "assert Path(sleep.__file__).resolve().is_relative_to(Path(sys.prefix).resolve()); "
             "from importlib.metadata import version; import sys; "
-            "assert version('nymph-toolkit') == '1.15.0'; "
+            "assert version('nymph-toolkit') == '1.16.0'; "
             "import importlib.util; assert importlib.util.find_spec('vosk') is None; "
             "import nymph_toolkit.adapters.discord_voice as voice; import nymph_toolkit.subsystems.sleep_activity as sleep_activity; "
             "from nymph_toolkit.contracts.voice import VOICE_CONTRACT; from nymph_toolkit.contracts.sleep_activity import SLEEP_ACTIVITY_CONTRACT; "
@@ -140,6 +140,8 @@ def main() -> None:
         subprocess.run([str(python), "-I", str(work / "examples/text_interaction_demo.py")], cwd=work, env=env, check=True)
         subprocess.run([str(python), "-I", str(work / "examples/teacher_input_demo.py")], cwd=work, env=env, check=True)
         subprocess.run([str(python), "-I", str(work / "examples/teacher_input_demo.py"), "--event-alignment"],
+                       cwd=work, env=env, check=True)
+        subprocess.run([str(python), "-I", str(work / "examples/teacher_input_demo.py"), "--review"],
                        cwd=work, env=env, check=True)
         subprocess.run([str(python), "-I", str(work / "examples/teacher_input_demo.py"), "--dialogue"],
                        cwd=work, env=env, check=True)

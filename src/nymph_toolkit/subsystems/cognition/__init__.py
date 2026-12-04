@@ -17,12 +17,14 @@ from nymph_toolkit.contracts.cognition_japanese import COGNITION_JAPANESE_KEY
 from nymph_toolkit.contracts.cognition_revision import COGNITION_REVISION_KEY
 from nymph_toolkit.contracts.cognition_structure import COGNITION_STRUCTURE_KEY
 from nymph_toolkit.contracts.event_observation import COGNITION_OBSERVATION_ALIGNMENT_KEY
+from nymph_toolkit.contracts.japanese_review import COGNITION_REVIEW_KEY
 from nymph_toolkit.contracts.memory import MEMORY_CONTRACT, MEMORY_KEY
 from nymph_toolkit.contracts.runtime_slots import RuntimeSlots
 from nymph_toolkit.contracts.text_dialogue import COGNITION_DIALOGUE_KEY
 from ._dialogue import Dialogue, MAX_CONVERSATIONS
 from ._japanese import JapaneseStore, form_query, parse_annotation
 from ._model import annotations, atom, identifier, observation, query
+from ._review import ReviewStore, candidate_identifier, validate_proposal
 from ._store import Store
 from ._structure import predicate_index
 
@@ -62,10 +64,11 @@ class _Cognition:
         if (type(config) is not dict or not {"path", "memory_module_id"} <= set(config)
                 or set(config) - {"path", "memory_module_id", "enable_revision",
                                   "japanese_path", "japanese_predicates", "enable_observation_alignment",
-                                  "enable_japanese_dialogue"}
+                                  "enable_japanese_dialogue", "enable_japanese_review"}
                 or type(config.get("enable_revision", False)) is not bool
                 or type(config.get("enable_observation_alignment", False)) is not bool
-                or type(config.get("enable_japanese_dialogue", False)) is not bool):
+                or type(config.get("enable_japanese_dialogue", False)) is not bool
+                or type(config.get("enable_japanese_review", False)) is not bool):
             raise ValueError("Cognition requires path and memory_module_id, with optional learning settings")
         provider = config["memory_module_id"]
         if type(provider) is not str or not provider.strip() or provider != provider.strip():
@@ -76,8 +79,12 @@ class _Cognition:
         self.enable_revision = config.get("enable_revision", False)
         self.store = Store(config["path"], provider, self.enable_revision)
         self.japanese_store = None
+        self.enable_japanese_review = config.get("enable_japanese_review", False)
+        if self.enable_japanese_review and "japanese_path" not in config:
+            raise ValueError("enable_japanese_review requires japanese_path")
         if "japanese_path" in config:
-            self.japanese_store = JapaneseStore(config["japanese_path"], provider)
+            store_class = ReviewStore if self.enable_japanese_review else JapaneseStore
+            self.japanese_store = store_class(config["japanese_path"], provider)
             primary_files = _sqlite_paths(self.store.path)
             japanese_files = _sqlite_paths(self.japanese_store.path)
             if primary_files & japanese_files or any(
@@ -120,6 +127,12 @@ class _Cognition:
             context.provide(COGNITION_OBSERVATION_ALIGNMENT_KEY, {"compare": self.compare_observation})
         if self.dialogue is not None:
             context.provide(COGNITION_DIALOGUE_KEY, {"submit_turn": self.submit_turn})
+        if self.enable_japanese_review:
+            context.provide(COGNITION_REVIEW_KEY, {
+                "propose": self.propose_japanese_review,
+                "get_candidate": self.get_japanese_review,
+                "decide": self.decide_japanese_review,
+            })
 
     async def _usage(self, active):
         usage = Usage(OperatingState.RUNNING, True, active, 1)
@@ -134,6 +147,8 @@ class _Cognition:
             contracts[COGNITION_OBSERVATION_ALIGNMENT_KEY] = usage
         if self.dialogue is not None:
             contracts[COGNITION_DIALOGUE_KEY] = usage
+        if self.enable_japanese_review:
+            contracts[COGNITION_REVIEW_KEY] = usage
         await self.context.core.publish_usage(usage, contracts=contracts)
 
     async def _work(self, function, *args):
@@ -333,6 +348,33 @@ class _Cognition:
             )
         return self.dialogue.submit(conversation_id, turn, text, interpret)
 
+    async def propose_japanese_review(self, candidate_id, record_id, *, reason, annotation, expected_revision):
+        try:
+            validate_proposal(candidate_id, reason, expected_revision)
+            surfaces, base_forms = parse_annotation(annotation)
+            args = annotations(record_id, surfaces, [])
+        except (ValueError, TypeError) as error:
+            return OperationFailure("review.invalid", str(error))
+        return await self._submit(
+            "propose", *args, base_forms, candidate_id, reason, expected_revision, store=self.japanese_store,
+        )
+
+    async def get_japanese_review(self, candidate_id):
+        try:
+            candidate_identifier(candidate_id)
+        except ValueError as error:
+            return OperationFailure("review.invalid", str(error))
+        return await self._submit("get_candidate", candidate_id, store=self.japanese_store)
+
+    async def decide_japanese_review(self, candidate_id, *, decision):
+        try:
+            candidate_identifier(candidate_id)
+            if type(decision) is not str or decision not in ("approve", "reject"):
+                raise ValueError("decision must be approve or reject")
+        except ValueError as error:
+            return OperationFailure("review.invalid", str(error))
+        return await self._submit("decide", candidate_id, decision, store=self.japanese_store)
+
     async def _submit(self, operation, *args, store=None):
         if not self.ready or self.closing or self.busy:
             return TemporaryUnavailable("Cognition is stopped or processing another operation")
@@ -377,7 +419,7 @@ class _Cognition:
             if operation == "dialogue":
                 return await self._admit_dialogue(*args)
             if operation in ("inspect", "get_revision", "get_annotation", "segment",
-                             "inspect_form", "interpret", "compare_observation"):
+                             "inspect_form", "interpret", "compare_observation", "get_candidate", "decide"):
                 return await self._work(store.execute, operation, *args)
             try:
                 unavailable = await self._connect()
@@ -396,6 +438,8 @@ class _Cognition:
                 remaining = args[3:]
                 if store is self.japanese_store:
                     sample["base_forms"], *remaining = remaining
+                if operation == "propose":
+                    remaining.extend((record["source"], record["content"]))
                 return await self._work(store.execute, operation, sample, *remaining)
             except (OutcomeUnknown, TimeoutError, ProtocolError, ConnectionNotReadyError) as original:
                 try:
@@ -451,7 +495,8 @@ def factory(context: ModuleContextProtocol, config: object) -> RuntimeService[ob
     the Japanese store. enable_observation_alignment adds comparison when
     predicates are configured. With those predicates, enable_japanese_dialogue
     also provides turn-based responses. Conversation receipts live only in this
-    Runtime. Invalid settings raise ValueError. Startup opens and validates the
-    stores on the worker and closes them if initialization fails.
+    Runtime. enable_japanese_review adds explicit proposals and decisions when
+    japanese_path is configured. Invalid settings raise ValueError. Startup
+    validates the stores on the worker and closes them if initialization fails.
     """
     return _Cognition(context, config)
