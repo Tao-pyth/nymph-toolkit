@@ -4,7 +4,7 @@
   "status": "development",
   "published_version": "1.13.0",
   "reviewed_on": "2026-12-05",
-  "review_note": "18Tと18Xの常駐起動・異常状態表示とADR 0059を照合。既存DBにビューだけがある場合も初期化と照会の両方で拒否し、記録を保全する。利用者の操作手順と図は同じ。",
+  "review_note": "18Xの手動更新・次回起動・前回の再現をB17-06と照合。別PCへの引渡しはntk.lockと実際のZIPだけで再現する。顧客本文と図に変更は要らず、検証記録に両環境とハッシュの確認方法を追加した。",
   "sources": {
     "AGENTS.md": "1e3876c12059e0da1b3201bf0bcdb4fdd4887b92b521063333400722eae8e6f9",
     "CHANGELOG.md": "66b5b7ba9b9d380e1f63d23a2dc8be29ec44260d5a2423245c50d6b233635993",
