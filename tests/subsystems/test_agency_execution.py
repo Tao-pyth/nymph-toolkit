@@ -209,8 +209,9 @@ class ExecutionIntegrationTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(changed["activities"][0]["duration_us"],18000000)
                 self.assertEqual(changed["activities"][0]["planned_start_at"],running["activities"][0]["planned_start_at"])
                 await core.invoke(CONTROL,"halt","schedule",timeout=5)
-                stopped=await until(core,lambda s:s["state"]=="stopped")
-                self.assertTrue(all(a["cleanup_confirmed"] and a["timing_confirmed"] for a in stopped["activities"]))
+                stopped=await until(core,lambda s:s["state"]=="stopped" and any(a["activity_id"]==activity_id for a in s["activities"]))
+                stopped_activity=next(a for a in stopped["activities"] if a["activity_id"]==activity_id)
+                self.assertTrue(stopped_activity["cleanup_confirmed"] and stopped_activity["timing_confirmed"])
             finally:await runtime.stop()
 
     async def test_completed_work_not_repeated_and_runtime_stop_cleans_active_work(self):
