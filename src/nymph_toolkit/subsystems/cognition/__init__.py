@@ -274,7 +274,16 @@ class _Cognition:
 
     async def _resolve_slot(self):
         conversation_id, token = self.pending_slot
-        owned = await self.context.runtime_slots.owns(COGNITION_DIALOGUE_KEY, MAX_CONVERSATIONS, token)
+        while True:
+            try:
+                owned = await self.context.runtime_slots.owns(COGNITION_DIALOGUE_KEY, MAX_CONVERSATIONS, token)
+                break
+            except TimeoutError:
+                # Only inspect the original token. Management request IDs are
+                # private to the child channel; callers keep their own deadline.
+                if self.closing:
+                    raise asyncio.CancelledError
+                await asyncio.sleep(.1)
         if not owned:
             await self._work(self.dialogue.discard_first, conversation_id)
         self.pending_slot = None
@@ -290,7 +299,11 @@ class _Cognition:
         if turn != 1 or conversation_id in self.dialogue.conversations:
             return await self._work(self._dialogue_turn, conversation_id, turn, text)
         slots = self.context.runtime_slots
-        if not await slots.available(COGNITION_DIALOGUE_KEY, MAX_CONVERSATIONS):
+        try:
+            available = await slots.available(COGNITION_DIALOGUE_KEY, MAX_CONVERSATIONS)
+        except TimeoutError:
+            return TemporaryUnavailable("Could not check runtime capacity before admission")
+        if not available:
             return OperationFailure("dialogue.capacity", "The runtime conversation capacity is full")
         receipt = await self._work(self._dialogue_turn, conversation_id, turn, text)
         if isinstance(receipt, OperationFailure):
@@ -302,7 +315,7 @@ class _Cognition:
         self.pending_slot = conversation_id, token
         try:
             acquired = await slots.claim(COGNITION_DIALOGUE_KEY, MAX_CONVERSATIONS, token)
-        except OutcomeUnknown:
+        except TimeoutError:
             if await self._resolve_slot():
                 return receipt
             return TemporaryUnavailable("The first turn was not admitted; its slot was not acquired")
@@ -326,6 +339,15 @@ class _Cognition:
         self.busy = True
         target = self.store if store is None else store
         self.active = asyncio.create_task(self._execute(target, operation, *args))
+        if operation == "dialogue":
+            # Let the data caller's cancellation/timeout finish at its own
+            # boundary. The provider keeps the turn, busy flag and cleanup task.
+            task = self.active
+            try:
+                return await asyncio.shield(task)
+            except asyncio.CancelledError:
+                task.add_done_callback(lambda done: None if done.cancelled() else done.exception())
+                raise
         return await _settled(self.active)
 
     async def _connect(self):

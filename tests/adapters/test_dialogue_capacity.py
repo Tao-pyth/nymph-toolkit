@@ -3,25 +3,38 @@
 # SPDX-License-Identifier: Apache-2.0
 import asyncio
 from contextlib import asynccontextmanager
+from functools import partial
 from pathlib import Path
 import sqlite3
 import tempfile
 import unittest
 from unittest.mock import patch
 
-from nymph_toolkit.contracts import ModuleAdvertisement, ModuleKind, ModuleSpec, OutcomeUnknown, Placement, TemporaryUnavailable
+from nymph_toolkit.contracts import (
+    ModuleAdvertisement, ModuleKind, ModuleSpec, OutcomeUnknown, Placement, ProtocolError, TemporaryUnavailable,
+)
 from nymph_toolkit.contracts.cognition import COGNITION_CONTRACT
 from nymph_toolkit.contracts.cognition_japanese import COGNITION_JAPANESE_CONTRACT
 from nymph_toolkit.contracts.cognition_structure import COGNITION_STRUCTURE_CONTRACT
-from nymph_toolkit.contracts.text_dialogue import COGNITION_DIALOGUE_CONTRACT, COGNITION_DIALOGUE_KEY, TEXT_DIALOGUE_KEY
+from nymph_toolkit.contracts.text_dialogue import (
+    COGNITION_DIALOGUE_CONTRACT, COGNITION_DIALOGUE_KEY, TEXT_DIALOGUE_CONTRACT, TEXT_DIALOGUE_KEY,
+)
 from nymph_toolkit.core import Runtime
+from nymph_toolkit.subsystems.cognition import factory
 from nymph_toolkit.subsystems.cognition._japanese import JapaneseStore
 from tests.subsystems.test_japanese_segmentation import group_at
 from tests.subsystems.test_japanese_structure import load_cases
 
 
+def short_management_deadline(context, config):
+    # Only the slot control channel uses this deadline. The real child and
+    # the outer data caller retain their normal startup and call timeouts.
+    context.runtime_slots._request = partial(context.core._request, timeout=.25)
+    return factory(context, config)
+
+
 @asynccontextmanager
-async def providers(first, second):
+async def providers(first, second, *, sibling=False, short_deadline=False):
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory).resolve()
         predicates = load_cases()["predicates"]
@@ -31,11 +44,22 @@ async def providers(first, second):
             ModuleAdvertisement("second", "1.15.0", (
                 COGNITION_CONTRACT, COGNITION_JAPANESE_CONTRACT, COGNITION_STRUCTURE_CONTRACT,
                 COGNITION_DIALOGUE_CONTRACT,
-            )), "nymph_toolkit.subsystems.cognition:factory",
+            )), (__name__ + ":short_management_deadline" if short_deadline else "nymph_toolkit.subsystems.cognition:factory"),
             {"path": str(root / "second.db"), "japanese_path": str(root / "second-ja.db"),
              "memory_module_id": "memory", "japanese_predicates": predicates, "enable_japanese_dialogue": True},
             second,
         )
+        if sibling:
+            group.register_module(
+                ModuleSpec("sibling", ModuleKind.ADAPTER, ("cognition",)),
+                ModuleAdvertisement("sibling", "1.15.0", (TEXT_DIALOGUE_CONTRACT,)),
+                "nymph_toolkit.adapters.text_dialogue:factory", {"cognition_module_id": "cognition"}, Placement.LOCAL,
+            )
+            group.register_module(
+                ModuleSpec("reader", ModuleKind.SUBSYSTEM, ("sibling",)),
+                ModuleAdvertisement("reader", "test-1", ()), "examples.interaction_setup:requester_factory",
+                {}, Placement.LOCAL,
+            )
         runtime = Runtime(group)
         try:
             await runtime.start()
@@ -67,8 +91,9 @@ class DialogueCapacityTests(unittest.IsolatedAsyncioTestCase):
         for first, second in ((Placement.LOCAL, Placement.LOCAL), (Placement.PROCESS, Placement.PROCESS),
                               (Placement.LOCAL, Placement.PROCESS)):
             with self.subTest(first=first, second=second):
-                async with providers(first, second) as (group, left, right):
-                    self.assertEqual((await send(left, "shared"))["reason"], "no_evidence")
+                async with providers(first, second, sibling=True) as (group, left, right):
+                    original = await send(left, "shared")
+                    self.assertEqual(original["reason"], "no_evidence")
                     self.assertEqual((await send(right, "shared", text="その人は何をした？"))["reason"], "no_reference")
                     for index in range(61):
                         self.assertEqual((await send(left, str(index)))["turn"], 1)
@@ -92,6 +117,18 @@ class DialogueCapacityTests(unittest.IsolatedAsyncioTestCase):
                             self.assertEqual((await send(link, ident, 2))["turn"], 2)
                         else:
                             self.assertEqual((await send(link, ident, 2)).code, "dialogue.turn_conflict")
+                    # A second adapter bound to the same Cognition recovers its
+                    # receipt even at capacity. It does not create a new owner.
+                    reader = group.client("reader")
+                    await reader.bind(TEXT_DIALOGUE_KEY, "sibling", timeout=5)
+                    sibling = await reader.prepare(TEXT_DIALOGUE_KEY, timeout=5)
+                    try:
+                        self.assertEqual(await send(sibling, "shared"), original)
+                        continued = await send(sibling, "shared", 2)
+                        self.assertEqual(await send(left, "shared", 2), continued)
+                        self.assertEqual((await send(sibling, "unrelated")).code, "dialogue.capacity")
+                    finally:
+                        await sibling.close()
 
     async def test_failed_interpretation_and_uncertain_claim_with_independent_runtimes(self):
         async with providers(Placement.LOCAL, Placement.LOCAL) as (group, left, right):
@@ -130,20 +167,58 @@ class DialogueCapacityTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual((await send(left, "0"))["reason"], "no_evidence")
 
     async def test_uncertain_claim_survives_an_unavailable_ownership_query(self):
-        async with providers(Placement.LOCAL, Placement.LOCAL) as (group, _, right):
-            dispatch = group._core
-            calls = []
+        for placement in Placement:
+            with self.subTest(placement=placement):
+                async with providers(Placement.LOCAL, placement, short_deadline=True) as (group, _, right):
+                    dispatch = group._core
+                    calls = []
 
-            async def lose_both_replies(owner, operation, payload):
-                result = await dispatch(owner, operation, payload)
-                if operation == "runtime_slot" and payload[2] in ("claim", "owns"):
-                    calls.append(payload[2])
-                    raise OutcomeUnknown("lost-management-reply")
-                return result
+                    async def lose_both_replies(owner, operation, payload):
+                        result = await dispatch(owner, operation, payload)
+                        if operation == "runtime_slot" and payload[2] in ("claim", "owns"):
+                            calls.append(payload[2])
+                            if len(calls) <= 2:
+                                await asyncio.Event().wait()  # cancelled by the actual management deadline
+                        return result
 
-            with patch.object(group, "_core", lose_both_replies):
-                with self.assertRaises(OutcomeUnknown):
-                    await send(right, "uncertain")
-            self.assertEqual(calls, ["claim", "owns"])
-            # Turn 2 succeeds only if the pending first turn was reconciled.
-            self.assertEqual((await send(right, "uncertain", 2))["turn"], 2)
+                    with patch.object(group, "_core", lose_both_replies):
+                        receipt = await send(right, "uncertain")
+                    self.assertEqual(calls, ["claim", "owns", "owns"])
+                    self.assertEqual(await send(right, "uncertain"), receipt)
+                    self.assertEqual((await send(right, "uncertain", 2))["turn"], 2)
+
+    async def test_stopped_runtime_rejects_a_retained_local_capability(self):
+        async with providers(Placement.LOCAL, Placement.LOCAL) as (group, _, _):
+            slots = group.local_nodes["second"].context.runtime_slots
+        with self.assertRaisesRegex(ProtocolError, "stopped"):
+            await slots.claim(COGNITION_DIALOGUE_KEY, 64, "after-stop")
+
+    async def test_data_caller_can_leave_during_an_uncertain_claim(self):
+        for placement in Placement:
+            with self.subTest(placement=placement):
+                async with providers(Placement.LOCAL, placement, short_deadline=True) as (group, _, right):
+                    dispatch = group._core
+                    confirming, resume = asyncio.Event(), asyncio.Event()
+
+                    async def hold_confirmation(owner, operation, payload):
+                        result = await dispatch(owner, operation, payload)
+                        if operation == "runtime_slot" and payload[2] == "claim":
+                            await asyncio.Event().wait()
+                        if operation == "runtime_slot" and payload[2] == "owns":
+                            confirming.set()
+                            await resume.wait()
+                        return result
+
+                    with patch.object(group, "_core", hold_confirmation):
+                        call = asyncio.create_task(send(right, "detached"))
+                        try:
+                            await asyncio.wait_for(confirming.wait(), 4)
+                            call.cancel()
+                            with self.assertRaises(asyncio.CancelledError):
+                                await asyncio.wait_for(call, 2)
+                        finally:
+                            resume.set()
+                        async with asyncio.timeout(5):
+                            while isinstance(reply := await send(right, "detached", 2), TemporaryUnavailable):
+                                await asyncio.sleep(.02)
+                        self.assertEqual(reply["turn"], 2)

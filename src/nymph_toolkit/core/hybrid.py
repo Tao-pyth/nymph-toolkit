@@ -340,6 +340,8 @@ class HybridGroup(ModuleGroup):
     async def _core(self, module_id, operation, payload):
         core = self.connections
         if operation == "runtime_slot":
+            if self._slots is None:
+                raise ProtocolError("Runtime slot admission has stopped")
             return self._slots.apply(self.modules[module_id], *payload)
         if operation == "stream_event":
             core.store.append("hybrid_stream", {"module_id": module_id, **payload})
@@ -420,7 +422,7 @@ class HybridGroup(ModuleGroup):
             for task in tuple(self._control_tasks):
                 task.cancel()
             await asyncio.gather(*tuple(self._control_tasks), return_exceptions=True)
-            self._slots.pools.clear()
+            self._slots = None
             if self.server is not None:
                 await self.server.wait_closed()
             if self._fatal is not None and not self._fatal.done():

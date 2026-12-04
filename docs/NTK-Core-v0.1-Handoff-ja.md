@@ -11155,6 +11155,8 @@ Cognitionは `japanese_predicates` があり、`enable_japanese_dialogue=true` �
 
 新規の初回だけが枠を使う。Cognitionは解釈に成功した初回結果を仮置きし、親が枠を原子的に割り当ててから返す。同時に最後の枠を求めて断られた提供元は仮置きを破棄する。管理応答が不明なら同じ枠の所有を照合してから次の操作を処理する。受領後の返信喪失では枠を保持する。Runtime停止で全枠を破棄する。
 
+所有照会が期限に達しても、Cognitionは同じトークンの読取りで確定を待つ。呼出元は自分の通信期限で待機を終えられる。管理チャネルの要求IDは提供元に留める。停止時は既存の協調停止・子プロセスの期限管理に従い、停止完了後の枠取得を拒否する。
+
 ### 応答
 
 解釈した短文を発話ターン付きで保持し、`acknowledged` を返す。確定した直近の根拠を話題として使う。根拠の候補は行為者・対象・行為の基本形・否定・時制で重複をまとめ、同じ内容は直近の発話を使う。
@@ -13709,7 +13711,7 @@ py -3.12 tools/check_customer_docs.py --artifacts output/pdf --require-clean --r
 - 同じ最終ターンの明示照会、本文衝突、不連続な番号、入力境界、上限に達した場合の既存会話、返却値の分離を確認する。再起動後の会話初期化と、既存教材での短文解釈も比較する。
 - LOCALとPROCESSでAdapterからCognitionへの通常経路を実行する。旧Cognition設定で提供契約が増えないことを確認する。Cognition受理直後に呼出元を取り消す場合と応答を失う場合のそれぞれで、自動再送がなく、明示照合で同じ受領結果が返ることと、次の質問の根拠を確認する。
 
-- Runtime共有枠の回帰（`tests/adapters/test_dialogue_capacity.py`）では、LOCAL同士、PROCESS同士、混在の3配置で63会話を作り、二つの提供元が最後の1枠を同時に取得する条件を作る。成功1件、65件目の拒否、既存会話の継続、解釈失敗、管理応答の喪失、同時起動した別Runtimeの独立性を照合する。
+- Runtime共有枠の回帰（`tests/adapters/test_dialogue_capacity.py`）では、LOCAL同士、PROCESS同士、混在の3配置で63会話を作り、二つの提供元が最後の1枠を同時に取得する条件を作る。成功1件、65件目の拒否、同じ提供元を選ぶ別アダプタからの照会と継続、解釈失敗、取得と所有照会の連続した応答喪失、同時起動した別Runtimeの独立性、停止後の枠取得拒否を照合する。管理RPCの試験（`tests/core/test_hybrid_transport.py`）では、返信の送信待ちと競合する取消後にも要求枠が回収されることを確かめる。
 
 `python -W error -m unittest tests.adapters.test_text_dialogue tests.adapters.test_dialogue_capacity -v` で固定対話と共有枠を実行できる。`python examples/teacher_input_demo.py --dialogue` は教示から応答・停止までの最小例。最終候補の正規wheel、CI、独立レビューとReleaseの記録は[#230](https://github.com/Tao-pyth/nymph-toolkit/issues/230)にまとめる。
 
