@@ -1,7 +1,7 @@
 """Forward text turns to the explicitly selected Cognition provider."""
 
 # SPDX-License-Identifier: Apache-2.0
-from nymph_toolkit._dialogue_turn import validate_turn
+from nymph_toolkit._dialogue_turn import validate_turn, wait_for_turn
 from nymph_toolkit.contracts import ModuleContextProtocol, OperationFailure, RuntimeService
 from nymph_toolkit.contracts.text_dialogue import COGNITION_DIALOGUE_CONTRACT, TEXT_DIALOGUE_CONTRACT
 from .._interaction import InputAdapter, provider_id
@@ -10,6 +10,11 @@ __all__ = ["factory"]
 
 
 class _TextDialogue(InputAdapter):
+    # A custom transport may finish waiting before Cognition knows whether
+    # the turn was accepted. This adapter still owns the forward task. Stop
+    # drains it before closing the link, and only the caller can resubmit.
+    _wait_for_admitted = staticmethod(wait_for_turn)
+
     def __init__(self, context, config):
         if type(config) is not dict or set(config) != {"cognition_module_id"}:
             raise ValueError("Text Dialogue requires cognition_module_id")

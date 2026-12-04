@@ -6,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from uuid import uuid4
 
-from nymph_toolkit._dialogue_turn import validate_turn
+from nymph_toolkit._dialogue_turn import validate_turn, wait_for_turn
 from nymph_toolkit._event_observation import event_values
 from nymph_toolkit.contracts import (
     ConnectionNotReadyError, LinkFailure, ModuleContextProtocol, OperationFailure,
@@ -342,12 +342,7 @@ class _Cognition:
         if operation == "dialogue":
             # Let the data caller's cancellation/timeout finish at its own
             # boundary. The provider keeps the turn, busy flag and cleanup task.
-            task = self.active
-            try:
-                return await asyncio.shield(task)
-            except asyncio.CancelledError:
-                task.add_done_callback(lambda done: None if done.cancelled() else done.exception())
-                raise
+            return await wait_for_turn(self.active)
         return await _settled(self.active)
 
     async def _connect(self):

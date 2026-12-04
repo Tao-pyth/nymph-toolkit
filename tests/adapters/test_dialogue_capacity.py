@@ -39,6 +39,10 @@ async def providers(first, second, *, sibling=False, short_deadline=False):
         root = Path(directory).resolve()
         predicates = load_cases()["predicates"]
         group = group_at(root, first, predicates=predicates, enable_dialogue=True)
+        if short_deadline:
+            # Instrument the already registered first provider as well, so the
+            # real text adapter sees the same control deadlines as a direct link.
+            group.modules["cognition"].factory = __name__ + ":short_management_deadline"
         group.register_module(
             ModuleSpec("second", ModuleKind.SUBSYSTEM, ("memory",)),
             ModuleAdvertisement("second", "1.15.0", (
@@ -125,6 +129,7 @@ class DialogueCapacityTests(unittest.IsolatedAsyncioTestCase):
                     try:
                         self.assertEqual(await send(sibling, "shared"), original)
                         continued = await send(sibling, "shared", 2)
+                        self.assertEqual((continued["turn"], continued["reason"]), (2, "no_evidence"))
                         self.assertEqual(await send(left, "shared", 2), continued)
                         self.assertEqual((await send(sibling, "unrelated")).code, "dialogue.capacity")
                     finally:
@@ -193,32 +198,46 @@ class DialogueCapacityTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(ProtocolError, "stopped"):
             await slots.claim(COGNITION_DIALOGUE_KEY, 64, "after-stop")
 
+    async def check_caller_deadline(self, group, link):
+        dispatch = group._core
+        confirming, resume = asyncio.Event(), asyncio.Event()
+        deadline = asyncio.timeout(None)
+
+        async def hold_confirmation(owner, operation, payload):
+            result = await dispatch(owner, operation, payload)
+            if operation == "runtime_slot" and payload[2] == "claim":
+                await asyncio.Event().wait()
+            if operation == "runtime_slot" and payload[2] == "owns":
+                confirming.set()
+                await resume.wait()
+            return result
+
+        async def first_turn():
+            async with deadline:
+                return await send(link, "detached")
+
+        with patch.object(group, "_core", hold_confirmation):
+            call = asyncio.create_task(first_turn())
+            try:
+                await asyncio.wait_for(confirming.wait(), 4)
+                # Expire the caller's deadline only after its turn is owned.
+                # Keep the provider blocked until the caller has actually left.
+                deadline.reschedule(asyncio.get_running_loop().time())
+                done, _ = await asyncio.wait([call], timeout=2)
+                self.assertIn(call, done)
+                with self.assertRaises(TimeoutError):
+                    await call
+            finally:
+                resume.set()
+                await asyncio.gather(call, return_exceptions=True)
+            async with asyncio.timeout(5):
+                while isinstance(reply := await send(link, "detached", 2), TemporaryUnavailable):
+                    await asyncio.sleep(.02)
+            self.assertEqual(reply["turn"], 2)
+
     async def test_data_caller_can_leave_during_an_uncertain_claim(self):
         for placement in Placement:
             with self.subTest(placement=placement):
-                async with providers(Placement.LOCAL, placement, short_deadline=True) as (group, _, right):
-                    dispatch = group._core
-                    confirming, resume = asyncio.Event(), asyncio.Event()
-
-                    async def hold_confirmation(owner, operation, payload):
-                        result = await dispatch(owner, operation, payload)
-                        if operation == "runtime_slot" and payload[2] == "claim":
-                            await asyncio.Event().wait()
-                        if operation == "runtime_slot" and payload[2] == "owns":
-                            confirming.set()
-                            await resume.wait()
-                        return result
-
-                    with patch.object(group, "_core", hold_confirmation):
-                        call = asyncio.create_task(send(right, "detached"))
-                        try:
-                            await asyncio.wait_for(confirming.wait(), 4)
-                            call.cancel()
-                            with self.assertRaises(asyncio.CancelledError):
-                                await asyncio.wait_for(call, 2)
-                        finally:
-                            resume.set()
-                        async with asyncio.timeout(5):
-                            while isinstance(reply := await send(right, "detached", 2), TemporaryUnavailable):
-                                await asyncio.sleep(.02)
-                        self.assertEqual(reply["turn"], 2)
+                async with providers(placement, placement, short_deadline=True) as (group, adapter, direct):
+                    await self.check_caller_deadline(group, adapter)
+                    await self.check_caller_deadline(group, direct)

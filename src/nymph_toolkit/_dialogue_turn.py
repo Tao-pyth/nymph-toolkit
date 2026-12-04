@@ -1,7 +1,22 @@
-"""Input constraints shared by the text adapter and Cognition."""
+"""Turn validation and caller lifetime shared by the dialogue adapter and Cognition."""
 
 # SPDX-License-Identifier: Apache-2.0
+import asyncio
+
 MAX_TURNS = 24
+
+
+async def wait_for_turn(task):
+    """Wait for an owned turn without extending the caller's own deadline.
+
+    The service keeps its busy flag and drains the task at stop. After a
+    caller leaves, consume any late exception while preserving it on the task.
+    """
+    try:
+        return await asyncio.shield(task)
+    except asyncio.CancelledError:
+        task.add_done_callback(lambda done: None if done.cancelled() else done.exception())
+        raise
 
 
 def validate_turn(conversation_id, turn, text):
