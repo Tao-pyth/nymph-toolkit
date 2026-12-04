@@ -5646,7 +5646,7 @@ v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues
 | B18-01 [#258](https://github.com/Tao-pyth/nymph-toolkit/issues/258) | 固定評価データによる出典付きMemory検索と、Calendarカスタム例の1.17/1.18互換修正をPR #261へ統合。head `ccc2d4e` のCI run #47385192451は必須16件成功・任意診断3件skip。PRはdraft、Issueはopenで統合受入が残る。検証記録（`docs/validation/v1.18-memory-search.md`） |
 | B18-02 [#269](https://github.com/Tao-pyth/nymph-toolkit/issues/269)・[#271](https://github.com/Tao-pyth/nymph-toolkit/issues/271) | 原本の改訂・論理忘却とCognition/Sleep派生根拠を分けて検証。[PR #273](https://github.com/Tao-pyth/nymph-toolkit/pull/273)、[#274](https://github.com/Tao-pyth/nymph-toolkit/pull/274)、[#275](https://github.com/Tao-pyth/nymph-toolkit/pull/275)は各必須28件成功・4件スキップ。積み上げ先への統合・受入が残る。 |
 | B18-03 [#260](https://github.com/Tao-pyth/nymph-toolkit/issues/260) | run `3cbdc8c66e304c94b2a53899b0a00def`（source `1729cd1`）は2026-12-04 08:17 JST開始、03:34 JST時点で19時間17分・1,157/1,440サンプル（sequence 1,158）で継続中。ただし修正前validatorでは親/Memory子が異なる配布元を読む可能性があり、完走しても同一wheel/sdistの24時間受入には使えない。runは証拠保全のため継続。PR #263にwheel/sdistの内容照合、import元拘束、24時間固定profileを追加。専用6テストとローカル実wheel/sdist 6秒smokeは成功。先行CIのWindows/Python 3.12成果物smokeは生成済み`.pyc`の誤検出で失敗し、フィルター修正後の再実行待ち。新しい24時間runが必要。OSスリープ/復帰と実サインインは別受入。検証記録（`docs/validation/v1.18-resident-continuity.md`） |
-| B18-04 [#262](https://github.com/Tao-pyth/nymph-toolkit/issues/262) | 登録済みRelease索引・互換候補の準備。PR #265を#263 head `70de9ab`へローカル更新し、旧journal重複を除いてRelease-index変更を維持。Windows/Python 3.12.10でアダプタ関連15テスト成功。更新後headのPR/push CIは未実行。Calendarカスタム例の1.17/1.18互換修正はPR #261 head `ccc2d4e` の統合CIで必須16件成功・任意診断3件skip。公開Releaseからの実取得・統合受入・公開受入が残る。検証記録（`docs/validation/v1.18-adapter-release-index.md`） |
+| B18-04 [#262](https://github.com/Tao-pyth/nymph-toolkit/issues/262) | 登録済みRelease索引・互換候補の準備。PR #265を#263 head `70de9ab`へローカル更新し、HTTP `IncompleteRead`を候補ごとの失敗結果にするレビュー修正とCLI JSON回帰を追加。Windows/Python 3.12.10でアダプタ関連16テスト成功。更新後headのPR/push CIは未実行。Calendarカスタム例の1.17/1.18互換修正はPR #261 head `ccc2d4e` の統合CIで必須16件成功・任意診断3件skip。公開Releaseからの実取得・統合受入・公開受入が残る。検証記録（`docs/validation/v1.18-adapter-release-index.md`） |
 | B18-05 [#264](https://github.com/Tao-pyth/nymph-toolkit/issues/264) | 次回起動への更新適用と前回成功構成の回復。[PR #267](https://github.com/Tao-pyth/nymph-toolkit/pull/267)はWindows/Python 3.13で既存Persona停止テストが`cleanup_confirmed=False`となり失敗。失敗ログは理由を記録しておらず、#264範囲外のCore停止経路として分離調査が必要。[SHA-256固定を追加したPR #277](https://github.com/Tao-pyth/nymph-toolkit/pull/277)は必須28件成功・4件スキップ。 |
 | B18-06 [#266](https://github.com/Tao-pyth/nymph-toolkit/issues/266) | Document併用での公式Web個別ZIP。[PR #270](https://github.com/Tao-pyth/nymph-toolkit/pull/270)は必須28件成功・4件スキップ。統合・配布受入が残る。 |
 | B18-07 [#268](https://github.com/Tao-pyth/nymph-toolkit/issues/268) | Webに依存しない公式Text Interaction個別ZIP。[PR #272](https://github.com/Tao-pyth/nymph-toolkit/pull/272)はWindows/Python 3.12で`owner.json`の一時共有拒否によりresident sign-in試験が失敗。#259最終候補には再試行修正があるため、基点更新後にCIを再確認する。 |
@@ -13617,6 +13617,12 @@ Issue #262とADR 0068の範囲に合わせ、顧客ガイド18XとアダプタZI
 
 Windows / Node.js 24.22.3 / Chromium 151.0.7922.34でローカルcommit `42e97e603e81abcb2eb38cac954dae864c95a7fb`からclean生成した。295入力の照合、Markdown/HTML/PDF一致、50ページ・37図、全ページの配置検査が成功した。`--require-clean`も成功し、manifestは`working_tree_dirty=false`と同commitの参照を記録する。ページPNG 50枚を目視確認し、18Xの43ページも拡大して文字・図・表の欠けや重なりがなく本文が収まることを確認した。配置の最小余白は15 px。公開v1.13.0のRelease添付は変更しない。
 
+### 2026-12-05 B18-04 HTTP応答切断の照合
+
+HTTPの途中切断を候補単位の失敗結果に変換する修正を確認した。顧客ガイド18Xと`docs/adapter-zip.md`は既に取得失敗の結果、上限、`ntk.toml`・成功ロックを変更しない契約を説明しているため、本文・図の変更は不要と判断し、顧客資料の入力SHA-256を更新した。公開v1.13.0と開発候補v1.18.0の表示は維持する。
+
+Windows / Python 3.12.10で16件のアダプタ関連試験が成功し、`check_customer_docs.py`と`check_docs.py`で入力ハッシュ・文書同期を確認した。顧客本文・PDFページ構成は変更していないため、以前の全50ページ表示確認を維持する。PR/push CIとCustomer Docs CIは未実行。
+
 ---
 
 <a id="section-115"></a>
@@ -15187,6 +15193,12 @@ py -3.12 -W error -m unittest tests.adapters.test_adapter_release_index tests.ad
 ```
 
 この局所結果はWindows/Python 3.15のCIやB18全体の統合受入を代替しない。更新後headのGitHub CI、公開Releaseからの実データ取得、更新候補を次回起動へ適用することは未検証であり、適用はB18-05の対象である。
+
+### HTTP応答切断の失敗結果回帰（2026-12-05）
+
+候補ZIPの応答が途中で切れた場合、`http.client.IncompleteRead`（`HTTPException`）が通常の通信失敗として候補単位の `failed` 結果に変換されるようにした。CLI経由の回帰は、JSONに対象アダプタの失敗結果が含まれ、終了コードが2となること、`ntk.toml`・成功ロック・ロード済みモジュールが変わらないことを照合する。
+
+Windows / Python 3.12.10でRelease index、ZIP catalog、composition plan/startの関連16テストが成功した（6.178秒）。コマンドは上記と同じ。これはローカル確認であり、PR/push CI、公開Releaseからの実取得、B18全体の統合受入は未完了である。
 
 ---
 
@@ -16817,6 +16829,7 @@ v1.4 PR #131へ積み重ねたAgencyの開発候補。親#15・子#132〜#136・
 
 - 既存Memory DBの原本IDと出典を返す任意の言い換え検索を追加。ADR 0066（`docs/adr/0066-v1.18-memory-search.md`）
 - 登録したGitHub配布元のRelease索引から、契約・設定・依存が互換なアダプタZIPの次回候補を準備する任意の操作を追加。ADR 0068（`docs/adr/0068-v1.18-adapter-release-index.md`）
+- 公開ReleaseとのHTTP通信中断を、候補ごとの失敗結果としてJSONで返す。
 - 公式Document ZIPのv1.18.0候補は、v1.17.0とv1.18.0に対応する。
 
 ### v1.17.0（開発候補）

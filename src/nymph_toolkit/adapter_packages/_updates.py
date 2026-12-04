@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 from dataclasses import dataclass
 from hashlib import sha256
+from http.client import HTTPException
 from io import BytesIO
 import tomllib
 import zipfile
@@ -13,7 +14,7 @@ from ._release_index import fetch_public, public_adapters, release_asset_url
 from ._update_settings import update_policies, version_parts
 
 _DOWNLOAD_LIMIT = 3
-_UPDATE_ERRORS = (OSError, ValueError, zipfile.BadZipFile, NotImplementedError, RuntimeError)
+_UPDATE_ERRORS = (OSError, HTTPException, ValueError, zipfile.BadZipFile, NotImplementedError, RuntimeError)
 
 
 @dataclass(frozen=True)

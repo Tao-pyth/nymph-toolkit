@@ -1,17 +1,21 @@
 """Prepare selected ZIP versions from controlled public Release responses."""
 
 # SPDX-License-Identifier: Apache-2.0
+from contextlib import redirect_stdout
 from hashlib import sha256
-from io import BytesIO
+from http.client import IncompleteRead
+from io import BytesIO, StringIO
 import json
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 from urllib.request import Request
 from zipfile import ZipFile
 
 from nymph_toolkit.adapter_packages import AdapterCatalog, AdapterPlanError, Environment, prepare_updates
+from nymph_toolkit.adapter_packages import __main__ as adapter_cli
 from nymph_toolkit.adapter_packages._archive import MAX_ZIP_BYTES
 from nymph_toolkit.adapter_packages._release_index import (
     INDEX_NAME, _INDEX_LIMIT, _RELEASE_LIMIT, _PublicRedirects, release_asset_url,
@@ -163,6 +167,32 @@ class AdapterReleaseIndexTests(unittest.TestCase):
         self.assertIn("declaration", result.details[-1])
         self.assertEqual([item.manifest.version for item in self.catalog.refresh()[0]], [_BASE])
         self.assertEqual(self.lock.read_bytes(), b"prior successful configuration")
+
+    def test_truncated_release_asset_returns_failed_json_result(self):
+        base = _archive("ntk.document", _BASE)
+        config = self._configure([("document", base, "official", "official", False)])
+        self.host.publish(_OFFICIAL, "base", base)
+        candidate, _ = _archive("ntk.document", _VERSION)
+        self.host.publish(_OFFICIAL, "target", (candidate, b"unused"))
+        target = release_asset_url(_OFFICIAL, "target", candidate["asset"])
+        self.host.responses[target] = IncompleteRead(b"partial", 64)
+
+        output = StringIO()
+        with patch.object(
+            adapter_cli, "prepare_updates",
+            side_effect=lambda catalog: prepare_updates(catalog, reader=self.host.read),
+        ), redirect_stdout(output):
+            exit_code = adapter_cli.main(["--root", str(self.catalog.root), "prepare-updates"])
+
+        self.assertEqual(exit_code, 2)
+        result = json.loads(output.getvalue())
+        self.assertEqual(set(result), {"updates"})
+        self.assertEqual(len(result["updates"]), 1)
+        self.assertEqual(result["updates"][0]["status"], "failed")
+        self.assertIn("IncompleteRead", result["updates"][0]["details"][0])
+        self.assertEqual(self.config.read_text(encoding="utf-8"), config)
+        self.assertEqual(self.lock.read_bytes(), b"prior successful configuration")
+        self.assertNotIn(MODULE, sys.modules)
 
     def test_oversized_index_and_release_listing_do_not_commit_any_candidate(self):
         base = _archive("ntk.document", _BASE)
