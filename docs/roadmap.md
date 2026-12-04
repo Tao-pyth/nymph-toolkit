@@ -376,7 +376,7 @@ R37に記録したv1.10.0までの反復実装は当時の目標として保持�
 | 段階 | 採用範囲 | Issue・状態 |
 |---|---|---|
 | B19-00 | 音声・候補・Memoryそれぞれの同意と撤回 | [#284](https://github.com/Tao-pyth/nymph-toolkit/issues/284)。候補期限後に識別可能な来歴を削除・保持・不透明tombstoneのどれにするか回答待ち。依存する実装は未着手。 |
-| B19-01 | `ntk.input.prepare/1` の公式個別ZIP、設定JSON型、Responses資格情報参照と明示許可。候補台帳DBは本体wheelに維持 | [#285](https://github.com/Tao-pyth/nymph-toolkit/issues/285)・[ADR 0075](adr/0075-v1.19-official-input-candidate-zip.md)。実装・ローカル統合確認中。 |
+| B19-01 | `ntk.input.prepare/1` の公式個別ZIP、設定JSON型、Responses資格情報参照と明示許可。候補台帳DBは本体wheelに維持 | [#285](https://github.com/Tao-pyth/nymph-toolkit/issues/285)・[ADR 0075](adr/0075-v1.19-official-input-candidate-zip.md)。実装・ローカル統合確認済み、Push CI 14成功・任意診断2 skip。ブランチPush済みだがPR未作成。Issue受入・公開後確認が残る。 |
 | B19-02 | Discord Voiceの公式個別ZIP | [#286](https://github.com/Tao-pyth/nymph-toolkit/issues/286)。B19-01受入後。 |
 | B19-03 | 音声候補・台帳・Memoryの撤回/採用連携 | [#287](https://github.com/Tao-pyth/nymph-toolkit/issues/287)。B19-00の未決に依存。 |
 | B19-04 | Windows常駐構成で2つのZIPと同意を統合 | [#288](https://github.com/Tao-pyth/nymph-toolkit/issues/288)。先行ZIP・同意判断の受入後。 |
