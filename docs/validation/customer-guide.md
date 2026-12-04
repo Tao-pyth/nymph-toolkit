@@ -118,4 +118,6 @@ Windows・Node.js 24・Chromium 151.0.7922.34で同一MarkdownからHTML/PDFを�
 
 子Issue #262・ADR 0068・実装と照合し、顧客ガイド18Xと[アダプタZIP利用ガイド](../adapter-zip.md)へ公開索引64 KiB、Release一覧1 MiB、候補ZIP16 MiBの各上限と超過時に候補・構成・成功ロックへ部分保存しない条件を反映した。公開v1.12.0と開発候補v1.18.0は区別し、公開Release添付に変更はない。
 
-Windows / Node.js 24.22.3 / Chromium 151.0.7922.34でpreviewを生成し、284入力の照合、Markdown・HTML・PDF整合、50ページ・37図、配置検査が成功した。前回確認済みのPR #275最終画像と50ページを比較し、46ページはPNGのSHA-256まで一致した。異なる4ページ（16・20・21・43）は全体を表示確認し、欠け、重なり、判読不能はなかった。ページ43の最終変更後も改めて表示を確認した。cleanなコミットからの`--require-clean`生成と最終ハッシュ照合はコミット後に行う。
+Windows / Node.js 24.22.3 / Chromium 151.0.7922.34でpreviewを生成し、284入力の照合、Markdown・HTML・PDF整合、50ページ・37図、配置検査が成功した。前回確認済みのPR #275最終画像と50ページを比較し、46ページはPNGのSHA-256まで一致した。異なる4ページ（16・20・21・43）は全体を表示確認し、欠け、重なり、判読不能はなかった。ページ43の最終変更後も改めて表示を確認した。
+
+commit `3b9665396a90b5429b9acaae91598aa38eee6ece` からclean再生成し、`--require-clean`、284入力の照合、50ページ・37図、Markdown/PDF/HTML一致が成功した。JSONは同commitを参照し、`working_tree_dirty=false`を記録する。50ページの最終画像はレビュー済みpreview画像とすべてPNG単位で一致した。
