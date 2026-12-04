@@ -1,0 +1,54 @@
+schema_version = 1
+package = "ntk.input_candidate"
+version = "1.19.0"
+source = "official"
+factory = "nymph_toolkit_input_candidate:factory"
+
+[compatibility]
+ntk = ["1.18.0", "1.19.0"]
+python = ["3.12", "3.13", "3.14", "3.15"]
+platforms = ["win32", "linux"]
+
+[[provides]]
+id = "ntk.input.prepare"
+version = "1"
+operations = { prepare = "async" }
+
+[config.method]
+type = "text"
+
+[config.configuration_version]
+type = "integer"
+
+[config.enable_ai]
+type = "boolean"
+
+[config.defaults]
+type = "json"
+required = false
+
+[config.model_id]
+type = "text"
+required = false
+
+[config.operation]
+type = "text"
+required = false
+
+[config.timeout]
+type = "json"
+required = false
+
+[config.response]
+type = "json"
+required = false
+
+[config.api_key_ref]
+type = "credential_ref"
+required = false
+label = "OpenAI API key"
+
+[[python_requirements]]
+name = "httpx"
+version = "0.28.1"
+when = "enable_ai"

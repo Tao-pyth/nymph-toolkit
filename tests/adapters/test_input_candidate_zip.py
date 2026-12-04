@@ -1,0 +1,276 @@
+"""Exercise the official input candidate ZIP without external network access."""
+
+# SPDX-License-Identifier: Apache-2.0
+import json
+import os
+from datetime import timedelta
+from pathlib import Path
+import shutil
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+from nymph_toolkit.adapter_packages import AdapterCatalog, Environment, start_configuration
+from nymph_toolkit.adapter_packages._loader import factory as package_factory, management_fields, remove_modules
+from nymph_toolkit.adapter_support import lookup_credential_reference
+from nymph_toolkit.contracts.diagnostics import CredentialField
+from nymph_toolkit.contracts import HybridSettings, ModuleAdvertisement, ModuleKind, ModuleSpec, Placement
+from nymph_toolkit.contracts.input_candidate import INPUT_LEDGER_CONTRACT, INPUT_LEDGER_KEY
+from nymph_toolkit.contracts.memory import MEMORY_CONTRACT, MEMORY_KEY
+from nymph_toolkit.core import FileStore, HybridGroup
+from nymph_toolkit.diagnostics._launcher import _adapter_management
+from tests.adapters.test_input_candidate import Context
+from tests.adapters.test_input_responses import _Transport, _body, _structured
+from examples.input_candidate_demo import request
+from tools.build_adapter_zip import build_adapter
+
+_TOP = "nymph_toolkit_input_candidate"
+_PACKAGE = Path(__file__).resolve().parents[2] / "packages" / "input-candidate"
+_ENVIRONMENT = Environment("1.18.0", "3.12", sys.platform)
+
+
+class InputCandidateZipTests(unittest.IsolatedAsyncioTestCase):
+    def _archive(self, directory):
+        candidate_archive = os.environ.get("NTK_TEST_INPUT_CANDIDATE_ZIP")
+        return (Path(candidate_archive) if candidate_archive is not None else
+                build_adapter(_PACKAGE, Path(directory).resolve() / "out"))
+
+    def _catalog(self, directory):
+        root = Path(directory).resolve() / "config"
+        catalog = AdapterCatalog(root, environment=_ENVIRONMENT)
+        archive = self._archive(directory)
+        catalog.inbox.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(archive, catalog.inbox / archive.name)
+        installed, rejected = catalog.refresh()
+        self.assertEqual(rejected, ())
+        package, = installed
+        return catalog, package
+
+    async def _service(self, package, settings):
+        service = package_factory(Context(), {
+            "source_directory": str(package.source_directory),
+            "factory": package.manifest.factory,
+            "settings": settings,
+        })
+        await service.start()
+
+        async def cleanup():
+            await service.stop()
+            remove_modules(_TOP, package.source_directory)
+
+        self.addAsyncCleanup(cleanup)
+        return service, sys.modules[_TOP]
+
+    async def test_zip_defaults_and_mock_ai_use_prepare_contract(self):
+        with TemporaryDirectory() as directory:
+            _, package = self._catalog(directory)
+            defaults, _ = await self._service(package, {
+                "method": "defaults", "configuration_version": 1, "enable_ai": False,
+                "defaults": {"conversation": {"kind": "experience", "source_kind": "observed"}},
+            })
+            ready = await defaults.prepare(request("conversation"))
+            self.assertEqual(ready["status"], "ready")
+            self.assertEqual(ready["record"]["record_id"], "sample-conversation")
+            self.assertEqual(ready["provenance"]["kind"], "explicit")
+
+            mock, _ = await self._service(package, {
+                "method": "mock_ai", "configuration_version": 1, "enable_ai": False,
+                "model_id": "fixture-model", "operation": "summarize", "timeout": 1,
+                "response": {"content": "要約済み", "kind": "experience", "source_kind": "observed"},
+            })
+            asked = await mock.prepare(request("conversation", explicit=False))
+            self.assertEqual(asked["status"], "needs_input")
+            self.assertEqual(asked["proposals"], {"kind": "experience", "source_kind": "observed"})
+            ready = await mock.prepare(request("conversation"))
+            self.assertEqual(ready["status"], "ready")
+            self.assertEqual(ready["record"]["content"], "要約済み")
+            self.assertEqual(ready["provenance"]["content"], "ai")
+
+    async def test_responses_requires_permission_and_uses_only_local_fixture(self):
+        with TemporaryDirectory() as directory:
+            _, package = self._catalog(directory)
+            service, module = await self._service(package, {
+                "method": "ai", "configuration_version": 1, "enable_ai": True,
+                "model_id": "fixture-model", "operation": "extract",
+                "api_key_ref": "credential:OPENAI_API_KEY",
+            })
+            denied = request("conversation")
+            denied.pop("permission")
+            with patch.object(module, "lookup_credential_reference") as secret, patch.object(
+                module, "prepare_with_responses",
+            ) as backend:
+                result = await service.prepare(denied)
+                self.assertEqual(result["code"], "send_not_permitted")
+                secret.assert_not_called()
+                backend.assert_not_called()
+
+            transport = _Transport(_body(json.dumps(_structured(content="確認済み"))))
+            prepare = module.prepare_with_responses
+
+            async def local_backend(**kwargs):
+                return await prepare(**kwargs, client_factory=transport.client)
+
+            value = request("conversation")
+            value["permission"] = {"destination": "responses", "fields": ["content"]}
+            with patch.object(module, "lookup_credential_reference", return_value="fixture-secret") as secret, \
+                    patch.object(module, "prepare_with_responses", side_effect=local_backend):
+                result = await service.prepare(value)
+            self.assertEqual(result["status"], "ready")
+            self.assertEqual(result["record"]["content"], "確認済み")
+            secret.assert_called_once()
+            self.assertNotIn("fixture-secret", repr(result))
+            self.assertEqual(len(transport.calls), 1)
+            method, url, message = transport.calls[0]
+            self.assertEqual((method, url), ("POST", "https://api.openai.com/v1/responses"))
+            self.assertEqual(message["headers"]["Authorization"], "Bearer fixture-secret")
+            self.assertEqual(message["json"]["input"], value["input"]["content"])
+            self.assertFalse(message["json"]["store"])
+            self.assertEqual(transport.released, ["response", "client"])
+
+    def test_management_fields_come_from_manifest_without_factory_import(self):
+        self.assertNotIn(_TOP, sys.modules)
+
+    def test_zip_is_compatible_with_both_ntk_versions_on_supported_platforms(self):
+        with TemporaryDirectory() as directory:
+            archive = self._archive(directory)
+            for version in ("1.18.0", "1.19.0"):
+                for platform in ("win32", "linux"):
+                    with self.subTest(version=version, platform=platform):
+                        root = Path(directory).resolve() / f"{version}-{platform}"
+                        catalog = AdapterCatalog(root, environment=Environment(version, "3.12", platform))
+                        catalog.inbox.mkdir(parents=True, exist_ok=True)
+                        shutil.copyfile(archive, catalog.inbox / archive.name)
+                        installed, rejected = catalog.refresh()
+                        self.assertEqual(rejected, ())
+                        self.assertEqual(len(installed), 1)
+
+    async def test_zip_preparation_uses_existing_candidate_ledger_and_memory(self):
+        for placement in (Placement.LOCAL, Placement.PROCESS):
+            with self.subTest(placement=placement), TemporaryDirectory() as directory:
+                catalog, _ = self._catalog(directory)
+                (catalog.root / "ntk.toml").write_text(f'''schema_version = 1
+
+[adapters.prepare]
+package = "ntk.input_candidate"
+source = "official"
+version = "1.19.0"
+placement = "{placement.value}"
+
+[adapters.prepare.config]
+method = "defaults"
+configuration_version = 1
+enable_ai = false
+defaults = {{ document = {{ kind = "knowledge", source_kind = "reported" }}, web = {{ kind = "knowledge", source_kind = "reported" }}, conversation = {{ kind = "experience", source_kind = "observed" }} }}
+''', encoding="utf-8")
+
+                def group_factory():
+                    root = catalog.root
+                    group = HybridGroup(HybridSettings(10, 3, 30, 65536, 32, 4), FileStore(
+                        root / "core", root / "archive", retention=timedelta(days=1), batch_size=16,
+                        flush_interval=.05,
+                    ))
+                    group.register_module(
+                        ModuleSpec("memory", ModuleKind.SUBSYSTEM),
+                        ModuleAdvertisement("memory", "1.18.0", (MEMORY_CONTRACT,)),
+                        "nymph_toolkit.subsystems.memory:factory", {"path": str(root / "memory.db")}, placement,
+                    )
+                    group.register_module(
+                        ModuleSpec("ledger", ModuleKind.ADAPTER, ("prepare", "memory")),
+                        ModuleAdvertisement("ledger", "1.17.0", (INPUT_LEDGER_CONTRACT,)),
+                        "nymph_toolkit.adapters.input_candidate:ledger_factory",
+                        {"path": str(root / "candidate.db"), "preparation_module_id": "prepare",
+                         "memory_module_id": "memory", "ttl_seconds": 300}, placement,
+                    )
+                    group.register_module(
+                        ModuleSpec("requester", ModuleKind.SUBSYSTEM, ("prepare", "ledger", "memory")),
+                        ModuleAdvertisement("requester", "1.0.0"),
+                        "examples.interaction_setup:requester_factory", {}, Placement.LOCAL,
+                    )
+                    return group
+
+                async with start_configuration(catalog, group_factory) as active:
+                    client = active.group.client("requester")
+                    await client.bind(INPUT_LEDGER_KEY, "ledger", timeout=5)
+                    await client.bind(MEMORY_KEY, "memory", timeout=5)
+                    supplied = request("document")
+                    staged = await client.invoke(INPUT_LEDGER_KEY, "stage", "zip-candidate", supplied, timeout=10)
+                    self.assertEqual((staged["status"], staged["method_id"]), ("staged", "defaults"))
+                    self.assertEqual(staged["source"], supplied["input"]["source"])
+                    self.assertEqual(staged["record"]["record_id"], supplied["record_id"])
+                    absent = await client.invoke(MEMORY_KEY, "get", supplied["record_id"], timeout=5)
+                    self.assertEqual(absent.code, "memory.not_found")
+                    adopted = await client.invoke(INPUT_LEDGER_KEY, "adopt", "zip-candidate", timeout=10)
+                    self.assertEqual(adopted["status"], "adopted")
+                    saved = await client.invoke(MEMORY_KEY, "get", supplied["record_id"], timeout=5)
+                    self.assertEqual(saved["content"], staged["record"]["content"])
+                    self.assertEqual(adopted["memory"]["sequence"], saved["sequence"])
+        fields = management_fields({
+            "manifest_config": {
+                "api_key_ref": {"type": "credential_ref", "label": "OpenAI API key"},
+                "defaults": {"type": "json"},
+            },
+            "settings": {"api_key_ref": "credential:OPENAI_API_KEY"},
+        })
+        field, = fields
+        self.assertIs(type(field), CredentialField)
+        self.assertEqual((field.id, field.key, field.label), ("api_key_ref", "OPENAI_API_KEY", "OpenAI API key"))
+        self.assertTrue(field.file.is_absolute())
+        self.assertNotIn(_TOP, sys.modules)
+
+    async def test_selected_zip_exposes_manifest_credentials_in_the_browser_launcher(self):
+        with TemporaryDirectory() as directory:
+            catalog, _ = self._catalog(directory)
+            (catalog.root / "ntk.toml").write_text('''schema_version = 1
+
+[adapters.input_candidate]
+package = "ntk.input_candidate"
+source = "official"
+version = "1.19.0"
+placement = "local"
+
+[adapters.input_candidate.config]
+method = "ai"
+configuration_version = 1
+enable_ai = true
+model_id = "fixture-model"
+operation = "extract"
+api_key_ref = "credential:OPENAI_API_KEY"
+''', encoding="utf-8")
+
+            def group_factory():
+                root = catalog.root
+                return HybridGroup(HybridSettings(10, 3, 30, 65536, 32, 4), FileStore(
+                    root / "core", root / "archive", retention=timedelta(days=1), batch_size=16,
+                    flush_interval=.05,
+                ))
+
+            with patch("nymph_toolkit.adapter_packages._plan.version", return_value="0.28.1"):
+                async with start_configuration(catalog, group_factory) as active:
+                    management = _adapter_management(active.group)
+                    field = management["input_candidate"]["api_key_ref"]
+                    self.assertEqual((field["kind"], field["label"], field["key"]),
+                                     ("credential", "OpenAI API key", "OPENAI_API_KEY"))
+                    locked = json.loads((catalog.root / "ntk.lock").read_text(encoding="utf-8"))
+                    self.assertEqual(locked["adapters"]["input_candidate"]["config"]["api_key_ref"],
+                                     "credential:OPENAI_API_KEY")
+                    self.assertNotIn("fixture-secret", repr(locked))
+
+    def test_credential_reference_checks_environment_before_the_conf_file(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "credentials.conf"
+            path.write_text(json.dumps({"OPENAI_API_KEY": "file-secret"}), encoding="utf-8")
+            with patch.dict(os.environ, {"OPENAI_API_KEY": "environment-secret"}):
+                self.assertEqual(lookup_credential_reference("credential:OPENAI_API_KEY", path),
+                                 "environment-secret")
+            with patch.dict(os.environ, {}, clear=True):
+                self.assertEqual(lookup_credential_reference("credential:OPENAI_API_KEY", path), "file-secret")
+            with self.assertRaises(ValueError):
+                lookup_credential_reference("credential:bad-name", path)
+
+    def test_zip_source_uses_no_private_contract_or_adapter_imports(self):
+        for path in (_PACKAGE / "src").rglob("*.py"):
+            source = path.read_text(encoding="utf-8")
+            self.assertNotIn("nymph_toolkit.contracts._memory_record", source)
+            self.assertNotIn("nymph_toolkit.adapters", source)
+            self.assertNotIn("_ledger", source)

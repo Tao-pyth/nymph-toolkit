@@ -36,6 +36,8 @@ required = true
 
 ファクトリは既存の登録契約に従います。接続先を選ぶ必要がある場合は設定の役割名を `[dependencies.<役割名>]` で定義し、契約の `id` と `version` を指定します。設定に応じた提供またはPython依存には `when` でbooleanの設定名を使います。 `credential_ref` 型は資格情報への参照を宣言します。[モジュール登録と接続](module-contracts.md)・[定義の全項目](adr/0061-v1.17-adapter-zip-catalog.md)
 
+v1.19開発候補は入れ子の設定用に `json` 型を追加します。設定値はJSON互換型のみ、rootを1とする深さ16以内、合計4096ノード以内、キー順・空白なし・UTF-8の正規JSONで32 KiB以内です。マニフェストの資格情報欄には最大80文字の表示ラベルを付けられ、構成とロックには資格情報の実値でなく参照だけを保存します。[ADR 0075](adr/0075-v1.19-official-input-candidate-zip.md)
+
 検査はZIP最大16 MiB、展開サイズ32 MiB、512項目を扱います。ファイルを展開する前にパス、重複、設定型、ファクトリの所在、対応環境を検査します。リフレッシュでは宣言を読み、アダプタの実行は構成の適用時に扱います。[検証](validation/v1.17-adapter-zip-catalog.md)
 
 <a id="adapter-configuration"></a>
@@ -105,7 +107,7 @@ python -m nymph_toolkit.adapter_packages --root 'D:/ntk-config' prepare-updates
 
 配布者は複数ZIPと一緒に `ntk-adapter-index.json` を一件添付し、配布物ID・版・添付名・SHA-256・対応NTK・保存形式・移行の有無を宣言します。[索引の契約](adr/0068-v1.18-adapter-release-index.md)・[検証](validation/v1.18-adapter-release-index.md)
 
-公式Document・Web・Text InteractionのZIPと索引は、開発候補のソースから `python tools/build_adapter_zip.py document web text-interaction --out-dir dist/adapters --index` で生成できます。Webの `allowed_origins` には `text_list` 型を使用します。Text Interactionのように同じ接続先が複数契約を提供する必要がある場合は、依存宣言の `also` に追加契約のIDと版を指定します。[Webの導入と移行](interaction.md#web-adapter-zip)・[Textの導入と移行](interaction.md#text-interaction-zip)
+公式Document・Web・Text Interaction・Input CandidateのZIPと索引は、開発候補のソースから `python tools/build_adapter_zip.py document web text-interaction input-candidate --out-dir dist/adapters --index` で生成できます。Webの `allowed_origins` には `text_list` 型を使用します。Text Interactionのように同じ接続先が複数契約を提供する必要がある場合は、依存宣言の `also` に追加契約のIDと版を指定します。[Webの導入と移行](interaction.md#web-adapter-zip)・[Textの導入と移行](interaction.md#text-interaction-zip)・[Input Candidateの導入と移行](interaction.md#input-candidate-zip)
 
 通常の次回起動では、同じ `ntk.toml` に対応する準備を再検査して適用します。全部の初期化に成功すると、新しい版とSHA-256、取得元とReleaseを `ntk.lock` に確定します。構成を編集した場合は編集後の選択が優先されます。
 

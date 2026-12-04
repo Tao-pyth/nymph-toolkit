@@ -1,5 +1,11 @@
 # 変更履歴
 
+## v1.19.0（開発候補）
+
+- `ntk.input.prepare/1` を公式の個別ZIPで選択できるようにする。候補台帳と既存SQLiteは本体wheelに維持し、手動構成移行で既存データを使う。[ADR 0075](docs/adr/0075-v1.19-official-input-candidate-zip.md)
+- アダプタZIP設定にJSON型と、資格情報参照に管理画面ラベルを追加。Responses API方式は要求ごとの完全一致送信許可と資格情報参照を使い、実値を構成へ保存しない。
+- B19-01の個別ZIP、候補台帳・Memory接続、互換性と移行の検証は [#285](https://github.com/Tao-pyth/nymph-toolkit/issues/285) で追跡。v1.19の公開や受入完了を示す記録ではない。
+
 ## v1.18.0（開発候補）
 
 - 既存Memory DBの原本IDと出典を返す任意の言い換え検索を追加。[ADR 0066](docs/adr/0066-v1.18-memory-search.md)

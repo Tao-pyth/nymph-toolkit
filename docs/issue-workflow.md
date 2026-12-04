@@ -334,3 +334,7 @@ v0.4着手指示に基づき、以下をすべて親Issue #4・マイルスト�
 
 同一ブラウザー画面のランチャー操作は[#187](https://github.com/Tao-pyth/nymph-toolkit/issues/187)をv1.12.0・親#175配下へ先行登録し、[ADR 0041](adr/0041-browser-runtime-launcher.md)で範囲を採用した。
 Runtime停止・再起動は同じ親とマイルストーンの[#188](https://github.com/Tao-pyth/nymph-toolkit/issues/188)を先行登録し、[ADR 0042](adr/0042-browser-runtime-stop-and-restart.md)に判断を記録した。
+
+## v1.19 B19-01 Input Candidate公式ZIP
+
+マイルストーン[#29 v1.19.0](https://github.com/Tao-pyth/nymph-toolkit/milestone/29)、親[#283](https://github.com/Tao-pyth/nymph-toolkit/issues/283)、子[#285](https://github.com/Tao-pyth/nymph-toolkit/issues/285)の実親子関係と同じマイルストーンへの所属を確認してから着手した。#285はZIP内の `ntk.input.prepare/1`、設定JSON型の上限、Responses APIの資格情報参照と要求ごとの送信許可、既存候補台帳との互換、手動移行を受入対象にする。[ADR 0075](adr/0075-v1.19-official-input-candidate-zip.md)へ具体契約を先行記録した。候補期限後の来歴保持は#284で回答待ちのため、#287の実装判断へ持ち込まない。ローカル確認結果は[検証記録](validation/v1.19-input-candidate-zip.md)に残し、CI・PR・Issue完了とは区別する。

@@ -149,15 +149,18 @@ def main() -> None:
         assert not (directories[0] / "src/nymph_toolkit/adapters/input_candidate/_codex.py").exists()
         zip_directory = work / "adapters"
         official = ("document", "web", "text-interaction")
+        zip_packages = (*official, "input-candidate")
         for build_root, output in ((root, work / "reference-adapters"), (directories[0], zip_directory)):
             subprocess.run([str(python), "-I", str(build_root / "tools/build_adapter_zip.py"),
-                            *official, "--index", "--out-dir", str(output)], cwd=work, env=env, check=True)
+                            *zip_packages, "--index", "--out-dir", str(output)], cwd=work, env=env, check=True)
         document_zip, = zip_directory.glob("ntk-document-*.zip")
         web_zip, = zip_directory.glob("ntk-web-*.zip")
         text_zip, = zip_directory.glob("ntk-text-interaction-*.zip")
+        input_candidate_zip, = zip_directory.glob("ntk-input-candidate-*.zip")
         index = zip_directory / "ntk-adapter-index.json"
-        for asset in (document_zip, web_zip, text_zip, index):
+        for asset in (document_zip, web_zip, text_zip, input_candidate_zip, index):
             assert asset.read_bytes() == (work / "reference-adapters" / asset.name).read_bytes()
+        env["NTK_TEST_INPUT_CANDIDATE_ZIP"] = str(input_candidate_zip)
         (work / "docs").mkdir()
         shutil.copyfile(root / "docs/api-reference.md", work / "docs/api-reference.md")
         shutil.copyfile(root / "docs/contracts-v1.json", work / "docs/contracts-v1.json")
@@ -172,7 +175,8 @@ def main() -> None:
         ):
             subprocess.run([str(python), "-I", str(work / "examples" / name), "--adapter-zip", str(adapter), *extra],
                            cwd=work, env=env, check=True)
-        adapter_env = dict(env, NTK_TEST_DOCUMENT_ZIP=str(document_zip), NTK_TEST_WEB_ZIP=str(web_zip),
+        adapter_env = dict(env, NTK_TEST_INPUT_CANDIDATE_ZIP=str(input_candidate_zip),
+                           NTK_TEST_DOCUMENT_ZIP=str(document_zip), NTK_TEST_WEB_ZIP=str(web_zip),
                            NTK_TEST_TEXT_ZIP=str(text_zip), NTK_TEST_ADAPTER_INDEX=str(index))
         for fixture in ("official_document_zip.py", "official_web_zip.py", "official_text_zip.py"):
             subprocess.run([str(python), "-I", "-W", "error", "-m", "unittest", "discover",
