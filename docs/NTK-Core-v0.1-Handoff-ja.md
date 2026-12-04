@@ -5646,7 +5646,7 @@ v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues
 | B18-01 [#258](https://github.com/Tao-pyth/nymph-toolkit/issues/258) | 固定評価データによる出典付きMemory検索と、Calendarカスタム例の1.17/1.18互換修正をPR #261へ統合。head `ccc2d4e` のCI run #47385192451は必須16件成功・任意診断3件skip。PRはdraft、Issueはopenで統合受入が残る。検証記録（`docs/validation/v1.18-memory-search.md`） |
 | B18-02 [#269](https://github.com/Tao-pyth/nymph-toolkit/issues/269)・[#271](https://github.com/Tao-pyth/nymph-toolkit/issues/271) | 原本の改訂・論理忘却とCognition/Sleep派生根拠を分けて検証。[PR #273](https://github.com/Tao-pyth/nymph-toolkit/pull/273)、[#274](https://github.com/Tao-pyth/nymph-toolkit/pull/274)、[#275](https://github.com/Tao-pyth/nymph-toolkit/pull/275)は各必須28件成功・4件スキップ。積み上げ先への統合・受入が残る。 |
 | B18-03 [#260](https://github.com/Tao-pyth/nymph-toolkit/issues/260) | 修正版成果物CI run #47401121612（commit 70de9ab）は16成功・3任意skip。source 70de9ab、wheel/sdist SHA-256固定の24時間run c8373f2d36aa4265812a0b940a81a1c4は2026-12-05 04:29 JST開始、05:17:46 JST時点49/1,440・sequence 49・offset 2,880秒で継続中。最新sampleは`resident-0048`（2026-12-04T20:17:46.973Z / 05:17:46.973 JST）で、measurements.jsonlとmemory.dbの最終更新も同時刻。24時間受入は未完了（予定終了12月6日04:29 JST）。旧validator run 3cbdc8c66e304c94b2a53899b0a00defは04:44 JSTに1,228/1,440まで確認したが、配布物来歴を証明できないため合格には使わない。OSスリープ/復帰と実サインインは別受入。検証記録（`docs/validation/v1.18-resident-continuity.md`） |
-| B18-04 [#262](https://github.com/Tao-pyth/nymph-toolkit/issues/262) | 登録済みRelease索引・互換候補の準備。PR run #566（head 32b7652）のUbuntu/Python 3.13〜3.15は基準ZIPのPython minor不一致で失敗したため、fixtureを実行中のPython minorに合わせた。修正head a8fc5eaのrun #568ではCustomer Docs/PDF/Voice/手動転送とUbuntu/Python 3.12〜3.15が成功し、Windows matrixは実行中（失敗なし）。#263最新head bbbb9ceを取り込んだ新headのPR/push CI待ち。Windows focused 16件/3.12・8件/3.15成功。公開Release実取得・統合/公開受入が残る。検証記録（`docs/validation/v1.18-adapter-release-index.md`） |
+| B18-04 [#262](https://github.com/Tao-pyth/nymph-toolkit/issues/262) | 登録済みRelease索引・互換候補の準備。#265の最終親head 0e2abbdへPR #276を積み直し、Windows/Python 3.12.10で関連17テスト（3境界超過・IncompleteRead回帰を含む）が成功。親headのpush run #572は成功、PR run #573は確認時点で実行中。PR #276の更新head CIはpush後に照合し、旧run #568/#486は今回のheadの証拠にしない。公開Releaseからの実取得・統合受入・公開受入が残る。検証記録（`docs/validation/v1.18-adapter-release-index.md`） |
 | B18-05 [#264](https://github.com/Tao-pyth/nymph-toolkit/issues/264) | 次回起動への更新適用と前回成功構成の回復。[PR #267](https://github.com/Tao-pyth/nymph-toolkit/pull/267)はWindows/Python 3.13で既存Persona停止テストが`cleanup_confirmed=False`となり失敗。失敗ログは理由を記録しておらず、#264範囲外のCore停止経路として分離調査が必要。[SHA-256固定を追加したPR #277](https://github.com/Tao-pyth/nymph-toolkit/pull/277)は必須28件成功・4件スキップ。 |
 | B18-06 [#266](https://github.com/Tao-pyth/nymph-toolkit/issues/266) | Document併用での公式Web個別ZIP。[PR #270](https://github.com/Tao-pyth/nymph-toolkit/pull/270)は必須28件成功・4件スキップ。統合・配布受入が残る。 |
 | B18-07 [#268](https://github.com/Tao-pyth/nymph-toolkit/issues/268) | Webに依存しない公式Text Interaction個別ZIP。[PR #272](https://github.com/Tao-pyth/nymph-toolkit/pull/272)はWindows/Python 3.12で`owner.json`の一時共有拒否によりresident sign-in試験が失敗。#259最終候補には再試行修正があるため、基点更新後にCIを再確認する。 |
@@ -13629,9 +13629,11 @@ Windows / Python 3.12.10で16件のアダプタ関連試験が成功し、`check
 
 Windows・Node.js 24.22.3・Chromium 151.0.7922.34でコミット`b51ae6e9539bf7c83fa3ed94e6a4703974ad7aab`からclean再生成した。`check_customer_docs.py --artifacts output/pdf --render-dir output/pdf/pages-b51`と`--require-clean`が成功し、Markdown/HTML/PDF一致、50ページ・37図を確認した。全50ページを5枚のコンタクトシートで目視し、前回確認済みPNGとのSHA-256比較では49ページが一致、差分は常駐説明の42ページのみだった。同ページを拡大して並べ、追記がページ内に収まり、文字欠け・重なり・図の判読性に問題がないことを確認した。最小余白は15 px。生成JSONは同コミットを参照し、`working_tree_dirty=false`。公開v1.13.0の既存Release添付は変更しない。
 
-### 2026-12-05 B18-04 CI fixture follow-up
+### 2026-12-05 B18-04 最終親への積み直しと顧客資料の再確認
 
-PR run #566のCustomer Docs jobは成功した。Ubuntu/Python 3.13〜3.15で失敗した箇所は製品の更新動作ではなくIncompleteRead回帰fixtureのPython版不一致で、顧客向けの契約・動作説明は変わらない。fixture修正後のPR run #568ではCustomer Docs、PDFジョブ、Ubuntu/Python 3.12〜3.15が成功し、Windows matrixを再確認中。#263最新head bbbb9ceの取り込み後に新headのCIを照合する。顧客向け資料は変更不要とレビューし、既存ガイドの取得失敗・設定/成功ロック不変の説明を維持する。公開v1.13.0のRelease添付は変更しない。
+#265最終親head 0e2abbdのpush run #572は成功、PR run #573は確認時点で実行中。PR #276はこのheadを親にしてローカルで積み直し、関連17テストが成功したが、更新後のPR #276 CIはpush後に確認する。旧headのrun #568や先行run #486は今回のheadの検証証拠とは扱わない。
+
+顧客ガイド18Xとdocs/adapter-zip.mdには、登録配布元からの互換候補準備、応答上限、取得失敗時の結果、ntk.tomlと成功ロックの不変を記載済みである。更新したCHANGELOG・進捗表と本文・図を照合し、顧客向け説明は変えず入力SHA-256だけ同期する。公開v1.13.0のRelease添付は変更しない。
 
 ---
 
@@ -15215,6 +15217,20 @@ Windows / Python 3.12.10でRelease index、ZIP catalog、composition plan/start�
 Ubuntu/Python 3.13・3.14・3.15の全体テストでIncompleteRead回帰が失敗した。テストはCLIを通すため、CLIが実行環境のPython版で候補を再評価する一方、基準ZIPの互換宣言を3.12に固定しており、通信fixtureへ達する前に選択版不在で終了していた。製品コードの失敗ではなく回帰fixtureの環境不一致である。
 
 基準ZIPのPython minorを実行中のruntimeへ合わせるよう修正した。Windows/Python 3.12.10で関連16テストが成功し、Windows/Python 3.15.2でRelease indexの8テストが成功した。CI run #566ではCustomer DocsとUbuntu/Python 3.12は成功、Ubuntu/Python 3.13〜3.15の3 jobはこのfixtureで失敗した。修正後head a8fc5eaのPR run #568ではCustomer Docs、Linux/Python 3.12〜3.15、Document PDF、Voice依存、手動転送が成功し、Windows matrixが実行中で失敗はない（#263 baseはa217f98）。#263最新head bbbb9ceを取り込んだ更新後headでPR/push CIを再確認する。
+
+
+### PR #276の最終#265親への積み直し（2026-12-05）
+
+PR #276を、#265の最終親head 0e2abbd4b22b4b04efcf1dc513ff12a6e036ad09から作業ブランチへ積み直した。子Issue #262・ADR 0068のサイズ境界受入を保ち、Release一覧1 MiB、索引JSON 64 KiB、候補ZIP 16 MiBの各上限超過を拒否する回帰を含む。失敗時に候補ZIP/stageを残さず、ntk.tomlと成功ロックを変えないことも照合する。HTTP途中切断時のCLI JSON失敗結果回帰も保持する。
+
+Windows / Python 3.12.10で次の関連17テストが成功した（5.805秒）。
+
+```powershell
+$env:PYTHONPATH = (Join-Path (Get-Location) 'src')
+py -3.12 -W error -m unittest tests.adapters.test_adapter_release_index tests.adapters.test_adapter_zip_catalog tests.adapters.test_adapter_composition_plan tests.adapters.test_adapter_composition_start -v
+```
+
+#265最終親headのpush run #572は成功し、PR run #573は確認時点で実行中だった。これは親headのCI結果であり、PR #276の更新headを検証するものではない。旧run #568と先行run #486も今回のheadの成功証拠に数えない。PR #276更新headのCIはpush後に別途確認する。公開Releaseの実データ取得・統合/公開受入は未完了で、候補適用はB18-05の対象である。
 
 ---
 
@@ -16859,6 +16875,7 @@ v1.4 PR #131へ積み重ねたAgencyの開発候補。親#15・子#132〜#136・
 - 登録したGitHub配布元のRelease索引から、契約・設定・依存が互換なアダプタZIPの次回候補を準備する任意の操作を追加。ADR 0068（`docs/adr/0068-v1.18-adapter-release-index.md`）
 - 公開ReleaseとのHTTP通信中断を、候補ごとの失敗結果としてJSONで返す。
 - 公式Document ZIPのv1.18.0候補は、v1.17.0とv1.18.0に対応する。
+- Release一覧1 MiB、索引JSON 64 KiB、ZIP 16 MiBの応答上限を設け、超過時は更新候補の準備を失敗させる。ADR 0068（`docs/adr/0068-v1.18-adapter-release-index.md`）
 
 ### v1.17.0（開発候補）
 

@@ -10,6 +10,7 @@
 - 登録したGitHub配布元のRelease索引から、契約・設定・依存が互換なアダプタZIPの次回候補を準備する任意の操作を追加。[ADR 0068](docs/adr/0068-v1.18-adapter-release-index.md)
 - 公開ReleaseとのHTTP通信中断を、候補ごとの失敗結果としてJSONで返す。
 - 公式Document ZIPのv1.18.0候補は、v1.17.0とv1.18.0に対応する。
+- Release一覧1 MiB、索引JSON 64 KiB、ZIP 16 MiBの応答上限を設け、超過時は更新候補の準備を失敗させる。[ADR 0068](docs/adr/0068-v1.18-adapter-release-index.md)
 
 ## v1.17.0（開発候補）
 

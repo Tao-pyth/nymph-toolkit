@@ -248,6 +248,46 @@ class AdapterReleaseIndexTests(unittest.TestCase):
         self.assertEqual(self.config.read_text(encoding="utf-8"), config)
         self.assertEqual(self.lock.read_bytes(), b"prior successful configuration")
 
+    def test_oversized_listing_index_and_zip_leave_no_candidate_or_state_change(self):
+        base = _archive("ntk.document", _BASE)
+        candidate = _archive("ntk.document", _VERSION)
+        authored = self._configure([("document", base, "official", "official", False)])
+        self.host.publish(_OFFICIAL, "base", base)
+        self.host.publish(_OFFICIAL, "candidate", candidate)
+        listing_url = f"https://api.github.com/repos/{_OFFICIAL}/releases?per_page=20&page=1"
+        index_url = release_asset_url(_OFFICIAL, "candidate", INDEX_NAME)
+        zip_url = release_asset_url(_OFFICIAL, "candidate", candidate[0]["asset"])
+        before_lock = self.lock.read_bytes()
+
+        for label, oversized_url, limit in (
+            ("release listing", listing_url, _RELEASE_LIMIT),
+            ("adapter index", index_url, _INDEX_LIMIT),
+            ("adapter ZIP", zip_url, MAX_ZIP_BYTES),
+        ):
+            seen_limits = []
+
+            def read(url, response_limit):
+                if url == oversized_url:
+                    seen_limits.append(response_limit)
+                    return b"x" * (limit + 1)
+                return self.host.read(url, response_limit)
+
+            with self.subTest(response=label):
+                outcomes = prepare_updates(self.catalog, reader=read)
+                self.assertEqual(seen_limits, [limit])
+                self.assertEqual(outcomes[0].status, "failed")
+                self.assertIn("size limit", outcomes[0].details[-1])
+                installed, _ = self.catalog.refresh()
+                self.assertEqual([item.manifest.version for item in installed], [_BASE])
+                self.assertEqual(self.config.read_text(encoding="utf-8"), authored)
+                self.assertEqual(self.lock.read_bytes(), before_lock)
+                self.assertEqual(len(tuple(self.catalog.storage.rglob("adapter.zip"))), 1)
+                self.assertFalse(any(
+                    _VERSION in path.relative_to(self.catalog.storage).parts
+                    or path.name.startswith(".stage-")
+                    for path in self.catalog.storage.rglob("*")
+                ))
+
     def test_pagination_and_ambiguous_baseline_fails_closed(self):
         base = _archive("ntk.document", _BASE)
         alternative = _archive("ntk.document", _BASE, modified=True)

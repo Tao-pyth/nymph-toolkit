@@ -132,6 +132,8 @@ Windows / Python 3.12.10で16件のアダプタ関連試験が成功し、`check
 
 Windows・Node.js 24.22.3・Chromium 151.0.7922.34でコミット`b51ae6e9539bf7c83fa3ed94e6a4703974ad7aab`からclean再生成した。`check_customer_docs.py --artifacts output/pdf --render-dir output/pdf/pages-b51`と`--require-clean`が成功し、Markdown/HTML/PDF一致、50ページ・37図を確認した。全50ページを5枚のコンタクトシートで目視し、前回確認済みPNGとのSHA-256比較では49ページが一致、差分は常駐説明の42ページのみだった。同ページを拡大して並べ、追記がページ内に収まり、文字欠け・重なり・図の判読性に問題がないことを確認した。最小余白は15 px。生成JSONは同コミットを参照し、`working_tree_dirty=false`。公開v1.13.0の既存Release添付は変更しない。
 
-## 2026-12-05 B18-04 CI fixture follow-up
+## 2026-12-05 B18-04 最終親への積み直しと顧客資料の再確認
 
-PR run #566のCustomer Docs jobは成功した。Ubuntu/Python 3.13〜3.15で失敗した箇所は製品の更新動作ではなくIncompleteRead回帰fixtureのPython版不一致で、顧客向けの契約・動作説明は変わらない。fixture修正後のPR run #568ではCustomer Docs、PDFジョブ、Ubuntu/Python 3.12〜3.15が成功し、Windows matrixを再確認中。#263最新head bbbb9ceの取り込み後に新headのCIを照合する。顧客向け資料は変更不要とレビューし、既存ガイドの取得失敗・設定/成功ロック不変の説明を維持する。公開v1.13.0のRelease添付は変更しない。
+#265最終親head 0e2abbdのpush run #572は成功、PR run #573は確認時点で実行中。PR #276はこのheadを親にしてローカルで積み直し、関連17テストが成功したが、更新後のPR #276 CIはpush後に確認する。旧headのrun #568や先行run #486は今回のheadの検証証拠とは扱わない。
+
+顧客ガイド18Xとdocs/adapter-zip.mdには、登録配布元からの互換候補準備、応答上限、取得失敗時の結果、ntk.tomlと成功ロックの不変を記載済みである。更新したCHANGELOG・進捗表と本文・図を照合し、顧客向け説明は変えず入力SHA-256だけ同期する。公開v1.13.0のRelease添付は変更しない。
