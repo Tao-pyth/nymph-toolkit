@@ -4,7 +4,7 @@
   "status": "development",
   "published_version": "1.12.0",
   "reviewed_on": "2026-12-04",
-  "review_note": "Reviewed v1.19 migration guide, offline wheel-to-ZIP migration test, and 695-test distribution evidence (2 optional PDF tests skipped); B18-03 sample sequence 455/1440 at 15:51 JST; push CI #47281029314 still running Windows Python 3.12/3.14; follow-up remains unpushed.",
+  "review_note": "Reviewed migration procedure and 695-test distribution evidence (2 optional PDF tests skipped); B18-03 sequence 458/1440 at 15:54 JST; commit 2cb4ce7 is pushed and Core checks run #47284923004 is in progress, with PDF, Customer Docs, AI offline and Voice dependency jobs successful.",
   "sources": {
     "AGENTS.md": "7feab6b78eae2645346f26c265f9f977c12453c59f9c209885b9e03f7687eccd",
     "CHANGELOG.md": "a9f21df17020253ace591a666fbc8a0813f3e83d95c223ce0d79d011ab0bf2bb",
@@ -100,7 +100,7 @@
     "docs/event-alignment.md": "03650dd4e4eacb117b8212f7b10bfecdb9b2c59c42b198ab0f67c340a5dd349e",
     "docs/getting-started.md": "c8c32ccd1214fa3c0f3daca5447c3115cc3b45367e52e77ef0baffd5dc07b543",
     "docs/hybrid.md": "fae74a53f5c0ae1b9be69381484565f170c639bdea4a1034d27e273129e6001d",
-    "docs/implementation-progress.md": "ccd7f86294ca65f13cb8597a238a0668a0e30366c3ec0e3d44f79d319c57df95",
+    "docs/implementation-progress.md": "e6083155a3eddff3489218309ab6060976fcbf2f92f1ee5522be1aff7e4c6c38",
     "docs/interaction.md": "6a8fdfe3ef4257843ccdf4c979da560c5be376fa4d4cf89233f97ed8c16b2071",
     "docs/issue-workflow.md": "89608e1ffcca5a6da021287a8e26d0ff1b1c9680f1d3677c088d0fb4b1953bc2",
     "docs/japanese-review.md": "9a899811d294008995c1d05674983c1b68096f19202c5b4c6535cee3d591a712",
