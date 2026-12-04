@@ -73,11 +73,15 @@ def _verify_artifacts(args, artifact_inputs):
         raise RuntimeError("The installed package resolves to the source tree, not the wheel")
     if package_file != expected_init or not _within(package_file, installed_root):
         raise RuntimeError("The imported package does not resolve to the installed distribution")
+    loaded_modules = []
     for name, module in tuple(sys.modules.items()):
         if name == "nymph_toolkit" or name.startswith("nymph_toolkit."):
             module_file = getattr(module, "__file__", None)
-            if module_file is not None and not _within(Path(module_file).resolve(), installed_root):
-                raise RuntimeError(f"Imported module is outside the installed distribution: {name}")
+            if module_file is not None:
+                resolved_file = Path(module_file).resolve()
+                if not _within(resolved_file, installed_root):
+                    raise RuntimeError(f"Imported module is outside the installed distribution: {name}")
+                loaded_modules.append((name, resolved_file))
 
     with zipfile.ZipFile(wheel) as archive:
         wheel_members = {name for name in archive.namelist()
@@ -99,6 +103,17 @@ def _verify_artifacts(args, artifact_inputs):
         }
         if installed_members != wheel_members:
             raise RuntimeError("Installed package file set differs from the supplied wheel")
+        for name, module_file in loaded_modules:
+            relative = module_file.relative_to(installed_root).as_posix()
+            if f"nymph_toolkit/{relative}" not in wheel_members:
+                raise RuntimeError(f"Imported module is not included in the supplied wheel: {name}")
+        actual_members = {
+            f"nymph_toolkit/{path.relative_to(installed_root).as_posix()}"
+            for path in installed_root.rglob("*")
+            if path.is_file() and "__pycache__" not in path.parts and path.suffix not in {".pyc", ".pyo"}
+        }
+        if actual_members != wheel_members:
+            raise RuntimeError("On-disk installed package file set differs from the supplied wheel")
         for name in wheel_members:
             installed_file = Path(installed.locate_file(name)).resolve()
             if (not installed_file.is_file()

@@ -108,6 +108,8 @@ jobs:
       - run: python tools/check_contracts.py
       - run: python tools/check_completion.py
       - run: python -m build
+      - if: matrix.os == 'windows-latest' && matrix.python == '3.12'
+        run: python -W error tools/validate_resident_artifact_smoke.py --dist-dir dist --root output/resident-artifact-smoke --commit ${{ github.event.pull_request.head.sha || github.sha }}
       - run: python tools/check_dist.py
   save-adapter-selection:
     name: Save manual adapter update (Ubuntu)

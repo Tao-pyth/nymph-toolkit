@@ -46,7 +46,6 @@ class ResidentContinuityProvenanceTests(TestCase):
         if stale_installed:
             stale = directory / "site-packages/nymph_toolkit/stale.py"
             stale.write_bytes(b"STALE = True\n")
-            members.add("nymph_toolkit/stale.py")
 
         wheel = directory / "nymph_toolkit-1.18.0-py3-none-any.whl"
         with ZipFile(wheel, "w") as archive:
@@ -79,7 +78,7 @@ class ResidentContinuityProvenanceTests(TestCase):
             stack.enter_context(patch.object(nymph_toolkit, "__file__", str(imported_file)))
             for name, module in tuple(sys.modules.items()):
                 if name.startswith("nymph_toolkit.") and getattr(module, "__file__", None):
-                    stack.enter_context(patch.object(module, "__file__", str(installed_root / (name.replace(".", "/") + ".py"))))
+                    stack.enter_context(patch.object(module, "__file__", str(installed_root / "core.py")))
             stack.enter_context(patch.object(VALIDATOR, "distribution", return_value=fake_distribution))
             stack.enter_context(patch.object(VALIDATOR, "version", return_value="1.18.0"))
             return VALIDATOR._verify_artifacts(args, identities)
@@ -108,7 +107,7 @@ class ResidentContinuityProvenanceTests(TestCase):
     def test_stale_installed_package_member_is_rejected(self):
         with TemporaryDirectory() as directory:
             wheel, sdist, installed_root, members = self._artifacts(directory, stale_installed=True)
-            with self.assertRaisesRegex(RuntimeError, "file set differs"):
+            with self.assertRaisesRegex(RuntimeError, "On-disk installed package file set differs"):
                 self._verify(wheel, sdist, installed_root, members)
 
     def test_24_hour_profile_requires_exact_interval_and_artifacts(self):
