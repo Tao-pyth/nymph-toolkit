@@ -128,10 +128,10 @@ Windows / Python 3.12.10で16件のアダプタ関連試験が成功し、`check
 
 ## 2026-12-05 v1.18候補のB18-03進捗同期
 
-長時間計測の説明に、同一wheel/sdistによる24時間実機受入が開始済みで、規定の1,440サンプル・活動/Memory照合・協調停止を確認するまで未完了であることを追記した。利用者向け資料が計測途中を合格と誤認させないため、長時間運転と診断再接続の説明は維持し、現状を明確にした。確認証跡は更新済み。
+2026-12-05 05:17:46 JSTの読み取り専用snapshot（49/1,440、sequence 49、offset 2,880秒、`resident-0048`）を検証記録・進捗表へ同期した。24時間計測は未完了であるため、顧客ガイドの「受入未完了」表示を維持し、途中件数を利用者向け説明へ追加しない。`docs/implementation-progress.md`がCustomer Docsの入力であるため、291入力のSHA-256を更新し、review noteでこの照合理由を記録した。本文・図の契約変更はない。
 
-Windows・Node.js 24.22.3・Chromium 151.0.7922.34でマージ後の原稿からHTML/PDFを生成し、Markdown/HTML/PDF一致、50ページ・37図・配置検査が成功した。全50ページをコンタクトシートで確認し、変更した常駐節の42ページとアダプタ節の43ページを拡大して、欠け・重なり・図の判読性・余白を確認した。最小余白は15 px。#265 merge commit 32b7652ではclean再生成・--require-cleanが成功した。今回のテスト修正では顧客本文・図を変えず、source hashのみ更新するため、修正commit後にclean再生成する。公開v1.13.0の既存Release添付は変更しない。
+Windows・Node.js 24.22.3・Chromium 151.0.7922.34でコミット`b51ae6e9539bf7c83fa3ed94e6a4703974ad7aab`からclean再生成した。`check_customer_docs.py --artifacts output/pdf --render-dir output/pdf/pages-b51`と`--require-clean`が成功し、Markdown/HTML/PDF一致、50ページ・37図を確認した。全50ページを5枚のコンタクトシートで目視し、前回確認済みPNGとのSHA-256比較では49ページが一致、差分は常駐説明の42ページのみだった。同ページを拡大して並べ、追記がページ内に収まり、文字欠け・重なり・図の判読性に問題がないことを確認した。最小余白は15 px。生成JSONは同コミットを参照し、`working_tree_dirty=false`。公開v1.13.0の既存Release添付は変更しない。
 
 ## 2026-12-05 B18-04 CI fixture follow-up
 
-PR run #566のCustomer Docs jobは成功した。Ubuntu/Python 3.13〜3.15で失敗した箇所は製品の更新動作ではなくIncompleteRead回帰fixtureのPython版不一致で、顧客向けの契約・動作説明は変わらない。実装進捗のsource hashを更新し、顧客向け資料は変更不要とレビューした。既存ガイドの取得失敗・設定/成功ロック不変の説明を維持する。公開v1.13.0のRelease添付は変更しない。
+PR run #566のCustomer Docs jobは成功した。Ubuntu/Python 3.13〜3.15で失敗した箇所は製品の更新動作ではなくIncompleteRead回帰fixtureのPython版不一致で、顧客向けの契約・動作説明は変わらない。fixture修正後のPR run #568ではCustomer Docs、PDFジョブ、Ubuntu/Python 3.12〜3.15が成功し、Windows matrixを再確認中。#263最新head bbbb9ceの取り込み後に新headのCIを照合する。顧客向け資料は変更不要とレビューし、既存ガイドの取得失敗・設定/成功ロック不変の説明を維持する。公開v1.13.0のRelease添付は変更しない。
