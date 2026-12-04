@@ -139,3 +139,7 @@ Memory原本とCognition学習の削除、睡眠活動の循環、人格の自�
 [ADR 0074](0074-v1.19-voice-consent-and-candidate-retention.md)は、音声取得、候補保持、Memory保存、学習、外部送信の許可を分け、撤回時に候補台帳とMemory原本を処理する設計を [#284](https://github.com/Tao-pyth/nymph-toolkit/issues/284) で具体化する。全派生データ・全コピーの物理消去は保証せず、将来の音声起点学習は別判断とする。音声候補の期限後は本文・採用payload・識別可能な来歴を消し、候補IDとexpired状態だけを残す判断を採用した。実装は[#287](https://github.com/Tao-pyth/nymph-toolkit/issues/287)で追跡する。
 
 [ADR 0075](0075-v1.19-official-input-candidate-zip.md)は `ntk.input.prepare/1` の公式個別ZIPと、設定JSON型・Responses資格情報参照を [#285](https://github.com/Tao-pyth/nymph-toolkit/issues/285) で具体化する。候補台帳DBは本体wheelに残す。
+
+## v1.21 Self-Modelの設計提案
+
+[ADR 0076](0076-v1.21-self-model-proposal.md)は、#296の検討用に作成した**未採用の提案**である。既存機能が値を所有する読取用観測、出典付き能力・経験・活動参照、欠損値を `unknown` として扱う境界を提案する。B18の出典・失効契約と照合し、#296で採否と公開契約を決めるまで実装・公開API・保存形式へ適用しない。動機・短期情動の値と更新規則は#297で別に判断する。
