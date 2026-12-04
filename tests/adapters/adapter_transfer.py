@@ -19,12 +19,17 @@ CALENDAR = Path(__file__).resolve().parents[2] / "examples" / "custom_calendar"
 UPDATED_ZIP = "my-calendar-1.1.0.zip"
 
 
-def _package(path, version):
+def _package(path, version, appointment):
     manifest = (CALENDAR / "adapter.toml").read_text(encoding="utf-8")
     member = "src/my_calendar/__init__.py"
+    source = (CALENDAR / member).read_text(encoding="utf-8")
+    # A different appointment makes the loaded implementation observable through
+    # the public operation even if the catalog describes the expected new ZIP.
+    example_entries = '["09:00"]'
+    assert source.count(example_entries) == 1
     with ZipFile(path, "x") as archive:
         archive.writestr("adapter.toml", manifest.replace('version = "1.0.0"', f'version = "{version}"', 1))
-        archive.writestr(member, (CALENDAR / member).read_bytes())
+        archive.writestr(member, source.replace(example_entries, json.dumps([appointment]), 1))
     return sha256(path.read_bytes()).hexdigest()
 
 
@@ -39,7 +44,7 @@ def _select(catalog, version):
     (catalog.root / "ntk.toml").write_text(config, encoding="utf-8")
 
 
-async def _check_calendar(active, version, digest):
+async def _check_calendar(active, version, digest, appointment):
     selected = active.plan.lock_payload()["adapters"]["calendar"]
     assert (selected["package"], selected["source"], selected["version"], selected["sha256"]) == (
         "my.calendar", "self", version, digest,
@@ -47,27 +52,27 @@ async def _check_calendar(active, version, digest):
     client = active.group.client("reader")
     key = ContractKey("my.calendar.read", "1")
     await client.bind(key, "calendar", timeout=5)
-    assert await client.invoke(key, "list_schedule", timeout=5) == {"time_zone": "UTC", "entries": ["09:00"]}
+    assert await client.invoke(key, "list_schedule", timeout=5) == {"time_zone": "UTC", "entries": [appointment]}
 
 
 async def _save(root, bundle):
     catalog = AdapterCatalog(root)
     catalog.refresh()
-    old = _package(catalog.inbox / "my-calendar-1.0.0.zip", "1.0.0")
+    old = _package(catalog.inbox / "my-calendar-1.0.0.zip", "1.0.0", "09:00")
     _select(catalog, "1.0.0")
     assert plan_configuration(catalog).added == ("calendar",)
     lock = root / "ntk.lock"
     async with start_configuration(catalog, lambda: base_group(root)) as active:
         before = lock.read_bytes()
         archive = catalog.inbox / UPDATED_ZIP
-        new = _package(archive, "1.1.0")
+        new = _package(archive, "1.1.0", "10:00")
         _select(catalog, "1.1.0")
         assert plan_configuration(catalog).changed == ("calendar",)
         assert lock.read_bytes() == before
-        await _check_calendar(active, "1.0.0", old)
+        await _check_calendar(active, "1.0.0", old, "09:00")
 
     async with start_configuration(catalog, lambda: base_group(root)) as updated:
-        await _check_calendar(updated, "1.1.0", new)
+        await _check_calendar(updated, "1.1.0", new, "10:00")
         assert lock.read_bytes() == updated.plan.lock_bytes()
         # Transfer only the operator's last successful lock and the selected ZIP.
         # The second machine supplies its own Core and never sees this ntk.toml.
@@ -91,7 +96,7 @@ async def _restore(root, bundle):
     assert not (root / "ntk.toml").exists()
     async with start_configuration(catalog, lambda: base_group(root), last_successful=True) as restored:
         assert restored.plan.lock_bytes() == saved
-        await _check_calendar(restored, "1.1.0", sha256(archive.read_bytes()).hexdigest())
+        await _check_calendar(restored, "1.1.0", sha256(archive.read_bytes()).hexdigest(), "10:00")
     assert (root / "ntk.lock").read_bytes() == saved
 
 
