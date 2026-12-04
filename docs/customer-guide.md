@@ -1457,4 +1457,4 @@ Registryの`available`、稼働報告の`state`、受付の`accepting`、接続�
 
 手順は[導入](getting-started.md)・[実行例](tutorials.md)・[問題解決](troubleshooting.md)、契約は[Core API](core-api.md)・[API一覧](api-reference.md)、判断は[ADR索引](adr/README.md)、証拠は[B00](validation/v1.0.md)・[B01](validation/v1.1.md)・[B02](validation/v1.2.md)・[B03](validation/v1.3.md)・[B04](validation/v1.4.md)・[B05](validation/v1.5.md)・[B06](validation/v1.6.md)・[B07](validation/v1.7.md)・[B08](validation/v1.8.md)・[B09](validation/v1.9.md)・[B10](validation/v1.10.md)・[B14統合受入](validation/v1.14.md)を参照してください。Windows終了時の修正は[検証記録](validation/windows-shutdown.md)にあります。
 
-本資料とNTKの自作コード・Contracts・設計文書には[Apache-2.0](../LICENSE)を適用します。第三者成果物とNymphの個体データは、それぞれの条件で扱います。本資料は公開版v1.13.0の内容と、受入済みの短文構造・観測照合・予定表・短い対話、教師による教材審査、v1.17候補の入力候補台帳・PDF取込・常駐とアダプタZIPを説明します。
+本資料とNTKの自作コード・Contracts・設計文書には[Apache-2.0](../LICENSE)を適用します。第三者成果物とNymphの個体データは、それぞれの条件で扱います。本資料では、公開版v1.13.0、受入済みのv1.14〜v1.16機能、v1.17・v1.18の開発候補、およびv1.19 B19-01のInput Candidate個別ZIP候補を区別して説明します。
