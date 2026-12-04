@@ -509,3 +509,9 @@ Documentと自作Calendarを指定して、接続先の契約、依存順、設�
 | B18-03 | Windowsで同じRuntimeを24時間計測し、予定した保存・活動完了と再接続・終了を照合する。実サインインとスリープ復帰は別試験。[常駐計測](validation/v1.18-resident-continuity.md) |
 | B18-04・05 | 登録済みReleaseと索引の互換性、準備と次回の適用、失敗時の前回成功構成を照合する。[索引](validation/v1.18-adapter-release-index.md)・[適用](validation/v1.18-adapter-update-application.md) |
 | B18-06・07 | 本体wheelと公式アダプタを独立に導入し、Web＋DocumentとText単独の既存契約・出典・DBを照合する。[Web](validation/v1.18-official-web-zip.md)・[Text](validation/v1.18-official-text-zip.md) |
+
+## v1.19 B19-01 — Input Candidate公式ZIP
+
+[#285](https://github.com/Tao-pyth/nymph-toolkit/issues/285)の範囲で、通常wheelと公式ZIPの両方から `ntk.input.prepare/1` を利用できることを確認する。ZIPの配布ID・版・索引・対応NTK版を照合し、JSON設定の型・サイズ・深さ・ノード境界と資格情報参照を検証する。送信許可がない要求で資格情報読出しと通信を行わず、完全一致の許可がある要求だけがローカルHTTP fixtureへ本文を送ること、明示項目や出典等を送らないことを確認する。
+
+LOCAL/PROCESS配置で既存wheel側の候補台帳と接続し、候補のstage・読出し・明示採用後のMemory保存を確認する。旧wheel直登録からZIP選択への手動移行では、同じ候補ID・本文・出典とSQLiteを保つことを確認する。実Responses API送信、音声同意・撤回、候補期限後の保持、B19-03のRPC・SQLite・処理順・結果不明の仕様は本受入に含めない。[B19-01検証記録](validation/v1.19-input-candidate-zip.md)

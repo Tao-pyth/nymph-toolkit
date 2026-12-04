@@ -1,6 +1,6 @@
-# v1.18.0までの実装・検証の進捗
+# v1.19.0までの実装・検証の進捗
 
-R37（2026年11月24日）に定めたv1.10.0までの反復実装は履歴上の目標である。2026年12月4日現在の最新採用範囲は、v1.18.0マイルストーンの親[#257](https://github.com/Tao-pyth/nymph-toolkit/issues/257)とB18-01〜08で追跡する。公開版はv1.12.0で、v1.18.0は開発候補である。各段階の具体値/APIは実装前にADRへ記録し、Nymph/Core境界と研究方針を維持する。Issue・PRが開いている間は実装・受入・公開を完了として扱わない。
+R37（2026年11月24日）に定めたv1.10.0までの反復実装は履歴上の目標である。最新の採用段階はv1.19.0で、親[#283](https://github.com/Tao-pyth/nymph-toolkit/issues/283)の下でB19-01以降を追跡する。公開版はv1.12.0、v1.18.0とv1.19.0は開発候補である。各段階の具体値/APIは実装前にADRへ記録し、Nymph/Core境界と研究方針を維持する。Issue・PRが開いている間は実装・受入・公開を完了として扱わない。
 
 | 段階 | 実施・確認する範囲 | 現在の証拠・残作業 |
 |---|---|---|
@@ -112,4 +112,10 @@ v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues
 
 [#271](https://github.com/Tao-pyth/nymph-toolkit/issues/271)・[ADR 0073](adr/0073-v1.18-derived-evidence-validity.md)で、Memoryの原本状態、Cognitionの学習履歴、Sleepの周期履歴を区別した。LOCAL/PROCESSの4配置と再起動で、原本置換・論理忘却後のstatus照会、失効IDでの新規学習・Sleep周期の拒否、明示学習後に置換先を使う周期、過去履歴の保持を確認する。[検証記録](validation/v1.18-memory-derived-evidence.md)
 
-v1.18.0の公開・匿名取得照合は未実施。B18全体の統合受入、顧客Docs、CI、公開判断後に行う。[B18-01検索検証](validation/v1.18-memory-search.md)・[B18-03長時間計測](validation/v1.18-resident-continuity.md)。v1.19はADR 0074の撤回/採用競合、台帳互換、冪等性指紋とID、期限後メタデータ保持、Memory参照操作の具体契約が未決のため、コード変更前にIssue/ADRへ採用判断を記録する。
+v1.18.0の公開・匿名取得照合は未実施。B18全体の統合受入、顧客Docs、CI、公開判断後に行う。[B18-01検索検証](validation/v1.18-memory-search.md)・[B18-03長時間計測](validation/v1.18-resident-continuity.md)。
+
+## v1.19 B19-01 Input Candidate公式ZIP
+
+[#285](https://github.com/Tao-pyth/nymph-toolkit/issues/285)で、既存の入力候補準備契約を公式 `ntk.input_candidate` ZIPとして配布し、従来wheel利用者の手動移行と候補台帳の互換を確認する。実装判断は[ADR 0075](adr/0075-v1.19-official-input-candidate-zip.md)、ローカル検証と未完了条件は[検証記録](validation/v1.19-input-candidate-zip.md)を参照。
+
+このPR候補は#274 head `28a709b`を基点に、B19-01実装・移行検証コミットだけを移植した。検証記録に本候補のDocs結果と残作業を示す。PR CI・レビュー、Issue #285と親#283の受入は未完了であり、両Issueはopen。先行親条件#237・#257もopenである。親#283の先行課題一覧は#175を資格情報・明示送信と記すが、実際の#175はRuntime live diagnosticsであり、対応関係の訂正が残る。

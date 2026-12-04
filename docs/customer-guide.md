@@ -1,6 +1,6 @@
 # NTK 契約・利用ガイド
 
-**Nymph Toolkit / 対象 v1.18.0（開発候補） / 公開版 v1.12.0 / 2026-12-04**
+**Nymph Toolkit / 対象 v1.18.0（開発候補） / 公開版 v1.12.0 / 2026-12-05**
 
 ## この資料で分かること
 
@@ -890,10 +890,13 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  A["取得済みの本文と出典"] --> B["前処理 prepare"]
-  B --> C["候補と項目の由来"]
-  C --> D["要求側が採用"]
-  D --> E["Memoryへ明示保存"]
+  A["取得済みの本文と出典"] --> B["ntk.input.prepare/1"]
+  B --> C["従来のwheel実装"]
+  B --> D["v1.19 Input Candidate ZIP"]
+  C --> E["候補台帳<br/>本体wheelのSQLite"]
+  D --> E
+  E --> F["要求側が候補を確認・採用"]
+  F --> G["Memoryへ明示保存"]
 ```
 
 | 応答 | 要求側の対応 |
@@ -906,7 +909,7 @@ flowchart LR
 
 要約・抽出では、AIが設定値・版・適用条件・記載箇所を根拠とともに抽出します。NTKは値の単位を保持し、適用条件や記載箇所が抽出されなかったときは、確認できた原文の記載を候補に示します。版を裏付けられない場合は版を未特定とし、同じ版と条件での矛盾や例外の条件も知らせます。保存前に候補を原文と照合してください。GPT-5.4で合成文書の抽出21/21件が合格しました。[ADR 0033と設定](adr/0033-input-candidate-contract.md)
 
-v1.19開発候補では、`ntk.input.prepare/1` を個別ZIPで導入できます。候補台帳とそのSQLiteは本体wheelに残り、ZIPは既定値・模擬AI・明示許可付きResponses API方式を提供します。資格情報は参照名だけを構成へ保存します。[ZIPの設定と移行](interaction.md#input-candidate-zip)
+v1.19開発候補では、`ntk.input.prepare/1` を個別ZIPで導入できます。図のとおり、候補台帳とそのSQLiteは本体wheelに残り、ZIPは準備処理だけを提供します。既定値・模擬AI・明示許可付きResponses API方式を選べます。資格情報は参照名だけを構成へ保存します。[ZIPの設定と移行](interaction.md#input-candidate-zip)
 
 <!-- pagebreak -->
 
@@ -1453,4 +1456,4 @@ Registryの`available`、稼働報告の`state`、受付の`accepting`、接続�
 
 手順は[導入](getting-started.md)・[実行例](tutorials.md)・[問題解決](troubleshooting.md)、契約は[Core API](core-api.md)・[API一覧](api-reference.md)、判断は[ADR索引](adr/README.md)、証拠は[B00](validation/v1.0.md)・[B01](validation/v1.1.md)・[B02](validation/v1.2.md)・[B03](validation/v1.3.md)・[B04](validation/v1.4.md)・[B05](validation/v1.5.md)・[B06](validation/v1.6.md)・[B07](validation/v1.7.md)・[B08](validation/v1.8.md)・[B09](validation/v1.9.md)・[B10](validation/v1.10.md)を参照してください。Windows終了時の修正は[検証記録](validation/windows-shutdown.md)にあります。
 
-本資料とNTKの自作コード・Contracts・設計文書には[Apache-2.0](../LICENSE)を適用します。第三者成果物とNymphの個体データは、それぞれの条件で扱います。本資料はv1.12.0の配布内容と、開発中の日本語学習、予定表、入力候補台帳等を説明します。
+本資料とNTKの自作コード・Contracts・設計文書には[Apache-2.0](../LICENSE)を適用します。第三者成果物とNymphの個体データは、それぞれの条件で扱います。本資料はv1.12.0の配布内容と、開発中の日本語学習、予定表、入力候補台帳・Input Candidate ZIP等を説明します。

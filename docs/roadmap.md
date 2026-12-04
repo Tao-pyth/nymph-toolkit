@@ -341,7 +341,7 @@ R33の開発に続き、PR #116のレビュー・マージ・公開が指示さ�
 
 版未割当の課題は、先行契約・検証法を具体化してから配分する。配分の変更は理由、依存関係、受入への影響をIssue・ADR・ロードマップへ記録する。
 
-## v1.18.0 現在の採用範囲（2026年12月4日）
+## v1.18.0 採用範囲（2026年12月4日）
 
 R37に記録したv1.10.0までの反復実装は当時の目標として保持する。現在の最新採用範囲はv1.18.0で、親[#257](https://github.com/Tao-pyth/nymph-toolkit/issues/257)とマイルストーン配下のB18-01〜08が追跡元である。
 
@@ -354,4 +354,15 @@ R37に記録したv1.10.0までの反復実装は当時の目標として保持�
 | B18-06〜07 | 公式Web/Document併用とText Interactionの個別ZIP、既存契約・データの再現 | [#266](https://github.com/Tao-pyth/nymph-toolkit/issues/266)・[#268](https://github.com/Tao-pyth/nymph-toolkit/issues/268) |
 | B18-08 | 更新後の観測状態を待つAgencyスケジュール回帰。既存の実行契約は変更しない | [#310](https://github.com/Tao-pyth/nymph-toolkit/issues/310) |
 
-これらは開発候補であり、公開版はv1.12.0である。段階別のPR・検証・未完了条件は[実装進捗](implementation-progress.md)を参照する。2026年12月4日時点では、v1.19以降の採用済みマイルストーン/親Issueは確認していない。
+これらは開発候補であり、公開版はv1.12.0である。段階別のPR・検証・未完了条件は[実装進捗](implementation-progress.md)を参照する。
+
+## v1.19.0 採用範囲（2026年12月5日）
+
+親[#283](https://github.com/Tao-pyth/nymph-toolkit/issues/283)とマイルストーンv1.19.0配下の対応を追跡する。個別ZIPの実装範囲は子Issueと各ADRで判断し、この表は未決の後続仕様を採用しない。
+
+| 段階 | 採用範囲 | Issue |
+|---|---|---|
+| B19-01 | `ntk.input.prepare/1` の公式個別ZIP、JSON設定、資格情報参照、既存候補台帳との互換と手動移行 | [#285](https://github.com/Tao-pyth/nymph-toolkit/issues/285)・[ADR 0075](adr/0075-v1.19-official-input-candidate-zip.md) |
+| B19-02以降 | それぞれの契約・受入は対応する子Issueと設計記録で追跡する。B19-01の範囲へ含めない | [#286](https://github.com/Tao-pyth/nymph-toolkit/issues/286)・[#287](https://github.com/Tao-pyth/nymph-toolkit/issues/287)・[#288](https://github.com/Tao-pyth/nymph-toolkit/issues/288) |
+
+v1.19.0は開発段階であり、公開版はv1.12.0のままである。B19-01の実装・検証と親Issue全体の受入・公開は別工程として[実装進捗](implementation-progress.md)で追跡する。
