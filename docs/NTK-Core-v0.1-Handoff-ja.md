@@ -15070,7 +15070,7 @@ Responses APIへの実送信は行っていない。これはADR 0075（`docs/ad
 
 元候補ブランチのHEAD `bdaca760` に対するpush run [#47417445930](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47417445930) は16ジョブ成功（任意診断2件skip、失敗0件）。Windows/LinuxのCPython 3.12〜3.15、Document PDF両OS、Customer Docs、AI offline、Voice依存ジョブが成功した。このCIは元ブランチの証拠であり、#274 headから作った本PR候補のCI結果とは区別する。本ブランチのCIはPR作成後に確認する。
 
-顧客向け資料は、customer-guide.md（`docs/customer-guide.md`）の18K節と設定・移行手順（`docs/interaction.md#input-candidate-zip`）を実装・契約に合わせ、wheel側台帳との分離を図で示した。`customer-guide.sources.json`は304入力を確認済みとして更新した。Windows、Node.js 24.22.3、pnpm 11.25.0でCustomer Docsを生成し、50ページ・37図のMarkdown/PDF/HTML同期と配置検査が成功した。全50ページのPNGをコンタクトシートで確認し、変更した30ページと表紙・最終ページも個別表示して、欠け・重なり・ページ外へのはみ出しがないことを確認した。`tools/check_docs.py`、`build_handoff.py --check`、`check_api.py`、`check_contracts.py`、`check_completion.py`も成功した。最終コミットからのclean buildとその画像確認はpush前に再実施する。
+顧客向け資料は、customer-guide.md（`docs/customer-guide.md`）の18K節と設定・移行手順（`docs/interaction.md#input-candidate-zip`）を実装・契約に合わせ、wheel側台帳との分離を図で示した。`customer-guide.sources.json`は304入力を確認済みとして更新した。Windows、Node.js 24.22.3、pnpm 11.25.0で、clean commit `bf1574b`からCustomer Docsを再生成し、50ページ・37図のMarkdown/PDF/HTML同期と配置検査が成功した。全50ページのPNGをコンタクトシートで確認し、変更した30ページ、ZIP配布の説明がある43ページ、表紙・最終ページも個別表示して、欠け・重なり・ページ外へのはみ出しがないことを確認した。`tools/check_docs.py`、`build_handoff.py --check`、`check_api.py`、`check_contracts.py`、`check_completion.py`も成功した。この検証記録を含む最終コミットからのclean buildと画像確認もpush前に実施する。
 
 [#284](https://github.com/Tao-pyth/nymph-toolkit/issues/284)では、音声観測・候補保持・Memory保存の許可を分け、Memory保存は明示採用後に限る高位の方針が採用されている。#284はopenで、シナリオ受入は未完了である。B19-01はこの音声固有方針を実装・検証しない。候補期限・撤回の詳細や候補連携APIはそれぞれの対応Issueで扱い、本記録では[#287](https://github.com/Tao-pyth/nymph-toolkit/issues/287)のRPC・SQLite・処理順・結果不明・移行を決めない。
 
