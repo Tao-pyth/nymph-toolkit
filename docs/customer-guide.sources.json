@@ -4,7 +4,7 @@
   "status": "development",
   "published_version": "1.13.0",
   "reviewed_on": "2026-12-04",
-  "review_note": "v1.20-v1.23のIssue範囲・依存とB18実測/B19 CI時点を実装進捗へ同期した。顧客ガイドの公開機能・操作契約・図は変更不要と照合した。",
+  "review_note": "進捗記録と24時間計測の観測値を更新。公開機能・利用手順・契約・制約・図に変更がないことを本文とIssue/ADRに照合し、顧客ガイドの本文/図は維持。",
   "sources": {
     "AGENTS.md": "7feab6b78eae2645346f26c265f9f977c12453c59f9c209885b9e03f7687eccd",
     "CHANGELOG.md": "6734c2362aeb32d92fb7e6efd1c50573d3d6c4f14cd1dea7db28dbdc5986e500",
@@ -100,7 +100,7 @@
     "docs/event-alignment.md": "03650dd4e4eacb117b8212f7b10bfecdb9b2c59c42b198ab0f67c340a5dd349e",
     "docs/getting-started.md": "12c790ed867f4bdd0b11053e00b3c4b2e95722dd8b215b7665ea9cc92e27056e",
     "docs/hybrid.md": "fae74a53f5c0ae1b9be69381484565f170c639bdea4a1034d27e273129e6001d",
-    "docs/implementation-progress.md": "f87bec41854416be586c1cdfacad5b36e85f5a918137fafc14d2e06ee9d063b4",
+    "docs/implementation-progress.md": "553ca4e5cef0ff63a377d61ea83f0741b7eaedaca931dfc2929dbb181028f9f9",
     "docs/interaction.md": "34c2ccb0baa5f39f0c04d25207b01af9f30ad2dea1bf9bbcb13dec7fbc97d457",
     "docs/issue-workflow.md": "89608e1ffcca5a6da021287a8e26d0ff1b1c9680f1d3677c088d0fb4b1953bc2",
     "docs/japanese-review.md": "9a899811d294008995c1d05674983c1b68096f19202c5b4c6535cee3d591a712",
