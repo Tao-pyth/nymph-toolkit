@@ -55,6 +55,55 @@ class ResidentSigninTests(unittest.IsolatedAsyncioTestCase):
                 wait.assert_called_once()
             self.assertFalse(owner.exists())
 
+    def test_control_read_retries_transient_sharing_denial(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            control = _control.Control(root)
+            control.announce("current", {"delivery": "available", "url": "http://127.0.0.1:1234"})
+            owner = root / "owner.json"
+            original_open = Path.open
+            attempts = 0
+
+            def deny_once(path, *args, **kwargs):
+                nonlocal attempts
+                if path == owner and attempts == 0:
+                    attempts += 1
+                    error = PermissionError(13, "Permission denied", str(path))
+                    error.winerror = 5
+                    raise error
+                return original_open(path, *args, **kwargs)
+
+            with patch.object(control, "_owned", return_value=True), \
+                    patch.object(Path, "open", new=deny_once), patch.object(_control, "sleep") as wait:
+                owned, value = control._owner()
+
+            self.assertTrue(owned)
+            self.assertEqual(value["generation"], "current")
+            self.assertEqual(attempts, 1)
+            wait.assert_called_once_with(_control._SHARING_DELAYS[0])
+
+    def test_control_read_persistent_sharing_denial_stays_an_error(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            control = _control.Control(root)
+            control.announce("current", {"delivery": "available", "url": "http://127.0.0.1:1234"})
+            owner = root / "owner.json"
+
+            def deny_read(path, *args, **kwargs):
+                if path == owner:
+                    error = PermissionError(13, "Permission denied", str(path))
+                    error.winerror = 32
+                    raise error
+                return Path.open(path, *args, **kwargs)
+
+            with patch.object(control, "_owned", return_value=True), \
+                    patch.object(Path, "open", new=deny_read), patch.object(_control, "sleep") as wait:
+                with self.assertRaises(PermissionError) as failure:
+                    control.status()
+
+            self.assertEqual(failure.exception.winerror, 32)
+            self.assertEqual(wait.call_count, len(_control._SHARING_DELAYS))
+
     async def test_isolated_registration_and_process_controls(self):
         import winreg
 
