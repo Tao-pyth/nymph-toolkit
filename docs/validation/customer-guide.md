@@ -167,3 +167,9 @@ GitHubの親Issue #289・#295・#299・#303と子Issue #290〜#307を確認し�
 Windows / Python 3.12.10 / Node.js 24 / pnpm 11.25.0 / Chromium 151.0.7922.34で305入力を確認し、MarkdownからHTML/PDFを生成した。形式間の一致、50ページ・37図、配置検査が成功した。全ページを5枚の接触シートで目視し、文字欠け、重なり、文字化け、図の判読困難はなかった。これはコミット前previewで、同一コミットからのclean再生成、`--require-clean`、Customer Docs CIは別途確認する。
 
 ロードマップ・進捗・検証記録の更新後、最終Docsコミットからclean再生成し、`--require-clean`に成功した。生成JSONは当該コミットを参照し、`working_tree_dirty=false`、50ページ・37図を記録する。最終コミットの50ページの画像はレビュー済みpreviewとすべて同一であり、PDF全ページの目視結果を維持する。Customer Docs CIはPush後に確認する。
+
+## 2026-12-04 B18/B19進捗チェックポイント
+
+開発進捗へB18-03の18:46 JST実測値と、B19-01のCI run #47303315344完了・run #47307245832進行中を反映した。B18の8時間時点`delivery_stopped`は試験スクリプトの1/3位置で予定された診断操作で、24時間測定を停止していないとスクリプトの条件と実行記録を照合した。公開機能・利用契約・制約・図には変更がないため顧客ガイド本文は維持し、レビュー証跡の理由を更新した。
+
+Windows / Python 3.12.10 / Node.js 24.22.3 / pnpm 11.25.0 / Chromium 151.0.7922.34で305入力を確認し、cleanなcommit `ebd49cecbac9727f4d8492c08d2783a9bf3b50a6`からHTML/PDFを生成した。`--require-clean`、Markdown/HTML/PDF一致、50ページ・37図、配置検査が成功した。全50ページの生成PNGを5枚の接触シートで目視し、文字欠け・重なり・文字化け・図の判読困難はない。PDF SHA-256は`f9589eee409f9aeb333d8b1141fc181670d7d12005702612c7aca83b48a54898`、HTML SHA-256は`6d968f0fba61d1c492658c3a2ab49361cbe9e3ae000bd236a05085f8fad578b2`。Push後のCustomer Docs CIは未確認。
