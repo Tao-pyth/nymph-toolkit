@@ -15239,9 +15239,15 @@ Windows/Python 3.12で対象変更周辺22テストが成功した。更新し�
 - 既存のwheel実装、候補DB、Memory操作、前回成功ロック、Document PDF、資格情報管理を含む全回帰。
 ### 制約と残作業
 
-Responses APIへの実送信は行っていない。ローカルHTTP fixtureはAPI提供者側の実応答や外部ネットワーク性能を証明しない。追補commit `2cb4ce7` をPushし、そのCore checks run #47284923004は確認時点で進行中。PDF/Customer Docs/AI offline/Voice依存ジョブが成功し、Windows/Linuxのフル回帰が実行中である。Customer Docsは追補を含め再生成・表示・clean状態を確認した。B19-01全体の受入・PR CI・公開後取得は未完了であり、Issueを完了扱いにしない。
+Responses APIへの実送信は行っていない。これはADR 0075（`docs/adr/0075-v1.19-official-input-candidate-zip.md`）の受入方法が合成データ、模擬HTTP応答、ローカルHTTP fixtureであり、実送信を含まないためである。fixtureでは要求ごとの送信許可、資格情報参照、明示項目を外へ送らないこと、HTTP後処理を確認した。外部API提供者の実応答や外部ネットワーク性能は証明しない。
 
-候補期限切れ後の識別可能な来歴保持は[#284](https://github.com/Tao-pyth/nymph-toolkit/issues/284)の回答待ちであり、#287に依存する撤回・採用挙動へ先取りしていない。
+確認した実行はHEAD `38d7c02` のpush run [#47317031146](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47317031146)。16ジョブ中14件が成功、任意診断2件がskip、失敗0件。Windows/LinuxのCPython 3.12〜3.15、Document PDF両OS、Customer Docs、AI offline、Voice依存ジョブが成功した。これはpush CIであり、当該ブランチに対応するPRはまだ確認できない。#285はopenのままで、CI成功をIssue完了や公開後取得と扱わない。
+
+顧客向け資料では、customer-guide.md（`docs/customer-guide.md`）の18K節がv1.19開発候補のZIP範囲と設定・移行手順（`docs/interaction.md#input-candidate-zip`）を既に説明していることを確認した。この検証記録の更新は顧客向けの動作・契約・公開状態を変えないため、ガイド本文、`customer-guide.sources.json`、PDF/HTMLは変更していない。`tools/check_customer_docs.py`は305件の確認済み入力に対して成功し、同runのCustomer DocsとDocument PDF両OSジョブも成功した。
+
+候補期限と音声同意の高位方針は、ADR 0074（`docs/adr/0074-v1.19-voice-consent-and-candidate-retention.md`）および[#284](https://github.com/Tao-pyth/nymph-toolkit/issues/284)に採用済みであり、以前の「#284の回答待ち」という記述は現状と異なる。ただし#284自体はopenで、シナリオ受入は未完了である。音声候補は候補TTLと参加者の許可期間の短い方を使い、期限時に本文・採用payload・参加者/セッション情報・出典を削除し、候補UUIDと`expired`だけを台帳リセットまで残す。撤回照会印は命令ID・要求fingerprint・結果だけを30日保持し、採用済みMemoryへの仮名scope対応表は論理forget成功が永続確認されるまで保持する。失敗・結果不明の対応表は照会・回復に残し、Memory物理削除やCognition/Sleep履歴の遡及削除は行わない。B19-01は`ntk.input.prepare/1`のZIP化と既存候補台帳との接続までであり、B19-03の音声固有の期限・撤回・Memory忘却の実装または受入を主張しない。具体的なRPC、SQLite、処理順、結果不明、移行は[#287](https://github.com/Tao-pyth/nymph-toolkit/issues/287)で確定する。
+
+親[#283](https://github.com/Tao-pyth/nymph-toolkit/issues/283)が先行課題に挙げる[#237](https://github.com/Tao-pyth/nymph-toolkit/issues/237)と[#257](https://github.com/Tao-pyth/nymph-toolkit/issues/257)はまだopenである。#20と#174はclosedだが、親Issueは#175を「資格情報・明示送信」と記載している一方、実際の#175はRuntimeライブ診断のIssueであり、先行課題の対応関係に確認が残る。これらの親条件、#285のIssue受入、公開後取得は本記録では完了扱いにしない。
 
 ---
 
