@@ -4,7 +4,7 @@
   "status": "development",
   "published_version": "1.13.0",
   "reviewed_on": "2026-12-04",
-  "review_note": "ADR 0077の資格情報経路を現行Core loaderに合わせて修正した。未採用提案で公開機能・契約は変わらず、顧客向けガイド本文と図は変更不要と判断。",
+  "review_note": "ADR 0077でZIPビルダーの現在の収録範囲と必要な除外条件を明記した。未採用提案で公開機能・契約は変わらず、顧客向けガイド本文と図は変更不要と判断。",
   "sources": {
     "AGENTS.md": "7feab6b78eae2645346f26c265f9f977c12453c59f9c209885b9e03f7687eccd",
     "CHANGELOG.md": "6734c2362aeb32d92fb7e6efd1c50573d3d6c4f14cd1dea7db28dbdc5986e500",
@@ -84,7 +84,7 @@
     "docs/adr/0074-v1.19-voice-consent-and-candidate-retention.md": "0c55e43200237e532ffb233059884f04bb4e11d6c53def167ca95d5c084fcea5",
     "docs/adr/0075-v1.19-official-input-candidate-zip.md": "abf7229be18e31a11e6117411ce1b0b0676d4b43d3240e96564c65fa8a5a4442",
     "docs/adr/0076-v1.21-self-model-proposal.md": "ceea075a018923e0c696ed097f530a81796db7b7f3aa63cfefbc4dd7e91d6675",
-    "docs/adr/0077-v1.19-discord-voice-zip-proposal.md": "536d30739c6bc0699ba86f5fa226e3ee5c2ad77bf3d8fee820f88706549ca31b",
+    "docs/adr/0077-v1.19-discord-voice-zip-proposal.md": "42dc1b943f0d8d29bece2a44aaeb74a7963babac62e4f1c6c0ac454d254522c6",
     "docs/adr/README.md": "5ee94d3907ae8d64d147096cd7f34a55a8d9cdd4f58ba11aab471c6fea38ac02",
     "docs/agency-execution.md": "21d07f76f936b5303726141a40dccf7ccd9a03a0861f0cbf32b6bf5ead7ce89d",
     "docs/agency.md": "61e4df267523faaf7f7a6f625c697b1ab7e455f05a0075ee559bfa8a1b52a5eb",
