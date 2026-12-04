@@ -1260,6 +1260,8 @@ flowchart LR
 
 公式Documentは `ntk-document-1.18.0.zip` を利用します。従来のモジュールID、Memoryの接続先とDB、入力先を移行後も使えます。
 
+登録したGitHub配布元のRelease索引から、選択済みアダプタと互換なZIPを確認して次回用に準備できます。利用者が`prepare-updates`を実行して候補を取得します。起動中の構成、`ntk.toml`、成功ロックは変更しません。索引は64 KiB、Release一覧は1 MiB、ZIPは16 MiBまでです。次回起動での適用は別の工程です。
+
 [導入と構成](adapter-zip.md)・[起動と再現](adapter-zip.md#adapter-start)・[Documentの移行](document.md)
 
 <!-- pagebreak -->

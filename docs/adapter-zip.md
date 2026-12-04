@@ -89,3 +89,23 @@ python examples/custom_adapter_demo.py --adapter-zip dist/adapters/ntk-document-
 Pythonからは `async with start_configuration(catalog, make_group) as active:` を使います。 `active.group` と `active.runtime` を取得でき、終了時に協調停止と一時領域の回収を待ちます。
 
 Runtimeの初期化を確認してから、構成ルートの `ntk.lock` に選択した版とZIPのSHA-256を保存します。異なるアダプタを選ぶには `ntk.toml` を編集して次の起動で適用します。直近の成功構成で起動するには `run --last-successful` またはPythonの `last_successful=True` を指定します。別の対応環境では、同じロック、元のZIP、必要な基礎構成・Python依存を用意します。ZIPや契約が不足していれば理由を返します。[判断](adr/0063-v1.17-adapter-composition-start.md)・[検証](validation/v1.17-adapter-composition-start.md)
+
+## 登録したReleaseから互換候補を準備する
+
+v1.18開発候補では、配布元と更新方針を `ntk.toml` に記録し、利用者がコマンドを実行したときだけ公開索引を照会します。更新欄を省略したアダプタは手動、既存選択に `sha256` を指定したアダプタは固定です。
+
+```toml
+[sources.official]
+repository = "Tao-pyth/nymph-toolkit"
+
+[updates.document]
+source = "official"
+policy = "auto-compatible"
+before = "1.19.0"
+```
+
+```powershell
+python -m nymph_toolkit.adapter_packages --root 'D:/ntk-config' prepare-updates
+```
+
+選択中のZIPを同じRelease索引で照合し、現在のNTK版と上限版を満たす候補の契約、設定、依存、保存形式、SHA-256を確認します。最新Releaseが非対応なら過去Releaseも探索します。結果には準備済み、手動、固定、確認が必要、取得失敗を含めます。上限は索引64 KiB、Release一覧1 MiB、候補ZIP16 MiBで、超過応答は候補に保存しません。実行中の構成や成功ロックは変わりません。準備候補の次回起動への適用はB18-05の対象です。[ADR 0068](adr/0068-v1.18-adapter-release-index.md)・[検証](validation/v1.18-adapter-release-index.md)
