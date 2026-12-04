@@ -14,6 +14,7 @@ from unittest.mock import patch
 from nymph_toolkit.adapter_packages import AdapterCatalog, Environment, start_configuration
 from nymph_toolkit.adapter_packages._loader import factory as package_factory, management_fields, remove_modules
 from nymph_toolkit.adapter_support import lookup_credential_reference
+from nymph_toolkit.adapters import input_candidate as legacy_input_candidate
 from nymph_toolkit.contracts.diagnostics import CredentialField
 from nymph_toolkit.contracts import HybridSettings, ModuleAdvertisement, ModuleKind, ModuleSpec, Placement
 from nymph_toolkit.contracts.input_candidate import (
@@ -129,6 +130,47 @@ class InputCandidateZipTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(message["json"]["input"], value["input"]["content"])
             self.assertFalse(message["json"]["store"])
             self.assertEqual(transport.released, ["response", "client"])
+
+    async def test_legacy_ai_settings_are_manually_mapped_to_zip_settings(self):
+        with TemporaryDirectory() as directory:
+            _, package = self._catalog(directory)
+            legacy_config = {
+                "method": "ai", "configuration_version": 1, "provider": "responses",
+                "model_id": "fixture-model", "operation": "extract", "timeout": 1,
+            }
+            zip_config = {
+                "method": "ai", "configuration_version": 1, "enable_ai": True,
+                "model_id": "fixture-model", "operation": "extract", "timeout": 1,
+                "api_key_ref": "credential:OPENAI_API_KEY",
+            }
+
+            async def local_backend(*, content, operation, model_id, key):
+                self.assertEqual((content, operation, model_id, key),
+                                 (request("document")["input"]["content"], "extract", "fixture-model", "fixture-secret"))
+                return {"content": "移行後の要約", "kind": "knowledge", "source_kind": "reported"}
+
+            supplied = request("document")
+            supplied["permission"] = {"destination": "responses", "fields": ["content"]}
+            legacy = legacy_input_candidate.factory(Context(), legacy_config)
+            await legacy.start()
+            try:
+                with patch.dict(os.environ, {"OPENAI_API_KEY": "fixture-secret"}), patch.object(
+                    legacy_input_candidate, "prepare_with_responses", new=local_backend,
+                ):
+                    old_result = await legacy.prepare(supplied)
+            finally:
+                await legacy.stop()
+
+            migrated, module = await self._service(package, zip_config)
+            with patch.dict(os.environ, {"OPENAI_API_KEY": "fixture-secret"}), patch.object(
+                module, "prepare_with_responses", new=local_backend,
+            ):
+                new_result = await migrated.prepare(supplied)
+
+            for result in (old_result, new_result):
+                self.assertEqual(result["status"], "ready")
+                self.assertEqual(result["record"]["content"], "移行後の要約")
+                self.assertEqual(result["model_id"], "fixture-model")
 
     def test_management_fields_come_from_manifest_without_factory_import(self):
         self.assertNotIn(_TOP, sys.modules)
