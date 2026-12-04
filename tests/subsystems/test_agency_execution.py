@@ -188,11 +188,11 @@ class ExecutionIntegrationTests(unittest.IsolatedAsyncioTestCase):
                 pending=await until(core,lambda s:bool(s["activities"]))
                 self.assertEqual(pending["activities"][0]["state"],"pending")
                 self.assertEqual(pending["activities"][0]["duration_us"],15000000)
+                activity_id=pending["activities"][0]["activity_id"]
                 value["state"]["sleep_pressure"]=1000
                 await core.invoke(CONTROL,"observe","schedule",0,value,timeout=5)
-                updated=await until(core,lambda s:bool(s["activities"]) and s["activities"][0]["state"] in ("pending","running") and s["activities"][0]["duration_us"]==20000000 and s["activities"][0]["priority"]==1000 and s["activities"][0]["planned_start_at"]<pending["activities"][0]["planned_start_at"])
+                updated=await until(core,lambda s:bool(s["activities"]) and s["activities"][0]["activity_id"]==activity_id and s["activities"][0]["state"] in ("pending","running") and s["activities"][0]["duration_us"]==20000000 and s["activities"][0]["priority"]==1000 and s["activities"][0]["planned_start_at"]<pending["activities"][0]["planned_start_at"])
                 if updated["activities"][0]["state"]=="pending":
-                    activity_id=updated["activities"][0]["activity_id"]
                     running=await until(core,lambda s:bool(s["activities"]) and s["activities"][0]["activity_id"]==activity_id and s["activities"][0]["state"]=="running" and s["activities"][0]["duration_us"]==20000000 and s["activities"][0]["priority"]==1000 and s["activities"][0]["planned_start_at"]==updated["activities"][0]["planned_start_at"])
                 else:
                     running=updated
