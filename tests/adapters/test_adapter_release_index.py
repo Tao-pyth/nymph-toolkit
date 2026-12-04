@@ -12,7 +12,10 @@ from urllib.request import Request
 from zipfile import ZipFile
 
 from nymph_toolkit.adapter_packages import AdapterCatalog, AdapterPlanError, Environment, prepare_updates
-from nymph_toolkit.adapter_packages._release_index import INDEX_NAME, _PublicRedirects, release_asset_url
+from nymph_toolkit.adapter_packages._archive import MAX_ZIP_BYTES
+from nymph_toolkit.adapter_packages._release_index import (
+    INDEX_NAME, _INDEX_LIMIT, _RELEASE_LIMIT, _PublicRedirects, release_asset_url,
+)
 from tests.adapters.test_adapter_zip_catalog import CODE, MODULE, manifest
 
 _VERSION = "1.18.0"
@@ -159,6 +162,59 @@ class AdapterReleaseIndexTests(unittest.TestCase):
         self.assertEqual(result.status, "failed")
         self.assertIn("declaration", result.details[-1])
         self.assertEqual([item.manifest.version for item in self.catalog.refresh()[0]], [_BASE])
+        self.assertEqual(self.lock.read_bytes(), b"prior successful configuration")
+
+    def test_oversized_index_and_release_listing_do_not_commit_any_candidate(self):
+        base = _archive("ntk.document", _BASE)
+        candidate = _archive("ntk.document", _VERSION)
+        config = self._configure([("document", base, "official", "official", False)])
+        self.host.publish(_OFFICIAL, "base", base)
+        self.host.publish(_OFFICIAL, "candidate", candidate)
+
+        for target, limit in ((INDEX_NAME, _INDEX_LIMIT), ("/releases?per_page=20&page=1", _RELEASE_LIMIT)):
+            with self.subTest(target=target):
+                seen_limits = []
+
+                def reader(url, requested_limit):
+                    if target == INDEX_NAME and url.endswith(INDEX_NAME):
+                        seen_limits.append(requested_limit)
+                        return b" " * (requested_limit + 1)
+                    if target != INDEX_NAME and url.endswith(target):
+                        seen_limits.append(requested_limit)
+                        return b" " * (requested_limit + 1)
+                    return self.host.read(url, requested_limit)
+
+                result, = prepare_updates(self.catalog, reader=reader)
+                self.assertEqual(seen_limits, [limit])
+                self.assertEqual(result.status, "failed")
+                self.assertIn("size limit", result.details[-1])
+                installed, _ = self.catalog.refresh()
+                self.assertEqual([item.manifest.version for item in installed], [_BASE])
+                self.assertEqual(self.config.read_text(encoding="utf-8"), config)
+                self.assertEqual(self.lock.read_bytes(), b"prior successful configuration")
+
+    def test_oversized_candidate_zip_does_not_commit_any_candidate(self):
+        base = _archive("ntk.document", _BASE)
+        candidate = _archive("ntk.document", _VERSION)
+        config = self._configure([("document", base, "official", "official", False)])
+        self.host.publish(_OFFICIAL, "base", base)
+        self.host.publish(_OFFICIAL, "candidate", candidate)
+        target = release_asset_url(_OFFICIAL, "candidate", candidate[0]["asset"])
+        seen_limits = []
+
+        def reader(url, limit):
+            if url == target:
+                seen_limits.append(limit)
+                return b"x" * (limit + 1)
+            return self.host.read(url, limit)
+
+        result, = prepare_updates(self.catalog, reader=reader)
+        self.assertEqual(seen_limits, [MAX_ZIP_BYTES])
+        self.assertEqual(result.status, "failed")
+        self.assertIn("size limit", result.details[-1])
+        installed, _ = self.catalog.refresh()
+        self.assertEqual([item.manifest.version for item in installed], [_BASE])
+        self.assertEqual(self.config.read_text(encoding="utf-8"), config)
         self.assertEqual(self.lock.read_bytes(), b"prior successful configuration")
 
     def test_pagination_and_ambiguous_baseline_fails_closed(self):

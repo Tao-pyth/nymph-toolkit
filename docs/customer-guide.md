@@ -1,6 +1,6 @@
 # NTK 契約・利用ガイド
 
-**Nymph Toolkit / 対象 v1.18.0（開発候補） / 公開版 v1.12.0 / 2026-12-03**
+**Nymph Toolkit / 対象 v1.18.0（開発候補） / 公開版 v1.12.0 / 2026-12-04**
 
 ## この資料で分かること
 
@@ -1261,6 +1261,8 @@ flowchart LR
 公式Document・Web・Text InteractionはそれぞれのZIPを同じ構成で選べます。従来のモジュールID、接続先とDB、入力設定を移行後も使えます。
 
 指定した配布元から、許可したアダプタの互換版を次の起動に備えます。新しい版で初期化に失敗した場合は、前回成功した構成を明示起動できます。
+
+公開索引は64 KiB、Release一覧は1 MiB、候補ZIPは16 MiBまでです。上限超過は拒否され、候補・構成・成功ロックへ部分保存しません。
 
 [導入と構成](adapter-zip.md)・[起動と再現](adapter-zip.md#adapter-start)・[互換版の準備](adapter-zip.md#adapter-updates)・[Documentの移行](document.md)
 
