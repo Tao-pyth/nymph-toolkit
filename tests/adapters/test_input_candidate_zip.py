@@ -16,13 +16,15 @@ from nymph_toolkit.adapter_packages._loader import factory as package_factory, m
 from nymph_toolkit.adapter_support import lookup_credential_reference
 from nymph_toolkit.contracts.diagnostics import CredentialField
 from nymph_toolkit.contracts import HybridSettings, ModuleAdvertisement, ModuleKind, ModuleSpec, Placement
-from nymph_toolkit.contracts.input_candidate import INPUT_LEDGER_CONTRACT, INPUT_LEDGER_KEY
+from nymph_toolkit.contracts.input_candidate import (
+    INPUT_CANDIDATE_CONTRACT, INPUT_CANDIDATE_KEY, INPUT_LEDGER_CONTRACT, INPUT_LEDGER_KEY,
+)
 from nymph_toolkit.contracts.memory import MEMORY_CONTRACT, MEMORY_KEY
-from nymph_toolkit.core import FileStore, HybridGroup
+from nymph_toolkit.core import FileStore, HybridGroup, Runtime
 from nymph_toolkit.diagnostics._launcher import _adapter_management
 from tests.adapters.test_input_candidate import Context
 from tests.adapters.test_input_responses import _Transport, _body, _structured
-from examples.input_candidate_demo import request
+from examples.input_candidate_demo import request, settings
 from tools.build_adapter_zip import build_adapter
 
 _TOP = "nymph_toolkit_input_candidate"
@@ -217,6 +219,90 @@ defaults = {{ document = {{ kind = "knowledge", source_kind = "reported" }}, web
         self.assertEqual((field.id, field.key, field.label), ("api_key_ref", "OPENAI_API_KEY", "OpenAI API key"))
         self.assertTrue(field.file.is_absolute())
         self.assertNotIn(_TOP, sys.modules)
+
+    async def test_direct_wheel_configuration_migrates_without_replacing_ledger_database(self):
+        with TemporaryDirectory() as directory:
+            catalog, _ = self._catalog(directory)
+            root = catalog.root
+            candidate_id = "wheel-to-zip-candidate"
+            placement = Placement.LOCAL
+
+            def group_factory(*, legacy_prepare):
+                group = HybridGroup(HybridSettings(10, 3, 30, 65536, 32, 4), FileStore(
+                    root / "core", root / "archive", retention=timedelta(days=1), batch_size=16,
+                    flush_interval=.05,
+                ))
+                group.register_module(
+                    ModuleSpec("memory", ModuleKind.SUBSYSTEM),
+                    ModuleAdvertisement("memory", "1.18.0", (MEMORY_CONTRACT,)),
+                    "nymph_toolkit.subsystems.memory:factory", {"path": str(root / "memory.db")}, placement,
+                )
+                if legacy_prepare:
+                    group.register_module(
+                        ModuleSpec("prepare", ModuleKind.ADAPTER),
+                        ModuleAdvertisement("prepare", "1.18.0", (INPUT_CANDIDATE_CONTRACT,)),
+                        "nymph_toolkit.adapters.input_candidate:factory", settings("defaults"), placement,
+                    )
+                group.register_module(
+                    ModuleSpec("ledger", ModuleKind.ADAPTER, ("prepare", "memory")),
+                    ModuleAdvertisement("ledger", "1.18.0", (INPUT_LEDGER_CONTRACT,)),
+                    "nymph_toolkit.adapters.input_candidate:ledger_factory",
+                    {"path": str(root / "candidate.db"), "preparation_module_id": "prepare",
+                     "memory_module_id": "memory", "ttl_seconds": 300}, placement,
+                )
+                group.register_module(
+                    ModuleSpec("requester", ModuleKind.SUBSYSTEM, ("prepare", "ledger", "memory")),
+                    ModuleAdvertisement("requester", "1.0.0"),
+                    "examples.interaction_setup:requester_factory", {}, Placement.LOCAL,
+                )
+                return group
+
+            legacy_group = group_factory(legacy_prepare=True)
+            legacy = Runtime(legacy_group)
+            await legacy.start()
+            try:
+                client = legacy_group.client("requester")
+                await client.bind(INPUT_CANDIDATE_KEY, "prepare", timeout=5)
+                await client.bind(INPUT_LEDGER_KEY, "ledger", timeout=5)
+                await client.bind(MEMORY_KEY, "memory", timeout=5)
+                supplied = request("document")
+                staged_before_migration = await client.invoke(
+                    INPUT_LEDGER_KEY, "stage", candidate_id, supplied, timeout=10,
+                )
+                self.assertEqual(staged_before_migration["status"], "staged")
+                self.assertTrue((root / "candidate.db").is_file())
+                missing = await client.invoke(MEMORY_KEY, "get", supplied["record_id"], timeout=5)
+                self.assertEqual(missing.code, "memory.not_found")
+            finally:
+                await legacy.stop()
+
+            (root / "ntk.toml").write_text('''schema_version = 1
+
+[adapters.prepare]
+package = "ntk.input_candidate"
+source = "official"
+version = "1.19.0"
+placement = "local"
+
+[adapters.prepare.config]
+method = "defaults"
+configuration_version = 1
+enable_ai = false
+defaults = { document = { kind = "knowledge", source_kind = "reported" }, web = { kind = "knowledge", source_kind = "reported" }, conversation = { kind = "experience", source_kind = "observed" } }
+''', encoding="utf-8")
+
+            async with start_configuration(catalog, lambda: group_factory(legacy_prepare=False)) as active:
+                client = active.group.client("requester")
+                await client.bind(INPUT_LEDGER_KEY, "ledger", timeout=5)
+                await client.bind(MEMORY_KEY, "memory", timeout=5)
+                restored = await client.invoke(INPUT_LEDGER_KEY, "get_candidate", candidate_id, timeout=10)
+                self.assertEqual(restored["status"], "staged")
+                self.assertEqual(restored["source"], staged_before_migration["source"])
+                self.assertEqual(restored["record"], staged_before_migration["record"])
+                adopted = await client.invoke(INPUT_LEDGER_KEY, "adopt", candidate_id, timeout=10)
+                self.assertEqual(adopted["status"], "adopted")
+                saved = await client.invoke(MEMORY_KEY, "get", request("document")["record_id"], timeout=5)
+                self.assertEqual(saved["content"], restored["record"]["content"])
 
     async def test_selected_zip_exposes_manifest_credentials_in_the_browser_launcher(self):
         with TemporaryDirectory() as directory:
