@@ -4,7 +4,7 @@
   "status": "development",
   "published_version": "1.13.0",
   "reviewed_on": "2026-12-05",
-  "review_note": "第18T～X節の指紋照合、PDFを有効にする依存・出典と独立ZIPの境界、常駐の初回記録と実サインイン未実施、自作Calendarとの構成を照合した。v1.13公開版と開発候補の表示を確認した。",
+  "review_note": "18Tと18Xの常駐起動・異常状態表示とADR 0059を照合。既存DBにビューだけがある場合も初期化と照会の両方で拒否し、記録を保全する。利用者の操作手順と図は同じ。",
   "sources": {
     "AGENTS.md": "1e3876c12059e0da1b3201bf0bcdb4fdd4887b92b521063333400722eae8e6f9",
     "CHANGELOG.md": "66b5b7ba9b9d380e1f63d23a2dc8be29ec44260d5a2423245c50d6b233635993",
@@ -264,7 +264,7 @@
     "src/nymph_toolkit/resident/__init__.py": "f7ad8eb8b2009b7540fd36787b60ff387597815a1266fbf341cae1cc58f84ed0",
     "src/nymph_toolkit/resident/__main__.py": "5f11b73a42ea5ad04f6dc028180c1e0f40a31f4e647ff2456ff817693b8d164b",
     "src/nymph_toolkit/resident/_control.py": "72ba07432467ffa70ff4c3c42ddd3bfe422294ef69c7cffc5fdb76cf40290aec",
-    "src/nymph_toolkit/resident/_journal.py": "2bd948bf7362d654a2444a1887c2e28d5103132e0781121035b02fd3512dbdba",
+    "src/nymph_toolkit/resident/_journal.py": "8833a16b0b9c16382b2f0f69e6574473e1f52813430b8b28d1f3628fe73383df",
     "src/nymph_toolkit/resident/_lease.py": "af55fddf4be493a038d75250a597d184e43b35d7bc7e3be391c099ad900e78f5",
     "src/nymph_toolkit/resident/_signin.py": "a92e68f45d8ab629f956a0b458ba6eb084db157cbebd025126dfb096908014fb",
     "src/nymph_toolkit/subsystems/__init__.py": "c5cec314174d0688ab53d3a17f4c12d9c533b1b8710fad6144d34989f68222c8",

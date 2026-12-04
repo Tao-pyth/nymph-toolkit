@@ -56,6 +56,22 @@ class ResidentJournalTests(unittest.TestCase):
             with self.assertRaisesRegex(sqlite3.DatabaseError, "Unsupported or corrupt"):
                 RunJournal(path).latest()
 
+    def test_view_only_database_is_preserved_by_read_and_initialization(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "runs.db"
+            with closing(sqlite3.connect(path)) as connection:
+                connection.execute("CREATE VIEW existing_marker AS SELECT 1")
+
+            before = path.read_bytes()
+            journal = RunJournal(path)
+            for operation in (journal.latest, journal.initialize):
+                with self.subTest(operation=operation.__name__):
+                    with self.assertRaisesRegex(sqlite3.DatabaseError, "Unsupported or corrupt"):
+                        operation()
+                    self.assertEqual(path.read_bytes(), before)
+            with closing(sqlite3.connect(path)) as connection:
+                self.assertEqual(connection.execute("SELECT * FROM existing_marker").fetchone(), (1,))
+
     def test_latest_rejects_non_sqlite_file(self):
         with TemporaryDirectory() as directory:
             path = Path(directory) / "runs.db"
