@@ -6,6 +6,8 @@ Calendar Subsystemは、利用者が明示した開始・終了時刻を予定ID
 
 `nymph_toolkit.subsystems.calendar:factory` を `ModuleKind.SUBSYSTEM` として登録します。設定は専用SQLiteファイルへの絶対パス `path` です。親フォルダーを先に用意してください。一つのDBファイルは一つの稼働モジュールが所有し、`max_frame_bytes` は65536以上とします。
 
+起動時に既存DBの識別子・形式版、`schedules` テーブルの定義と必須列を照合し、SQLiteの `quick_check` で整合性を検査します。不一致や破損があればCalendarの起動に失敗し、自動移行・再作成・上書きはしません。必要なデータを保全したうえで、対応するDBを戻してから再起動してください。
+
 `nymph_toolkit.contracts.calendar` の `CALENDAR_READ_CONTRACT` と `CALENDAR_WRITE_CONTRACT` を広告し、利用者側とNymph側はそれぞれ選んだ契約に接続します。以下は接続を準備したときの例です。
 
 ```python
@@ -31,7 +33,7 @@ IDは非空で128 UTF-8バイト以内です。前後空白やNULを含むIDは�
 | `calendar.storage` | 保存または参照がSQLiteで失敗 |
 | `TemporaryUnavailable` | 停止中または同時に別の操作を処理中 |
 
-期限切れや通信取消後は同じ予定IDで照合します。共通プロフィールは親課題で追跡します。[検証](validation/v1.14-calendar.md)・[親Issue #219](https://github.com/Tao-pyth/nymph-toolkit/issues/219)
+期限切れや通信取消後も登録が確定していることがあります。登録した時間帯を `query` で照会し、`has_more` と `after` で各ページをたどって同じ予定ID・開始・終了を確かめます。同じID・区間を明示的に再登録すると、保存済みなら既存結果が返り、未登録ならこの操作で保存します。共通プロフィールは親課題で追跡します。[検証](validation/v1.14-calendar.md)・[親Issue #219](https://github.com/Tao-pyth/nymph-toolkit/issues/219)
 
 ## ローカル画面
 

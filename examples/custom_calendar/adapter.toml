@@ -1,0 +1,19 @@
+schema_version = 1
+package = "my.calendar"
+version = "1.0.0"
+source = "self"
+factory = "my_calendar:factory"
+
+[compatibility]
+ntk = ["1.17.0", "1.18.0"]
+python = ["3.12", "3.13", "3.14", "3.15"]
+platforms = ["win32", "linux"]
+
+[[provides]]
+id = "my.calendar.read"
+version = "1"
+operations = { list_schedule = "async" }
+
+[config.time_zone]
+type = "text"
+required = true

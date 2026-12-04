@@ -33,6 +33,11 @@ _TEXT_OPERATIONS = {
 
 
 def decode_json_command(line, schema):
+    """Validate a JSON line against the selected console's operation signatures.
+
+    Return (operation, positional arguments, keyword arguments). Malformed JSON
+    and commands outside the supplied schema raise ValueError before dispatch.
+    """
     command = json.loads(line, parse_constant=lambda value: (_ for _ in ()).throw(ValueError("Finite JSON values required")))
     if type(command) is not dict or set(command) - {"operation", "args", "kwargs"}:
         raise ValueError("Command requires operation and optional args/kwargs")

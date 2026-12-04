@@ -95,10 +95,21 @@ def _insufficient(reason):
 
 
 class Dialogue:
+    """Keep bounded, independent conversations for one Cognition service lifetime."""
+
     def __init__(self):
         self.conversations = {}
 
+    def discard_first(self, conversation_id):
+        """Discard an unpublished first turn after Core denies its slot."""
+        del self.conversations[conversation_id]
+
     def submit(self, conversation_id, turn, text, interpret):
+        """Process a validated turn on the Cognition worker and return a detached receipt.
+
+        Only the latest accepted turn can be queried again. A capacity, ordering
+        or interpretation failure leaves the previous receipt available.
+        """
         conversation = self.conversations.get(conversation_id)
         if conversation is None:
             if turn != 1:

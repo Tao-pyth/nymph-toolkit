@@ -1,6 +1,6 @@
 # Docsの読み方と根拠
 
-初稿の文書整備日は2026年11月19日。公開v1.12.0のCore・接続契約、Memory/Document、Cognition、Text/Web、Agency、Persona、Sleep、音声観測、入力候補、Runtime診断と実AI前処理を扱う。[公開機能の一覧](../README.md)と[公開手順](release.md)を参照する。
+初稿の文書整備日は2026年11月19日。公開v1.13.0のCore・接続契約、Memory/Document、Cognition、日本語分節・教師入力、Text/Web、Agency、Persona、Sleep、音声観測、入力候補、Runtime診断と実AI前処理を扱う。[公開機能の一覧](../README.md)と[公開手順](release.md)を参照する。
 
 R31のv1.1 Memoryは[利用ガイド](memory.md)・[ADR 0027](adr/0027-v1.1-memory.md)・[B01結果](validation/v1.1.md)を参照する。v1.1.0の公開後確認は[#110](https://github.com/Tao-pyth/nymph-toolkit/issues/110)で追跡する。
 
@@ -14,7 +14,7 @@ v1.2のDocument Adapterは[利用ガイド](document.md)・[ADR 0028](adr/0028-v
 |---|---|
 | 導入担当者・開発担当者へ説明する | [Architecture](architecture.md) → [共通接続契約](module-contracts.md) → [Memory](memory.md)・[Document](document.md)・[Cognition](cognition.md) |
 | 最新実装の顧客向け図解を読む・配布する | [顧客向け契約・利用ガイド](customer-guide.md) → [PDF/HTML取得・必須同期](customer-guide-authoring.md) |
-| まず試す | [通常導入](getting-started.md) → [20の実行例](tutorials.md) |
+| まず試す | [通常導入](getting-started.md) → [22の実行例](tutorials.md) |
 | v1.0へ機能を接続する | [6契約](module-contracts.md) → [移行手順](migration-v1.md) → [B00結果](validation/v1.0.md) |
 | 機能を接続する | [Architecture](architecture.md) → [Core API](core-api.md) → 対象のRuntime／Registry／Connections／TaskManager／HybridのDocs |
 | アダプタの診断報告を設計する | [Runtimeライブ診断のアダプタ契約案](adr/0039-runtime-live-diagnostics-adapter-contract.md) → 報告形式・更新規則・受入試験 |
@@ -22,7 +22,7 @@ v1.2のDocument Adapterは[利用ガイド](document.md)・[ADR 0028](adr/0028-v
 | 問題を調べる | [トラブルシューティング](troubleshooting.md) → 対象機能のDocs・検証記録 |
 | 判断を追う | [ADR索引](adr/README.md) → [採用64項目](adr/0022-v0.7-v0.9-hybrid-and-completion.md) → [証拠対応表](validation/core-coverage.md) |
 
-導入・実行例と顧客向けMarkdown/PDF/HTMLは公開v1.12.0に対応する。Memoryはv1.1から、Core接続契約はv1.0から維持している。Runtime等の見出しにあるv0.2〜v0.7は主な導入時点を示す。各版のvalidationとR番号の説明は当時の検証・判断の記録であり、後続の判断と公開結果を併せて読む。[Vision](vision.md)は長期目標、v1.xの名称・配分は[ロードマップ](roadmap.md)の採用状態に従う。
+導入・実行例と顧客向けMarkdown/PDF/HTMLは公開v1.13.0に対応する。Memoryはv1.1から、Core接続契約はv1.0から維持している。Runtime等の見出しにあるv0.2〜v0.7は主な導入時点を示す。各版のvalidationとR番号の説明は当時の検証・判断の記録であり、後続の判断と公開結果を併せて読む。[Vision](vision.md)は長期目標、v1.xの名称・配分は[ロードマップ](roadmap.md)の採用状態に従う。
 
 ## 文書一覧と格納場所
 
@@ -47,7 +47,8 @@ v1.2のDocument Adapterは[利用ガイド](document.md)・[ADR 0028](adr/0028-v
 | [voice.md](voice.md) | 音声導入・同意・契約・保持/削除 |
 | [validation/v1.10.md](validation/v1.10.md) | B10の試験と未検証範囲 |
 | [validation/v1.18-memory-search.md](validation/v1.18-memory-search.md) | B18-01固定評価データ・出典付き検索・PR/push CI結果と未完了範囲 |
-| [validation/v1.18-resident-continuity.md](validation/v1.18-resident-continuity.md) | B18-03のWindows常駐24時間実測手順・途中経過・未検証条件 |
+| [validation/v1.18-resident-continuity.md](validation/v1.18-resident-continuity.md) | B18-03 Windows常駐の24時間連続計測条件・実行記録・受入範囲 |
+| [validation/v1.14.md](validation/v1.14.md) | B14-01〜03の統合候補・配布・CI・顧客資料の確認状況 |
 | [validation/v1.17-resident-control-sharing.md](validation/v1.17-resident-control-sharing.md) | Windows常駐JSONの共有拒否、有限再試行、CI再発の検証記録 |
 | [validation/v1.9.md](validation/v1.9.md) | B09の確認状況 |
 | [persona-agency.md](persona-agency.md) | v1.8の人格特性と活動選択・保存互換・再評価 |

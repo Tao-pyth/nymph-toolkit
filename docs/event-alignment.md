@@ -10,6 +10,14 @@
 
 契約定義は `nymph_toolkit.contracts.event_observation` から取得できます。各機能を広告し、Coreが管理する接続を選択します。[Cognitionの述語設定](cognition.md#japanese-structure)
 
+通常のwheelを導入した環境で、同版のソース配布に含まれる次の例を実行できます。一時フォルダーでMemory、述語を設定したCognition、教師入力、観測入力、照合入口を登録します。合成原文を保存・教示し、出典付きの観測を保存して照合した後にRuntimeを停止します。
+
+```powershell
+python examples/teacher_input_demo.py --event-alignment
+```
+
+自作の入力画面では、観測値の取得元と教師が選ぶIDを変更できます。原文と観測にはそれぞれの出典と時刻を付けます。Cognitionの述語設定と提供契約を一致させ、照合入口の設定でMemory・観測入力・Cognitionの提供先を指定してください。[登録例](../examples/interaction_setup.py)・[照合の実行例](../examples/teacher_input_demo.py)
+
 まず、利用者が記録ID、発生時刻、出典を指定して観測を保存します。ここでは接続済みの `observations` と `teacher` を使います。
 
 ```python
@@ -20,8 +28,12 @@ observed = await observations.acall(
     occurred_at="2026-12-03T09:10:00+09:00",
     timeout=5,
 )
+# 保存の応答が途切れたときも、この読取で同じIDの出典・時刻・内容を確かめる。
+current = await observations.acall("get_observation", "event-001", timeout=5)
 result = await teacher.acall("compare", "text-001", "event-001", timeout=20)
 ```
+
+保存後の応答を受け取れなかった場合、書込みは確定していることがあります。上の `get_observation` は読取専用です。受け取ったID・出典・発生時刻・観測内容を提出内容と照合します。明示的に同じIDを再登録すると、既存内容と一致する場合はその記録が返り、未登録なら保存されます。通信・保存の失敗は呼出元で確認できます。
 
 照合の原文IDは、Memoryに保存した短い日本語文のIDを使います。観測は行為者・対象・基本形・否定を含み、発生時刻はMemoryのUTC表記で返ります。照合では、原文と観測の記録ID、出典、fingerprintと、食い違いがあるときはその項目を取得できます。文の時制と発生時刻はそれぞれ参照できます。
 

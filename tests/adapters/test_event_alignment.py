@@ -6,8 +6,9 @@ from pathlib import Path
 import sqlite3
 import tempfile
 import unittest
+from unittest.mock import patch
 
-from nymph_toolkit.contracts import OperationFailure, Placement
+from nymph_toolkit.contracts import OperationFailure, OutcomeUnknown, Placement
 from nymph_toolkit.contracts.cognition_japanese import COGNITION_JAPANESE_KEY
 from nymph_toolkit.contracts.event_observation import EVENT_OBSERVATION_KEY, TEACHER_EVENT_ALIGNMENT_KEY
 from nymph_toolkit.contracts.memory import MEMORY_KEY
@@ -111,6 +112,61 @@ class EventAlignmentTests(unittest.IsolatedAsyncioTestCase):
                     finally:
                         await runtime.stop()
                     self.assertTrue(all(group.process(name).cleanup_confirmed for name in group.modules))
+
+    async def test_lost_observation_reply_is_reconciled_by_reading(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        group = group_at(root, Placement.LOCAL, predicates=load_cases()["predicates"], enable_observation_alignment=True)
+        runtime = Runtime(group)
+        self.addAsyncCleanup(runtime.stop)
+        await runtime.start()
+        client = group.client("requester")
+        await client.bind(EVENT_OBSERVATION_KEY, "observations", timeout=5)
+        observations = await client.prepare(EVENT_OBSERVATION_KEY, timeout=5)
+        self.addAsyncCleanup(observations.close)
+        acall = type(observations).acall
+        writes = []
+
+        async def lose_reply(link, operation, *args, **kwargs):
+            value = await acall(link, operation, *args, **kwargs)
+            if operation == "put":
+                # Drop only the acknowledgement, after the real Memory commit.
+                writes.append(value)
+                raise OutcomeUnknown("test-observation-reply")
+            return value
+
+        with patch.object(type(observations), "acall", lose_reply):
+            with self.assertRaises(OutcomeUnknown):
+                await observations.acall("record", "lost", event=EVENT, source=SOURCE, occurred_at=OCCURRED_AT, timeout=5)
+            current = await observations.acall("get_observation", "lost", timeout=5)
+        self.assertEqual(len(writes), 1)
+        self.assertEqual(writes[0]["record_id"], "lost")
+        self.assertEqual((current["record_id"], current["source"], current["occurred_at"], current["event"]),
+                         ("lost", SOURCE, "2026-12-03T00:10:00+00:00", EVENT))
+        self.assertEqual(len(current["fingerprint"]), 64)
+
+    async def test_failed_observation_lookup_is_not_reported_as_missing(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        group = group_at(root, Placement.LOCAL, predicates=load_cases()["predicates"], enable_observation_alignment=True)
+        runtime = Runtime(group)
+        self.addAsyncCleanup(runtime.stop)
+        await runtime.start()
+        client = group.client("requester")
+        await client.bind(MEMORY_KEY, "memory", timeout=5)
+        saved = await client.invoke(MEMORY_KEY, "put", original(TEXT), timeout=5)
+        self.assertIsInstance(saved, dict)
+        await client.bind(TEACHER_EVENT_ALIGNMENT_KEY, "alignment", timeout=5)
+        alignment = await client.prepare(TEACHER_EVENT_ALIGNMENT_KEY, timeout=5)
+        self.addAsyncCleanup(alignment.close)
+        acall = type(alignment).acall
+
+        async def fail_lookup(link, operation, *args, **kwargs):
+            if operation == "get_observation":
+                raise OutcomeUnknown("test-observation-lookup")
+            return await acall(link, operation, *args, **kwargs)
+
+        with patch.object(type(alignment), "acall", fail_lookup):
+            with self.assertRaises(OutcomeUnknown):
+                await alignment.acall("compare", TEXT["record_id"], "event", timeout=5)
 
     async def test_invalid_registration_and_read_error_are_distinct(self):
         corpus = load_cases()

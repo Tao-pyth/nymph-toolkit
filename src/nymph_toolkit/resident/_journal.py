@@ -53,12 +53,23 @@ class RunJournal:
         ).fetchone()
         return None if row is None else dict(row)
 
+    @staticmethod
+    def _initialized(connection):
+        identity = connection.execute("PRAGMA application_id").fetchone()[0]
+        version = connection.execute("PRAGMA user_version").fetchone()[0]
+        schema = connection.execute("SELECT type,name FROM sqlite_master").fetchall()
+        # Before the first owner commits, a reader can see an empty schema.
+        # A database containing even a standalone view belongs to someone else.
+        if identity == 0 and version == 0 and not schema:
+            return False
+        tables = {name for kind, name in schema if kind == "table"}
+        if identity != APPLICATION_ID or version != 1 or tables != {"runs", "sqlite_sequence"}:
+            raise sqlite3.DatabaseError("Unsupported or corrupt resident run journal")
+        return True
+
     def initialize(self):
         with self._write() as connection:
-            identity = connection.execute("PRAGMA application_id").fetchone()[0]
-            version = connection.execute("PRAGMA user_version").fetchone()[0]
-            tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-            if identity == 0 and version == 0 and not tables:
+            if not self._initialized(connection):
                 connection.execute("""
                     CREATE TABLE runs (
                         sequence INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -73,8 +84,7 @@ class RunJournal:
                 connection.execute(f"PRAGMA application_id={APPLICATION_ID}")
                 connection.execute("PRAGMA user_version=1")
                 return
-            if (identity != APPLICATION_ID or version != 1 or tables != {"runs", "sqlite_sequence"}
-                    or connection.execute("PRAGMA quick_check").fetchone()[0] != "ok"):
+            if connection.execute("PRAGMA quick_check").fetchone()[0] != "ok":
                 raise sqlite3.DatabaseError("Unsupported or corrupt resident run journal")
             previous = self._latest(connection)
             if previous is not None:
@@ -91,6 +101,11 @@ class RunJournal:
             return None
         with closing(sqlite3.connect(self.path.as_uri() + "?mode=ro", uri=True, timeout=1)) as connection:
             connection.row_factory = sqlite3.Row
+            # Read the header, schema and row from one SQLite snapshot. Initial
+            # DDL may commit between statements while the first owner starts.
+            connection.execute("BEGIN")
+            if not self._initialized(connection):
+                return None
             return self._latest(connection)
 
     def begin(self, run_id, pid, acknowledge):

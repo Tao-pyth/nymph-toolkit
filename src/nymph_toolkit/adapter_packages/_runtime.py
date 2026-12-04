@@ -21,6 +21,7 @@ from ._plan import AdapterPlan, AdapterPlanError, plan_configuration
 
 @dataclass(frozen=True)
 class ComposedRuntime:
+    """Group, Runtime and validated plan available during an active composition."""
     group: HybridGroup
     runtime: Runtime
     plan: AdapterPlan
@@ -97,7 +98,13 @@ def _write_lock(root, encoded):
 
 @asynccontextmanager
 async def start_configuration(catalog, group_factory, *, last_successful=False):
-    """Start a fresh group from an explicit selection, then stop and reclaim it on exit."""
+    """Yield a running composition using the catalog and a fresh HybridGroup factory.
+
+    The default selection comes from ntk.toml. last_successful requires an
+    existing lock with matching packages. Validation and startup errors propagate.
+    The lock is committed only after successful startup; exit drains the Runtime
+    before removing its staged sources.
+    """
     catalog.root.mkdir(parents=True, exist_ok=True)
     with _claim(catalog.root):
         group = group_factory()

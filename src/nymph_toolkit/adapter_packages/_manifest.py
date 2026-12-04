@@ -23,6 +23,7 @@ MAX_MANIFEST_BYTES = 32768
 
 @dataclass(frozen=True)
 class Environment:
+    """Installed NTK and CPython versions and sys.platform used for compatibility checks."""
     ntk: str
     python: str
     platform: str
@@ -53,6 +54,7 @@ class PythonRequirement:
 
 @dataclass(frozen=True)
 class AdapterManifest:
+    """Validated declarations from adapter.toml, including roles, operations and settings."""
     package: str
     version: str
     source: str

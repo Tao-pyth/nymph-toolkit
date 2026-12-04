@@ -4,10 +4,38 @@ on:
   pull_request:
 permissions:
   contents: read
+concurrency:
+  # Only ordinary PR updates share a group. Preserve individual acceptance runs and manual retries.
+  group: >-
+    ${{ github.workflow }}-${{
+      github.event_name == 'pull_request' && github.run_attempt == 1 &&
+      github.head_ref != 'codex/v1.9-sleep' && github.head_ref != 'codex/181-runtime-diagnostics' &&
+      github.event.pull_request.number != 204 &&
+      format('pr-{0}', github.event.pull_request.number) || format('run-{0}-{1}', github.run_id, github.run_attempt) }}
+  cancel-in-progress: true
 jobs:
+  quick:
+    name: Quick checks
+    if: >-
+      github.event_name == 'push' && !github.event.deleted && github.ref_type == 'branch' &&
+      github.ref_name != github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+      - run: python tools/check_docs.py
+      - run: python -m pip install -e .
+      - run: python tools/check_api.py
+      - run: python tools/check_contracts.py
+      - run: python tools/check_completion.py
+      - run: python -W error -m unittest tests.core.test_runtime tests.core.test_connection_contracts tests.core.test_registry_contracts -v
   cognition-shutdown-diagnostic:
     # Temporary investigation for #169; this never replaces acceptance checks.
-    if: github.head_ref == 'codex/v1.9-sleep' || github.ref == 'refs/heads/codex/v1.9-sleep'
+    if: >-
+      github.head_ref == 'codex/v1.9-sleep' ||
+      (github.event_name == 'push' && !github.event.deleted && github.ref == 'refs/heads/codex/v1.9-sleep')
     runs-on: windows-latest
     timeout-minutes: 10
     steps:
@@ -25,6 +53,10 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
   check:
+    if: &full-checks >-
+      github.event_name == 'pull_request' ||
+      (github.event_name == 'push' && !github.event.deleted &&
+       (github.ref_type == 'tag' || github.ref == format('refs/heads/{0}', github.event.repository.default_branch)))
     strategy:
       fail-fast: false
       matrix:
@@ -39,6 +71,7 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: ${{ matrix.python }}
+      - run: python tools/check_docs.py
       - run: python -m pip install -r requirements-dev.txt
       - run: python -m pip install -e .
       - run: python tools/build_adapter_zip.py document --out-dir dist/adapters
@@ -56,6 +89,7 @@ jobs:
       - run: python examples/memory_demo.py
       - run: python examples/text_interaction_demo.py
       - run: python examples/teacher_input_demo.py
+      - run: python examples/teacher_input_demo.py --event-alignment
       - run: python examples/calendar_demo.py
       - run: python examples/web_demo.py
       - run: python examples/agency_demo.py
@@ -70,14 +104,57 @@ jobs:
       - if: matrix.os == 'windows-latest' && matrix.python == '3.12'
         run: python -W error tools/validate_resident_continuity.py --root output/resident-smoke --commit ${{ github.event.pull_request.head.sha || github.sha }} --conditions "Windows CI short isolated probe" --duration 6 --interval 1
       - run: python -W error tools/validate_hybrid_load.py --duration 1 --requests 8 --chunks 4 --cycle-requests 4 --cycle-chunks 2 --sample-interval 1 --output .git/v09-load-smoke.json
-      - run: python tools/check_docs.py
       - run: python tools/check_api.py
       - run: python tools/check_contracts.py
       - run: python tools/check_completion.py
       - run: python -m build
       - run: python tools/check_dist.py
+  save-adapter-selection:
+    name: Save manual adapter update (Ubuntu)
+    if: *full-checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      bundle: ${{ format('adapter-transfer-{0}', github.run_attempt) }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install .
+      - run: python -W error -m tests.adapters.adapter_transfer save transfer
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: adapter-transfer-${{ github.run_attempt }}
+          path: transfer/
+          if-no-files-found: error
+          retention-days: 7
+  restore-adapter-selection:
+    name: Restore saved adapter selection (Windows)
+    needs: save-adapter-selection
+    runs-on: windows-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13"
+      - run: python -m pip install .
+      - run: gh run download $env:GITHUB_RUN_ID --name $env:BUNDLE_NAME --dir transfer
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUNDLE_NAME: ${{ needs.save-adapter-selection.outputs.bundle }}
+      - run: python -W error -m tests.adapters.adapter_transfer restore transfer
   document-pdf:
     name: Document PDF (${{ matrix.os }})
+    if: *full-checks
     strategy:
       fail-fast: false
       matrix:
@@ -98,6 +175,7 @@ jobs:
       - run: python -W error -m unittest tests.adapters.test_document_pdf tests.adapters.test_document -v
   voice-dependencies:
     name: Voice dependencies (${{ matrix.os }})
+    if: *full-checks
     strategy:
       fail-fast: false
       matrix:
@@ -120,6 +198,7 @@ jobs:
       - run: python -W error tools/validate_voice_asr.py --model .local/voice-model
   ai-transport:
     name: AI transport (offline)
+    if: *full-checks
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -131,6 +210,7 @@ jobs:
       - run: python -I -W error tools/validate_input_ai.py
   customer-docs:
     name: Customer Docs
+    if: *full-checks
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -140,6 +220,7 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.15"
+      - run: python tools/check_customer_docs.py
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: "24"
@@ -148,7 +229,6 @@ jobs:
       - run: pnpm --dir tools/customer-docs exec playwright install --with-deps chromium
       - run: sudo apt-get install -y fonts-noto-cjk
       - run: python -m pip install -r tools/customer-docs/requirements.txt
-      - run: python tools/check_customer_docs.py
       - run: node tools/customer-docs/build.mjs
       - run: python tools/check_customer_docs.py --artifacts output/pdf --require-clean --render-dir output/pdf/pages
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

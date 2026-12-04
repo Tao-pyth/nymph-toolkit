@@ -18,6 +18,7 @@ from ._module_contract import validate_module_registration
 from ._module_node import ModuleNode
 from ._net import start_server
 from ._rpc import RpcPeer
+from ._runtime_slots import RuntimeSlotLedger
 from ._wire import VERSION, decode, encode, read_frame, write_frame
 
 
@@ -169,6 +170,7 @@ class HybridGroup(ModuleGroup):
         self._route_lock = asyncio.Lock()
         self._route_task = None
         self.activities = None
+        self._slots = RuntimeSlotLedger()
 
     def enable_activities(self, *, clock_check_interval, max_running=None):
         from .hybrid_tasks import HybridTaskManager
@@ -337,6 +339,10 @@ class HybridGroup(ModuleGroup):
 
     async def _core(self, module_id, operation, payload):
         core = self.connections
+        if operation == "runtime_slot":
+            if self._slots is None:
+                raise ProtocolError("Runtime slot admission has stopped")
+            return self._slots.apply(self.modules[module_id], *payload)
         if operation == "stream_event":
             core.store.append("hybrid_stream", {"module_id": module_id, **payload})
             return None
@@ -416,6 +422,7 @@ class HybridGroup(ModuleGroup):
             for task in tuple(self._control_tasks):
                 task.cancel()
             await asyncio.gather(*tuple(self._control_tasks), return_exceptions=True)
+            self._slots = None
             if self.server is not None:
                 await self.server.wait_closed()
             if self._fatal is not None and not self._fatal.done():

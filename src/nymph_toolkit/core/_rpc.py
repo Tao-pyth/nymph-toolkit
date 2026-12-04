@@ -14,8 +14,13 @@ class _Incoming:
     task: asyncio.Task | None = None
     entered: bool = False
     cancel_requested: bool = False
+    replying: bool = False
 
     def cancel(self):
+        if self.replying:
+            # The operation has finished. A late cancellation must not strand
+            # its peer's result (or its request slot) while the writer is busy.
+            return
         if self.entered:
             if self.task is not None:
                 self.task.cancel()
@@ -138,6 +143,7 @@ class RpcPeer:
         except Exception as exc:
             error = exc if isinstance(exc, RemoteError) else RemoteError(self.module_id, type(exc).__name__, str(exc))
             message = {"kind": "error", "id": request_id, "payload": encode(error)}
+        incoming.replying = True
         try:
             await self._send(message)
         except ProtocolError as exc:

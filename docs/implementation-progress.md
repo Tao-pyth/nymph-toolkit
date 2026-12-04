@@ -1,6 +1,6 @@
 # v1.18.0までの実装・検証の進捗
 
-R37（2026年11月24日）に定めたv1.10.0までの反復実装は履歴上の目標である。2026年12月3日現在の最新採用範囲は、v1.18.0マイルストーンの親[#257](https://github.com/Tao-pyth/nymph-toolkit/issues/257)とB18-01〜07で追跡する。公開版はv1.12.0で、v1.18.0は開発候補である。各段階の具体値/APIは実装前にADRへ記録し、Nymph/Core境界と研究方針を維持する。Issue・PRが開いている間は実装・受入・公開を完了として扱わない。
+R37（2026年11月24日）に定めたv1.10.0までの反復実装は履歴上の目標である。v1.18.0の実装・受入は親[#257](https://github.com/Tao-pyth/nymph-toolkit/issues/257)とB18-01〜08で追跡し、v1.19.0の採用済み設計は親[#283](https://github.com/Tao-pyth/nymph-toolkit/issues/283)とADR 0074に記録する。公開版はv1.13.0で、v1.18.0とv1.19.0は開発候補である。各段階の具体値/APIは実装前にADRへ記録し、Nymph/Core境界と研究方針を維持する。Issue・PRが開いている間は実装・受入・公開を完了として扱わない。
 
 | 段階 | 実施・確認する範囲 | 現在の証拠・残作業 |
 |---|---|---|
@@ -39,9 +39,11 @@ v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues
 
 [#216](https://github.com/Tao-pyth/nymph-toolkit/issues/216)で原文ID付きの教師入力、訂正、照会とJSON Linesの実行例を追加した。既存のText Interactionと同じ原文を利用し、両方の注釈を照合できる。[教師入力の検証](validation/v1.13-teacher-input.md)
 
+統合受入、22例の通常配布、main `f276d6b` のCI成功を確認した。2026年12月3日にv1.13.0をこのSHAから公開し、タグとmain先端の一致、認証なしの8添付取得、SHA-256照合を確認した。公開後確認は親[#210](https://github.com/Tao-pyth/nymph-toolkit/issues/210)に記録して完了した。B13-03・04のアダプタ雛形は今回の公開範囲に含めず、採用には別途判断と対応Issueを要する。
+
 ## v1.14のローカル予定表
 
-[#220](https://github.com/Tao-pyth/nymph-toolkit/issues/220)でローカル予定表の登録、UTC時刻の保存、期間照会を用意した。入力画面と活動への反映、日本語文の解釈と観測の照合は [親 #219](https://github.com/Tao-pyth/nymph-toolkit/issues/219) で追跡する。[検証](validation/v1.14-calendar.md)
+[#220](https://github.com/Tao-pyth/nymph-toolkit/issues/220)でローカル予定表の登録、UTC時刻の保存、期間照会を実装した。専用ブランチの作成時点はmain `4baec53`。v1.13.0公開後の `f276d6b` を正式受入の比較元にして #221 → #223 → #225 → #227 の順で統合し、受入・配布・Docsを[#228](https://github.com/Tao-pyth/nymph-toolkit/issues/228)で確認する。[検証](validation/v1.14-calendar.md)
 
 [#222](https://github.com/Tao-pyth/nymph-toolkit/issues/222)で同じ予定表のローカル画面と、読み取りから空き時間を選んで活動を実行する例を追加した。[画面の受入](validation/v1.14-calendar-input.md)
 
@@ -51,9 +53,15 @@ v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues
 
 [#226](https://github.com/Tao-pyth/nymph-toolkit/issues/226)で、短文の選択と観測の出典付き照合を追加した。一致、食い違い、観測なしと根拠不足を固定の合成観測で確認した。[B14-02の検証](validation/v1.14-event-alignment.md)
 
+日本語文の解釈と観測の照合は親[#219](https://github.com/Tao-pyth/nymph-toolkit/issues/219)で追跡する。
+
+## v1.14の統合受入
+
+予定表・入力画面・短文構造・出典付き観測照合を公開タグv1.13.0のmain `f276d6b` と照合し、空でないSQLite初期化拒否とPROCESS配置の読取障害を回帰に追加した。main `c6dd115` の必須CIと独立レビュー、顧客PDF全43ページ、Release下書きの8添付とSHA-256は[#228の受入記録](https://github.com/Tao-pyth/nymph-toolkit/issues/228#issuecomment-7381732258)で確認できる。[統合受入記録](validation/v1.14.md)。共通プロフィールB14-04は提案のままで、この統合範囲に含めない。
+
 ## v1.15の文脈付きの短い日本語対話
 
-[#230](https://github.com/Tao-pyth/nymph-toolkit/issues/230)で、会話ID、短文の引用に基づく応答、複数候補の聞き返しを実装した。固定の学習外発話で、行為者・対象・時制・否定と会話の分離を照合する。配布と受入の進捗は [親 #229](https://github.com/Tao-pyth/nymph-toolkit/issues/229) で追跡する。[B15-01の検証](validation/v1.15-text-dialogue.md)
+[#233](https://github.com/Tao-pyth/nymph-toolkit/pull/233)で根拠に基づく応答と聞き返しをmainに取り込んだ。64会話のRuntime共有枠と、満杯時の既存会話継続を受入済み。v1.15.0のRelease下書きには検証済みの配布物8点を添付した。[配布記録](https://github.com/Tao-pyth/nymph-toolkit/issues/229#issuecomment-7412515904)・[B15-01の検証](validation/v1.15-text-dialogue.md)
 
 ## v1.16の教師による継続学習
 
@@ -81,20 +89,27 @@ v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues
 
 [#253](https://github.com/Tao-pyth/nymph-toolkit/issues/253)で公式Documentを個別ZIPへ移した。通常wheelで公開契約を使い、ZIPを選んだ配置で既存Memoryの記録と新規取込を照合する。[配布・移行の検証](validation/v1.17-official-document-zip.md)
 
-[#255](https://github.com/Tao-pyth/nymph-toolkit/issues/255)でWindowsの所有者・制御JSONを読むときのWinError 5/32だけを有限再試行し、上限後の持続拒否はエラーとして保つ修正を追加した。Windows/Python回帰は一時拒否からの回復と持続拒否の保持を確認する。PR #259のhead `f3ca93a` はCI必須28件が成功、4件がスキップで完了した。根本原因が未特定の範囲を推測で広げない。[制御ファイルの共有](adr/0065-v1.17-resident-control-sharing.md)・[検証記録](validation/v1.17-resident-control-sharing.md)
+[#255](https://github.com/Tao-pyth/nymph-toolkit/issues/255)でWindowsの所有者・制御JSONを読むときのWinError 5/32だけを有限再試行し、上限後の持続拒否はエラーとして保つ修正を追加した。[PR #259](https://github.com/Tao-pyth/nymph-toolkit/pull/259)の最終候補 `87fab7f` は必須17件成功・12件スキップ・失敗0件。Windows実サインイン受入は[#246](https://github.com/Tao-pyth/nymph-toolkit/issues/246)に残り、統合・公開は未完了。[制御ファイルの共有](adr/0065-v1.17-resident-control-sharing.md)・[検証記録](validation/v1.17-resident-control-sharing.md)
 
 ## v1.18 — 根拠参照・連続運転・候補更新
 
-親[#257](https://github.com/Tao-pyth/nymph-toolkit/issues/257)のB18-01〜07はすべて未完了である。2026-12-04 07:34 JST時点の実装・CI・受入状況を示す。各PRの合格CIは個別変更の証拠であり、統合・受入・公開の完了を意味しない。
+親[#257](https://github.com/Tao-pyth/nymph-toolkit/issues/257)の子Issueはすべて未完了である。2026-12-05時点の実装・検証状況を示す。PRの合格CIは個別変更の証拠であり、統合・受入・公開の完了を意味しない。
 
 | 対応 | 対象と現在の状態 |
 |---|---|
-| B18-01 [#258](https://github.com/Tao-pyth/nymph-toolkit/issues/258) | 固定評価データによる出典付きMemory検索を[PR #261](https://github.com/Tao-pyth/nymph-toolkit/pull/261)で実装。実装SHA 1c9ea848c8c4e3a4772cb6b57a16796deda1d833と、Docs更新SHA e9a84be057e6d0a84e2f6d3dda765e7bbaa13fe7に対するPR/push CIは、各runで14成功・任意診断2 skip。PRはdraft、Issueはopenで積み上げ統合受入が残る。 |
-| B18-02 [#269](https://github.com/Tao-pyth/nymph-toolkit/issues/269)・[#271](https://github.com/Tao-pyth/nymph-toolkit/issues/271) | 原本改訂・論理忘却とCognition/Sleep派生根拠を分けて検証。[PR #273](https://github.com/Tao-pyth/nymph-toolkit/pull/273)のrun #47014764943は14成功・2 skip。[PR #274](https://github.com/Tao-pyth/nymph-toolkit/pull/274)・[#275](https://github.com/Tao-pyth/nymph-toolkit/pull/275)の古い積み上げ基点でのrun #46998835369・#47018577214は各10失敗・4成功・2 skip。失敗はDocument PDFテストとdocument_demoを含む。#274/#275の基点更新・統合CIをやり直す。 |
-| B18-03 [#260](https://github.com/Tao-pyth/nymph-toolkit/issues/260) | 24時間Windows計測（source `8375e6ecd089a7923206f8cc074e7e98c6ba846b`）は2026-12-03 09:41 JST開始。最終記録は2026-12-04 07:23:04 JST、1,303/1,440（21時間42分、予定時間まで2時間18分）。07:34 JSTにrunner/owner/Memoryの各PIDが見つからず、Runs DBは`running`、owner.lockが残存。完了/失敗イベントなしで停止原因不明のため、未完了・不合格として証拠を保持し、新規保存先で再測定する。診断配信の停止・再接続はOSスリープ/復帰を証明せず、スリープ/復帰・実サインインは別受入。[PR #263](https://github.com/Tao-pyth/nymph-toolkit/pull/263)の最新head `4e229ae58efa7595ef63bcf66ac38d2dcdbf97f3`のpush run #47182898586/PR run #47182914555は各14成功・2診断skip。ただし旧headのpush run #47052799328でWindows/Python 3.14の`owner.json` WinError 5を検出したため、#255共有競合の再発評価と修正Issue登録が保留中。[PR #278](https://github.com/Tao-pyth/nymph-toolkit/pull/278)のjournal初回読取修正CI run #47055522551は14成功・2診断skip。各PRはdraftで統合未完了。 |
-| B18-04 [#262](https://github.com/Tao-pyth/nymph-toolkit/issues/262) | Release索引と互換更新準備。[PR #265](https://github.com/Tao-pyth/nymph-toolkit/pull/265)は28 success、4 skipped。[PR #276](https://github.com/Tao-pyth/nymph-toolkit/pull/276)の初回CIはWindows/Python 3.12で初回journal作成中にrunsテーブルが見えない競合により失敗。再実行run #47024809015は14成功・2 skipで完了したが、#278を含む積み上げでの再検証が残る。 |
-| B18-05 [#264](https://github.com/Tao-pyth/nymph-toolkit/issues/264) | 次回起動への更新適用と前回成功構成の回復。[PR #267](https://github.com/Tao-pyth/nymph-toolkit/pull/267)は28 success、4 skipped。[PR #277](https://github.com/Tao-pyth/nymph-toolkit/pull/277)のPR/push run #47024811064・#47024803650は各14成功・2診断skip。統合基点更新後の照合が残る。 |
-| B18-06 [#266](https://github.com/Tao-pyth/nymph-toolkit/issues/266) | Document併用での公式Web個別ZIP。[PR #270](https://github.com/Tao-pyth/nymph-toolkit/pull/270)は28 success、4 skipped。積み上げの統合受入が残る。 |
-| B18-07 [#268](https://github.com/Tao-pyth/nymph-toolkit/issues/268) | Web非依存の公式Text Interaction個別ZIP。[PR #272](https://github.com/Tao-pyth/nymph-toolkit/pull/272)は28 success、4 skipped。積み上げの統合受入が残る。 |
+| B18-01 [#258](https://github.com/Tao-pyth/nymph-toolkit/issues/258) | 固定評価データによる出典付きMemory検索と、Calendarカスタム例の1.17/1.18互換修正をPR #261へ統合。最新head `ccc2d4e` のCI run #47385192451はWindows/Python 3.12・3.13の2ジョブが実行中、その他の必須ジョブは成功、任意診断3件はskip。完了後に統合受入を確認する。[検証記録](validation/v1.18-memory-search.md) |
+| B18-02 [#269](https://github.com/Tao-pyth/nymph-toolkit/issues/269)・[#271](https://github.com/Tao-pyth/nymph-toolkit/issues/271) | 原本の改訂・論理忘却とCognition/Sleep派生根拠を分けて検証。[PR #273](https://github.com/Tao-pyth/nymph-toolkit/pull/273)、[#274](https://github.com/Tao-pyth/nymph-toolkit/pull/274)、[#275](https://github.com/Tao-pyth/nymph-toolkit/pull/275)は各必須28件成功・4件スキップ。積み上げ先への統合・受入が残る。 |
+| B18-03 [#260](https://github.com/Tao-pyth/nymph-toolkit/issues/260) | source `1729cd131be0a2bd96457bc949f8dee8a72feea2` の実機計測run `3cbdc8c66e304c94b2a53899b0a00def` は2026-12-04 08:17 JST開始。2026-12-05 02:45 JST時点で66,480/86,400秒（18時間28分）、1,109連番・予定offset欠落0、終了イベントなしで継続中。終了後の成果物照合・受入は未実施。OSスリープ/復帰と実サインインは別受入。 |
+| B18-04 [#262](https://github.com/Tao-pyth/nymph-toolkit/issues/262) | Release索引・互換更新準備。[PR #265](https://github.com/Tao-pyth/nymph-toolkit/pull/265)と上限超過受入の[#276](https://github.com/Tao-pyth/nymph-toolkit/pull/276)は各必須28件成功・4件スキップ。カスタムCalendar例の1.17/1.18互換修正はPR #261のhead `ccc2d4e` に含まれ、統合CIが実行中。統合・公開受入が残る。 |
+| B18-05 [#264](https://github.com/Tao-pyth/nymph-toolkit/issues/264) | 次回起動への更新適用と前回成功構成の回復。[PR #267](https://github.com/Tao-pyth/nymph-toolkit/pull/267)はWindows/Python 3.13で既存Persona停止テストが`cleanup_confirmed=False`となり失敗。失敗ログは理由を記録しておらず、#264範囲外のCore停止経路として分離調査が必要。[SHA-256固定を追加したPR #277](https://github.com/Tao-pyth/nymph-toolkit/pull/277)は必須28件成功・4件スキップ。 |
+| B18-06 [#266](https://github.com/Tao-pyth/nymph-toolkit/issues/266) | Document併用での公式Web個別ZIP。[PR #270](https://github.com/Tao-pyth/nymph-toolkit/pull/270)は必須28件成功・4件スキップ。統合・配布受入が残る。 |
+| B18-07 [#268](https://github.com/Tao-pyth/nymph-toolkit/issues/268) | Webに依存しない公式Text Interaction個別ZIP。[PR #272](https://github.com/Tao-pyth/nymph-toolkit/pull/272)はWindows/Python 3.12で`owner.json`の一時共有拒否によりresident sign-in試験が失敗。#259最終候補には再試行修正があるため、基点更新後にCIを再確認する。 |
+| B18-08 [#310](https://github.com/Tao-pyth/nymph-toolkit/issues/310) | Agencyの状態待ちテストは対象OS/Pythonで成功。積上げPR #311は別のCore shutdown teardownとCognition起動timeoutでWindows CIが失敗しており、#310外の失敗を混在させず切り分け中。 |
 
-v1.18.0の公開・匿名取得照合は未実施。B18全体の統合受入、顧客Docs、CI、公開判断後に行う。[B18-01検索検証](validation/v1.18-memory-search.md)・[B18-03長時間計測](validation/v1.18-resident-continuity.md)
+v1.18.0の公開・匿名取得照合は未実施であり、B18全体の受入とDocs/CI同期後に判断する。[B18-01の検索検証](validation/v1.18-memory-search.md)
+
+## v1.19 — 同意したDiscord音声から入力候補を作る
+
+親[#283](https://github.com/Tao-pyth/nymph-toolkit/issues/283)の設計判断を[ADR 0074](adr/0074-v1.19-voice-consent-and-candidate-retention.md)へ記録した。#284はopenのままであり、Issue本文への判断・確認結果の紐付けが残る。ADRでは音声観測・候補保存・Memory採用を別許可とし、候補IDをUUIDv4、期限切れ印を別表で台帳リセットまで保持、撤回照会を30日、仮名化scope/Memory ID対応表を撤回成功まで保持する。本文・生の参加者ID・セッションIDは保持しない。対応表は匿名化ではなく、撤回が完了するまで同一scopeを関連付ける。音声起点の学習・外部送信、派生履歴の遡及削除、物理消去は範囲外。
+
+B19-01 [#285](https://github.com/Tao-pyth/nymph-toolkit/issues/285)とB19-02 [#286](https://github.com/Tao-pyth/nymph-toolkit/issues/286)の個別ZIP候補はPush CI成功。B18の受入・統合は未完了で、#287には実装に必要なRPC・DB・失敗・受入詳細が不足している。仮名scopeの再解決方式も未決のため、#287の具体化と#285/#286の受入までB19-03のコード変更は開始しない。

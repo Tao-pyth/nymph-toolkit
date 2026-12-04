@@ -2,13 +2,41 @@
 
 GitHub公開をV0.1、Core機能完成をV0.9とする目標は確定している。2026年11月20日に初期資料・開発基盤のv0.1.0と、最小Runtimeのv0.2.0を公開した。v0.1.0欄は初回公開時の記録として保持する。
 
-公開版v1.12.0は、Runtimeライブ診断と任意のResponses API前処理を追加する。配布後の検証と標準発効は公開課題に記録する。[v1.12.0 Release](https://github.com/Tao-pyth/nymph-toolkit/releases/tag/v1.12.0)・[公開課題 #183](https://github.com/Tao-pyth/nymph-toolkit/issues/183)
+公開版v1.13.0は、日本語教材に基づくCognitionの分節・基本形・未知語の照会とTeacher Input Adapterを追加する。22の実行例と、v1.12.0までの機能を収録する。配布後の匿名取得確認は[公開課題 #210](https://github.com/Tao-pyth/nymph-toolkit/issues/210)に記録する。[v1.13.0 Release](https://github.com/Tao-pyth/nymph-toolkit/releases/tag/v1.13.0)
 
-## v1.12.0の公開手順
+<a id="distribution-versioning"></a>
+
+## v1.19以降の配布物ごとの採番
+
+公開担当者は、利用者が更新する配布物ごとに、その直前の正式版からの差分を確認する。Core・Contracts・同梱Subsystemの変更には本体の版、個別配布に移したアダプタの変更にはそのアダプタの版を使う。同梱Subsystemは単独配布を始める時点で独立採番を判断する。[採用判断](adr/0026-v1.0-core-connection-contracts.md#distribution-version-policy)・[方針Issue #279](https://github.com/Tao-pyth/nymph-toolkit/issues/279)
+
+| 区分 | 公開担当者が確認すること | 例 |
+|---|---|---|
+| patch | 既存利用者が同じ操作で約束どおりの結果を得られるか。修正と回帰検証が済めば随時届ける。 | 音声ZIP内で発話の出典の取り違えを直す。 |
+| minor | 従来の使い方を維持しながら、誰がどの操作を新たに完了できるか。独立して使える追加は小さくても公開できる。公開APIを非推奨にするときもminorにする。 | 同じZIPで新たな音声入力形式を選べる。 |
+| major | 安定した公開契約のどこに非互換があり、既存利用者が何を移行する必要があるか。 | サポートしてきた必須の設定方式を廃止する。 |
+
+複数の変更を一緒に届けるときは、その配布物に含む差分のうち最も大きい区分を使う。開発途中の成果は子Issueと受入項目に残し、一連の操作が成立した時点でまとめて公開できる。次のminorまでのpatch回数や公開間隔は固定しない。過去の候補番号と受入IDはその成果を追跡するために使う。
+
+**公開記録**。公開IssueとPRで下表を配布物ごとに埋め、受入後の実際の版と利用者向けの変更をCHANGELOGとGitHub Releaseに載せる。独立配布の初回は直前版の欄を「初回」とする。
+
+| 配布物・直前の正式版 → 公開版 | 区分・利用者ができること／直ること | 対応本体版・接続契約・検証した組み合わせ | 子Issue・受入結果・必要な移行 |
+|---|---|---|---|
+| 記入例（仮） Discord Voice ZIP 1.2.0 → 1.2.1 | patch。文字起こしから元の発話を正しく参照できる。 | 実際に対応を宣言した本体版・契約と、試験した本体・ZIPの版を記入する。 | 修正Issueと再現・回帰結果を参照する。 |
+
+本体とZIPの両方を更新する機能は、それぞれの変更を別行に記録する。同じReleaseに載せる場合も、利用者が選べるよう添付ごとの配布物名と版を示す。互換性は各配布物が宣言する対応本体版、契約、設定、保存形式と組み合わせ試験の結果で確認する。[アダプタ配布方針](adr/0045-user-adapter-composition.md)
+
+## v1.12.0の公開手順（実施済み）
 
 1. [Runtime診断の受入](acceptance.md#ld-runtime-diagnostics)と[Responses APIの固定21件の結果](https://github.com/Tao-pyth/nymph-toolkit/issues/198#issuecomment-7350527593)を、統合候補へ対応付ける。通常配布・主要Docsの検証と、確定PRとマージ後mainのCIを記録する。[統合受入 #182](https://github.com/Tao-pyth/nymph-toolkit/issues/182)
 2. 確定mainと同じコミットからwheel、sdist、引継ぎ書、顧客ガイドのMarkdown・PDF・HTML・JSON、SHA256SUMSを用意する。顧客資料の原稿と参照SHAを照合し、PDFの全ページを表示する。
 3. 対象を `v1.12.0` タグとReleaseで公開し、認証なしでタグと8添付を取得する。7ファイルのチェックサム、通常wheelの新規環境での導入、同版sdistの21例、顧客ガイド、タグCIを確認し、公開課題に記録する。
+
+## v1.13.0の公開手順
+
+1. B13-01・02の教材・分節・教師入力の検証を統合候補へ対応付け、22例の通常配布、最終コミットの製品CIとCustomer Docs CI、引継ぎ書を確認する。[統合受入 #218](https://github.com/Tao-pyth/nymph-toolkit/issues/218)
+2. 確定mainと同じコミットからwheel、sdist、引継ぎ書、顧客ガイドのMarkdown・PDF・HTML・JSON、SHA256SUMSを用意する。顧客資料の原稿と参照SHAを照合し、PDFの全ページを表示する。
+3. 対象を `v1.13.0` タグとReleaseで公開し、認証なしでタグと8添付を取得する。7ファイルのチェックサム、新規環境への通常wheel導入、同版sdistの22例、顧客ガイド、タグCIを確認する。[公開後確認 #210](https://github.com/Tao-pyth/nymph-toolkit/issues/210)
 
 ## v1.8.0の公開記録
 
@@ -203,11 +231,11 @@ R10以降は[Issue運用](issue-workflow.md)に従い、対象マイルストー
 
 R6・[ADR 0009](adr/0009-package-distribution.md)で、単一リポジトリと、Core・Contractsを一つの配布パッケージから始める方針を採用した。Subsystem・Adapterは必要に応じて同じリポジトリ内で分割する。GitHub公開のv0.1.0は資料と開発基盤を中心とする節目で、Python配布物の公開を必須条件に加えない。
 
-配布パッケージの正式名称、配布先、ビルド手段は別途決める。将来分割する際は、対象とCore・Contractsの対応バージョン、各配布物のバージョンを同期するか独立させるか、リポジトリのタグ・ロードマップの節目との対応を後続ADRへ記録する。これらの決定と検証結果を基に、そのリリースで公開する配布物を明示する。
+当初の方針では、配布名、配布先、ビルド手段、版を同期するかを分割時の判断としていた。v1.19以降は[配布物ごとの採番](#distribution-versioning)を適用する。各配布物の対応本体版・契約、検証結果、実際のタグ・添付は公開記録に示す。
 
 ## v1.x以降のリリース運用案
 
-R5に基づく未確定の運用案をADR 0007に記録する。v1.0.0の接続契約整備という目標はADR 0006を参照する。
+以下はR5時点の開発順序案（ADR 0007）の記録。v1.0.0の接続契約整備という目標はADR 0006、v1.19以降に適用する公開判断は[配布物ごとの採番](#distribution-versioning)を参照する。
 
 | 区分 | 主目的の案 |
 |---|---|

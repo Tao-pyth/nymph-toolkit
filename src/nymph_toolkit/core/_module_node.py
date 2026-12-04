@@ -9,6 +9,7 @@ from nymph_toolkit.contracts import CapacityExceeded, ProtocolError, RemoteError
 from ._hybrid_client import CoreClient
 from ._net import start_server
 from ._rpc import RpcPeer
+from ._runtime_slots import SlotClient
 from ._streams import StreamReceiver
 from ._wire import VERSION, decode, read_frame, write_frame
 
@@ -18,6 +19,7 @@ class ModuleContext:
         self.module_id, self.generation, self.settings = module_id, generation, settings
         self.local_hub = local_hub
         self.core = CoreClient(self, dispatch)
+        self.runtime_slots = SlotClient(self.core)
         self.handlers, self.stream_handlers, self.executors = {}, {}, {}
         self.routes = {}
         self.peers, self.streams = set(), set()

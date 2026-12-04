@@ -2,20 +2,21 @@
 
 # SPDX-License-Identifier: Apache-2.0
 from datetime import datetime, timedelta, timezone
+import json
 from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import AsyncMock
 
-from examples.input_candidate_demo import request, settings
+from examples.input_candidate_demo import ledger_group, request
 from nymph_toolkit.adapters.input_candidate._ledger import _Ledger, _payload, _utc
 from nymph_toolkit.adapters.input_candidate._ledger_store import LedgerStore, MAX_CANDIDATES, encode
-from nymph_toolkit.contracts import HybridSettings, ModuleAdvertisement, ModuleKind, ModuleSpec, OperationFailure, Placement
+from nymph_toolkit.contracts import OperationFailure, Placement
 from nymph_toolkit.contracts.input_candidate import (
-    INPUT_CANDIDATE_CONTRACT, INPUT_CANDIDATE_KEY, INPUT_LEDGER_CONTRACT, INPUT_LEDGER_KEY,
+    INPUT_CANDIDATE_KEY, INPUT_LEDGER_KEY,
 )
-from nymph_toolkit.contracts.memory import MEMORY_CONTRACT, MEMORY_KEY
-from nymph_toolkit.core import FileStore, HybridGroup, Runtime
+from nymph_toolkit.contracts.memory import MEMORY_KEY
+from nymph_toolkit.core import Runtime
 from tests.adapters.test_input_candidate import Context
 
 
@@ -26,35 +27,43 @@ def _configuration(root, keep_original):
     }
 
 
-def _group(root, placement, keep_original):
-    group = HybridGroup(HybridSettings(10, 3, 30, 65536, 32, 4), FileStore(
-        root / "core", root / "archive", retention=timedelta(days=1), batch_size=16, flush_interval=.05,
-    ))
-    for name, kind, contracts, factory, config, dependencies, runtime_placement in (
-        ("memory", ModuleKind.SUBSYSTEM, (MEMORY_CONTRACT,), "nymph_toolkit.subsystems.memory:factory",
-         {"path": str(root / "memory.db")}, (), placement),
-        ("prepare", ModuleKind.ADAPTER, (INPUT_CANDIDATE_CONTRACT,), "nymph_toolkit.adapters.input_candidate:factory",
-         settings("mock_ai"), (), placement),
-        ("ledger", ModuleKind.ADAPTER, (INPUT_LEDGER_CONTRACT,), "nymph_toolkit.adapters.input_candidate:ledger_factory",
-         _configuration(root, keep_original), ("prepare", "memory"), placement),
-        ("requester", ModuleKind.SUBSYSTEM, (), "examples.interaction_setup:requester_factory",
-         {}, ("ledger", "memory", "prepare"), Placement.LOCAL),
-    ):
-        group.register_module(
-            ModuleSpec(name, kind, dependencies), ModuleAdvertisement(name, "1.17.0", contracts),
-            factory, config, runtime_placement,
-        )
-    return group
-
-
 class CandidateLedgerTests(unittest.IsolatedAsyncioTestCase):
+    async def test_inconsistent_saved_evidence_preserves_row_and_skips_memory(self):
+        with tempfile.TemporaryDirectory() as directory:
+            service = _Ledger(Context(), _configuration(Path(directory).resolve(), True))
+            await service.start()
+            self.addAsyncCleanup(service.stop)
+            supplied = request("document")
+            service.forward = AsyncMock(return_value=_default_result(supplied))
+            for row_id, change in (
+                ("record", lambda row: row["record"].update(content="different text")),
+                ("original", lambda row: row.update(original="different input")),
+                ("expired", lambda row: row.update(original="different input",
+                    created_at="2020-01-01T00:00:00.000000+00:00", expires_at="2020-01-01T00:05:00.000000+00:00")),
+            ):
+                with self.subTest(row_id=row_id):
+                    self.assertEqual((await service.stage(row_id, supplied))["status"], "staged")
+                    with service.store._transaction() as connection:
+                        value, = connection.execute("SELECT payload FROM candidates WHERE candidate_id=?", (row_id,)).fetchone()
+                        candidate = json.loads(value)
+                        change(candidate)
+                        changed = encode(candidate)
+                        connection.execute("UPDATE candidates SET payload=? WHERE candidate_id=?", (changed, row_id))
+                    service.forward.reset_mock()
+                    self.assertEqual((await service.get_candidate(row_id)).code, "candidate.storage")
+                    self.assertEqual((await service.adopt(row_id)).code, "candidate.storage")
+                    service.forward.assert_not_awaited()
+                    with service.store._transaction() as connection:
+                        actual = connection.execute("SELECT status, payload FROM candidates WHERE candidate_id=?", (row_id,)).fetchone()
+                        self.assertEqual(actual, ("staged", changed))
+
     async def test_document_and_conversation_provenance_across_restart(self):
         for placement in Placement:
             with self.subTest(placement=placement), tempfile.TemporaryDirectory() as directory:
                 root = Path(directory).resolve()
                 saved = None
                 for keep_original in (True, False):
-                    group = _group(root, placement, keep_original)
+                    group = ledger_group(root, placement, keep_original)
                     runtime = Runtime(group)
                     await runtime.start()
                     try:
@@ -148,7 +157,7 @@ class CandidateLedgerStorageTests(unittest.TestCase):
             supplied = request("document")
             start = datetime(2026, 12, 3, tzinfo=timezone.utc)
             deadline = _utc(start + timedelta(seconds=10))
-            payload = _payload(_default_result(supplied), supplied, "p" * 64, start, 10, True)
+            payload = _payload(_default_result(supplied), supplied, "a" * 64, start, 10, True)
             staged = store.apply("stage", "expiring", payload, _utc(start))
             self.assertEqual(staged["status"], "staged")
             almost = _utc(start + timedelta(seconds=10, microseconds=-1))

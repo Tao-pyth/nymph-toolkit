@@ -140,10 +140,11 @@ def main() -> None:
             package.extractall(source, filter="data")
         directories = list(source.iterdir())
         assert len(directories) == 1 and directories[0].is_dir()
-        assert (directories[0] / "LICENSE").read_bytes() == (root / "LICENSE").read_bytes()
-        assert not (directories[0] / "src/nymph_toolkit/adapters/input_candidate/_codex.py").exists()
+        source_root = directories[0]
+        assert (source_root / "LICENSE").read_bytes() == (root / "LICENSE").read_bytes()
+        assert not (source_root / "src/nymph_toolkit/adapters/input_candidate/_codex.py").exists()
         zip_directory = work / "adapters"
-        for build_root, output in ((root, work / "reference-adapters"), (directories[0], zip_directory)):
+        for build_root, output in ((root, work / "reference-adapters"), (source_root, zip_directory)):
             subprocess.run([str(python), "-I", str(build_root / "tools/build_adapter_zip.py"),
                             "document", "--out-dir", str(output)], cwd=work, env=env, check=True)
         document_zip, = zip_directory.glob("*.zip")
@@ -159,17 +160,25 @@ def main() -> None:
         for name in ("document_demo.py", "cognition_demo.py"):
             subprocess.run([str(python), "-I", str(work / "examples" / name), "--adapter-zip", str(document_zip)],
                            cwd=work, env=env, check=True)
+        subprocess.run([str(python), "-I", str(source_root / "examples/custom_adapter_demo.py"),
+                        "--adapter-zip", str(document_zip)], cwd=work, env=env, check=True)
         document_env = dict(env, NTK_TEST_DOCUMENT_ZIP=str(document_zip))
         subprocess.run([str(python), "-I", "-W", "error", "-m", "unittest", "discover",
                         "-s", str(work / "tests"), "-t", str(work), "-p", "official_document_zip.py", "-v"],
                        cwd=work, env=document_env, check=True)
         subprocess.run([sys.executable, "-m", "build", "--wheel", "--outdir", str(zip_directory),
-                        str(directories[0] / "packages/document")], cwd=work, env=env, check=True)
+                        str(source_root / "packages/document")], cwd=work, env=env, check=True)
         document_wheel, = zip_directory.glob("*.whl")
         subprocess.run([str(python), "-m", "pip", "install", "--no-deps", "--no-index", str(document_wheel)],
                        cwd=work, env=env, check=True)
         subprocess.run([str(python), "-I", str(work / "examples/text_interaction_demo.py")], cwd=work, env=env, check=True)
         subprocess.run([str(python), "-I", str(work / "examples/teacher_input_demo.py")], cwd=work, env=env, check=True)
+        subprocess.run([str(python), "-I", str(work / "examples/teacher_input_demo.py"), "--event-alignment"],
+                       cwd=work, env=env, check=True)
+        subprocess.run([str(python), "-I", str(work / "examples/teacher_input_demo.py"), "--review"],
+                       cwd=work, env=env, check=True)
+        subprocess.run([str(python), "-I", str(work / "examples/teacher_input_demo.py"), "--dialogue"],
+                       cwd=work, env=env, check=True)
         subprocess.run([str(python), "-I", str(work / "examples/calendar_demo.py")], cwd=work, env=env, check=True)
         subprocess.run([str(python), "-I", str(work / "examples/web_demo.py")], cwd=work, env=env, check=True)
         subprocess.run([str(python), "-I", str(work / "examples/agency_demo.py")], cwd=work, env=env, check=True)
@@ -180,6 +189,8 @@ def main() -> None:
         subprocess.run([str(python), "-I", str(work / "examples/sleep_activity_demo.py")], cwd=work, env=env, check=True)
         subprocess.run([str(python), "-I", str(work / "examples/voice_audio_demo.py")], cwd=work, env=env, check=True)
         subprocess.run([str(python), "-I", str(work / "examples/input_candidate_demo.py")], cwd=work, env=env, check=True)
+        subprocess.run([str(python), "-I", str(source_root / "examples/input_candidate_demo.py"), "--ledger"],
+                       cwd=work, env=env, check=True)
         subprocess.run([str(python), "-I", str(work / "examples/runtime_diagnostics_demo.py"), "--seconds", "2"], cwd=work, env=env, check=True)
         subprocess.run([str(python), "-I", str(work / "examples/voice_capture.py"), "--help"], cwd=work, env=env, check=True)
         subprocess.run([str(python), "-I", str(work / "tools/validate_voice_live.py"), "--help"], cwd=work, env=env, check=True)
@@ -192,9 +203,43 @@ def main() -> None:
                         "--duration", "1", "--requests", "8", "--chunks", "4", "--cycle-requests", "4",
                         "--cycle-chunks", "2", "--sample-interval", "1", "--output", str(work / "load.json")],
                        cwd=work, env=env, check=True)
+        sdist_calendar_example = source_root / "examples/calendar_demo.py"
+        sdist_calendar_assets = source_root / "examples/calendar_ui"
+        assert sdist_calendar_example.is_file(), "The Calendar demo must be included in the sdist"
+        for name in ("index.html", "calendar.css", "calendar.js"):
+            assert (sdist_calendar_assets / name).is_file(), (
+                f"The Calendar UI asset {name} must be included in the sdist"
+            )
+        subprocess.run([str(python), "-I", str(sdist_calendar_example)], cwd=work, env=env, check=True)
+        browser_probe = f"""\
+import asyncio
+import sys
+import tempfile
+from pathlib import Path
+from urllib.request import urlopen
+sys.path.insert(0, {str(source_root)!r})
+from examples.calendar_demo import running_calendar, serve_calendar
+async def main():
+    with tempfile.TemporaryDirectory() as directory:
+        async with running_calendar(Path(directory)) as (_, operator, _):
+            async with serve_calendar(operator) as url:
+                for path, content_type, marker in (
+                    ("/", "text/html", b'id="register"'),
+                    ("/calendar.css", "text/css", b"color-scheme"),
+                    ("/calendar.js", "text/javascript", b"registerForm"),
+                ):
+                    with urlopen(url.rstrip("/") + path, timeout=5) as response:
+                        body = response.read()
+                        assert response.status == 200
+                        assert response.headers.get_content_type() == content_type
+                        assert marker in body
+asyncio.run(main())
+"""
+        subprocess.run([str(python), "-I", "-W", "error", "-c", browser_probe], cwd=work, env=env, check=True)
+        print("PASS: extracted sdist Calendar demo and UI assets")
         rebuilt = work / "rebuilt"
         subprocess.run(
-            [sys.executable, "-m", "build", "--wheel", "--outdir", str(rebuilt), str(directories[0])],
+            [sys.executable, "-m", "build", "--wheel", "--outdir", str(rebuilt), str(source_root)],
             cwd=work, env=env, check=True,
         )
         rebuilt_wheel = next(rebuilt.glob("*.whl"))

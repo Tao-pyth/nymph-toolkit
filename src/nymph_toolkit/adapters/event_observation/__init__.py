@@ -26,6 +26,8 @@ class _EventObservation(InputAdapter):
                 raise ValueError("Event observation requires source and occurred_at strings")
         except (ValueError, TypeError) as error:
             return OperationFailure("event.invalid", str(error))
+        # The caller supplies both provenance fields. Memory owns timestamp
+        # normalization, ID conflicts and the commit whose reply can be lost.
         record = {
             "record_id": record_id, "kind": "experience", "source_kind": "observed",
             "content": content, "source": source, "occurred_at": occurred_at,
@@ -37,6 +39,7 @@ class _EventObservation(InputAdapter):
             record_identifier(record_id)
         except (ValueError, TypeError) as error:
             return OperationFailure("event.invalid", str(error))
+        # A read can reconcile a previous uncertain write without submitting it again.
         return await self.submit(self._read_result, "get", record_id)
 
     async def _read_result(self, operation, value):
@@ -50,4 +53,12 @@ class _EventObservation(InputAdapter):
 
 
 def factory(context: ModuleContextProtocol, config: object) -> RuntimeService[object]:
+    """Register record/get_observation and return an unstarted input service.
+
+    Pass Core's initialization context and a dict containing only memory_module_id.
+    Invalid settings raise ValueError before admission. On first use the
+    service binds the selected Memory provider through Core. A storage or
+    transport failure reaches the caller, who can read the same ID after an
+    uncertain write. Stop waits for admitted work before releasing links.
+    """
     return _EventObservation(context, config)
