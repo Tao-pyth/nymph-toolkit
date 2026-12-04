@@ -105,4 +105,8 @@ v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues
 
 ## v1.19 — 同意したDiscord音声から入力候補を作る
 
-親[#283](https://github.com/Tao-pyth/nymph-toolkit/issues/283)の子[#284](https://github.com/Tao-pyth/nymph-toolkit/issues/284)で同意・撤回・保持の設計を進めている。[ADR 0074](adr/0074-v1.19-voice-consent-and-candidate-retention.md)では音声観測、候補保存、Memory採用を別許可とし、撤回時の候補無効化とMemoryの論理forgetを定義した。現在は設計段階で、B19-01〜04の実装・受入・配布は未完了。音声起点学習と外部送信は範囲外であり、Cognition/Sleep履歴と物理消去には既知の限界がある。
+親[#283](https://github.com/Tao-pyth/nymph-toolkit/issues/283)の子[#284](https://github.com/Tao-pyth/nymph-toolkit/issues/284)で、同意・撤回・保持の設計期待表照合を完了した。[ADR 0074](adr/0074-v1.19-voice-consent-and-candidate-retention.md)には音声観測・候補保存・Memory採用の別許可に加え、ユーザー判断でUUIDv4候補ID、4096件上限外のID/status tombstone、30日間の最小撤回照会、候補TTL後も撤回まで残す仮名化scope/Memory ID対応を記録した。生の本文・参加者ID・セッションIDはTTL後の候補行や対応表に残さない。対応表のfingerprintは匿名化ではなく、撤回成功まで関連性を保持する。
+
+2026-12-04 22:23 JST時点でB18-03の24時間測定は847/1440サンプル、連番欠落0、計測プロセス稼働中。24時間完了・受入は未達。B19-01 #285とB19-02 #286のPush CIはそれぞれ#496/#500成功だが、親B18の受入と統合PRは未完了。#284ブランチのCI #518はresident._control._update_fileのImportErrorで失敗した。B18-05 #264の更新ブランチは呼出しを_retry_sharing_conflictへ直し、PR #267 CI #470は成功しているため、B19統合枝はこの依存を取り込んでから再検証する。
+
+B19連携の公開RPC・DB・失敗条件を#287へ反映する更新はGitHub連携から403で拒否されたため、#287のIssue本文が更新されるまでコード着手を止める。ユーザー判断と具体契約はADR 0074へ先に記録した。音声起点学習と外部送信は範囲外であり、Cognition/Sleep履歴と物理消去には既知の限界がある。
