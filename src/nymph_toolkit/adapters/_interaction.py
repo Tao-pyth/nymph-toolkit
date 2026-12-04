@@ -51,6 +51,8 @@ async def settled(future):
 
 
 class InputAdapter:
+    _wait_for_admitted = staticmethod(settled)
+
     def __init__(self, context, contract, handlers, providers, *, worker=False):
         if context.settings.max_frame_bytes < 65536:
             raise ValueError("Input adapters require max_frame_bytes >= 65536")
@@ -91,7 +93,7 @@ class InputAdapter:
         self.busy = True
         operation = self.active = asyncio.create_task(self._execute(function, *args))
         if not cancel_operation:
-            return await settled(operation)
+            return await self._wait_for_admitted(operation)
         try:
             return await asyncio.shield(operation)
         except asyncio.CancelledError:

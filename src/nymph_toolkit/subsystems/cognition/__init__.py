@@ -4,7 +4,9 @@
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from uuid import uuid4
 
+from nymph_toolkit._dialogue_turn import validate_turn, wait_for_turn
 from nymph_toolkit._event_observation import event_values
 from nymph_toolkit.contracts import (
     ConnectionNotReadyError, LinkFailure, ModuleContextProtocol, OperationFailure,
@@ -16,6 +18,9 @@ from nymph_toolkit.contracts.cognition_revision import COGNITION_REVISION_KEY
 from nymph_toolkit.contracts.cognition_structure import COGNITION_STRUCTURE_KEY
 from nymph_toolkit.contracts.event_observation import COGNITION_OBSERVATION_ALIGNMENT_KEY
 from nymph_toolkit.contracts.memory import MEMORY_CONTRACT, MEMORY_KEY
+from nymph_toolkit.contracts.runtime_slots import RuntimeSlots
+from nymph_toolkit.contracts.text_dialogue import COGNITION_DIALOGUE_KEY
+from ._dialogue import Dialogue, MAX_CONVERSATIONS
 from ._japanese import JapaneseStore, form_query, parse_annotation
 from ._model import annotations, atom, identifier, observation, query
 from ._store import Store
@@ -56,9 +61,11 @@ class _Cognition:
     def __init__(self, context, config):
         if (type(config) is not dict or not {"path", "memory_module_id"} <= set(config)
                 or set(config) - {"path", "memory_module_id", "enable_revision",
-                                  "japanese_path", "japanese_predicates", "enable_observation_alignment"}
+                                  "japanese_path", "japanese_predicates", "enable_observation_alignment",
+                                  "enable_japanese_dialogue"}
                 or type(config.get("enable_revision", False)) is not bool
-                or type(config.get("enable_observation_alignment", False)) is not bool):
+                or type(config.get("enable_observation_alignment", False)) is not bool
+                or type(config.get("enable_japanese_dialogue", False)) is not bool):
             raise ValueError("Cognition requires path and memory_module_id, with optional learning settings")
         provider = config["memory_module_id"]
         if type(provider) is not str or not provider.strip() or provider != provider.strip():
@@ -86,6 +93,14 @@ class _Cognition:
         self.enable_observation_alignment = config.get("enable_observation_alignment", False)
         if self.enable_observation_alignment and self.japanese_predicates is None:
             raise ValueError("enable_observation_alignment requires japanese_predicates")
+        self.dialogue = None
+        self.pending_slot = None
+        if config.get("enable_japanese_dialogue", False):
+            if self.japanese_predicates is None:
+                raise ValueError("enable_japanese_dialogue requires japanese_predicates")
+            if not isinstance(getattr(context, "runtime_slots", None), RuntimeSlots):
+                raise ValueError("enable_japanese_dialogue requires Runtime-wide admission")
+            self.dialogue = Dialogue()
         self.pool = self.active = self.link = self.stop_task = None
         self.ready = self.closing = self.busy = self.bound = False
         context.provide(COGNITION_KEY, {"learn": self.learn, "inspect": self.inspect})
@@ -103,6 +118,8 @@ class _Cognition:
             context.provide(COGNITION_STRUCTURE_KEY, {"interpret": self.interpret_japanese})
         if self.enable_observation_alignment:
             context.provide(COGNITION_OBSERVATION_ALIGNMENT_KEY, {"compare": self.compare_observation})
+        if self.dialogue is not None:
+            context.provide(COGNITION_DIALOGUE_KEY, {"submit_turn": self.submit_turn})
 
     async def _usage(self, active):
         usage = Usage(OperatingState.RUNNING, True, active, 1)
@@ -115,6 +132,8 @@ class _Cognition:
             contracts[COGNITION_STRUCTURE_KEY] = usage
         if self.enable_observation_alignment:
             contracts[COGNITION_OBSERVATION_ALIGNMENT_KEY] = usage
+        if self.dialogue is not None:
+            contracts[COGNITION_DIALOGUE_KEY] = usage
         await self.context.core.publish_usage(usage, contracts=contracts)
 
     async def _work(self, function, *args):
@@ -246,12 +265,84 @@ class _Cognition:
             self.context.settings.max_frame_bytes, store=self.japanese_store,
         )
 
+    async def submit_turn(self, conversation_id, *, turn, text):
+        try:
+            validate_turn(conversation_id, turn, text)
+        except (ValueError, TypeError) as error:
+            return OperationFailure("dialogue.invalid", str(error))
+        return await self._submit("dialogue", conversation_id, turn, text)
+
+    async def _resolve_slot(self):
+        conversation_id, token = self.pending_slot
+        while True:
+            try:
+                owned = await self.context.runtime_slots.owns(COGNITION_DIALOGUE_KEY, MAX_CONVERSATIONS, token)
+                break
+            except TimeoutError:
+                # Only inspect the original token. Management request IDs are
+                # private to the child channel; callers keep their own deadline.
+                if self.closing:
+                    raise asyncio.CancelledError
+                await asyncio.sleep(.1)
+        if not owned:
+            await self._work(self.dialogue.discard_first, conversation_id)
+        self.pending_slot = None
+        return owned
+
+    async def _admit_dialogue(self, conversation_id, turn, text):
+        # The owned _execute task serializes this provider, even after the
+        # caller leaves. Resolve a previous uncertain claim before exposing a
+        # receipt or admitting another turn. An unavailable channel leaves the
+        # provisional receipt intact for the next explicit call.
+        if self.pending_slot is not None:
+            await self._resolve_slot()
+        if turn != 1 or conversation_id in self.dialogue.conversations:
+            return await self._work(self._dialogue_turn, conversation_id, turn, text)
+        slots = self.context.runtime_slots
+        try:
+            available = await slots.available(COGNITION_DIALOGUE_KEY, MAX_CONVERSATIONS)
+        except TimeoutError:
+            return TemporaryUnavailable("Could not check runtime capacity before admission")
+        if not available:
+            return OperationFailure("dialogue.capacity", "The runtime conversation capacity is full")
+        receipt = await self._work(self._dialogue_turn, conversation_id, turn, text)
+        if isinstance(receipt, OperationFailure):
+            return receipt
+        # Interpretation may fail, so claim only after the worker has prepared
+        # the first receipt. No other handler can observe it until this task
+        # settles. Core receives an opaque token, never the text or dialogue ID.
+        token = uuid4().hex
+        self.pending_slot = conversation_id, token
+        try:
+            acquired = await slots.claim(COGNITION_DIALOGUE_KEY, MAX_CONVERSATIONS, token)
+        except TimeoutError:
+            if await self._resolve_slot():
+                return receipt
+            return TemporaryUnavailable("The first turn was not admitted; its slot was not acquired")
+        if not acquired:
+            await self._work(self.dialogue.discard_first, conversation_id)
+            receipt = OperationFailure("dialogue.capacity", "The runtime conversation capacity is full")
+        self.pending_slot = None
+        return receipt
+
+    def _dialogue_turn(self, conversation_id, turn, text):
+        def interpret(statement):
+            # Use the same response budget as direct clause interpretation in both placements.
+            return self.japanese_store.execute(
+                "interpret", statement, self.japanese_predicates, self.context.settings.max_frame_bytes,
+            )
+        return self.dialogue.submit(conversation_id, turn, text, interpret)
+
     async def _submit(self, operation, *args, store=None):
         if not self.ready or self.closing or self.busy:
             return TemporaryUnavailable("Cognition is stopped or processing another operation")
         self.busy = True
         target = self.store if store is None else store
         self.active = asyncio.create_task(self._execute(target, operation, *args))
+        if operation == "dialogue":
+            # Let the data caller's cancellation/timeout finish at its own
+            # boundary. The provider keeps the turn, busy flag and cleanup task.
+            return await wait_for_turn(self.active)
         return await _settled(self.active)
 
     async def _connect(self):
@@ -283,6 +374,8 @@ class _Cognition:
         primary_error = None
         try:
             await self._usage(1)
+            if operation == "dialogue":
+                return await self._admit_dialogue(*args)
             if operation in ("inspect", "get_revision", "get_annotation", "segment",
                              "inspect_form", "interpret", "compare_observation"):
                 return await self._work(store.execute, operation, *args)
@@ -356,7 +449,9 @@ def factory(context: ModuleContextProtocol, config: object) -> RuntimeService[ob
     enable_revision and a separate absolute japanese_path enable additional
     contracts. japanese_predicates enables short-clause interpretation with
     the Japanese store. enable_observation_alignment adds comparison when
-    predicates are configured. Invalid settings raise ValueError. Startup opens and validates
-    the stores on the worker and closes them if initialization fails.
+    predicates are configured. With those predicates, enable_japanese_dialogue
+    also provides turn-based responses. Conversation receipts live only in this
+    Runtime. Invalid settings raise ValueError. Startup opens and validates the
+    stores on the worker and closes them if initialization fails.
     """
     return _Cognition(context, config)
