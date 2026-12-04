@@ -149,3 +149,7 @@ Windows・Node.js 24.22.3・ChromiumでCustomer Docsをpreview生成した。Mar
 ## 2026-12-05 B18-07 Text Interaction個別ZIPの資料レビュー
 
 ADR 0071、Text Interactionのパッケージ宣言、Web/Text実行例、受入条件を照合し、顧客ガイド・interaction.md・adapter-zip.mdへ個別ZIPの選択、従来ID/DBの継続、Cognitionの学習/訂正契約、Web取得後の明示学習を同期した。公開v1.13.0と開発候補v1.18.0を区別し、Webを使わないText単独構成を説明した。Customer DocsのローカルPDF再生成・全ページ視覚比較は24時間runへの負荷を避けるため実行せず、更新後のPR Customer Docs CIで生成・表示検査を確認する。公開済みv1.13.0の添付は変更しない。
+
+## 2026-12-05 B18-02 Memory原本ライフサイクルの資料レビュー
+
+ADR 0072、Memory lifecycle公開契約・保存形式、検索と従来取得の有効状態、顧客ガイドの操作・移行説明を照合した。顧客ガイドでは改訂先に新規IDを使い、論理失効と保持中の照会を示し、派生学習/Sleep記録の自動削除とは扱わない。Text ZIPの導入説明を含む統合後PDFはローカル生成せず、PR Customer Docs CIでページ数・HTML/PDF一致・配置検査を確認する。全ページの視覚比較は常駐計測負荷がなくなった後に行う。
