@@ -54,6 +54,7 @@ v1.2のDocument Adapterは[利用ガイド](document.md)・[ADR 0028](adr/0028-v
 | [validation/v1.18-official-web-zip.md](validation/v1.18-official-web-zip.md) | B18-06の公式Web個別ZIP・origin制限・Document併用の検証 |
 | [validation/v1.18-official-text-zip.md](validation/v1.18-official-text-zip.md) | B18-07の公式Text Interaction ZIP・Web非依存導入・既存運用の検証 |
 | [validation/v1.18-resident-continuity.md](validation/v1.18-resident-continuity.md) | B18-03のWindows常駐24時間実測手順・途中経過・未検証条件 |
+| [validation/v1.19-input-candidate-zip.md](validation/v1.19-input-candidate-zip.md) | B19-01公式Input Candidate ZIP、互換性、既存台帳・Memory連携のローカル確認 |
 | [validation/v1.17-resident-control-sharing.md](validation/v1.17-resident-control-sharing.md) | Windows常駐JSONの共有拒否、有限再試行、CI再発の検証記録 |
 | [validation/v1.9.md](validation/v1.9.md) | B09の確認状況 |
 | [persona-agency.md](persona-agency.md) | v1.8の人格特性と活動選択・保存互換・再評価 |

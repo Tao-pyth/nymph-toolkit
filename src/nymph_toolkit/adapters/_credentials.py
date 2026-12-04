@@ -4,66 +4,18 @@
 import json
 import os
 from pathlib import Path
-import re
 from tempfile import NamedTemporaryFile
 
-_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]{0,127}")
-
-
-def default_file():
-    if os.name == "nt":
-        local_app_data = os.environ.get("LOCALAPPDATA")
-        root = Path(local_app_data) if local_app_data else Path.home() / "AppData" / "Local"
-        return root / "NYMPH-toolkit" / "credentials.conf"
-    return Path.home() / ".config" / "nymph-toolkit" / "credentials.conf"
-
-
-class CredentialError(ValueError):
-    """Credential setup failed, with a message safe to display."""
-
-
-def valid_name(name):
-    return isinstance(name, str) and _NAME.fullmatch(name) is not None
-
-
-def _valid_value(value):
-    return (isinstance(value, str) and 0 < len(value) <= 4096
-            and bool(value.strip()) and not re.search(r"[\x00\r\n\ud800-\udfff]", value))
-
-
-def _entries(pairs):
-    result = {}
-    for name, value in pairs:
-        if not valid_name(name) or not _valid_value(value) or name in result:
-            raise CredentialError("Credential file contains invalid or duplicate entries")
-        result[name] = value
-    return result
-
-
-def _read(path):
-    try:
-        with path.open(encoding="utf-8") as stream:
-            entries = json.load(stream, object_pairs_hook=_entries)
-    except FileNotFoundError:
-        return {}
-    except CredentialError:
-        raise
-    except (ValueError, OSError, RecursionError):
-        raise CredentialError("Cannot read the credential file as a UTF-8 JSON object") from None
-    if not isinstance(entries, dict):
-        raise CredentialError("Credential file must be a JSON object")
-    return entries
-
-
-def lookup_secret(path, name):
-    value = os.environ.get(name)
-    if not value and path is not None:
-        value = read_secret(path, name)
-    return value if _valid_value(value) else None
-
-
-def read_secret(path, name):
-    return _read(path).get(name)
+from nymph_toolkit.adapter_support import (
+    _CredentialFileError as CredentialError,
+    _credential_entries as _entries,
+    _credential_lookup_secret as lookup_secret,
+    _credential_name_valid as valid_name,
+    _credential_read as _read,
+    _credential_read_secret as read_secret,
+    _credential_value_valid as _valid_value,
+    default_credentials_file as default_file,
+)
 
 
 def read_settings(path):
