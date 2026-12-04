@@ -5,6 +5,7 @@ import asyncio
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+from nymph_toolkit._dialogue_turn import validate_turn
 from nymph_toolkit._event_observation import event_values
 from nymph_toolkit.contracts import (
     ConnectionNotReadyError, LinkFailure, ModuleContextProtocol, OperationFailure,
@@ -16,6 +17,8 @@ from nymph_toolkit.contracts.cognition_revision import COGNITION_REVISION_KEY
 from nymph_toolkit.contracts.cognition_structure import COGNITION_STRUCTURE_KEY
 from nymph_toolkit.contracts.event_observation import COGNITION_OBSERVATION_ALIGNMENT_KEY
 from nymph_toolkit.contracts.memory import MEMORY_CONTRACT, MEMORY_KEY
+from nymph_toolkit.contracts.text_dialogue import COGNITION_DIALOGUE_KEY
+from ._dialogue import Dialogue
 from ._japanese import JapaneseStore, form_query, parse_annotation
 from ._model import annotations, atom, identifier, observation, query
 from ._store import Store
@@ -56,9 +59,11 @@ class _Cognition:
     def __init__(self, context, config):
         if (type(config) is not dict or not {"path", "memory_module_id"} <= set(config)
                 or set(config) - {"path", "memory_module_id", "enable_revision",
-                                  "japanese_path", "japanese_predicates", "enable_observation_alignment"}
+                                  "japanese_path", "japanese_predicates", "enable_observation_alignment",
+                                  "enable_japanese_dialogue"}
                 or type(config.get("enable_revision", False)) is not bool
-                or type(config.get("enable_observation_alignment", False)) is not bool):
+                or type(config.get("enable_observation_alignment", False)) is not bool
+                or type(config.get("enable_japanese_dialogue", False)) is not bool):
             raise ValueError("Cognition requires path and memory_module_id, with optional learning settings")
         provider = config["memory_module_id"]
         if type(provider) is not str or not provider.strip() or provider != provider.strip():
@@ -86,6 +91,11 @@ class _Cognition:
         self.enable_observation_alignment = config.get("enable_observation_alignment", False)
         if self.enable_observation_alignment and self.japanese_predicates is None:
             raise ValueError("enable_observation_alignment requires japanese_predicates")
+        self.dialogue = None
+        if config.get("enable_japanese_dialogue", False):
+            if self.japanese_predicates is None:
+                raise ValueError("enable_japanese_dialogue requires japanese_predicates")
+            self.dialogue = Dialogue()
         self.pool = self.active = self.link = self.stop_task = None
         self.ready = self.closing = self.busy = self.bound = False
         context.provide(COGNITION_KEY, {"learn": self.learn, "inspect": self.inspect})
@@ -103,6 +113,8 @@ class _Cognition:
             context.provide(COGNITION_STRUCTURE_KEY, {"interpret": self.interpret_japanese})
         if self.enable_observation_alignment:
             context.provide(COGNITION_OBSERVATION_ALIGNMENT_KEY, {"compare": self.compare_observation})
+        if self.dialogue is not None:
+            context.provide(COGNITION_DIALOGUE_KEY, {"submit_turn": self.submit_turn})
 
     async def _usage(self, active):
         usage = Usage(OperatingState.RUNNING, True, active, 1)
@@ -115,6 +127,8 @@ class _Cognition:
             contracts[COGNITION_STRUCTURE_KEY] = usage
         if self.enable_observation_alignment:
             contracts[COGNITION_OBSERVATION_ALIGNMENT_KEY] = usage
+        if self.dialogue is not None:
+            contracts[COGNITION_DIALOGUE_KEY] = usage
         await self.context.core.publish_usage(usage, contracts=contracts)
 
     async def _work(self, function, *args):
@@ -246,6 +260,21 @@ class _Cognition:
             self.context.settings.max_frame_bytes, store=self.japanese_store,
         )
 
+    async def submit_turn(self, conversation_id, *, turn, text):
+        try:
+            validate_turn(conversation_id, turn, text)
+        except (ValueError, TypeError) as error:
+            return OperationFailure("dialogue.invalid", str(error))
+        return await self._submit("dialogue", conversation_id, turn, text)
+
+    def _dialogue_turn(self, conversation_id, turn, text):
+        def interpret(statement):
+            # Use the same response budget as direct clause interpretation in both placements.
+            return self.japanese_store.execute(
+                "interpret", statement, self.japanese_predicates, self.context.settings.max_frame_bytes,
+            )
+        return self.dialogue.submit(conversation_id, turn, text, interpret)
+
     async def _submit(self, operation, *args, store=None):
         if not self.ready or self.closing or self.busy:
             return TemporaryUnavailable("Cognition is stopped or processing another operation")
@@ -283,6 +312,8 @@ class _Cognition:
         primary_error = None
         try:
             await self._usage(1)
+            if operation == "dialogue":
+                return await self._work(self._dialogue_turn, *args)
             if operation in ("inspect", "get_revision", "get_annotation", "segment",
                              "inspect_form", "interpret", "compare_observation"):
                 return await self._work(store.execute, operation, *args)
@@ -356,7 +387,9 @@ def factory(context: ModuleContextProtocol, config: object) -> RuntimeService[ob
     enable_revision and a separate absolute japanese_path enable additional
     contracts. japanese_predicates enables short-clause interpretation with
     the Japanese store. enable_observation_alignment adds comparison when
-    predicates are configured. Invalid settings raise ValueError. Startup opens and validates
-    the stores on the worker and closes them if initialization fails.
+    predicates are configured. With those predicates, enable_japanese_dialogue
+    also provides turn-based responses. Conversation receipts live only in this
+    Runtime. Invalid settings raise ValueError. Startup opens and validates the
+    stores on the worker and closes them if initialization fails.
     """
     return _Cognition(context, config)

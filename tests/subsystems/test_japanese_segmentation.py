@@ -21,6 +21,7 @@ from nymph_toolkit.contracts.event_observation import (
 )
 from nymph_toolkit.contracts.memory import MEMORY_CONTRACT, MEMORY_KEY
 from nymph_toolkit.contracts.teacher_input import TEACHER_INPUT_CONTRACT, TEACHER_INPUT_KEY
+from nymph_toolkit.contracts.text_dialogue import COGNITION_DIALOGUE_CONTRACT, TEXT_DIALOGUE_CONTRACT
 from nymph_toolkit.core import FileStore, HybridGroup, Runtime
 from nymph_toolkit.subsystems.cognition import factory
 from nymph_toolkit.subsystems.cognition._japanese import segment
@@ -39,7 +40,8 @@ def limited_result_factory(context, config):
     return model
 
 
-def group_at(root, placement, *, result_budget=None, predicates=None, enable_observation_alignment=False):
+def group_at(root, placement, *, result_budget=None, predicates=None,
+             enable_observation_alignment=False, enable_dialogue=False):
     store = FileStore(root / "core", root / "archive", retention=timedelta(days=1),
                       batch_size=16, flush_interval=.05)
     group = HybridGroup(HybridSettings(10, 3, 30, 65536, 32, 4), store)
@@ -62,12 +64,25 @@ def group_at(root, placement, *, result_budget=None, predicates=None, enable_obs
     if enable_observation_alignment:
         cognition_config["enable_observation_alignment"] = True
         contracts += (COGNITION_OBSERVATION_ALIGNMENT_CONTRACT,)
+    if enable_dialogue:
+        cognition_config["enable_japanese_dialogue"] = True
+        contracts += (COGNITION_DIALOGUE_CONTRACT,)
+    cognition_version = "1.14.0" if predicates is not None else "1.13.0"
+    if enable_dialogue:
+        cognition_version = "1.15.0"
     group.register_module(
         ModuleSpec("cognition", ModuleKind.SUBSYSTEM, ("memory",)),
-        ModuleAdvertisement("cognition", "1.14.0" if predicates is not None else "1.13.0", contracts),
+        ModuleAdvertisement("cognition", cognition_version, contracts),
         provider_factory, cognition_config, placement,
     )
     dependencies = ("cognition",)
+    if enable_dialogue:
+        group.register_module(
+            ModuleSpec("dialogue", ModuleKind.ADAPTER, ("cognition",)),
+            ModuleAdvertisement("dialogue", "1.15.0", (TEXT_DIALOGUE_CONTRACT,)),
+            "nymph_toolkit.adapters.text_dialogue:factory", {"cognition_module_id": "cognition"}, placement,
+        )
+        dependencies += ("dialogue",)
     if enable_observation_alignment:
         group.register_module(
             ModuleSpec("observations", ModuleKind.ADAPTER, ("memory",)),

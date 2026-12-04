@@ -1,4 +1,4 @@
-# v1.14開発候補までの実装・検証の進捗
+# v1.15開発候補までの実装・検証の進捗
 
 R37（2026年11月24日）の目標は、既存ロードマップに沿ってv1.10.0まで実装と検証を反復すること。途中版の完成を全体の達成としない。v1.3〜v1.8の成果は[v1.8.0](https://github.com/Tao-pyth/nymph-toolkit/releases/tag/v1.8.0)に収録する。[公開課題 #201](https://github.com/Tao-pyth/nymph-toolkit/issues/201)で確定コミットの検証と配布を追跡する。各段階の具体値/APIは実装前にADRへ記録する。Nymph/Core境界と研究方針を維持し、マージ/公開済みと開発候補を区別する。
 
@@ -57,4 +57,8 @@ v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues
 
 ## v1.14の統合受入
 
-予定表・入力画面・短文構造・出典付き観測照合を公開タグv1.13.0のmain `f276d6b` と照合し、空でないSQLite初期化拒否とPROCESS配置の読取障害を回帰に追加した。最終SHA、必須CI、独立レビュー、顧客PDF全ページ、配布checksumは[#228](https://github.com/Tao-pyth/nymph-toolkit/issues/228)で記録する。[統合受入記録](validation/v1.14.md)。共通プロフィールB14-04は提案のままで、この統合範囲に含めない。
+予定表・入力画面・短文構造・出典付き観測照合を公開タグv1.13.0のmain `f276d6b` と照合し、空でないSQLite初期化拒否とPROCESS配置の読取障害を回帰に追加した。main `c6dd115` の必須CIと独立レビュー、顧客PDF全43ページ、Release下書きの8添付とSHA-256は[#228の受入記録](https://github.com/Tao-pyth/nymph-toolkit/issues/228#issuecomment-7381732258)で確認できる。[統合受入記録](validation/v1.14.md)。共通プロフィールB14-04は提案のままで、この統合範囲に含めない。
+
+## v1.15の文脈付きの短い日本語対話
+
+[#230](https://github.com/Tao-pyth/nymph-toolkit/issues/230)で、会話ID、短文の引用に基づく応答、複数候補の聞き返しを実装した。固定の学習外発話で、行為者・対象・時制・否定と会話の分離を照合する。配布と受入の進捗は [親 #229](https://github.com/Tao-pyth/nymph-toolkit/issues/229) で追跡する。[B15-01の検証](validation/v1.15-text-dialogue.md)

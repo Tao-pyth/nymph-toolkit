@@ -14,6 +14,7 @@ from nymph_toolkit.contracts.event_observation import (
 )
 from nymph_toolkit.contracts.memory import MEMORY_CONTRACT
 from nymph_toolkit.contracts.teacher_input import TEACHER_INPUT_CONTRACT
+from nymph_toolkit.contracts.text_dialogue import COGNITION_DIALOGUE_CONTRACT, TEXT_DIALOGUE_CONTRACT
 from nymph_toolkit.contracts.text_interaction import TEXT_INTERACTION_CONTRACT
 from nymph_toolkit.contracts.web import WEB_CONTRACT
 from nymph_toolkit.core import FileStore, HybridGroup
@@ -31,15 +32,19 @@ def requester_factory(context, config):
 
 
 def group_at(root, *, inputs=Placement.LOCAL, storage=Placement.PROCESS, allowed_origins=None,
-             enable_teacher=False, observation_predicates=None):
+             enable_teacher=False, observation_predicates=None, dialogue_predicates=None):
     """Build an unstarted example group using the chosen placements and storage root.
 
     enable_teacher adds the Japanese DB and teacher contract together. Supplying
-    observation_predicates also enables explicit observations and comparisons.
+    observation_predicates enables observations and comparisons. dialogue_predicates
+    enables turn-based dialogue. Both capabilities share one Cognition vocabulary.
     Core validates the registrations and settings at startup. Use an absolute
     writable root owned by the caller.
     """
-    if observation_predicates is not None:
+    if observation_predicates is not None and dialogue_predicates is not None and observation_predicates != dialogue_predicates:
+        raise ValueError("One Cognition provider requires the same predicate definitions for both capabilities")
+    predicates = dialogue_predicates if dialogue_predicates is not None else observation_predicates
+    if predicates is not None:
         enable_teacher = True
     store = FileStore(root/"core", root/"archive", retention=timedelta(days=1), batch_size=16, flush_interval=.05)
     group = HybridGroup(HybridSettings(10, 3, 30, 65536, 32, 4), store)
@@ -50,11 +55,17 @@ def group_at(root, *, inputs=Placement.LOCAL, storage=Placement.PROCESS, allowed
     if enable_teacher:
         cognition_contracts += (COGNITION_JAPANESE_CONTRACT,)
         cognition_config["japanese_path"] = str(root / "japanese.db")
-    if observation_predicates is not None:
+    if predicates is not None:
         # Core checks the advertised operations against what each factory
         # provides. Enable the optional contracts and their settings together.
-        cognition_contracts += (COGNITION_STRUCTURE_CONTRACT, COGNITION_OBSERVATION_ALIGNMENT_CONTRACT)
-        cognition_config.update(japanese_predicates=observation_predicates, enable_observation_alignment=True)
+        cognition_contracts += (COGNITION_STRUCTURE_CONTRACT,)
+        cognition_config["japanese_predicates"] = predicates
+    if observation_predicates is not None:
+        cognition_contracts += (COGNITION_OBSERVATION_ALIGNMENT_CONTRACT,)
+        cognition_config["enable_observation_alignment"] = True
+    if dialogue_predicates is not None:
+        cognition_contracts += (COGNITION_DIALOGUE_CONTRACT,)
+        cognition_config["enable_japanese_dialogue"] = True
     definitions = [
         ("memory", ModuleKind.SUBSYSTEM, (), (MEMORY_CONTRACT,), "subsystems.memory", {"path":str(root/"memory.db")}, storage),
         ("cognition", ModuleKind.SUBSYSTEM, ("memory",), cognition_contracts,
@@ -72,6 +83,8 @@ def group_at(root, *, inputs=Placement.LOCAL, storage=Placement.PROCESS, allowed
         version = "1.13.0" if enable_teacher and name in ("cognition", "teacher") else "1.4.0"
         if name == "cognition" and observation_predicates is not None:
             version = "1.14.0"
+        if name == "cognition" and dialogue_predicates is not None:
+            version = "1.15.0"
         group.register_module(ModuleSpec(name,kind,depends),ModuleAdvertisement(name,version,contracts),
                               "nymph_toolkit."+module+":factory",config,placement)
     dependencies = ("text",) if allowed_origins is None else ("text", "web")
@@ -91,6 +104,13 @@ def group_at(root, *, inputs=Placement.LOCAL, storage=Placement.PROCESS, allowed
             inputs,
         )
         dependencies += ("observations", "alignment")
+    if dialogue_predicates is not None:
+        group.register_module(
+            ModuleSpec("dialogue", ModuleKind.ADAPTER, ("cognition",)),
+            ModuleAdvertisement("dialogue", "1.15.0", (TEXT_DIALOGUE_CONTRACT,)),
+            "nymph_toolkit.adapters.text_dialogue:factory", {"cognition_module_id": "cognition"}, inputs,
+        )
+        dependencies += ("dialogue",)
     group.register_module(ModuleSpec("requester",ModuleKind.SUBSYSTEM,dependencies),ModuleAdvertisement("requester","example-1",()),
                           __name__+":requester_factory",{},Placement.LOCAL)
     return group

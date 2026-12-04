@@ -12,6 +12,7 @@ import tempfile
 from nymph_toolkit.contracts.event_observation import EVENT_OBSERVATION_KEY, TEACHER_EVENT_ALIGNMENT_KEY
 from nymph_toolkit.contracts.memory import MEMORY_KEY
 from nymph_toolkit.contracts.teacher_input import TEACHER_INPUT_KEY
+from nymph_toolkit.contracts.text_dialogue import TEXT_DIALOGUE_KEY
 from nymph_toolkit.core import Runtime
 
 if __package__:
@@ -84,6 +85,49 @@ async def run_demo(root):
     print("PASS: Teacher Input lesson, correction, segmentation and evidence")
 
 
+async def _teach_clause(client):
+    record = {
+        "record_id": "text-001", "kind": "knowledge", "content": "犬が魚を食べた",
+        "source_kind": "imagined", "source": "example:sentence", "occurred_at": "2026-12-03T00:00:00Z",
+    }
+    saved = await client.invoke(MEMORY_KEY, "put", record, timeout=5)
+    assert isinstance(saved, dict), repr(saved)
+    taught = await client.invoke(
+        TEACHER_INPUT_KEY, "teach", "text-001",
+        annotation=[["犬", "犬"], ["が", "が"], ["魚", "魚"], ["を", "を"], ["食べた", "食べる"]], timeout=10,
+    )
+    assert isinstance(taught, dict), repr(taught)
+    return record
+
+
+async def run_dialogue_demo(root):
+    """Teach a synthetic clause and check a two-turn reply through the public adapter.
+
+    Use a fresh writable directory. Return after the receipt identifies the
+    source turn and Runtime has stopped. Startup and operation failures or
+    unexpected receipts surface to the caller.
+    """
+    predicate = {"surface": "食べた", "base_form": "食べる", "tense": "past", "negated": False}
+    group = group_at(root, dialogue_predicates=[predicate])
+    runtime = Runtime(group)
+    try:
+        await runtime.start()
+        client = group.client("requester")
+        for key, module in ((MEMORY_KEY, "memory"), (TEACHER_INPUT_KEY, "teacher"), (TEXT_DIALOGUE_KEY, "dialogue")):
+            await client.bind(key, module, timeout=5)
+        await _teach_clause(client)
+        # Dialogue uses only the taught vocabulary. The user's new utterance
+        # becomes evidence in this conversation through its explicit turn.
+        first = await client.invoke(TEXT_DIALOGUE_KEY, "submit_turn", "example", turn=1, text="魚を犬が食べた", timeout=10)
+        assert isinstance(first, dict) and first["status"] == "acknowledged", repr(first)
+        reply = await client.invoke(TEXT_DIALOGUE_KEY, "submit_turn", "example", turn=2, text="何をした？", timeout=10)
+        assert isinstance(reply, dict) and reply["status"] == "answered", repr(reply)
+        assert reply["evidence"] == first["evidence"] and reply["evidence"]["turn"] == 1
+    finally:
+        await runtime.stop()
+    print("PASS: Dialogue answers from the first turn in the same conversation")
+
+
 async def run_alignment_demo(root):
     """Teach a synthetic clause, save an observation and compare their provenance.
 
@@ -101,17 +145,7 @@ async def run_alignment_demo(root):
             (EVENT_OBSERVATION_KEY, "observations"), (TEACHER_EVENT_ALIGNMENT_KEY, "alignment"),
         ):
             await client.bind(key, name, timeout=5)
-        record = {
-            "record_id": "text-001", "kind": "knowledge", "content": "犬が魚を食べた",
-            "source_kind": "imagined", "source": "example:sentence", "occurred_at": "2026-12-03T00:00:00Z",
-        }
-        saved = await client.invoke(MEMORY_KEY, "put", record, timeout=5)
-        assert isinstance(saved, dict), repr(saved)
-        taught = await client.invoke(
-            TEACHER_INPUT_KEY, "teach", "text-001",
-            annotation=[["犬", "犬"], ["が", "が"], ["魚", "魚"], ["を", "を"], ["食べた", "食べる"]], timeout=10,
-        )
-        assert isinstance(taught, dict), repr(taught)
+        record = await _teach_clause(client)
         # A custom input supplies its own explicit ID, time and source. Reading
         # the same ID also reconciles an uncertain save without issuing a write.
         stored = await client.invoke(
@@ -155,6 +189,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--interactive", action="store_true", help="Read one UTF-8 JSON request per line")
+    mode.add_argument("--dialogue", action="store_true", help="Teach a clause and run a two-turn conversation")
     mode.add_argument("--event-alignment", action="store_true", help="Run the synthetic observation comparison")
     parser.add_argument("--data-dir", type=Path, help="Directory containing the selected Memory and Cognition databases")
     options = parser.parse_args()
@@ -168,7 +203,11 @@ def main():
         parser.error("--data-dir requires --interactive")
     else:
         with tempfile.TemporaryDirectory(prefix="ntk-teacher-") as root:
-            example = run_alignment_demo if options.event_alignment else run_demo
+            example = run_demo
+            if options.dialogue:
+                example = run_dialogue_demo
+            elif options.event_alignment:
+                example = run_alignment_demo
             asyncio.run(example(Path(root).resolve()))
 
 
