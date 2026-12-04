@@ -4,7 +4,7 @@
   "status": "development",
   "published_version": "1.13.0",
   "reviewed_on": "2026-12-05",
-  "review_note": "Reviewed B18-04 IncompleteRead handling against #262/ADR 0068; the existing guide covers failed results and configuration/lock immutability. Updated B18-03 to state that fixed wheel/sdist 24-hour acceptance is in progress and pending. Reviewed the merged 18W/18X guide and all 50 page previews.",
+  "review_note": "B18-04 CI run #566 found only a Python-minor mismatch in the new regression fixture; Customer Docs passed. Customer-facing adapter contract and failure handling are unchanged. B18-03 remains pending the fixed-artifact 24-hour run.",
   "sources": {
     "AGENTS.md": "1e3876c12059e0da1b3201bf0bcdb4fdd4887b92b521063333400722eae8e6f9",
     "CHANGELOG.md": "626afe3f8d83fbfb7294e87b350ea2a9b43a8559ec12bf23949dd82f58d69212",
@@ -98,7 +98,7 @@
     "docs/event-alignment.md": "f2a0bd39ab5e20636965313fa6fca2fae1ded9723522791f0ccabab7720cf024",
     "docs/getting-started.md": "a33c20c580b08c6930b7e10cb1ddc874c535f1b5e6e3129f24a80431327a018a",
     "docs/hybrid.md": "fae74a53f5c0ae1b9be69381484565f170c639bdea4a1034d27e273129e6001d",
-    "docs/implementation-progress.md": "399724c1e27509a11b04c7d36250d04ffd7901e1eeece284022c4dc68e18944e",
+    "docs/implementation-progress.md": "97802356eb1842ae0632812c4dfd478114112a8f691c28fb8d42ec0f1fe2b3b5",
     "docs/interaction.md": "35b786759fd51cf79cbc85937a21b52ca77494afcc6c2c5ca9b6b8b9d081ff42",
     "docs/issue-workflow.md": "c7e736fc8964dce988c64a1e347342d392cee0999ece823a02b793709ee69e6d",
     "docs/japanese-review.md": "a64f0d41eb809c8845b8c465cd9e01b462335fa91ee79ef67407e43d4178ecb2",

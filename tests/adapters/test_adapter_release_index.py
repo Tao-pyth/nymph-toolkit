@@ -29,8 +29,8 @@ _PARTNER = "partner/plugins"
 
 
 def _archive(package, version, *, source="official", ntk=_VERSION, data_format="sqlite-1",
-             migration=False, modified=False):
-    data = manifest(package, source).replace(f'version = "{_BASE}"', f'version = "{version}"', 1)
+             python="3.12", migration=False, modified=False):
+    data = manifest(package, source, python=python).replace(f'version = "{_BASE}"', f'version = "{version}"', 1)
     data = data.replace(f'ntk = ["{_BASE}"]', f'ntk = ["{ntk}"]')
     if modified:
         data = data.replace('ingest = "async"', 'fetch = "async"')
@@ -169,7 +169,8 @@ class AdapterReleaseIndexTests(unittest.TestCase):
         self.assertEqual(self.lock.read_bytes(), b"prior successful configuration")
 
     def test_truncated_release_asset_returns_failed_json_result(self):
-        base = _archive("ntk.document", _BASE)
+        runtime_python = f"{sys.version_info.major}.{sys.version_info.minor}"
+        base = _archive("ntk.document", _BASE, python=runtime_python)
         config = self._configure([("document", base, "official", "official", False)])
         self.host.publish(_OFFICIAL, "base", base)
         candidate, _ = _archive("ntk.document", _VERSION)

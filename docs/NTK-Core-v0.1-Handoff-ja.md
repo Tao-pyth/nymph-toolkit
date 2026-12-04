@@ -5646,7 +5646,7 @@ v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues
 | B18-01 [#258](https://github.com/Tao-pyth/nymph-toolkit/issues/258) | 固定評価データによる出典付きMemory検索と、Calendarカスタム例の1.17/1.18互換修正をPR #261へ統合。head `ccc2d4e` のCI run #47385192451は必須16件成功・任意診断3件skip。PRはdraft、Issueはopenで統合受入が残る。検証記録（`docs/validation/v1.18-memory-search.md`） |
 | B18-02 [#269](https://github.com/Tao-pyth/nymph-toolkit/issues/269)・[#271](https://github.com/Tao-pyth/nymph-toolkit/issues/271) | 原本の改訂・論理忘却とCognition/Sleep派生根拠を分けて検証。[PR #273](https://github.com/Tao-pyth/nymph-toolkit/pull/273)、[#274](https://github.com/Tao-pyth/nymph-toolkit/pull/274)、[#275](https://github.com/Tao-pyth/nymph-toolkit/pull/275)は各必須28件成功・4件スキップ。積み上げ先への統合・受入が残る。 |
 | B18-03 [#260](https://github.com/Tao-pyth/nymph-toolkit/issues/260) | 修正版成果物CI run #47401121612（commit 70de9ab）は16成功・3任意skip。source 70de9ab、wheel/sdist SHA-256固定の24時間run c8373f2d36aa4265812a0b940a81a1c4は2026-12-05 04:29 JST開始、04:44時点16/1,440・offset/sequence連続で継続中（予定終了12月6日04:29 JST）。旧validator run 3cbdc8c66e304c94b2a53899b0a00defは04:44時点1,228/1,440で継続中だが、配布物来歴を証明できないため合格には使わない。OSスリープ/復帰と実サインインは別受入。検証記録（`docs/validation/v1.18-resident-continuity.md`） |
-| B18-04 [#262](https://github.com/Tao-pyth/nymph-toolkit/issues/262) | 登録済みRelease索引・互換候補の準備。PR #265の修正commit 7e06c8dを最新#263 head a217f98へローカル同期し、HTTP IncompleteReadを候補ごとの失敗結果にするCLI JSON回帰を追加。Windows/Python 3.12.10でアダプタ関連16テスト成功。更新後headのPR/push CIは未実行。Calendarカスタム例の1.17/1.18互換修正はPR #261 head ccc2d4eの統合CIで必須16件成功・任意診断3件skip。公開Releaseからの実取得・統合受入・公開受入が残る。検証記録（`docs/validation/v1.18-adapter-release-index.md`） |
+| B18-04 [#262](https://github.com/Tao-pyth/nymph-toolkit/issues/262) | 登録済みRelease索引・互換候補の準備。PR run #566（head 32b7652）のUbuntu/Python 3.13〜3.15で、新しいIncompleteRead回帰の基準ZIPが3.12固定のためCLIが選択候補を作れず失敗。fixtureを実行中のPython minorに合わせ、Windows/Python 3.12・3.15でRelease index 8テスト、Windows/Python 3.12で関連16テストが成功。修正後headのPR/push CI待ち。公開Releaseからの実取得・統合受入・公開受入が残る。検証記録（`docs/validation/v1.18-adapter-release-index.md`） |
 | B18-05 [#264](https://github.com/Tao-pyth/nymph-toolkit/issues/264) | 次回起動への更新適用と前回成功構成の回復。[PR #267](https://github.com/Tao-pyth/nymph-toolkit/pull/267)はWindows/Python 3.13で既存Persona停止テストが`cleanup_confirmed=False`となり失敗。失敗ログは理由を記録しておらず、#264範囲外のCore停止経路として分離調査が必要。[SHA-256固定を追加したPR #277](https://github.com/Tao-pyth/nymph-toolkit/pull/277)は必須28件成功・4件スキップ。 |
 | B18-06 [#266](https://github.com/Tao-pyth/nymph-toolkit/issues/266) | Document併用での公式Web個別ZIP。[PR #270](https://github.com/Tao-pyth/nymph-toolkit/pull/270)は必須28件成功・4件スキップ。統合・配布受入が残る。 |
 | B18-07 [#268](https://github.com/Tao-pyth/nymph-toolkit/issues/268) | Webに依存しない公式Text Interaction個別ZIP。[PR #272](https://github.com/Tao-pyth/nymph-toolkit/pull/272)はWindows/Python 3.12で`owner.json`の一時共有拒否によりresident sign-in試験が失敗。#259最終候補には再試行修正があるため、基点更新後にCIを再確認する。 |
@@ -13621,12 +13621,17 @@ Windows / Node.js 24.22.3 / Chromium 151.0.7922.34でローカルcommit `42e97e6
 
 HTTPの途中切断を候補単位の失敗結果に変換する修正を確認した。顧客ガイド18Xと`docs/adapter-zip.md`は既に取得失敗の結果、上限、`ntk.toml`・成功ロックを変更しない契約を説明しているため、本文・図の変更は不要と判断し、顧客資料の入力SHA-256を更新した。公開v1.13.0と開発候補v1.18.0の表示は維持する。
 
-Windows / Python 3.12.10で16件のアダプタ関連試験が成功し、`check_customer_docs.py`と`check_docs.py`で入力ハッシュ・文書同期を確認した。顧客本文・PDFページ構成は変更していないため、以前の全50ページ表示確認を維持する。PR/push CIとCustomer Docs CIは未実行。
+Windows / Python 3.12.10で16件のアダプタ関連試験が成功し、`check_customer_docs.py`と`check_docs.py`で入力ハッシュ・文書同期を確認した。顧客本文・PDFページ構成は変更していないため、以前の全50ページ表示確認を維持する。後続PR run #566ではCustomer Docsが成功し、Ubuntu/Python 3.13〜3.15で回帰fixtureの不一致が失敗した。詳細を下記に記録する。
+
 ### 2026-12-05 v1.18候補のB18-03進捗同期
 
 長時間計測の説明に、同一wheel/sdistによる24時間実機受入が開始済みで、規定の1,440サンプル・活動/Memory照合・協調停止を確認するまで未完了であることを追記した。利用者向け資料が計測途中を合格と誤認させないため、長時間運転と診断再接続の説明は維持し、現状を明確にした。確認証跡は更新済み。
 
-Windows・Node.js 24.22.3・Chromium 151.0.7922.34でマージ後の原稿からHTML/PDFをプレビュー生成し、Markdown/HTML/PDF一致、50ページ・37図・配置検査が成功した。全50ページをコンタクトシートで確認し、変更した常駐節の42ページとアダプタ節の43ページを拡大して、欠け・重なり・図の判読性・余白を確認した。最小余白は15 px。マージcommit後にclean再生成して --require-clean を最終確認する。公開v1.13.0の既存Release添付は変更しない。
+Windows・Node.js 24.22.3・Chromium 151.0.7922.34でマージ後の原稿からHTML/PDFを生成し、Markdown/HTML/PDF一致、50ページ・37図・配置検査が成功した。全50ページをコンタクトシートで確認し、変更した常駐節の42ページとアダプタ節の43ページを拡大して、欠け・重なり・図の判読性・余白を確認した。最小余白は15 px。#265 merge commit 32b7652ではclean再生成・--require-cleanが成功した。今回のテスト修正では顧客本文・図を変えず、source hashのみ更新するため、修正commit後にclean再生成する。公開v1.13.0の既存Release添付は変更しない。
+
+### 2026-12-05 B18-04 CI fixture follow-up
+
+PR run #566のCustomer Docs jobは成功した。Ubuntu/Python 3.13〜3.15で失敗した箇所は製品の更新動作ではなくIncompleteRead回帰fixtureのPython版不一致で、顧客向けの契約・動作説明は変わらない。実装進捗のsource hashを更新し、顧客向け資料は変更不要とレビューした。既存ガイドの取得失敗・設定/成功ロック不変の説明を維持する。公開v1.13.0のRelease添付は変更しない。
 
 ---
 
@@ -15203,7 +15208,13 @@ py -3.12 -W error -m unittest tests.adapters.test_adapter_release_index tests.ad
 
 候補ZIPの応答が途中で切れた場合、`http.client.IncompleteRead`（`HTTPException`）が通常の通信失敗として候補単位の `failed` 結果に変換されるようにした。CLI経由の回帰は、JSONに対象アダプタの失敗結果が含まれ、終了コードが2となること、`ntk.toml`・成功ロック・ロード済みモジュールが変わらないことを照合する。
 
-Windows / Python 3.12.10でRelease index、ZIP catalog、composition plan/startの関連16テストが成功した（6.178秒）。コマンドは上記と同じ。これはローカル確認であり、PR/push CI、公開Releaseからの実取得、B18全体の統合受入は未完了である。
+Windows / Python 3.12.10でRelease index、ZIP catalog、composition plan/startの関連16テストが成功した（6.178秒）。コマンドは上記と同じ。PR run #566ではCustomer DocsとUbuntu/Python 3.12が成功し、3.13〜3.15は後述のfixture不一致で失敗した。更新後headのCI、公開Releaseからの実取得、B18全体の統合受入は未完了である。
+
+### 複数Python minorでの回帰fixture修正（2026-12-05、PR run #566）
+
+Ubuntu/Python 3.13・3.14・3.15の全体テストでIncompleteRead回帰が失敗した。テストはCLIを通すため、CLIが実行環境のPython版で候補を再評価する一方、基準ZIPの互換宣言を3.12に固定しており、通信fixtureへ達する前に選択版不在で終了していた。製品コードの失敗ではなく回帰fixtureの環境不一致である。
+
+基準ZIPのPython minorを実行中のruntimeへ合わせるよう修正した。Windows/Python 3.12.10で関連16テストが成功し、Windows/Python 3.15.2でRelease indexの8テストが成功した。CI run #566ではCustomer DocsとUbuntu/Python 3.12は成功、Ubuntu/Python 3.13〜3.15の3 jobはこのfixtureで失敗した。修正後headのPR/push CIは未実行である。
 
 ---
 
