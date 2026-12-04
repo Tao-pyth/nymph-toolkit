@@ -4,7 +4,7 @@
   "status": "development",
   "published_version": "1.13.0",
   "reviewed_on": "2026-12-05",
-  "review_note": "B17最終候補87fab7fとB18候補のDocs・顧客資料を照合し、ADR 0074とB18-01のローカル統合/Push後CI待ちの状態を進捗・ロードマップへ同期した。顧客ガイド本文は前回確認後に変更していない。更新PDF全50ページを再レンダリングして確認し、文章・図の収まり、ページ番号、フォント表示に問題はない。契約・利用条件・制約は既存レビューと一致する。B17独立レビュー2件とB18の既存Customer Docs確認を参照。",
+  "review_note": "B17最終候補87fab7fとB18候補のDocs・顧客資料を照合し、ADR 0074とB18-01のローカル統合/Push後CI待ちの状態を進捗・ロードマップへ同期した。顧客ガイド本文は変更していない。B17独立レビュー2件とB18の既存Customer Docs確認を参照。今回、カスタムCalendar例の互換版にv1.18.0を追加し、導入・アダプタ合成の説明が引き続き正確で文言・図の変更は不要とレビューした。PDF全50ページを再生成し、前回確認済みレンダリングと50枚すべてSHA-256が一致した。",
   "sources": {
     "AGENTS.md": "1e3876c12059e0da1b3201bf0bcdb4fdd4887b92b521063333400722eae8e6f9",
     "CHANGELOG.md": "2124cd5995b9a3af76e44f3e51c15c1298afc1cc25bc1fce78612ebada1405fa",
@@ -132,7 +132,7 @@
     "examples/connections_demo.py": "29613c266afe025a7aa38b3ffc32b3bf09b83583864fbaa9a03e1b4d235d64f9",
     "examples/contract_dummy.py": "dcd6b25ffdd5d99d2bb5b3a5a53ecf5a25005b70e0a568990fbee3f6c3916a74",
     "examples/custom_adapter_demo.py": "28bdebf5a5b77122f0500361b7081fa61e0e9c059d02a218d438618a3731f3d1",
-    "examples/custom_calendar/adapter.toml": "adbc67f107c9b079a7eb72209b297c8d238eb02bd7f7a97c61253e66eab82076",
+    "examples/custom_calendar/adapter.toml": "18213bfa73d5cfec29049d7348ef719d7c4ef129e58bc7a8583444b8004d4ce0",
     "examples/custom_calendar/src/my_calendar/__init__.py": "8d868b30232c29b9077e6c4185352ebf9ee14c959267aab309ff867d7a4b6661",
     "examples/document_demo.py": "b992f8c7ed8bc5e3270d4487fabed3e0d48bb0156d637e9d8ff29907835a542b",
     "examples/document_requester.py": "671f28353fb705c2205862b9f68f9fcf36d658886c08901d73f6341aeeabbaeb",
