@@ -5618,14 +5618,14 @@ v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues
 
 | 対応 | 対象と現在の状態 |
 |---|---|
-| B18-01 [#258](https://github.com/Tao-pyth/nymph-toolkit/issues/258) | 固定評価データによる出典付きMemory検索と、Calendarカスタム例の1.17/1.18互換修正をPR #261へ統合。最新head `ccc2d4e` のCI run #47385192451はWindows/Python 3.12・3.13の2ジョブが実行中、その他の必須ジョブは成功、任意診断3件はskip。完了後に統合受入を確認する。検証記録（`docs/validation/v1.18-memory-search.md`） |
+| B18-01 [#258](https://github.com/Tao-pyth/nymph-toolkit/issues/258) | 固定評価データによる出典付きMemory検索と、Calendarカスタム例の1.17/1.18互換修正をPR #261へ統合。head `ccc2d4e` のCI run #47385192451は必須16件成功・任意診断3件skip。PRはdraft、Issueはopenで統合受入が残る。検証記録（`docs/validation/v1.18-memory-search.md`） |
 | B18-02 [#269](https://github.com/Tao-pyth/nymph-toolkit/issues/269)・[#271](https://github.com/Tao-pyth/nymph-toolkit/issues/271) | 原本の改訂・論理忘却とCognition/Sleep派生根拠を分けて検証。[PR #273](https://github.com/Tao-pyth/nymph-toolkit/pull/273)、[#274](https://github.com/Tao-pyth/nymph-toolkit/pull/274)、[#275](https://github.com/Tao-pyth/nymph-toolkit/pull/275)は各必須28件成功・4件スキップ。積み上げ先への統合・受入が残る。 |
-| B18-03 [#260](https://github.com/Tao-pyth/nymph-toolkit/issues/260) | source `1729cd131be0a2bd96457bc949f8dee8a72feea2` の実機計測run `3cbdc8c66e304c94b2a53899b0a00def` は2026-12-04 08:17 JST開始。2026-12-05 02:45 JST時点で66,480/86,400秒（18時間28分）、1,109連番・予定offset欠落0、終了イベントなしで継続中。終了後の成果物照合・受入は未実施。OSスリープ/復帰と実サインインは別受入。 |
-| B18-04 [#262](https://github.com/Tao-pyth/nymph-toolkit/issues/262) | Release索引・互換更新準備。[PR #265](https://github.com/Tao-pyth/nymph-toolkit/pull/265)と上限超過受入の[#276](https://github.com/Tao-pyth/nymph-toolkit/pull/276)は各必須28件成功・4件スキップ。カスタムCalendar例の1.17/1.18互換修正はPR #261のhead `ccc2d4e` に含まれ、統合CIが実行中。統合・公開受入が残る。 |
+| B18-03 [#260](https://github.com/Tao-pyth/nymph-toolkit/issues/260) | run `3cbdc8c66e304c94b2a53899b0a00def`（source `1729cd1`）は2026-12-04 08:17 JST開始、02:51 JST時点で18時間34分・1,115/1,440連番で継続中。ただし修正前validatorでは親/Memory子が異なる配布元を読む可能性があり、完走しても同一wheel/sdistの24時間受入には使えない。runは証拠保全のため継続。PR #263に来歴検査を追加し、CI後に新規runが必要。OSスリープ/復帰と実サインインは別受入。検証記録（`docs/validation/v1.18-resident-continuity.md`） |
+| B18-04 [#262](https://github.com/Tao-pyth/nymph-toolkit/issues/262) | Release索引・互換更新準備。[PR #265](https://github.com/Tao-pyth/nymph-toolkit/pull/265)と上限超過受入の[#276](https://github.com/Tao-pyth/nymph-toolkit/pull/276)の旧基点CIは成功。PR #265は#263の最新head `a171068` へ更新が必要。Calendarカスタム例の1.17/1.18互換修正はPR #261 head `ccc2d4e` の統合CIで必須16件成功・任意診断3件skip。統合・公開受入が残る。 |
 | B18-05 [#264](https://github.com/Tao-pyth/nymph-toolkit/issues/264) | 次回起動への更新適用と前回成功構成の回復。[PR #267](https://github.com/Tao-pyth/nymph-toolkit/pull/267)はWindows/Python 3.13で既存Persona停止テストが`cleanup_confirmed=False`となり失敗。失敗ログは理由を記録しておらず、#264範囲外のCore停止経路として分離調査が必要。[SHA-256固定を追加したPR #277](https://github.com/Tao-pyth/nymph-toolkit/pull/277)は必須28件成功・4件スキップ。 |
 | B18-06 [#266](https://github.com/Tao-pyth/nymph-toolkit/issues/266) | Document併用での公式Web個別ZIP。[PR #270](https://github.com/Tao-pyth/nymph-toolkit/pull/270)は必須28件成功・4件スキップ。統合・配布受入が残る。 |
 | B18-07 [#268](https://github.com/Tao-pyth/nymph-toolkit/issues/268) | Webに依存しない公式Text Interaction個別ZIP。[PR #272](https://github.com/Tao-pyth/nymph-toolkit/pull/272)はWindows/Python 3.12で`owner.json`の一時共有拒否によりresident sign-in試験が失敗。#259最終候補には再試行修正があるため、基点更新後にCIを再確認する。 |
-| B18-08 [#310](https://github.com/Tao-pyth/nymph-toolkit/issues/310) | Agencyの状態待ちテストは対象OS/Pythonで成功。積上げPR #311は別のCore shutdown teardownとCognition起動timeoutでWindows CIが失敗しており、#310外の失敗を混在させず切り分け中。 |
+| B18-08 [#310](https://github.com/Tao-pyth/nymph-toolkit/issues/310) | Agencyの状態待ちテストは対象OS/Pythonで成功。積上げPR #311のWindows CIは別のHTTP切断、Memory LOCAL→PROCESS結果不明、Cognition起動timeout、Hybrid停止timeoutで失敗。2 runで再発したMemory現象以外は症状が異なり共通原因は未確定。#310外を切り分け、別Issueの要否を確認中。 |
 
 v1.18.0の公開・匿名取得照合は未実施であり、B18全体の受入とDocs/CI同期後に判断する。B18-01の検索検証（`docs/validation/v1.18-memory-search.md`）
 
@@ -15125,6 +15125,11 @@ python -W error -m unittest tests.subsystems.test_memory_search tests.subsystems
 
 確定コミットの追加ローカル・配布結果は子Issueで追跡する。B18-02以降はそれぞれの実装と受入を記録する。
 
+
+### 最新積み上げCI（Calendar互換修正を含む）
+
+PR #261 head `ccc2d4ea46fb6e223aa6469e9b6066f159d484c4` の[CI run #47385192451](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47385192451)は16ジョブ成功、任意診断3件skip、失敗0件で完了した。Windows/LinuxのPython 3.12〜3.15の必須matrix、Document PDF、Voice dependencies、offline AI、手動ZIP更新/復元、Customer Docsが成功している。PR #261と子Issue #258はopen/draftであり、これは統合PRのCI証拠で、受入や公開の完了を示さない。
+
 ---
 
 <a id="section-149"></a>
@@ -15136,12 +15141,12 @@ python -W error -m unittest tests.subsystems.test_memory_search tests.subsystems
 [子Issue #260](https://github.com/Tao-pyth/nymph-toolkit/issues/260)・ADR 0067（`docs/adr/0067-v1.18-resident-continuity-validation.md`）で、測定対象と条件を管理します。同じ製品wheelとソース配布を使い、運転の前にサインイン、電源、画面の状態を確認します。指定フォルダーは新規に作成します。
 
 ```powershell
-python -W error tools/validate_resident_continuity.py --root .local/b18-day-run --commit $commit --conditions $conditions
+python -W error tools/validate_resident_continuity.py --root .local/b18-day-run --commit $commit --wheel $wheel --sdist $sdist --conditions $conditions
 ```
 
-`$commit` にはwheelを作ったコミットの完全なSHA、 `$conditions` には実測した電源・サインイン・画面条件を指定します。標準の24時間試験では60秒間隔で1440件を実行します。測定経路の動作を先に確認するには `--duration 6 --interval 1` を追加します。
+`$commit` はwheelの由来として実行者が申告する完全なSHAで、自動検証ではありません。`$wheel` にはインストールしたwheel、`$sdist` には実行中のvalidatorを含むsource distributionのファイルを指定します。24時間実測では両ファイルのSHA-256を記録し、wheel内のパッケージファイルとインストール先の一致、sdist内validatorと実行中validatorの一致も確認します。`$conditions` には実測した電源・サインイン・画面条件を指定します。標準の24時間試験では60秒間隔で1440件を実行します。測定経路の動作を先に確認するには `--duration 6 --interval 1` を追加します。
 
-`measurements.jsonl` には予定件数、開始、各間隔のCPU累計・ワーキングセット・履歴サイズ・Memoryの結果、配信の停止・再接続、最終の照会・停止結果を記録します。失敗や中断があった場合は同じ保存先を保持します。専用フォルダーで再試験し、許可した操作と実測時刻を子Issueに追記します。
+`measurements.jsonl` には検査開始前のwheel/sdistのファイル名とSHA-256、親と子がimportしたパッケージファイルの一致、予定件数、開始、各間隔のCPU累計・ワーキングセット・履歴サイズ・Memoryの結果、配信の停止・再接続、最終の照会・停止結果を記録します。wheelのインストール済みパッケージのファイル集合と内容をwheel内と照合し、sdist内の`src/nymph_toolkit`もwheelのパッケージファイル集合・内容と照合します。Memory子プロセスは新規測定フォルダーを作業ディレクトリとして起動し、source checkoutからの誤importを避けます。失敗や中断があった場合は同じ保存先を保持します。専用フォルダーで再試験し、許可した操作と実測時刻を子Issueに追記します。
 
 合否は同じ所有PIDと診断起動ID、予定した全Memory記録と完了履歴の一致、規定の測定間隔、配信再接続、協調停止と子の回収で判定します。実機のスリープ・復帰とサインインは、それぞれの操作と時刻を別に記録します。
 ### 実機24時間計測の不完全な記録（2026-12-04 07:23 JST最終サンプル）
@@ -15170,6 +15175,15 @@ source commit `1729cd131be0a2bd96457bc949f8dee8a72feea2`、run ID `3cbdc8c66e304
 環境はWindows 11 Pro 10.0.26300、Python 3.15.2、アクティブコンソール、バッテリーなし、Balanced、ACスリープ/画面消灯なし。validator PID 11052、owner PID 5024、Memory PID 4584が稼働している。測定中のSQLite・履歴は読み書きせず保持する。
 
 完了後に同一runの終端イベント、1440件・活動/Memory照合、診断の停止/再接続、協調停止と子回収を確認する。途中経過を24時間合格とは扱わない。OSスリープ/復帰と実サインインは別受入のまま。
+
+
+### 配布物の来歴検査で見つかった制約（2026-12-05）
+
+validatorの初期版は、親プロセスがパッケージをimportした後にsource checkoutを`sys.path`へ加えていました。HybridのMemory子プロセスは作業ディレクトリからimportするため、sdistのルートから実行した場合に親がインストール済みwheel、子がsdistのソースを読む可能性を排除できませんでした。また、`--commit`は呼出し側の申告値で、配布物との暗号学的な結び付きはありません。
+
+修正版は測定フォルダーへ作業ディレクトリを移し、子と親のimport先を照合します。24時間実測は1440件×60秒の固定profileに限定し、wheel/sdistを必須にします。wheel内・インストール先・sdist内の`nymph_toolkit`パッケージのファイル集合と内容、実行中validatorと指定sdist内validatorの一致を確認します。試行した配布物のファイル名・SHA-256は検査前に記録し、失敗時にも証跡へ残します。ソースコミットSHAは引き続き実行者申告と明示します。
+
+先行run `3cbdc8c66e304c94b2a53899b0a00def` は修正前のvalidatorで進行中です。計測中は停止・改変しませんが、完了しても配布物の来歴は証明できないため、24時間受入合格とは扱いません。修正版のCI通過後、同一の新しいwheel/sdistから専用保存先で再計測します。
 
 ---
 

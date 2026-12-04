@@ -8,14 +8,19 @@ import ctypes
 from ctypes import POINTER, Structure, byref, c_size_t, sizeof
 from ctypes import wintypes
 from datetime import datetime, timedelta, timezone
-from importlib.metadata import version
+from email.parser import Parser
+from hashlib import sha256
+from importlib.metadata import distribution, version
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import platform
 import re
+import subprocess
 import sys
+import tarfile
 from urllib.request import ProxyHandler, build_opener
+import zipfile
 
 from nymph_toolkit.contracts import (
     ActivityKey, ActivityRequest, ActivityState, HybridSettings, ModuleAdvertisement, ModuleKind, ModuleSpec, Placement,
@@ -24,6 +29,175 @@ from nymph_toolkit.contracts.memory import MEMORY_CONTRACT, MEMORY_KEY
 from nymph_toolkit.core import FileStore, HybridGroup
 from nymph_toolkit.diagnostics import BrowserLauncher
 from nymph_toolkit.resident import ResidentHost
+
+def _within(path, parent):
+    try:
+        path.relative_to(parent)
+        return True
+    except ValueError:
+        return False
+
+
+def _artifact_inputs(args):
+    result = {}
+    for label, path in (("wheel", args.wheel), ("sdist", args.sdist)):
+        if path is None:
+            result[label] = None
+        else:
+            item = {"name": path.name, "exists": path.is_file()}
+            if item["exists"]:
+                try:
+                    item["sha256"] = sha256(path.read_bytes()).hexdigest()
+                except OSError as error:
+                    item["sha256_error"] = f"{type(error).__name__}: {error}"
+            result[label] = item
+    return result
+
+
+def _verify_artifacts(args, artifact_inputs):
+    if args.wheel is None and args.sdist is None:
+        return {}
+    if args.wheel is None or args.sdist is None:
+        raise ValueError("Pass both --wheel and --sdist for artifact provenance")
+    if not artifact_inputs["wheel"]["exists"] or not artifact_inputs["sdist"]["exists"]:
+        raise ValueError("The supplied wheel and sdist must both be readable files")
+
+    wheel = args.wheel
+    sdist = args.sdist
+    package_file = Path(sys.modules["nymph_toolkit"].__file__).resolve()
+    installed = distribution("nymph-toolkit")
+    installed_root = Path(installed.locate_file("nymph_toolkit")).resolve()
+    expected_init = Path(installed.locate_file("nymph_toolkit/__init__.py")).resolve()
+    source_root = Path(__file__).resolve().parents[1]
+    if _within(package_file, source_root):
+        raise RuntimeError("The installed package resolves to the source tree, not the wheel")
+    if package_file != expected_init or not _within(package_file, installed_root):
+        raise RuntimeError("The imported package does not resolve to the installed distribution")
+    for name, module in tuple(sys.modules.items()):
+        if name == "nymph_toolkit" or name.startswith("nymph_toolkit."):
+            module_file = getattr(module, "__file__", None)
+            if module_file is not None and not _within(Path(module_file).resolve(), installed_root):
+                raise RuntimeError(f"Imported module is outside the installed distribution: {name}")
+
+    with zipfile.ZipFile(wheel) as archive:
+        wheel_members = {name for name in archive.namelist()
+                         if name.startswith("nymph_toolkit/") and not name.endswith("/")}
+        metadata_names = [name for name in archive.namelist() if name.endswith(".dist-info/METADATA")]
+        if len(metadata_names) != 1:
+            raise RuntimeError("The wheel must contain one distribution METADATA file")
+        metadata = Parser().parsestr(archive.read(metadata_names[0]).decode("utf-8"))
+        normalized_name = (metadata.get("Name") or "").lower().replace("_", "-")
+        package_version = metadata.get("Version")
+        if normalized_name != "nymph-toolkit" or package_version != version("nymph-toolkit"):
+            raise RuntimeError("The installed package version does not match the supplied wheel")
+        if not wheel_members:
+            raise RuntimeError("The supplied wheel has no nymph_toolkit package files")
+        installed_members = {
+            PurePosixPath(str(member).replace("\\", "/")).as_posix()
+            for member in (installed.files or ())
+            if PurePosixPath(str(member).replace("\\", "/")).as_posix().startswith("nymph_toolkit/")
+        }
+        if installed_members != wheel_members:
+            raise RuntimeError("Installed package file set differs from the supplied wheel")
+        for name in wheel_members:
+            installed_file = Path(installed.locate_file(name)).resolve()
+            if (not installed_file.is_file()
+                    or sha256(installed_file.read_bytes()).digest() != sha256(archive.read(name)).digest()):
+                raise RuntimeError(f"Installed package file differs from wheel: {name}")
+        wheel_package = {name: archive.read(name) for name in wheel_members}
+
+    sdist_package = {}
+    source_roots = set()
+    with tarfile.open(sdist, "r:*") as archive:
+        members = archive.getmembers()
+        script_members = [member for member in members
+                          if member.isfile() and member.name.endswith("/tools/validate_resident_continuity.py")]
+        if len(script_members) != 1:
+            raise RuntimeError("The sdist must contain one resident-continuity validator")
+        source = archive.extractfile(script_members[0])
+        if source is None or source.read() != Path(__file__).read_bytes():
+            raise RuntimeError("The running validator does not match the supplied sdist")
+        pkg_info_members = [member for member in members if member.isfile() and PurePosixPath(member.name).name == "PKG-INFO"]
+        if len(pkg_info_members) != 1:
+            raise RuntimeError("The sdist must contain one PKG-INFO file")
+        pkg_info_stream = archive.extractfile(pkg_info_members[0])
+        if pkg_info_stream is None:
+            raise RuntimeError("Could not read sdist PKG-INFO")
+        pkg_info = Parser().parsestr(pkg_info_stream.read().decode("utf-8"))
+        sdist_name = (pkg_info.get("Name") or "").lower().replace("_", "-")
+        if sdist_name != "nymph-toolkit" or pkg_info.get("Version") != package_version:
+            raise RuntimeError("The sdist metadata does not match the supplied wheel")
+        for member in members:
+            if not member.isfile():
+                continue
+            parts = PurePosixPath(member.name).parts
+            indexes = [index for index in range(len(parts) - 1)
+                       if parts[index:index + 2] == ("src", "nymph_toolkit")]
+            for index in indexes:
+                source_roots.add(parts[:index + 2])
+                relative = "/".join(parts[index + 2:])
+                if relative:
+                    name = f"nymph_toolkit/{relative}"
+                    stream = archive.extractfile(member)
+                    if stream is None or name in sdist_package:
+                        raise RuntimeError(f"Invalid or duplicate sdist package file: {name}")
+                    sdist_package[name] = stream.read()
+    if len(source_roots) != 1 or set(sdist_package) != set(wheel_package):
+        raise RuntimeError("The sdist source package file set differs from the supplied wheel")
+    for name, content in wheel_package.items():
+        if sdist_package[name] != content:
+            raise RuntimeError(f"The sdist source package differs from the supplied wheel: {name}")
+
+    for path, identity in ((wheel, artifact_inputs["wheel"]), (sdist, artifact_inputs["sdist"])):
+        if sha256(path.read_bytes()).hexdigest() != identity.get("sha256"):
+            raise RuntimeError(f"Artifact changed during provenance verification: {path.name}")
+    return {
+        "wheel_sha256": artifact_inputs["wheel"]["sha256"],
+        "wheel_name": wheel.name,
+        "sdist_sha256": artifact_inputs["sdist"]["sha256"],
+        "sdist_name": sdist.name,
+        "package_version": package_version,
+        "imported_package": str(package_file),
+    }
+
+
+def _verify_child_import(cwd):
+    parent_file = Path(sys.modules["nymph_toolkit"].__file__).resolve()
+    probe = subprocess.run(
+        [sys.executable, "-c", "import pathlib, nymph_toolkit; print(pathlib.Path(nymph_toolkit.__file__).resolve())"],
+        cwd=cwd, capture_output=True, text=True, timeout=10, check=False,
+    )
+    if probe.returncode != 0:
+        raise RuntimeError(f"Could not verify child package import: {probe.stderr.strip()}")
+    output = probe.stdout.strip().splitlines()
+    if len(output) != 1:
+        raise RuntimeError("Child package import probe returned unexpected output")
+    child_file = Path(output[0]).resolve()
+    if child_file != parent_file:
+        raise RuntimeError(f"Parent/child package mismatch: {parent_file} != {child_file}")
+    return str(parent_file)
+
+
+def _measurement_mode(duration, interval, wheel, sdist):
+    if duration == 86400 and interval != 60:
+        raise ValueError("24-hour acceptance requires exactly 1440 samples at 60-second intervals")
+    if (wheel is None) != (sdist is None):
+        raise ValueError("Pass both --wheel and --sdist for artifact provenance")
+    mode = "24h" if duration == 86400 else "short"
+    if mode == "24h" and (wheel is None or sdist is None):
+        raise ValueError("24-hour acceptance requires --wheel and --sdist for artifact provenance")
+    return mode
+
+
+@contextmanager
+def _working_directory(path):
+    previous = Path.cwd()
+    os.chdir(path)
+    try:
+        yield
+    finally:
+        os.chdir(previous)
+
 
 _REQUESTER = "observer"
 _SOURCE = "synthetic:b18-resident-continuity"
@@ -259,7 +433,9 @@ async def run(args, log):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, required=True, help="New isolated output directory")
-    parser.add_argument("--commit", required=True, help="Tested code commit (40 hex digits)")
+    parser.add_argument("--commit", required=True, help="Operator-reported source commit (40 hex digits)")
+    parser.add_argument("--wheel", type=Path, help="Wheel used for the measurement; required for 24-hour runs")
+    parser.add_argument("--sdist", type=Path, help="Source distribution containing this validator; required for 24-hour runs")
     parser.add_argument("--conditions", required=True, help="Observed power, display and sign-in conditions")
     parser.add_argument("--duration", type=int, default=86400, help="Seconds (default 86400)")
     parser.add_argument("--interval", type=int, default=60, help="Seconds between work items (default 60)")
@@ -271,8 +447,17 @@ def main():
     if (not 1 <= args.interval <= 600 or not 6 <= args.duration <= 86400
             or args.duration % args.interval or not 6 <= args.duration // args.interval <= 1440):
         parser.error("Choose a divisible duration with 6 to 1440 work intervals and at most 24 hours")
+    try:
+        mode = _measurement_mode(args.duration, args.interval, args.wheel, args.sdist)
+    except ValueError as error:
+        parser.error(str(error))
 
     args.root = args.root.resolve()
+    if args.wheel is not None:
+        args.wheel = args.wheel.resolve()
+    if args.sdist is not None:
+        args.sdist = args.sdist.resolve()
+    artifact_inputs = _artifact_inputs(args)
     args.root.mkdir(parents=True)
     with (args.root / "measurements.jsonl").open("x", encoding="utf-8", newline="\n") as evidence:
         def log(event, **fields):
@@ -281,12 +466,16 @@ def main():
             evidence.flush()
             os.fsync(evidence.fileno())
 
-        mode = "24h" if (args.duration, args.interval) == (86400, 60) else "short"
-        log("configuration", mode=mode, commit=args.commit, version=version("nymph-toolkit"),
-            windows=platform.platform(), python=sys.version.split()[0], duration=args.duration,
-            interval=args.interval, conditions=args.conditions)
+        log("configuration", mode=mode, commit=args.commit, commit_provenance="operator_asserted",
+            version=version("nymph-toolkit"), windows=platform.platform(), python=sys.version.split()[0],
+            duration=args.duration, interval=args.interval, conditions=args.conditions,
+            artifact_inputs=artifact_inputs)
         try:
-            asyncio.run(run(args, log))
+            with _working_directory(args.root):
+                package_file = _verify_child_import(args.root)
+                artifacts = _verify_artifacts(args, artifact_inputs)
+                log("package_provenance", parent_and_child_module=package_file, **artifacts)
+                asyncio.run(run(args, log))
         except BaseException as error:
             log("failed", failure=type(error).__name__, detail=str(error))
             raise
