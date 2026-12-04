@@ -376,7 +376,20 @@ R37に記録したv1.10.0までの反復実装は当時の目標として保持�
 | 段階 | 採用範囲 | Issue・状態 |
 |---|---|---|
 | B19-00 | 音声・候補・Memoryそれぞれの同意と撤回 | [#284](https://github.com/Tao-pyth/nymph-toolkit/issues/284)。音声候補のTTL後は本文・採用payload・要求指紋・参加者/セッション情報・出典・同意参照・時刻と期限を消し、候補IDと`expired`だけを残す。期限印は同一IDの再利用を拒否し、4096行上限に数える。具体的な実装条件は#287へ記録する。 |
-| B19-01 | `ntk.input.prepare/1` の公式個別ZIP、設定JSON型、Responses資格情報参照と明示許可。候補台帳DBは本体wheelに維持 | [#285](https://github.com/Tao-pyth/nymph-toolkit/issues/285)・[ADR 0075](adr/0075-v1.19-official-input-candidate-zip.md)。実装・ローカル統合確認済み、Push CI 14成功・任意診断2 skip。ブランチPush済みだがPR未作成。Issue受入・公開後確認が残る。 |
+| B19-01 | `ntk.input.prepare/1` の公式個別ZIP、設定JSON型、Responses資格情報参照と明示許可。候補台帳DBは本体wheelに維持 | [#285](https://github.com/Tao-pyth/nymph-toolkit/issues/285)・[ADR 0075](adr/0075-v1.19-official-input-candidate-zip.md)。実装・ローカル統合確認済み。追加Push CI run #47303315344（commit `f581a81`）は18:16 JST時点で10成功・4 Windows全回帰ジョブ実行中・任意診断2 skip・失敗なし。ブランチPush済みだがPR未作成。Issue受入・公開後確認が残る。 |
 | B19-02 | Discord Voiceの公式個別ZIP | [#286](https://github.com/Tao-pyth/nymph-toolkit/issues/286)。B19-01受入後。 |
 | B19-03 | 音声候補・台帳・Memoryの撤回/採用連携 | [#287](https://github.com/Tao-pyth/nymph-toolkit/issues/287)。TTL後の保持判断はADR 0074へ具体化済み。GitHub連携の403によりIssue更新が未反映のため、IssueへAPI/移行/受入条件を記録するまで未着手。 |
 | B19-04 | Windows常駐構成で2つのZIPと同意を統合 | [#288](https://github.com/Tao-pyth/nymph-toolkit/issues/288)。先行ZIP・同意判断の受入後。 |
+
+## v1.20〜v1.23の後続計画（2026年12月3日）
+
+親Issue #289〜#303と各マイルストーンは登録済み。以下は親Issueに記録された開発範囲であり、個別契約・API・保存形式・数値・失敗時動作を採用済みとみなさない。コード変更前に各子Issueで未決事項を解消し、ADRへ記録する。公開版は前段の受入・公開後確認と区別する。
+
+| 版・親Issue | 開発範囲 | 対応単位・依存 | 未決・境界 |
+|---|---|---|---|
+| v1.20.0 [#289](https://github.com/Tao-pyth/nymph-toolkit/issues/289) | 1つのOSで許可範囲のDesktop観測を行い、同梱アダプタの個別配布移行を完了する | B20の対象OS/アプリ/観測契約 [#290](https://github.com/Tao-pyth/nymph-toolkit/issues/290) → Desktop観測実装 [#291](https://github.com/Tao-pyth/nymph-toolkit/issues/291)、同梱アダプタ棚卸し [#292](https://github.com/Tao-pyth/nymph-toolkit/issues/292) → 全アダプタ配布・サンプル照合 [#293](https://github.com/Tao-pyth/nymph-toolkit/issues/293)。#237・#260、ZIP配布の先行受入とB19に依存 | OS・アプリ・観測範囲・権限・失敗処理は#290で決める。Desktop操作は観測受入後に[#294](https://github.com/Tao-pyth/nymph-toolkit/issues/294)で採否判断し、未採用の操作契約を実装しない |
+| v1.21.0 [#295](https://github.com/Tao-pyth/nymph-toolkit/issues/295) | 能力・経験・活動中の状態を参照し、競合する動機と短期情動を踏まえた活動選択の根拠を辿る | Self-Model契約 [#296](https://github.com/Tao-pyth/nymph-toolkit/issues/296) → 動機・短期状態の実装 [#297](https://github.com/Tao-pyth/nymph-toolkit/issues/297) → 実際の活動結果までの検証 [#298](https://github.com/Tao-pyth/nymph-toolkit/issues/298)。Agency・Persona、出典付き根拠に依存 | 能力項目、出典、更新主体、欠損動作、動機評価、短期状態の式は子Issue/ADRで決める。Coreは活動実行管理を保ち、価値判断を持たない。Desktopが必要な場合だけB20を先行する |
+| v1.22.0 [#299](https://github.com/Tao-pyth/nymph-toolkit/issues/299) | 記憶・学習・人格を同じ個体の状態として復元できる範囲を定め、複製・移植・伝播を個別に判断する | 個体ID・来歴・永続化範囲 [#300](https://github.com/Tao-pyth/nymph-toolkit/issues/300) → 同一個体の再起動・部分復元 [#301](https://github.com/Tao-pyth/nymph-toolkit/issues/301) → 複製・移植・伝播の採否 [#302](https://github.com/Tao-pyth/nymph-toolkit/issues/302)。Memory参照整合、B21と各機能の保存契約に依存 | 異なる版/個体ID、不整合・部分復元時の扱いを先に決める。複製等は三項目を一括採用せず、判断Issueで個別に採否を記録する |
+| v1.23.0 [#303](https://github.com/Tao-pyth/nymph-toolkit/issues/303) | 話題変更、経験参照、聞き返し、訂正を含む複数ターンの日常的な日本語会話を評価する | 初回範囲・独立評価 [#304](https://github.com/Tao-pyth/nymph-toolkit/issues/304) → 話題をまたぐ根拠参照 [#305](https://github.com/Tao-pyth/nymph-toolkit/issues/305)、聞き返しと訂正 [#306](https://github.com/Tao-pyth/nymph-toolkit/issues/306) → 未学習会話と既習課題の再評価 [#307](https://github.com/Tao-pyth/nymph-toolkit/issues/307)。v1.15・v1.16・Memory検索に依存 | 教材と評価会話を分け、初回対象・根拠不足時の応答・訂正と教師承認の境界を#304/ADRで決める。自己状態を回答範囲に含める場合だけB21を先行する |
+
+これらの後続段階へ進む前に、未完了のB18受入とv1.19 B19の依存課題を解決する。マイルストーンとIssueの存在はコード実装や公開の完了を意味しない。

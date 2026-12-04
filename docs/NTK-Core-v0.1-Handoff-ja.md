@@ -5687,13 +5687,13 @@ v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues
 
 ### v1.18 — 根拠参照・連続運転・候補更新
 
-親[#257](https://github.com/Tao-pyth/nymph-toolkit/issues/257)のB18-01〜08はすべて未完了である。B18-03の計測を2026-12-04 18:01 JST時点で確認した。その他は各行に記載した時点のCI・受入状況である。各PRの合格CIは個別変更の証拠であり、統合・受入・公開の完了を意味しない。
+親[#257](https://github.com/Tao-pyth/nymph-toolkit/issues/257)のB18-01〜08はすべて未完了である。B18-03の計測を2026-12-04 18:16 JST時点で確認した。その他は各行に記載した時点のCI・受入状況である。各PRの合格CIは個別変更の証拠であり、統合・受入・公開の完了を意味しない。
 
 | 対応 | 対象と現在の状態 |
 |---|---|
 | B18-01 [#258](https://github.com/Tao-pyth/nymph-toolkit/issues/258) | 固定評価データによる出典付きMemory検索を[PR #261](https://github.com/Tao-pyth/nymph-toolkit/pull/261)で実装。PR/push CI run #47169085945 は14成功・任意診断2 skip。PRはdraft、Issueはopenで、積み上げ統合受入が残る。 |
 | B18-02 [#269](https://github.com/Tao-pyth/nymph-toolkit/issues/269)・[#271](https://github.com/Tao-pyth/nymph-toolkit/issues/271) | 原本改訂・論理忘却とCognition/Sleep派生根拠を分けて検証。PR #273を#272 head `1668e37951a61a99ad431174f701ad104302ab06`へ更新し、head `5ed24235d1487c2c0e92dae179187529255f1ca1`のPR run #47258037735・push run #47258027430はqueued。PR #274 run #47230296401、#275 run #47230817708は各14成功・任意診断2 skip。各PRはdraft/openで、B18統合受入は未完了。 |
-| B18-03 [#260](https://github.com/Tao-pyth/nymph-toolkit/issues/260) | 元のWindows計測（source `8375e6ecd089a7923206f8cc074e7e98c6ba846b`）は2026-12-03 09:41 JST開始、1,303/1,440（21時間42分）で終了。完了/失敗イベントなし、停止原因不明のため未完了として証拠を保持。[PR #263](https://github.com/Tao-pyth/nymph-toolkit/pull/263)はhead `6bb50f2`のPR/push CI run #47219663831/#47219648792 が各14成功・2診断skip。[PR #278](https://github.com/Tao-pyth/nymph-toolkit/pull/278)はhead `1729cd1`のPR/push CI run #47224108793/#47224099774 が各14成功・2診断skip。別worktreeで同じcommit `1729cd1`を使う再計測を12月4日08:17 JSTに開始。18:01:25 JSTの最新サンプルはsequence 585/1,440・累積offset 35,040/86,400秒（9時間44分）。sequence 1〜585に欠落なし。validator/owner/Memory PID 11052/5024/4584は稼働中。configuration/started/sample=585/delivery_stoppedの記録があり、完了・失敗終端イベントはない。履歴2,482,246 bytes、owner working set 52,277,248 bytes、Memory working set 4,206,592 bytes。8時間後の診断配信停止後も計測は継続している。残り14時間16分、予定終了は12月5日08:17 JST。旧CI push run #47052799328のWindows/Python 3.14 `owner.json` WinError 5（既定retry約155ms後）は別課題で、#260の受入範囲・対策記録が必要。途中値を24時間合格扱いしない。 |
+| B18-03 [#260](https://github.com/Tao-pyth/nymph-toolkit/issues/260) | 元のWindows計測（source `8375e6ecd089a7923206f8cc074e7e98c6ba846b`）は2026-12-03 09:41 JST開始、1,303/1,440（21時間42分）で終了。完了/失敗イベントなし、停止原因不明のため未完了として証拠を保持。[PR #263](https://github.com/Tao-pyth/nymph-toolkit/pull/263)はhead `6bb50f2`のPR/push CI run #47219663831/#47219648792 が各14成功・2診断skip。[PR #278](https://github.com/Tao-pyth/nymph-toolkit/pull/278)はhead `1729cd1`のPR/push CI run #47224108793/#47224099774 が各14成功・2診断skip。別worktreeで同じcommit `1729cd1`を使う再計測を12月4日08:17 JSTに開始。18:16:25 JSTの最新サンプルはsequence 600/1,440・累積offset 35,940/86,400秒（9時間59分）。sequence 1〜600に欠落なし。validator/owner/Memory PID 11052/5024/4584は稼働中。configuration/started/sample=600/delivery_stoppedの記録があり、完了・失敗終端イベントはない。履歴2,545,931 bytes、owner working set 52,383,744 bytes、Memory working set 4,206,592 bytes。8時間後の診断配信停止後も計測は継続している。残り14時間1分、予定終了は12月5日08:17 JST。旧CI push run #47052799328のWindows/Python 3.14 `owner.json` WinError 5（既定retry約155ms後）は別課題で、#260の受入範囲・対策記録が必要。途中値を24時間合格扱いしない。 |
 | B18-04 [#262](https://github.com/Tao-pyth/nymph-toolkit/issues/262) | 登録済みRelease索引、互換候補の判定と準備。#262は64 KiB索引・1 MiB Release一覧・16 MiB ZIPの境界、部分保存なしを受入条件とする。[PR #265](https://github.com/Tao-pyth/nymph-toolkit/pull/265) head `63d2e7e`のCI run #47236252182は14成功・2診断skip。境界超過回帰を含む関連22テストはWindows/Python 3.12.10・3.15.2で成功。[PR #276](https://github.com/Tao-pyth/nymph-toolkit/pull/276) head `8a81588`のPR CI run #47290206527は5成功・2診断skip・9実行中、push CI run #47290199246は6成功・2診断skip・8実行中（2026-12-04 16:37 JST、失敗なし）。統合受入は未完了。 |
 | B18-05 [#264](https://github.com/Tao-pyth/nymph-toolkit/issues/264) | 次回起動への更新適用と前回成功構成の回復。[PR #267](https://github.com/Tao-pyth/nymph-toolkit/pull/267) head `1b1f35e`のrun #47252263278は成功。更新ブランチで旧`_update_file` importを`_retry_sharing_conflict`へ修正し、関連24テストがWindows/Python 3.12.10で成功。[PR #277](https://github.com/Tao-pyth/nymph-toolkit/pull/277) head `3ce2a4e`のPR/push run #47253571212/#47253562691はsuccess。統合受入は未完了。 |
 | B18-06 [#266](https://github.com/Tao-pyth/nymph-toolkit/issues/266) | Document併用での公式Web個別ZIP。[PR #270](https://github.com/Tao-pyth/nymph-toolkit/pull/270) head `b4e0922`は最新基点に追従してmergeable。push run #47255469452はsuccess、PR run #47255476290はin progress。 |
@@ -5714,11 +5714,22 @@ v1.18.0の公開・匿名取得照合は未実施。B18全体の統合受入、�
 
 ### v1.19 B19の実装状況
 
-親[#283](https://github.com/Tao-pyth/nymph-toolkit/issues/283)とマイルストーンv1.19.0配下のB19-00〜04を確認した。B19-01の[#285](https://github.com/Tao-pyth/nymph-toolkit/issues/285)は、公式 `ntk.input_candidate` ZIP、マニフェストJSON設定と資格情報参照、Responses API送信許可、既存候補台帳/Memoryとの互換、手動移行を対象にする。ADR 0075（`docs/adr/0075-v1.19-official-input-candidate-zip.md`）へ仕様を先行記録した。実装commit `0974756` と旧wheel→ZIP移行テストcommit `2cb4ce7` を `codex/285-input-candidate-zip` へPush済み。Push CI run #47285419341（commit `b2c947e`）は14成功・任意診断2 skip。追加の[Actions run #47291735588](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47291735588)は16ジョブ中13成功・1失敗・診断2 skip。Windows/Python 3.12の全体695テストは `test_slow_healthy_save_keeps_accepting_and_does_not_lose_child_completion` で失敗したが、例外は初期 `prepare()` の `connect` が `OutcomeUnknown` となった時点で、遅い保存の検証には到達していない。同テストはローカルWindows/Python 3.12.10で6回成功。CI再実行要求はGitHub連携の403で拒否され、成功扱いにはしない。GitHub連携でのPR作成も403で拒否され、PRは未作成。
+親[#283](https://github.com/Tao-pyth/nymph-toolkit/issues/283)とマイルストーンv1.19.0配下のB19-00〜04を確認した。B19-01の[#285](https://github.com/Tao-pyth/nymph-toolkit/issues/285)は、公式 `ntk.input_candidate` ZIP、マニフェストJSON設定と資格情報参照、Responses API送信許可、既存候補台帳/Memoryとの互換、手動移行を対象にする。ADR 0075（`docs/adr/0075-v1.19-official-input-candidate-zip.md`）へ仕様を先行記録した。実装commit `0974756` と旧wheel→ZIP移行テストcommit `2cb4ce7` を `codex/285-input-candidate-zip` へPush済み。Push CI run #47285419341（commit `b2c947e`）は14成功・任意診断2 skip。追加Push CI run #47303315344（commit `f581a81`）は18:16 JST時点で10成功、4つのWindows全回帰ジョブ実行中、任意診断2 skip、失敗なし。追加の[Actions run #47291735588](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47291735588)は16ジョブ中13成功・1失敗・診断2 skip。Windows/Python 3.12の全体695テストは `test_slow_healthy_save_keeps_accepting_and_does_not_lose_child_completion` で失敗したが、例外は初期 `prepare()` の `connect` が `OutcomeUnknown` となった時点で、遅い保存の検証には到達していない。同テストはローカルWindows/Python 3.12.10で6回成功。CI再実行要求はGitHub連携の403で拒否され、成功扱いにはしない。GitHub連携でのPR作成も403で拒否され、PRは未作成。
 
 Windows/Python 3.12でInput Candidate ZIPのLOCAL/PROCESS配置から既存候補台帳へのstageと明示adopt後のMemory保存を確認した。さらに旧wheel直登録で作成した候補を、同じモジュールID・SQLite台帳を保ったままZIP選択へ切替え、移行後に同一候補を再取得して明示採用できるテストが成功。NTK 1.18/1.19 × Windows/Linuxのマニフェスト互換を照合した。ZIPは51,748 bytes、SHA-256 `4645315fcc5a821fabcd0873d9f3da26293c82c7f8dfe4bcc6dde117aa9726c8`、索引は `stateless-1`・移行なし。通常wheel/sdist配布検査は695テスト（任意PDF依存2件skip）、ZIP/索引のroot-sdist一致、4配置の負荷検証（1.072秒）、sdistから再構築したwheel一致が成功。Responses API実送信なし、ローカルHTTP fixtureのみ。PR、全受入、公開後取得は未完了。
 
 候補TTL後に本文・採用payload・要求指紋・参加者/セッション情報・出典・同意参照・時刻と期限を削除し、候補IDと`expired`状態だけを残す判断をユーザーが採用した。期限切れ印は同一IDの再利用を拒否し、台帳の4096行上限に数える。ADR 0074と受入表へ反映した。GitHub上の#287は依然として具体条件を含まない。Issue更新は連携から403で拒否されたため、B19-03は実装条件をIssueへ記録できるまで未着手とする。音声候補の期限後の来歴削除は既存の非音声候補台帳へ拡張しない。
+
+### v1.20〜v1.23のロードマップ状態
+
+2026年12月3日付の親Issue #289・#295・#299・#303と、マイルストーン30〜33、対応する子Issue #290〜#307を確認した。ロードマップの最新計画版はv1.23.0。ただしB18とB19の受入・公開が先行依存として未完了であり、B20〜B23の実装は未着手。子Issueが要求する契約・具体値・ADRを各実装前に決める。
+
+- **v1.20 Desktop**: 対象OS・アプリ・観測範囲は未決。Desktop操作は観測受入後に採否判断する。アダプタ移行と公式サンプル配布照合を含む。
+- **v1.21 自己状態と活動選択**: Self-Model項目・出典・更新主体、動機評価と短期状態の具体値は未決。Coreの実行管理とNymphの価値判断を分ける。
+- **v1.22 個体継続性**: 永続化・来歴・版互換と部分復元の具体契約は未決。複製・移植・伝播は個別の採否判断が必要。
+- **v1.23 複数話題の日本語対話**: 初回会話セット、評価値、話題文脈・経験参照・訂正の契約は未決。評価用会話と教材を分離する。
+
+これらはIssueに登録された計画で、実装や公開を示さない。公開版の確認・更新と各段階の受入は別途記録する。
 
 ---
 
@@ -12667,10 +12678,23 @@ R37に記録したv1.10.0までの反復実装は当時の目標として保持�
 | 段階 | 採用範囲 | Issue・状態 |
 |---|---|---|
 | B19-00 | 音声・候補・Memoryそれぞれの同意と撤回 | [#284](https://github.com/Tao-pyth/nymph-toolkit/issues/284)。音声候補のTTL後は本文・採用payload・要求指紋・参加者/セッション情報・出典・同意参照・時刻と期限を消し、候補IDと`expired`だけを残す。期限印は同一IDの再利用を拒否し、4096行上限に数える。具体的な実装条件は#287へ記録する。 |
-| B19-01 | `ntk.input.prepare/1` の公式個別ZIP、設定JSON型、Responses資格情報参照と明示許可。候補台帳DBは本体wheelに維持 | [#285](https://github.com/Tao-pyth/nymph-toolkit/issues/285)・ADR 0075（`docs/adr/0075-v1.19-official-input-candidate-zip.md`）。実装・ローカル統合確認済み、Push CI 14成功・任意診断2 skip。ブランチPush済みだがPR未作成。Issue受入・公開後確認が残る。 |
+| B19-01 | `ntk.input.prepare/1` の公式個別ZIP、設定JSON型、Responses資格情報参照と明示許可。候補台帳DBは本体wheelに維持 | [#285](https://github.com/Tao-pyth/nymph-toolkit/issues/285)・ADR 0075（`docs/adr/0075-v1.19-official-input-candidate-zip.md`）。実装・ローカル統合確認済み。追加Push CI run #47303315344（commit `f581a81`）は18:16 JST時点で10成功・4 Windows全回帰ジョブ実行中・任意診断2 skip・失敗なし。ブランチPush済みだがPR未作成。Issue受入・公開後確認が残る。 |
 | B19-02 | Discord Voiceの公式個別ZIP | [#286](https://github.com/Tao-pyth/nymph-toolkit/issues/286)。B19-01受入後。 |
 | B19-03 | 音声候補・台帳・Memoryの撤回/採用連携 | [#287](https://github.com/Tao-pyth/nymph-toolkit/issues/287)。TTL後の保持判断はADR 0074へ具体化済み。GitHub連携の403によりIssue更新が未反映のため、IssueへAPI/移行/受入条件を記録するまで未着手。 |
 | B19-04 | Windows常駐構成で2つのZIPと同意を統合 | [#288](https://github.com/Tao-pyth/nymph-toolkit/issues/288)。先行ZIP・同意判断の受入後。 |
+
+### v1.20〜v1.23の後続計画（2026年12月3日）
+
+親Issue #289〜#303と各マイルストーンは登録済み。以下は親Issueに記録された開発範囲であり、個別契約・API・保存形式・数値・失敗時動作を採用済みとみなさない。コード変更前に各子Issueで未決事項を解消し、ADRへ記録する。公開版は前段の受入・公開後確認と区別する。
+
+| 版・親Issue | 開発範囲 | 対応単位・依存 | 未決・境界 |
+|---|---|---|---|
+| v1.20.0 [#289](https://github.com/Tao-pyth/nymph-toolkit/issues/289) | 1つのOSで許可範囲のDesktop観測を行い、同梱アダプタの個別配布移行を完了する | B20の対象OS/アプリ/観測契約 [#290](https://github.com/Tao-pyth/nymph-toolkit/issues/290) → Desktop観測実装 [#291](https://github.com/Tao-pyth/nymph-toolkit/issues/291)、同梱アダプタ棚卸し [#292](https://github.com/Tao-pyth/nymph-toolkit/issues/292) → 全アダプタ配布・サンプル照合 [#293](https://github.com/Tao-pyth/nymph-toolkit/issues/293)。#237・#260、ZIP配布の先行受入とB19に依存 | OS・アプリ・観測範囲・権限・失敗処理は#290で決める。Desktop操作は観測受入後に[#294](https://github.com/Tao-pyth/nymph-toolkit/issues/294)で採否判断し、未採用の操作契約を実装しない |
+| v1.21.0 [#295](https://github.com/Tao-pyth/nymph-toolkit/issues/295) | 能力・経験・活動中の状態を参照し、競合する動機と短期情動を踏まえた活動選択の根拠を辿る | Self-Model契約 [#296](https://github.com/Tao-pyth/nymph-toolkit/issues/296) → 動機・短期状態の実装 [#297](https://github.com/Tao-pyth/nymph-toolkit/issues/297) → 実際の活動結果までの検証 [#298](https://github.com/Tao-pyth/nymph-toolkit/issues/298)。Agency・Persona、出典付き根拠に依存 | 能力項目、出典、更新主体、欠損動作、動機評価、短期状態の式は子Issue/ADRで決める。Coreは活動実行管理を保ち、価値判断を持たない。Desktopが必要な場合だけB20を先行する |
+| v1.22.0 [#299](https://github.com/Tao-pyth/nymph-toolkit/issues/299) | 記憶・学習・人格を同じ個体の状態として復元できる範囲を定め、複製・移植・伝播を個別に判断する | 個体ID・来歴・永続化範囲 [#300](https://github.com/Tao-pyth/nymph-toolkit/issues/300) → 同一個体の再起動・部分復元 [#301](https://github.com/Tao-pyth/nymph-toolkit/issues/301) → 複製・移植・伝播の採否 [#302](https://github.com/Tao-pyth/nymph-toolkit/issues/302)。Memory参照整合、B21と各機能の保存契約に依存 | 異なる版/個体ID、不整合・部分復元時の扱いを先に決める。複製等は三項目を一括採用せず、判断Issueで個別に採否を記録する |
+| v1.23.0 [#303](https://github.com/Tao-pyth/nymph-toolkit/issues/303) | 話題変更、経験参照、聞き返し、訂正を含む複数ターンの日常的な日本語会話を評価する | 初回範囲・独立評価 [#304](https://github.com/Tao-pyth/nymph-toolkit/issues/304) → 話題をまたぐ根拠参照 [#305](https://github.com/Tao-pyth/nymph-toolkit/issues/305)、聞き返しと訂正 [#306](https://github.com/Tao-pyth/nymph-toolkit/issues/306) → 未学習会話と既習課題の再評価 [#307](https://github.com/Tao-pyth/nymph-toolkit/issues/307)。v1.15・v1.16・Memory検索に依存 | 教材と評価会話を分け、初回対象・根拠不足時の応答・訂正と教師承認の境界を#304/ADRで決める。自己状態を回答範囲に含める場合だけB21を先行する |
+
+これらの後続段階へ進む前に、未完了のB18受入とv1.19 B19の依存課題を解決する。マイルストーンとIssueの存在はコード実装や公開の完了を意味しない。
 
 ---
 
@@ -13462,6 +13486,12 @@ Python 3.12で`check_customer_docs.py --write`を実行し、299入力の照合�
 最新Release v1.13.0とタグの公開状態に合わせ、導入手順・22実行例・教師入力/日本語分節の説明を公開機能として訂正した。B19-00のTTL後の来歴判断は実装前の設計事項で、利用者向けの動作ではないため顧客ガイドへ機能として追加しない。v1.18/v1.19は引き続き開発候補として区別する。GitHub連携が#287のIssue更新を403で拒否したため、B19-03のコードは未着手。
 
 Windows / Python 3.12.10 / Node.js 24.22.3 / pnpm 11.25.0 / Playwright Chromiumで、顧客ガイドの305入力と本文・Release状態を照合した。B18-03の18:01 JSTサンプルとB19-01のCI #487結果を進捗文書へ反映し、TTL判断はADR 0074に設計記録した。HTML/PDFを再生成し、Markdown/HTML/PDFの一致、配置、50ページ・37図を確認した。PDF全50ページをPNG化して5枚の接触シートで確認し、本文が変わった1・32・33・44・45・50ページを全体表示で再確認した。欠け・重なり・文字化け・判読困難な図はない。`check_docs.py`・`check_api.py`・`check_contracts.py`・`check_completion.py`と顧客資料検査は成功した。クリーンな最終commitから再生成し、`--require-clean`も成功した。GitHub Customer Docs CIは未確認。
+
+### 2026-12-04 B20〜B23ロードマップ同期とB18実測更新
+
+GitHubの親Issue #289・#295・#299・#303と子Issue #290〜#307を確認し、milestone 30〜33に登録された計画と依存をロードマップ・実装進捗へ反映した。詳細な実装契約は未決であり、採用済み仕様や実装済み機能として表示しない。B18-03実測の18:16 JST時点とB19-01 CI run #47303315344の進行状態も実装進捗へ同期した。これらは設計計画・開発状態の変更で、顧客ガイドの公開機能、利用契約、図には変更がない。
+
+Windows / Python 3.12.10 / Node.js 24 / pnpm 11.25.0 / Chromium 151.0.7922.34で305入力を確認し、MarkdownからHTML/PDFを生成した。形式間の一致、50ページ・37図、配置検査が成功した。全ページを5枚の接触シートで目視し、文字欠け、重なり、文字化け、図の判読困難はなかった。これはコミット前previewで、同一コミットからのclean再生成、`--require-clean`、Customer Docs CIは別途確認する。
 
 ---
 
@@ -15136,9 +15166,9 @@ python -W error tools/validate_resident_continuity.py --root .local/b18-day-run 
 
 同じrun_id `3cbdc8c66e304c94b2a53899b0a00def`、source commit `1729cd131be0a2bd96457bc949f8dee8a72feea2`、専用保存先 `.local/b18-day-run-1729cd1`、実行条件のまま計測を継続。17:51:25 JSTの最新サンプルはsequence 575/1,440、累積offset 34,440/86,400秒（9時間34分）。sample sequence 1〜575に欠落はない。validator PID 11052、owner PID 5024、Memory PID 4584が稼働中。最新の履歴サイズは2,439,794 bytes、owner working setは52,203,520 bytes、Memory working setは4,206,592 bytes。8時間後の`delivery_stopped`診断イベント後もsample記録は継続し、最終行はsample、`completed`/`failed`終端イベントはない。残り14時間26分、予定終了は12月5日08:17 JST。途中値を24時間合格として扱わない。
 
-### 再計測の継続確認（2026-12-04 18:01 JST時点）
+### 再計測の継続確認（2026-12-04 18:16 JST時点）
 
-同じrun_id `3cbdc8c66e304c94b2a53899b0a00def`、source commit `1729cd131be0a2bd96457bc949f8dee8a72feea2`、専用保存先 `.local/b18-day-run-1729cd1`、実行条件のまま計測を継続。18:01:25 JSTの最新サンプルはsequence 585/1,440、累積offset 35,040/86,400秒（9時間44分）。sample sequence 1〜585に欠落はない。validator PID 11052、owner PID 5024、Memory PID 4584は18:01 JSTの確認時点で稼働。最新の履歴サイズは2,482,246 bytes、owner working setは52,277,248 bytes、Memory working setは4,206,592 bytes。8時間後の`delivery_stopped`診断イベント後もsample記録は継続し、終端イベントはない。残り14時間16分、予定終了は12月5日08:17 JST。途中値を24時間合格として扱わない。
+同じrun_id `3cbdc8c66e304c94b2a53899b0a00def`、source commit `1729cd131be0a2bd96457bc949f8dee8a72feea2`、専用保存先 `.local/b18-day-run-1729cd1`、実行条件のまま計測を継続。18:16:25 JSTの最新サンプルはsequence 600/1,440、累積offset 35,940/86,400秒（9時間59分）。sample sequence 1〜600に欠落はない。validator PID 11052、owner PID 5024、Memory PID 4584は18:16 JSTの確認時点で稼働。最新の履歴サイズは2,545,931 bytes、owner working setは52,383,744 bytes、Memory working setは4,206,592 bytes。8時間後の`delivery_stopped`診断イベント後もsample記録は継続し、終端イベントはない。残り14時間1分、予定終了は12月5日08:17 JST。途中値を24時間合格として扱わない。
 
 ---
 
