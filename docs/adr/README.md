@@ -140,6 +140,8 @@ Memory原本とCognition学習の削除、睡眠活動の循環、人格の自�
 
 [ADR 0075](0075-v1.19-official-input-candidate-zip.md)は `ntk.input.prepare/1` の公式個別ZIPと、設定JSON型・Responses資格情報参照を [#285](https://github.com/Tao-pyth/nymph-toolkit/issues/285) で具体化する。候補台帳DBは本体wheelに残す。
 
+[ADR 0077](0077-v1.19-discord-voice-zip-proposal.md)は、Discord Voiceの公式個別ZIP、既存wheel互換、Node/ASR依存と資格情報の配布案である。**提案・未採用**。#284/#285の受入と#286での採否を確認するまで、実装・公開契約・Releaseへ適用しない。#287の候補連携を含めない。
+
 ## v1.21 Self-Modelの設計提案
 
 [ADR 0076](0076-v1.21-self-model-proposal.md)は、#296の検討用に作成した**未採用の提案**である。既存機能が値を所有する読取用観測、出典付き能力・経験・活動参照、欠損値を `unknown` として扱う境界を提案する。B18の出典・失効契約と照合し、#296で採否と公開契約を決めるまで実装・公開API・保存形式へ適用しない。動機・短期情動の値と更新規則は#297で別に判断する。
