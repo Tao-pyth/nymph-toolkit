@@ -4,7 +4,7 @@
   "status": "development",
   "published_version": "1.12.0",
   "reviewed_on": "2026-12-04",
-  "review_note": "Reviewed the user-directed v1.19 voice candidate retention and automatic expiry decisions against the current customer guide. These remain design-only; the guide still describes released v1.12.0 and v1.18.0 development functionality, so its body and diagrams remain accurate and unchanged.",
+  "review_note": "ADR 0074の期待表を既存ADRと照合し、TTL自動削除の記録と個人識別可能な候補IDのリスクを確認した。v1.19は未実装設計のため公開v1.12.0/v1.18.0ガイド本文・図は変更せず、入力証跡のみ更新する。",
   "sources": {
     "AGENTS.md": "7feab6b78eae2645346f26c265f9f977c12453c59f9c209885b9e03f7687eccd",
     "CHANGELOG.md": "6078d889ef2e828706c9828e7047ea352c9e2d1b9499da8229bab9657017c025",
@@ -81,7 +81,7 @@
     "docs/adr/0071-v1.18-official-text-interaction-zip.md": "e1c626f2ec728c6547ab811520c4af1da44eaaa9e5f84793fcc8e1b49ee82a59",
     "docs/adr/0072-v1.18-memory-record-lifecycle.md": "dd1a2fc30595fbed6ca92db1518d9ca03488f82e0c4e320326c79de4b40951bf",
     "docs/adr/0073-v1.18-derived-evidence-validity.md": "377fdf0681490a586b84875ef64d9d91845d8bf7fe97aca9aea8bffb18232620",
-    "docs/adr/0074-v1.19-voice-consent-and-candidate-retention.md": "0c106614bdfa633ab802667a16135450cdc561e7b139b2b37b4e2712507f93e7",
+    "docs/adr/0074-v1.19-voice-consent-and-candidate-retention.md": "8cda3569479f89e92b70892df2c4f5ba741dca4506a362966bfc4dc94cc0710d",
     "docs/adr/README.md": "e41c132a45b70397ca5808e70a76fb0c8f8686f8610372b26468272cb84658a2",
     "docs/agency-execution.md": "21d07f76f936b5303726141a40dccf7ccd9a03a0861f0cbf32b6bf5ead7ce89d",
     "docs/agency.md": "61e4df267523faaf7f7a6f625c697b1ab7e455f05a0075ee559bfa8a1b52a5eb",
