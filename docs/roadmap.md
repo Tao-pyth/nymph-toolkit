@@ -393,10 +393,25 @@ v1.14では、出来事照合を固定観測データで受入する。並行し
 | **v1.17 入力候補の来歴・文書形式** | ① 入力候補の寿命と来歴。② PDF・Office系から初回に扱う文書形式を選ぶ。並行して[常駐運転の初期基盤](#resident-runtime-roadmap)と[ZIP導入・利用者構成](#user-adapter-roadmap)を整備し、Documentを先行して個別配布へ切り替える。 | v1.11の共通入力契約と既存Document・Memory。固定教材による設計と評価は先行可能。常駐運転はv1.12の診断とランチャーを基点にする。 | 未採用候補の期限・破棄、項目の由来・設定版・モデルIDの保存先、原文を保持する条件と派生候補の対応。文書形式ごとの抽出範囲、ページ・節等の出典、サイズ・失敗条件。 [ADR 0033](adr/0033-input-candidate-contract.md) |
 | **v1.18 Memory検索・原本の改訂と忘却** | ① 出典付きの意味検索と評価。② 訂正・削除で検索や既存学習の参照がどう変わるかを設計。並行してWindows実機での24時間常駐試験と、[アダプタ別の互換更新](#user-adapter-roadmap)およびWeb・Text Interactionの個別配布を扱う。 | 既存Memory・Cognition。改訂・忘却の受入には検索の評価基準、原本・派生物の参照一覧とv1.17の来歴判断を使う。長時間試験にはv1.17の常駐基盤を使う。 | 検索対象・結果と評価指標、編集・忘却の単位、履歴と失効、Cognition学習・Sleep統合・検索索引への反映、再起動時の一貫性。 [ADR 0027](adr/0027-v1.1-memory.md) · [ADR 0037](adr/0037-v1.9-sleep.md) |
 | **v1.19 Discord音声の入力候補化** | 文字起こしから、出典付きで採否を確認できる候補を用意する。準備・保存・学習の条件を個別に設計し、常駐運転中も音声セッションの明示開始・停止と同意の扱いを確認する。入力候補、Discord Voiceの順で個別配布へ移す。 | v1.10の音声観測、v1.11の共通入力契約、v1.17の来歴・寿命と常駐基盤、v1.18の試験運用。 | 参加者の告知と同意の範囲、撤回・期限切れ時の候補と保存済み記録の扱い、出典・保持・削除、送信や採用を明示する主体。 [ADR 0038](adr/0038-v1.10-sleep-cycle-and-voice.md) |
-| **v1.20 Desktop Adapter** | 対象OSを一つ選び、試験運用を終えた常駐基盤で観測から始め、初回から個別ZIPで配布する。移行期間中に同梱したアダプタの切り替えもこの段階で完了する。権限下の操作は観測の受入後に別途採否を判断する。 | 既存Core接続・活動契約とv1.17〜v1.18の常駐基盤・試験運用。OSの対象と権限は他の候補版の設計と並行して調査可能。 | 対象アプリ・観測項目、操作範囲と承認単位、権限の確認・撤回、失敗時の結果と受入環境。 [Project Vision 11節](vision.md) |
+| **v1.20 Desktop Adapter** | 一つのOSで読み取り専用の観測を導入し、Desktopは初回から個別ZIPで配布する。同梱アダプタの個別配布への移行を完了する。 | v1.17〜v1.18の常駐・再接続・ZIP基盤の試験運用と、B19の移行結果。対象OS・権限の調査は並行できる。 | [Windows 11 x64を初期候補とする観測案](#desktop-observation-roadmap)をB20で判断する。PC操作の採否は観測の実機受入後に決める。 |
 | **v1.21 Self-Model・動機・情動** | 能力・経験・活動中の状態を参照するSelf-Modelの初期範囲を決め、動機と短期の情動による活動選択を評価する。 | Agency・Persona・TaskManagerの現行契約とv1.18の根拠参照。Desktop観測は対象に採用する場合に接続する。 | 状態表現、観測元と更新主体、競合する動機の評価、短期状態と長期人格の境界、判断根拠。意思決定はNymphが担い、Coreが実行を管理する。 [ADR 0032](adr/0032-v1.5-agency-decisions.md) · [ADR 0036](adr/0036-v1.8-persona-agency.md) |
 | **v1.22 個体の継続性・移植** | ① 同じ個体の記憶・学習・人格を再起動後に照合する。② 複製・移植・伝播の必要性と方式を個別に判断する。 | v1.18の参照整合性、v1.21の個体状態の境界、現行のSleepと各機能の保存契約。 | 永続化範囲、個体IDとデータの由来、版の互換性、部分復元・失敗時の扱い。復元後の活動再登録・再開はNymphが判断する。 [ADR 0020](adr/0020-v0.5-task-manager.md) · [Project Vision](vision.md) |
 | **v1.23 自由会話への拡張** | 短い対話から、複数の話題・経験参照・聞き返し・訂正を含む日常会話へ段階的に広げる。初回の対応範囲を固定する。 | v1.15〜v1.16の短い対話と継続学習の受入、v1.18の根拠検索。自身の状態に関する応答を含める場合はv1.21の受入。 | 評価する会話の種類・長さ、根拠不足や曖昧さへの対応、訂正の反映と既習課題の回帰。言語の理解・生成はNTKの学習機構を使う。 [Project Vision 4節](vision.md) |
+
+<a id="desktop-observation-roadmap"></a>
+
+### v1.20 Desktop観測の設計候補と進め方
+
+[親課題 #289](https://github.com/Tao-pyth/nymph-toolkit/issues/289)の開発範囲は、許可されたDesktop観測の導入とアダプタ個別配布への移行完了。2026年12月4日、次の技術調査案を[マイルストーン v1.20.0](https://github.com/Tao-pyth/nymph-toolkit/milestone/30)へ反映した。対象OS、観測契約、保持時間、負荷目標の採否は設計課題に記録する。[ADR 0078 提案](adr/0078-desktop-observation-proposal.md)
+
+| 課題 | 判断または確認する内容 |
+|---|---|
+| [#290 観測契約の設計](https://github.com/Tao-pyth/nymph-toolkit/issues/290) | 第一候補はWindows 11 x64のサインイン中の一般ユーザー。メモ帳とエクスプローラーを使い、許可済みアプリの前景と対象ウィンドウの有無、セッションのアイドル・ロック、電源の変化を扱う。初期は全拒否とし、利用者が項目と対象アプリを選ぶ。生タイトルにはファイル名やURLも含まれるため初版では延期を推奨する。 |
+| [#291 観測の実装・実機受入](https://github.com/Tao-pyth/nymph-toolkit/issues/291) | #290で採用した範囲を通常wheelとDesktopの個別ZIPで試す。同じ常駐プロファイルで画面と診断配信を閉じて前景を変え、再接続後に起動ID・Adapter世代・観測の続きを照合する。拒否・撤回・取得失敗と保持期限も[実機の受入案](acceptance.md#desktop-observation-acceptance)で確認する。 |
+| [#292 同梱分の移行](https://github.com/Tao-pyth/nymph-toolkit/issues/292)・[#293 全配布物の照合](https://github.com/Tao-pyth/nymph-toolkit/issues/293) | 移行期間に追加した同梱分を棚卸しし、各ZIPと対応版・初収録版・受入結果を記録する。本体wheelと個別ZIPだけで公式サンプルを再現する。本体と各Adapterの配布版は独立して採番する。 |
+| [#294 PC操作の採否](https://github.com/Tao-pyth/nymph-toolkit/issues/294) | #291の実機結果から必要性を判断し、採用・延期・見送りの理由を残す。採用時は操作専用の明示承認と受入条件を定め、実装子Issueを登録する。 |
+
+観測方式の候補は、Core所有の子プロセスでWin32通知を受け、低頻度の照会で現在状態を確かめる方式。Python標準の `ctypes` を第一候補とする。公開契約案 `ntk.desktop.observation/1` は `status`、`snapshot`、`read_events` を提供し、出典・観測時刻・期限・許可版を付ける。観測はRAMで期限付き保持とし、意味付けと記憶への採用は利用側に委ねる。利用者による観測許可の管理経路、撤回時の応答確定、欠落後の再照合は#290で具体化する。[Core接続契約](module-contracts.md)・[常駐運転](adr/0044-resident-runtime-roadmap.md)・[個別配布](adr/0045-user-adapter-composition.md)
 
 <a id="resident-runtime-roadmap"></a>
 
