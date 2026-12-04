@@ -46,6 +46,13 @@ v1.2のDocument Adapterは[利用ガイド](document.md)・[ADR 0028](adr/0028-v
 | [sleep-activity.md](sleep-activity.md) | 睡眠活動・人格案適用・結果照合 |
 | [voice.md](voice.md) | 音声導入・同意・契約・保持/削除 |
 | [validation/v1.10.md](validation/v1.10.md) | B10の試験と未検証範囲 |
+| [validation/v1.18-memory-search.md](validation/v1.18-memory-search.md) | B18-01固定評価データ・出典付き検索・PR/push CI結果と未完了範囲 |
+| [validation/v1.18-adapter-release-index.md](validation/v1.18-adapter-release-index.md) | B18-04の公開Release索引、互換候補とサイズ境界の検証 |
+| [validation/v1.18-adapter-update-application.md](validation/v1.18-adapter-update-application.md) | B18-05の次回起動更新適用・成功ロック・明示回復の検証 |
+| [validation/v1.18-official-web-zip.md](validation/v1.18-official-web-zip.md) | B18-06の公式Web個別ZIP・origin制限・Document併用の検証 |
+| [validation/v1.18-official-text-zip.md](validation/v1.18-official-text-zip.md) | B18-07の公式Text Interaction ZIP・Web非依存導入・既存運用の検証 |
+| [validation/v1.18-resident-continuity.md](validation/v1.18-resident-continuity.md) | B18-03のWindows常駐24時間実測手順・途中経過・未検証条件 |
+| [validation/v1.17-resident-control-sharing.md](validation/v1.17-resident-control-sharing.md) | Windows常駐JSONの共有拒否、有限再試行、CI再発の検証記録 |
 | [validation/v1.9.md](validation/v1.9.md) | B09の確認状況 |
 | [persona-agency.md](persona-agency.md) | v1.8の人格特性と活動選択・保存互換・再評価 |
 | [validation/v1.8.md](validation/v1.8.md) | B08の確認状況 |

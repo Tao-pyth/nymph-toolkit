@@ -91,6 +91,18 @@ class RunJournal:
             return None
         with closing(sqlite3.connect(self.path.as_uri() + "?mode=ro", uri=True, timeout=1)) as connection:
             connection.row_factory = sqlite3.Row
+            identity = connection.execute("PRAGMA application_id").fetchone()[0]
+            version = connection.execute("PRAGMA user_version").fetchone()[0]
+            tables = {row[0] for row in connection.execute(
+                "SELECT name FROM sqlite_master WHERE type='table'",
+            )}
+            if identity == 0 and version == 0 and not tables:
+                # A concurrent first start can expose the newly created SQLite file
+                # before its schema transaction commits. Treat only that exact,
+                # uninitialized state as having no previous run.
+                return None
+            if identity != APPLICATION_ID or version != 1 or tables != {"runs", "sqlite_sequence"}:
+                raise sqlite3.DatabaseError("Unsupported or corrupt resident run journal")
             return self._latest(connection)
 
     def begin(self, run_id, pid, acknowledge):

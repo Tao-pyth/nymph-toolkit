@@ -1,6 +1,6 @@
-# v1.10.0までの実装・検証の進捗
+# v1.18.0までの実装・検証の進捗
 
-R37（2026年11月24日）の目標は、既存ロードマップに沿ってv1.10.0まで実装と検証を反復すること。途中版の完成を全体の達成としない。v1.3〜v1.8の成果は[v1.8.0](https://github.com/Tao-pyth/nymph-toolkit/releases/tag/v1.8.0)に収録する。[公開課題 #201](https://github.com/Tao-pyth/nymph-toolkit/issues/201)で確定コミットの検証と配布を追跡する。各段階の具体値/APIは実装前にADRへ記録する。Nymph/Core境界と研究方針を維持し、マージ/公開済みと開発候補を区別する。
+R37（2026年11月24日）に定めたv1.10.0までの反復実装は履歴上の目標である。2026年12月4日現在の最新採用範囲は、v1.18.0マイルストーンの親[#257](https://github.com/Tao-pyth/nymph-toolkit/issues/257)とB18-01〜08で追跡する。公開版はv1.12.0で、v1.18.0は開発候補である。各段階の具体値/APIは実装前にADRへ記録し、Nymph/Core境界と研究方針を維持する。Issue・PRが開いている間は実装・受入・公開を完了として扱わない。
 
 | 段階 | 実施・確認する範囲 | 現在の証拠・残作業 |
 |---|---|---|
@@ -81,18 +81,27 @@ v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues
 
 [#253](https://github.com/Tao-pyth/nymph-toolkit/issues/253)で公式Documentを個別ZIPへ移した。通常wheelで公開契約を使い、ZIPを選んだ配置で既存Memoryの記録と新規取込を照合する。[配布・移行の検証](validation/v1.17-official-document-zip.md)
 
-[#255](https://github.com/Tao-pyth/nymph-toolkit/issues/255)でWindowsの状態照会と常駐制御ファイル更新の競合を再現した。短い上限付き再試行と、起動失敗時に子プロセスの両出力を残す回帰を追加した。[制御ファイルの共有](adr/0065-v1.17-resident-control-sharing.md)
+[#255](https://github.com/Tao-pyth/nymph-toolkit/issues/255)でWindowsの所有者・制御JSONを読むときのWinError 5/32だけを有限再試行し、上限後の持続拒否はエラーとして保つ修正を追加した。Windows/Python回帰は一時拒否からの回復と持続拒否の保持を確認する。PR #259のhead `f3ca93a` はCI必須28件が成功、4件がスキップで完了した。根本原因が未特定の範囲を推測で広げない。[制御ファイルの共有](adr/0065-v1.17-resident-control-sharing.md)・[検証記録](validation/v1.17-resident-control-sharing.md)
 
 ## v1.18 — 根拠参照・連続運転・候補更新
 
-親[#257](https://github.com/Tao-pyth/nymph-toolkit/issues/257)でB18-01〜07を追跡する。[#258](https://github.com/Tao-pyth/nymph-toolkit/issues/258)で出典付き検索を追加し、固定の問い合わせで原本と同じ出典を返すかを既存DB・2配置で照合する。原本改訂・忘却、実機24時間運転、互換更新、WebとText InteractionのZIPは別の受入単位とする。[検索の検証](validation/v1.18-memory-search.md)
+親[#257](https://github.com/Tao-pyth/nymph-toolkit/issues/257)のB18-01〜08はすべて未完了である。2026-12-04 11:56 JST時点の実装・CI・受入状況を示す。各PRの合格CIは個別変更の証拠であり、統合・受入・公開の完了を意味しない。
 
-[#260](https://github.com/Tao-pyth/nymph-toolkit/issues/260)でWindows常駐の計測手順を用意した。合成活動を同じ起動内で実行し、保存済み完了履歴、Memoryの出典、診断再接続を照合する。[測定と受入](validation/v1.18-resident-continuity.md)
+| 対応 | 対象と現在の状態 |
+|---|---|
+| B18-01 [#258](https://github.com/Tao-pyth/nymph-toolkit/issues/258) | 固定評価データによる出典付きMemory検索を[PR #261](https://github.com/Tao-pyth/nymph-toolkit/pull/261)で実装。PR/push CI run #47169085945 は14成功・任意診断2 skip。PRはdraft、Issueはopenで、積み上げ統合受入が残る。 |
+| B18-02 [#269](https://github.com/Tao-pyth/nymph-toolkit/issues/269)・[#271](https://github.com/Tao-pyth/nymph-toolkit/issues/271) | 原本改訂・論理忘却とCognition/Sleep派生根拠を分けて検証。[PR #273](https://github.com/Tao-pyth/nymph-toolkit/pull/273) run #47014764943、[PR #274](https://github.com/Tao-pyth/nymph-toolkit/pull/274) run #47230296401、[PR #275](https://github.com/Tao-pyth/nymph-toolkit/pull/275) run #47230817708はいずれも14成功・任意診断2 skip。各PRはdraft/openで、B18統合受入は未完了。 |
+| B18-03 [#260](https://github.com/Tao-pyth/nymph-toolkit/issues/260) | 元のWindows計測（source `8375e6ecd089a7923206f8cc074e7e98c6ba846b`）は2026-12-03 09:41 JST開始、1,303/1,440（21時間42分）で終了。完了/失敗イベントなし、停止原因不明のため未完了として証拠を保持。[PR #263](https://github.com/Tao-pyth/nymph-toolkit/pull/263)はhead `6bb50f2`のPR/push CI run #47219663831/#47219648792 が各14成功・2診断skip。[PR #278](https://github.com/Tao-pyth/nymph-toolkit/pull/278)はhead `1729cd1`のPR/push CI run #47224108793/#47224099774 が各14成功・2診断skip。別worktreeで同じcommit `1729cd1`を使う再計測を12月4日08:17 JSTに開始し、11:56の最新サンプルはsequence 220・経過13,140/86,400秒。owner/validatorは稼働中で、最新記録まで失敗・終了イベントなし。予定終了は12月5日08:17 JST。旧CI push run #47052799328のWindows/Python 3.14 `owner.json` WinError 5（既定retry約155ms後）は別課題で、#260の受入範囲・対策記録が必要。 |
+| B18-04 [#262](https://github.com/Tao-pyth/nymph-toolkit/issues/262) | 登録済みRelease索引、互換候補の判定と準備。#262は64 KiB索引・1 MiB Release一覧・16 MiB ZIPの境界、部分保存なしを受入条件とする。[PR #265](https://github.com/Tao-pyth/nymph-toolkit/pull/265) head `63d2e7e`のCI run #47236252182は14成功・2診断skip。境界超過回帰を含む関連22テストはWindows/Python 3.12.10・3.15.2で成功。[PR #276](https://github.com/Tao-pyth/nymph-toolkit/pull/276)はhead `0d2a17a`へ更新済みで、最新CIは進行中。 |
+| B18-05 [#264](https://github.com/Tao-pyth/nymph-toolkit/issues/264) | 次回起動への更新適用と前回成功構成の回復。[PR #267](https://github.com/Tao-pyth/nymph-toolkit/pull/267) head `1b1f35e`のrun #47252263278は進行中（成功10・進行中4・診断skip 2）。更新ブランチで旧`_update_file` importを`_retry_sharing_conflict`へ修正し、関連24テストがWindows/Python 3.12.10で成功。[PR #277](https://github.com/Tao-pyth/nymph-toolkit/pull/277) head `3ce2a4e`は#267更新後の基点へ追従し、CI待ち。統合受入は未完了。 |
+| B18-06 [#266](https://github.com/Tao-pyth/nymph-toolkit/issues/266) | Document併用での公式Web個別ZIP。[PR #270](https://github.com/Tao-pyth/nymph-toolkit/pull/270) head `b4e0922`は最新基点に追従してmergeable。更新後CI run #47255476290はqueued。 |
+| B18-07 [#268](https://github.com/Tao-pyth/nymph-toolkit/issues/268) | Web非依存の公式Text Interaction個別ZIP。[PR #272](https://github.com/Tao-pyth/nymph-toolkit/pull/272) head `4ef8102`を#270 head `b4e0922`へ追従中。更新後CIは未実施。続くPR #273も#272更新後に追従・再検証が必要。 |
+| B18-08 [#310](https://github.com/Tao-pyth/nymph-toolkit/issues/310) | Agencyの非同期スケジュール回帰を更新後の状態で待つ。[PR #311](https://github.com/Tao-pyth/nymph-toolkit/pull/311) head `3deea75` run #47242877563は14成功・2診断skip。Draft PR・Issueはopenで受入未完了。 |
 
-[#262](https://github.com/Tao-pyth/nymph-toolkit/issues/262)で公開Releaseの索引、登録済み配布元の照合、検証済み互換ZIPの準備を追加した。[索引の受入](validation/v1.18-adapter-release-index.md)
+[#262](https://github.com/Tao-pyth/nymph-toolkit/issues/262)で公開Release索引、登録済み配布元との照合、検証済み互換ZIPの準備を追加した。[索引の受入](validation/v1.18-adapter-release-index.md)
 
-[#264](https://github.com/Tao-pyth/nymph-toolkit/issues/264)で準備済みZIPを次の起動に反映し、成功時の版・出典と、失敗時の前回成功構成を照合した。[適用と回復の検証](validation/v1.18-adapter-update-application.md)
+[#264](https://github.com/Tao-pyth/nymph-toolkit/issues/264)で準備済みZIPを次の起動に反映し、成功時の版・出典と失敗時の前回成功構成を照合した。[適用と回復の検証](validation/v1.18-adapter-update-application.md)
 
 [#266](https://github.com/Tao-pyth/nymph-toolkit/issues/266)で公式Webを個別ZIPへ移し、Documentと同じ構成で動かす。ZIPを2件添えた索引からWebだけを更新し、許可originからの取込と非許可originの拒否を照合する。[Web個別配布の検証](validation/v1.18-official-web-zip.md)
 
-[#268](https://github.com/Tao-pyth/nymph-toolkit/issues/268)で公式Text Interactionを個別ZIPへ移す。Webを選ばない構成で観測・学習・訂正・再照会を行い、同じCognitionへの必須契約も起動前に照合する。[Text個別配布の検証](validation/v1.18-official-text-zip.md)
+v1.18.0の公開・匿名取得照合は未実施。B18全体の統合受入、顧客Docs、CI、公開判断後に行う。[B18-01検索検証](validation/v1.18-memory-search.md)・[B18-03長時間計測](validation/v1.18-resident-continuity.md)。v1.19はADR 0074の撤回/採用競合、台帳互換、冪等性指紋とID、期限後メタデータ保持、Memory参照操作の具体契約が未決のため、コード変更前にIssue/ADRへ採用判断を記録する。

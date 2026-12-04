@@ -101,3 +101,41 @@ Windows／Python 3.15の終了時通信切断・後処理未確認は[#94](https
 ## R37：v1.5候補
 
 Agencyの初期判断・根拠・決定保存・実行との境界を18C節/図17へ追加し、対象v1.5開発候補と公開v1.2を維持した。本文・表・実行例は[Agencyガイド](../agency.md)とADR 0032に対応する。全28ページ/17図の生成・表示/最終コミット・CI取得は[B05記録](v1.5.md)と子#136で追跡する。
+
+## v1.18候補のB18-01 CI状況同期（2026-12-04）
+
+`docs/README.md`と`docs/implementation-progress.md`へPR #261の実装SHA `1c9ea848c8c4e3a4772cb6b57a16796deda1d833`の成功CIと未完了状態を追記した。公開v1.12.0・開発候補v1.18.0の機能、契約、導入、制約、公開状態は変わらないと照合したため、顧客ガイド本文・図は変更せず、確認日だけを2026-12-04へ同期した。
+
+Windows・Chromium 151.0.7922.34でMarkdownからHTML/PDFを生成し、`check_customer_docs.py --artifacts output/pdf --render-dir output/pdf/pages`が50ページ・37図で成功した。配置検査・Markdown/HTML/PDF整合性が成功し、全50ページをPNG化して目視した。表紙、詰まりの大きいページ3・47、最終ページ50は拡大して確認し、欠け・重なり・文字化けはなかった。生成時はcommit `c1edd304e2cab79e4288f22573a9966c6a449629`、working tree clean。公開版のRelease添付は変更しない。
+
+## 2026-12-04 v1.18候補Docs統合の再確認
+
+PR #261の最新Docs commit e9a84beをPR #263のv1.18候補へ取り込み、実機計測とCIの途中結果を検証記録・進捗表へ反映した。2026-12-04の追加確認で24時間計測が1,303/1,440サンプル後に終端イベントなしで中断している事実も反映した。公開v1.12.0と開発候補v1.18.0を区別し、CIのWinError 5再発と未完了計測は開発候補の未解決事項として扱った。顧客ガイドの機能説明・契約・図は変更していない。
+
+Windows・Node.js 24・Chromium 151.0.7922.34で同一MarkdownからHTML/PDFを生成し、280入力レビュー、Markdown/PDF/HTML一致、50ページ・37図・配置検査が成功した。全ページをPNG化し、前回レビュー済み画像と照合したところ49ページは一致し、差分のあった42ページは全サイズで表示確認した。常駐所有情報・起動記録の節と図に欠け、重なり、判読不能はなかった。公開v1.12.0のRelease添付は変更しない。コミット `fb9c5ffc3111a9c09726a2837fffd88c1ee3b8f8` 後にclean再生成し、`--require-clean` が成功した。生成JSONは同コミットを参照し、`working_tree_dirty=false`、50ページ・37図を記録する。
+
+## 2026-12-04 v1.18候補B18-04資料レビュー
+
+子Issue #262・ADR 0068・実装と照合し、顧客ガイド18Xと[アダプタZIP利用ガイド](../adapter-zip.md)へ公開索引64 KiB、Release一覧1 MiB、候補ZIP16 MiBの各上限と超過時に候補・構成・成功ロックへ部分保存しない条件を反映した。公開v1.12.0と開発候補v1.18.0は区別し、公開Release添付に変更はない。
+
+Windows / Node.js 24.22.3 / Chromium 151.0.7922.34でpreviewを生成し、284入力の照合、Markdown・HTML・PDF整合、50ページ・37図、配置検査が成功した。前回確認済みのPR #275最終画像と50ページを比較し、46ページはPNGのSHA-256まで一致した。異なる4ページ（16・20・21・43）は全体を表示確認し、欠け、重なり、判読不能はなかった。ページ43の最終変更後も改めて表示を確認した。
+
+commit `3b9665396a90b5429b9acaae91598aa38eee6ece` からclean再生成し、`--require-clean`、284入力の照合、50ページ・37図、Markdown/PDF/HTML一致が成功した。JSONは同commitを参照し、`working_tree_dirty=false`を記録する。50ページの最終画像はレビュー済みpreview画像とすべてPNG単位で一致した。
+
+## 2026-12-04 v1.18候補 B18-04 / B18-05統合preview
+
+PR #267の別worktreeでB18-04 head `63d2e7e`を統合し、索引の64 KiB・Release一覧の1 MiB・ZIPの16 MiB上限と、準備済み更新の次回起動適用・成功ロック・失敗時の明示回復を顧客ガイド本文・図・アダプタ利用手順と照合した。Windows / Node.js 24.22.3 / Chromium 151.0.7922.34で生成し、286入力の照合、Markdown/HTML/PDF一致、50ページ・37図、配置検査が成功した。50ページすべてをPNG一覧で確認し、42・43・50ページを拡大確認した。欠け・重なり・文字化けはない。
+
+この生成はbase-refreshとヘルパー名修正を含む未コミットの作業ツリーでのpreviewで、配布用ではない。最終コミット後に同一コミット参照のclean生成と`--require-clean`を確認する。
+
+## 2026-12-04 v1.18候補 B18-04〜06統合preview
+
+PR #270をPR #267 head `1b1f35e`へ追従させる作業中のpreviewで、B18-04の公開索引・サイズ上限、B18-05の次回起動更新と回復、B18-06の公式Web個別ZIP・origin制限・Document併用を、実装・ADR・利用手順と顧客ガイド本文/図で照合した。公開v1.12.0と開発候補v1.18.0を区別した。
+
+Windows / Node.js 24.22.3 / pnpm 11.25.0 / Playwright ChromiumでMarkdownからHTML/PDFを生成した。290入力、Markdown/HTML/PDF整合、配置検査、50ページ・37図を確認。全ページを5枚の接触シートで目視し、Web Adapterの21ページ、ZIP宣言の43ページ、導入手順の44ページ、適用範囲の50ページを全体表示で再確認した。欠け・重なり・文字化け・ページ外要素はない。プレビューはまだ未コミットで、clean再生成とCustomer Docs CIは別途確認する。公開版Release添付は変更しない。
+
+## 2026-12-04 v1.18候補 B18-04〜07統合preview
+
+PR #272を更新済みPR #270 head `b4e0922`へ追従させる作業中のpreviewで、Text Interaction単独ZIPとWebを含む構成、B18-04の公開索引・上限、B18-05の次回起動更新と回復、B18-06/07の個別ZIPを実装・ADR・ガイドと照合した。公開v1.12.0と開発候補v1.18.0を区別した。
+
+Windows / Node.js 24.22.3 / pnpm 11.25.0 / Playwright ChromiumでMarkdownからHTML/PDFを生成し、50ページ・37図、配置、Markdown/HTML/PDFの整合を確認した。全ページを5枚の接触シートで目視し、本文差分があったText Interactionの20ページと3種のZIP構成を説明する43ページ、導入手順44ページ、最終ページ50を全体表示で確認した。欠け・重なり・文字化け・ページ外要素はない。これは未コミットpreviewで、clean再生成とCustomer Docs CIは別途確認する。公開版Release添付は変更しない。
