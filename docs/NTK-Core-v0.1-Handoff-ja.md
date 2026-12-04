@@ -13493,6 +13493,8 @@ GitHubの親Issue #289・#295・#299・#303と子Issue #290〜#307を確認し�
 
 Windows / Python 3.12.10 / Node.js 24 / pnpm 11.25.0 / Chromium 151.0.7922.34で305入力を確認し、MarkdownからHTML/PDFを生成した。形式間の一致、50ページ・37図、配置検査が成功した。全ページを5枚の接触シートで目視し、文字欠け、重なり、文字化け、図の判読困難はなかった。これはコミット前previewで、同一コミットからのclean再生成、`--require-clean`、Customer Docs CIは別途確認する。
 
+ロードマップ・進捗・検証記録の更新後、最終Docsコミットからclean再生成し、`--require-clean`に成功した。生成JSONは当該コミットを参照し、`working_tree_dirty=false`、50ページ・37図を記録する。最終コミットの50ページの画像はレビュー済みpreviewとすべて同一であり、PDF全ページの目視結果を維持する。Customer Docs CIはPush後に確認する。
+
 ---
 
 <a id="section-117"></a>
