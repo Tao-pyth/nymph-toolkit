@@ -14,6 +14,7 @@
 - 診断配信の明示停止と再接続を、動作中のRuntimeを継続したまま行う任意設定を追加。[ADR 0058](docs/adr/0058-v1.17-diagnostic-reconnect.md)
 - Windowsでプロファイルごとの常駐所有、起動・停止結果の記録、異常や未確認の起動に対する明示照合を追加。[ADR 0059](docs/adr/0059-v1.17-resident-owner.md)
 - Windowsユーザーのサインイン起動を明示設定し、状態・停止・診断配信を操作する常駐コマンドを追加。[ADR 0060](docs/adr/0060-v1.17-resident-signin.md)
+- Windows常駐の所有者・制御JSON読込時に共有拒否を有限再試行し、持続するアクセス拒否を状態不在と混同しない。[ADR 0065](docs/adr/0065-v1.17-resident-control-sharing.md)
 - アダプタZIPのマニフェスト検査、対応環境の確認、検証済みZIPと展開データの保存を追加。[ADR 0061](docs/adr/0061-v1.17-adapter-zip-catalog.md)
 - `ntk.toml` によるアダプタ選択、起動前の依存先・設定照合と前回の構成との差分を追加。[ADR 0062](docs/adr/0062-v1.17-adapter-composition-plan.md)
 - 検証済みのアダプタを選択してRuntimeを起動し、成功後の `ntk.lock` から同じZIPを再現する入口を追加。[ADR 0063](docs/adr/0063-v1.17-adapter-composition-start.md)

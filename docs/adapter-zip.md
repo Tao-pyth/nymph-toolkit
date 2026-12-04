@@ -101,4 +101,6 @@ python -m nymph_toolkit.adapter_packages --root 'D:/ntk-config' prepare-updates
 
 指定リポジトリの公開Releaseで基準ZIPの版とSHA-256を照合し、同じ契約・設定・依存と保存形式を宣言した上位版を探します。最新Releaseが未対応なら過去Releaseも調べます。準備できた版、確認が必要な理由、取得失敗が結果に入ります。準備はZIPをカタログに保存します。適用の判断は次回起動の工程に属します。
 
+公開索引は64 KiB、Release一覧は1 MiB、候補ZIPは16 MiBが上限です。いずれかを超える応答は拒否し、候補データ・`ntk.toml`・成功ロックへ部分保存しません。
+
 配布者は複数ZIPと一緒に `ntk-adapter-index.json` を一件添付し、配布物ID・版・添付名・SHA-256・対応NTK・保存形式・移行の有無を宣言します。[索引の契約](adr/0068-v1.18-adapter-release-index.md)・[検証](validation/v1.18-adapter-release-index.md)
