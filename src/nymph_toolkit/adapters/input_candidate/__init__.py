@@ -11,9 +11,10 @@ from nymph_toolkit.contracts.input_candidate import INPUT_CANDIDATE_CONTRACT
 
 from .._credentials import default_file, lookup_secret
 from .._interaction import InputAdapter, snapshot
+from ._ledger import ledger_factory
 from ._responses import prepare_with_responses
 
-__all__ = ["factory"]
+__all__ = ["factory", "ledger_factory"]
 
 _INPUT_FIELDS = ("input_type", "content", "source", "acquisition")
 _LABELS = {"kind": KINDS, "source_kind": SOURCES}

@@ -74,6 +74,10 @@ jobs:
       - run: python tools/check_docs.py
       - run: python -m pip install -r requirements-dev.txt
       - run: python -m pip install -e .
+      - run: python tools/build_adapter_zip.py document --out-dir dist/adapters
+      - run: python examples/document_demo.py --adapter-zip dist/adapters/ntk-document-1.17.0.zip
+      - run: python examples/cognition_demo.py --adapter-zip dist/adapters/ntk-document-1.17.0.zip
+      - run: python -m pip install --no-deps ./packages/document
       - run: python -W error -m unittest discover -s tests -t . -v
       - run: python examples/runtime_demo.py
       - run: python examples/registry_demo.py
@@ -83,8 +87,6 @@ jobs:
       - run: python examples/hybrid_demo.py
       - run: python examples/module_contract_demo.py
       - run: python examples/memory_demo.py
-      - run: python examples/document_demo.py
-      - run: python examples/cognition_demo.py
       - run: python examples/text_interaction_demo.py
       - run: python examples/teacher_input_demo.py
       - run: python examples/teacher_input_demo.py --event-alignment
@@ -105,6 +107,27 @@ jobs:
       - run: python tools/check_completion.py
       - run: python -m build
       - run: python tools/check_dist.py
+  document-pdf:
+    name: Document PDF (${{ matrix.os }})
+    if: *full-checks
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install ".[pdf]"
+      - run: python tools/build_adapter_zip.py document --out-dir dist/adapters
+      - run: python -W error -m unittest tests.adapters.test_document_pdf.DocumentPDFTests.test_page_positions_and_explicit_memory_import_in_both_placements -v
+        env:
+          NTK_TEST_DOCUMENT_ZIP: dist/adapters/ntk-document-1.17.0.zip
+      - run: python -m pip install --no-deps ./packages/document
+      - run: python -W error -m unittest tests.adapters.test_document_pdf tests.adapters.test_document -v
   voice-dependencies:
     name: Voice dependencies (${{ matrix.os }})
     if: *full-checks

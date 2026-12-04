@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "nymph-toolkit"
-version = "1.16.0"
+version = "1.17.0"
 description = "A lightweight runtime foundation for the Nymph artificial personality project."
 readme = "README.md"
 requires-python = ">=3.12"
@@ -23,6 +23,7 @@ classifiers = [
 [project.optional-dependencies]
 voice = ["vosk==0.3.45"]
 ai = ["httpx==0.28.1"]
+pdf = ["pypdf==7.2.0"]
 
 [project.urls]
 Repository = "https://github.com/Tao-pyth/nymph-toolkit"
@@ -33,7 +34,7 @@ packages = ["src/nymph_toolkit"]
 
 [tool.hatch.build.targets.sdist]
 include = [
-    "/src", "/tests", "/examples", "/tools", "/docs",
+    "/src", "/packages", "/tests", "/examples", "/tools", "/docs",
     "/pyproject.toml", "/requirements-dev.txt", "/README.md",
     "/CONTRIBUTING.md", "/AGENTS.md", "/CHANGELOG.md", "/LICENSE", "/credentials.conf.example",
 ]

@@ -16,10 +16,37 @@ STAMP = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\
 
 
 def root_path(value):
+    """Resolve the configured directory before accepting requests; an invalid root raises."""
     root = Path(value).resolve(strict=True)
     if not root.is_dir():
         raise ValueError("Document root must be an existing directory")
     return root
+
+
+def read_file(root, name, suffixes, media, max_bytes):
+    """Return a resolved regular file and its bounded bytes, or an unsupported/size failure.
+
+    The caller supplies the validated root and handles invalid paths and I/O errors.
+    """
+    if type(name) is not str:
+        raise ValueError("path must be text")
+    path = Path(name)
+    if not name.strip() or "\x00" in name or path.anchor or ".." in path.parts:
+        raise ValueError("path must be relative to root without parent traversal")
+    if path.suffix.lower() not in suffixes:
+        return OperationFailure("document.unsupported", f"Only {media} files are supported")
+    path = (root / path).resolve(strict=True)
+    if not path.is_relative_to(root):
+        raise ValueError("Resolved path is outside Document root")
+    if path.suffix.lower() not in suffixes:
+        return OperationFailure("document.unsupported", "Resolved file has an unsupported extension")
+    if not stat.S_ISREG(path.stat().st_mode):
+        return OperationFailure("document.unsupported", "Only regular files are supported")
+    with path.open("rb") as source:
+        data = source.read(max_bytes + 1)
+    if len(data) > max_bytes:
+        return OperationFailure("document.too_large", f"File exceeds {max_bytes} bytes; no record saved")
+    return path, data
 
 
 def read_record(root, request):
@@ -44,22 +71,10 @@ def read_record(root, request):
         if not stamp.endswith("Z") and (int(stamp[-5:-3]) > 23 or int(stamp[-2:]) > 59):
             raise ValueError("Invalid timezone offset")
         occurred = datetime.fromisoformat(stamp).astimezone(timezone.utc).isoformat()
-        path = Path(name)
-        if not name.strip() or "\x00" in name or path.anchor or ".." in path.parts:
-            raise ValueError("path must be relative to root without parent traversal")
-        if path.suffix.lower() not in (".txt", ".md"):
-            return OperationFailure("document.unsupported", "Only UTF-8 .txt and .md files are supported")
-        path = (root / path).resolve(strict=True)
-        if not path.is_relative_to(root):
-            raise ValueError("Resolved path is outside Document root")
-        if path.suffix.lower() not in (".txt", ".md"):
-            return OperationFailure("document.unsupported", "Resolved file has an unsupported extension")
-        if not stat.S_ISREG(path.stat().st_mode):
-            return OperationFailure("document.unsupported", "Only regular files are supported")
-        with path.open("rb") as source:
-            data = source.read(MAX_BYTES + 1)
-        if len(data) > MAX_BYTES:
-            return OperationFailure("document.too_large", "File exceeds 65536 bytes; no record saved")
+        source = read_file(root, name, (".txt", ".md"), "UTF-8 .txt and .md", MAX_BYTES)
+        if isinstance(source, OperationFailure):
+            return source
+        path, data = source
         text = data.decode("utf-8-sig")
         if not text.strip() or "\x00" in text:
             raise ValueError("Document must contain nonempty text without NUL")

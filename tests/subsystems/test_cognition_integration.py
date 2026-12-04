@@ -28,11 +28,11 @@ def group_at(root, learner=Placement.LOCAL, memory=Placement.LOCAL, config=None,
     store = FileStore(root/"core", root/"archive", retention=timedelta(days=1), batch_size=16, flush_interval=.05)
     group = HybridGroup(HybridSettings(10, shutdown_timeout, 60, 65536, 32, 4), store)
     for spec, version, contract, entry, settings, placement in (
-        (ModuleSpec("memory", ModuleKind.SUBSYSTEM), "1.1.0", MEMORY_CONTRACT, "subsystems.memory", {"path": str(root/"memory.db")}, memory),
-        (ModuleSpec("document", ModuleKind.ADAPTER, ("memory",)), "1.2.0", DOCUMENT_CONTRACT, "adapters.document", {"root": str(root), "memory_module_id": "memory"}, Placement.LOCAL),
-        (ModuleSpec("cognition", ModuleKind.SUBSYSTEM, ("memory",)), "1.3.0", COGNITION_CONTRACT, "subsystems.cognition", {"path": str(root/"cognition.db"), "memory_module_id": "memory"} if config is None else config, learner),
+        (ModuleSpec("memory", ModuleKind.SUBSYSTEM), "1.1.0", MEMORY_CONTRACT, "nymph_toolkit.subsystems.memory", {"path": str(root/"memory.db")}, memory),
+        (ModuleSpec("document", ModuleKind.ADAPTER, ("memory",)), "1.2.0", DOCUMENT_CONTRACT, "nymph_toolkit_document", {"root": str(root), "memory_module_id": "memory"}, Placement.LOCAL),
+        (ModuleSpec("cognition", ModuleKind.SUBSYSTEM, ("memory",)), "1.3.0", COGNITION_CONTRACT, "nymph_toolkit.subsystems.cognition", {"path": str(root/"cognition.db"), "memory_module_id": "memory"} if config is None else config, learner),
     ):
-        entrypoint = "tests.doubles.cognition_probe:factory" if probe and spec.module_id == "cognition" else "nymph_toolkit."+entry+":factory"
+        entrypoint = "tests.doubles.cognition_probe:factory" if probe and spec.module_id == "cognition" else entry+":factory"
         group.register_module(spec, ModuleAdvertisement(spec.module_id, version, (contract,)), entrypoint, settings, placement)
     group.register_module(ModuleSpec("nymph", ModuleKind.SUBSYSTEM, ("document", "cognition")),
                           ModuleAdvertisement("nymph", "dummy-1", (CONTROL_CONTRACT,)), "examples.cognition_requester:factory", {}, Placement.LOCAL)

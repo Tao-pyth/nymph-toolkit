@@ -11,7 +11,7 @@ import sqlite3
 import tempfile
 import unittest
 
-from nymph_toolkit.adapters import document
+import nymph_toolkit_document as document
 from nymph_toolkit.contracts import (
     BindingKey, HybridSettings, LinkFailure, ModuleAdvertisement, ModuleKind, ModuleSpec,
     OperationFailure, Placement, RuntimeFailure, TemporaryUnavailable,
@@ -31,7 +31,7 @@ def group_at(root, adapter=Placement.LOCAL, memory=Placement.LOCAL, config=None)
                           "nymph_toolkit.subsystems.memory:factory", {"path": str(root / "memory.db")}, memory)
     group.register_module(ModuleSpec("document", ModuleKind.ADAPTER, ("memory",)),
                           ModuleAdvertisement("document", "1.2.0", (DOCUMENT_CONTRACT,)),
-                          "nymph_toolkit.adapters.document:factory",
+                          "nymph_toolkit_document:factory",
                           {"root": str(root), "memory_module_id": "memory"} if config is None else config, adapter)
     group.register_module(ModuleSpec("nymph", ModuleKind.SUBSYSTEM, ("document",)),
                           ModuleAdvertisement("nymph", "dummy-1", (CONTROL_CONTRACT,)),

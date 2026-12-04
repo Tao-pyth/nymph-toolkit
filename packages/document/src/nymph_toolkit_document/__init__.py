@@ -9,7 +9,7 @@ from nymph_toolkit.contracts import (
     ConnectionNotReadyError, LinkFailure, ModuleContextProtocol, OperationFailure,
     OperatingState, OutcomeUnknown, ProtocolError, RuntimeService, TemporaryUnavailable, Usage,
 )
-from nymph_toolkit.contracts.document import DOCUMENT_KEY
+from nymph_toolkit.contracts.document import DOCUMENT_KEY, DOCUMENT_PDF_KEY
 from nymph_toolkit.contracts.memory import MEMORY_CONTRACT, MEMORY_KEY
 from ._reader import read_record, root_path
 
@@ -34,8 +34,10 @@ async def _settled(future):
 
 class _Document:
     def __init__(self, context, config):
-        if type(config) is not dict or set(config) != {"root", "memory_module_id"}:
-            raise ValueError("Document config requires root and memory_module_id")
+        required = {"root", "memory_module_id"}
+        if (type(config) is not dict or not required <= config.keys() or config.keys() - (required | {"enable_pdf"})
+                or type(config.get("enable_pdf", False)) is not bool):
+            raise ValueError("Document config requires root and memory_module_id, with optional enable_pdf")
         if type(config["root"]) is not str or not Path(config["root"]).is_absolute():
             raise ValueError("Document root must be an absolute directory")
         provider = config["memory_module_id"]
@@ -46,13 +48,31 @@ class _Document:
         self.context, self.root, self.provider = context, config["root"], provider
         self.pool = self.link = self.active = self.stop_task = None
         self.ready = self.closing = self.busy = self.bound = False
+        self.enable_pdf = config.get("enable_pdf", False)
+        if self.enable_pdf:
+            try:
+                from ._pdf import read_page, read_pdf_record
+            except ModuleNotFoundError as error:
+                if error.name != "pypdf":
+                    raise
+                raise ValueError("enable_pdf requires the optional PDF dependency") from error
+            self.read_pdf_page, self.read_pdf_record = read_page, read_pdf_record
+        # Register only the operations declared in the selected ZIP manifest.
+        # Custom readers can change acquisition; keep the original text contract
+        # available and validate optional dependencies before advertising PDF.
         context.provide(DOCUMENT_KEY, {"ingest": self.ingest})
+        if self.enable_pdf:
+            context.provide(DOCUMENT_PDF_KEY, {"read_page": self.read_page, "ingest_page": self.ingest_page})
 
     async def _usage(self, active):
         usage = Usage(OperatingState.RUNNING, True, active, 1)
-        await self.context.core.publish_usage(usage, contracts={DOCUMENT_KEY: usage})
+        contracts = {DOCUMENT_KEY: usage}
+        if self.enable_pdf:
+            contracts[DOCUMENT_PDF_KEY] = usage
+        await self.context.core.publish_usage(usage, contracts=contracts)
 
     async def start(self):
+        """Resolve the input root and publish one free slot, releasing the worker on failure."""
         if self.pool is not None or self.closing:
             raise RuntimeError("Document cannot be started twice")
         self.pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="ntk-document")
@@ -65,6 +85,7 @@ class _Document:
             raise
 
     async def run(self):
+        """Keep the service available until Core starts cooperative shutdown."""
         try:
             await asyncio.Event().wait()
         finally:
@@ -73,16 +94,42 @@ class _Document:
             self.closing = True
 
     async def ingest(self, request):
+        """Read one relative UTF-8 txt/md file and return the selected Memory's put result.
+
+        The caller supplies record ID, time, and kinds. Invalid input returns an
+        OperationFailure before put. After a lost reply, read Memory by that ID.
+        """
+        return await self._submit(read_record, request, save=True)
+
+    async def read_page(self, path, *, page):
+        """Read a 1-based text-PDF page and return its input, location and fingerprint.
+
+        This optional operation accepts a relative path under root. Parse and
+        limit failures are returned before any Memory call.
+        """
+        return await self._submit(self.read_pdf_page, path, page, save=False)
+
+    async def ingest_page(self, request):
+        """Save one explicitly selected page and return the Memory receipt or failure.
+
+        Supply path and page with record ID, kinds and timestamp. The Document
+        and Memory limits both apply. A lost put reply is reconciled by record ID.
+        """
+        return await self._submit(self.read_pdf_record, request, save=True)
+
+    async def _submit(self, reader, *args, save):
         if not self.ready or self.closing or self.busy:
             return TemporaryUnavailable("Document is stopped or processing another import")
-        # All valid values are strings. Snapshot before any notification can yield.
-        if type(request) is dict:
-            request = dict(request)
+        # All valid fields are scalar. Snapshot requests before notifying usage.
+        if save and type(args[0]) is dict:
+            args = (dict(args[0]),)
         self.busy = True
-        self.active = asyncio.create_task(self._ingest(request))
+        self.active = asyncio.create_task(self._handle(reader, args, save))
         return await _settled(self.active)
 
     async def _connect(self):
+        # Select the configured provider and bind it once. Core validates the
+        # connection; a later health failure cannot select a replacement Memory.
         core = self.context.core
         if not self.bound:
             candidates = await core.candidates(MEMORY_KEY, timeout=5)
@@ -108,12 +155,12 @@ class _Document:
                 await core.acknowledge_interruption(interruption_id, timeout=5)
             await core.health_check(module_ids=(self.provider,), timeout=5)
 
-    async def _ingest(self, request):
+    async def _handle(self, reader, args, save):
         primary_error = None
         try:
             await self._usage(1)
-            record = await _settled(asyncio.get_running_loop().run_in_executor(self.pool, read_record, self.root, request))
-            if isinstance(record, OperationFailure):
+            record = await _settled(asyncio.get_running_loop().run_in_executor(self.pool, reader, self.root, *args))
+            if not save or isinstance(record, OperationFailure):
                 return record
             try:
                 unavailable = await self._connect()
@@ -146,6 +193,7 @@ class _Document:
                 self.busy = False
 
     async def stop(self):
+        """Close admission, await any in-flight import, then release the link and worker."""
         self.ready = False
         self.closing = True
         if self.stop_task is None:
@@ -169,4 +217,12 @@ class _Document:
 
 
 def factory(context: ModuleContextProtocol, config: object) -> RuntimeService[object]:
+    """Register the selected Document contracts and return an unstarted Runtime service.
+
+    Configure an absolute input root and Memory module ID. The optional
+    enable_pdf setting adds pdf/1 and requires the declared pypdf dependency.
+    Invalid settings fail construction; start checks the root before admission.
+    An author can replace the reader while preserving the public request,
+    receipt, and shutdown behavior.
+    """
     return _Document(context, config)
