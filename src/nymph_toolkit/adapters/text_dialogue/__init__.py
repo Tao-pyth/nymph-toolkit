@@ -14,7 +14,10 @@ class _TextDialogue(InputAdapter):
         if type(config) is not dict or set(config) != {"cognition_module_id"}:
             raise ValueError("Text Dialogue requires cognition_module_id")
         # Validate the selected module before advertising an operation. The first
-        # use binds that exact Cognition provider through Core.
+        # use binds that exact Cognition provider through Core. Custom UIs can
+        # choose IDs and collect text differently. They must forward the turn
+        # unchanged: the selected provider owns its receipt and shares Runtime
+        # capacity with the other providers, including those in child processes.
         provider = provider_id(config["cognition_module_id"])
         super().__init__(
             context, TEXT_DIALOGUE_CONTRACT, {"submit_turn": self.submit_turn},

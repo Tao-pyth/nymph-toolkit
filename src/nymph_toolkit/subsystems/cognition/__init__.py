@@ -4,6 +4,7 @@
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from uuid import uuid4
 
 from nymph_toolkit._dialogue_turn import validate_turn
 from nymph_toolkit._event_observation import event_values
@@ -17,8 +18,9 @@ from nymph_toolkit.contracts.cognition_revision import COGNITION_REVISION_KEY
 from nymph_toolkit.contracts.cognition_structure import COGNITION_STRUCTURE_KEY
 from nymph_toolkit.contracts.event_observation import COGNITION_OBSERVATION_ALIGNMENT_KEY
 from nymph_toolkit.contracts.memory import MEMORY_CONTRACT, MEMORY_KEY
+from nymph_toolkit.contracts.runtime_slots import RuntimeSlots
 from nymph_toolkit.contracts.text_dialogue import COGNITION_DIALOGUE_KEY
-from ._dialogue import Dialogue
+from ._dialogue import Dialogue, MAX_CONVERSATIONS
 from ._japanese import JapaneseStore, form_query, parse_annotation
 from ._model import annotations, atom, identifier, observation, query
 from ._store import Store
@@ -92,9 +94,12 @@ class _Cognition:
         if self.enable_observation_alignment and self.japanese_predicates is None:
             raise ValueError("enable_observation_alignment requires japanese_predicates")
         self.dialogue = None
+        self.pending_slot = None
         if config.get("enable_japanese_dialogue", False):
             if self.japanese_predicates is None:
                 raise ValueError("enable_japanese_dialogue requires japanese_predicates")
+            if not isinstance(getattr(context, "runtime_slots", None), RuntimeSlots):
+                raise ValueError("enable_japanese_dialogue requires Runtime-wide admission")
             self.dialogue = Dialogue()
         self.pool = self.active = self.link = self.stop_task = None
         self.ready = self.closing = self.busy = self.bound = False
@@ -267,6 +272,46 @@ class _Cognition:
             return OperationFailure("dialogue.invalid", str(error))
         return await self._submit("dialogue", conversation_id, turn, text)
 
+    async def _resolve_slot(self):
+        conversation_id, token = self.pending_slot
+        owned = await self.context.runtime_slots.owns(COGNITION_DIALOGUE_KEY, MAX_CONVERSATIONS, token)
+        if not owned:
+            await self._work(self.dialogue.discard_first, conversation_id)
+        self.pending_slot = None
+        return owned
+
+    async def _admit_dialogue(self, conversation_id, turn, text):
+        # The owned _execute task serializes this provider, even after the
+        # caller leaves. Resolve a previous uncertain claim before exposing a
+        # receipt or admitting another turn. An unavailable channel leaves the
+        # provisional receipt intact for the next explicit call.
+        if self.pending_slot is not None:
+            await self._resolve_slot()
+        if turn != 1 or conversation_id in self.dialogue.conversations:
+            return await self._work(self._dialogue_turn, conversation_id, turn, text)
+        slots = self.context.runtime_slots
+        if not await slots.available(COGNITION_DIALOGUE_KEY, MAX_CONVERSATIONS):
+            return OperationFailure("dialogue.capacity", "The runtime conversation capacity is full")
+        receipt = await self._work(self._dialogue_turn, conversation_id, turn, text)
+        if isinstance(receipt, OperationFailure):
+            return receipt
+        # Interpretation may fail, so claim only after the worker has prepared
+        # the first receipt. No other handler can observe it until this task
+        # settles. Core receives an opaque token, never the text or dialogue ID.
+        token = uuid4().hex
+        self.pending_slot = conversation_id, token
+        try:
+            acquired = await slots.claim(COGNITION_DIALOGUE_KEY, MAX_CONVERSATIONS, token)
+        except OutcomeUnknown:
+            if await self._resolve_slot():
+                return receipt
+            return TemporaryUnavailable("The first turn was not admitted; its slot was not acquired")
+        if not acquired:
+            await self._work(self.dialogue.discard_first, conversation_id)
+            receipt = OperationFailure("dialogue.capacity", "The runtime conversation capacity is full")
+        self.pending_slot = None
+        return receipt
+
     def _dialogue_turn(self, conversation_id, turn, text):
         def interpret(statement):
             # Use the same response budget as direct clause interpretation in both placements.
@@ -313,7 +358,7 @@ class _Cognition:
         try:
             await self._usage(1)
             if operation == "dialogue":
-                return await self._work(self._dialogue_turn, *args)
+                return await self._admit_dialogue(*args)
             if operation in ("inspect", "get_revision", "get_annotation", "segment",
                              "inspect_form", "interpret", "compare_observation"):
                 return await self._work(store.execute, operation, *args)

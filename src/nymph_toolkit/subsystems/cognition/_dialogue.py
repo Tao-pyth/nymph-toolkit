@@ -100,6 +100,10 @@ class Dialogue:
     def __init__(self):
         self.conversations = {}
 
+    def discard_first(self, conversation_id):
+        """Discard an unpublished first turn after Core denies its slot."""
+        del self.conversations[conversation_id]
+
     def submit(self, conversation_id, turn, text, interpret):
         """Process a validated turn on the Cognition worker and return a detached receipt.
 

@@ -1876,7 +1876,7 @@ flowchart LR
 | その人は何をした？ | 直近の行為者を参照して絞り込む |
 | 2番 | 聞き返しの候補から指定した発話を選ぶ |
 
-応答には原文と行為者・対象・行為・時制・否定が残ります。4種類の質問と番号確認を扱います。会話は1起動内で分離され、停止後は新しく始めます。教材の教示・訂正には教師入力を使います。
+応答には原文と行為者・対象・行為・時制・否定が残ります。4種類の質問と番号確認を扱います。同じRuntimeのCognitionは配置をまたいで64会話の枠を共有します。満杯でも既存の会話は続けられます。停止後は新しく始めます。教材の教示・訂正には教師入力を使います。
 
 教示から2ターンの根拠確認までを実行例で試せます。最小例・対話の設定と上限（`docs/text-dialogue.md`）
 
@@ -5020,7 +5020,11 @@ finally:
 
 対象は4種類の質問と番号による確認です。会話IDは128 UTF-8バイト以内、本文は空白なしの64 UTF-8バイト以内です。1起動につき64会話、1会話につき24ターンで、ターンは1から連続します。停止・再起動すると会話を開始し直します。教師語彙は既存の保管を利用します。
 
+複数のCognitionを使う場合も、LOCALとPROCESSを合わせて同じRuntimeの64枠を共有します。選定した提供元が会話IDと根拠を管理します。別の提供元で同じIDを使って新しい会話を始めると、もう1枠を使います。別のRuntimeにはそれぞれ64枠があります。
+
 受理済みの最終ターンと同じ番号・本文を送ると同じ結果を取得できます。古い番号、同じ番号の異なる本文、番号の飛びは `dialogue.turn_conflict`、会話数の上限は `dialogue.capacity`、入力値の不正は `dialogue.invalid` です。通信の取消や応答喪失で受理の有無が分からないときは、同じRuntimeで次のターンを送る前に、呼出元が同じ会話ID・番号・本文を明示して送れます。すでに受理されていれば保存した応答が返り、未受理ならそのターンを初めて適用します。再起動後には以前の受領結果を取得できません。判断と検証（`docs/adr/0053-v1.15-japanese-dialogue.md`）
+
+自作の対話アダプタは、最小例と同様に指定した提供元へ転送します。Cognitionに代わる対話提供元を自作する場合、任意能力 `context.runtime_slots` の型は `nymph_toolkit.contracts.runtime_slots.RuntimeSlots` です。広告した契約と上限64を指定し、空き確認後に初回応答を準備します。`claim` が成功してから受領結果を返します。最後の1枠で競合したら仮の応答を破棄し、取得結果が不明なら同じ不透明なトークンを `owns` で照会します。既存会話の照会・継続では追加の枠を使いません。
 
 ---
 
@@ -11145,6 +11149,12 @@ Cognitionは `japanese_predicates` があり、`enable_japanese_dialogue=true` �
 
 同じ最終ターン・同じ本文の明示照会には同じ結果を返す。同番号の別本文、過去番号、抜けた番号は `dialogue.turn_conflict`、65件目の新規会話は `dialogue.capacity` とする。入力・業務エラーや一時利用不可ではターンを進めない。受理後に通信結果が不明であれば、要求側が同一起動中の同番号・同本文で最終結果を照会できる。Adapterは自動再送しない。利用不可と接続障害の扱いは既存のInputAdapterに従う。
 
+#### 複数のCognitionで共有する枠
+
+同じRuntimeの対話提供元は配置にかかわらず64枠を共有する。会話IDと受領結果は選定した提供元に属する。親Coreは管理チャネルの所有元・契約・不透明な枠IDを使って空きの確認と取得を行い、内容を受け取らない。別のRuntimeは独立した台帳を持つ。
+
+新規の初回だけが枠を使う。Cognitionは解釈に成功した初回結果を仮置きし、親が枠を原子的に割り当ててから返す。同時に最後の枠を求めて断られた提供元は仮置きを破棄する。管理応答が不明なら同じ枠の所有を照合してから次の操作を処理する。受領後の返信喪失では枠を保持する。Runtime停止で全枠を破棄する。
+
 ### 応答
 
 解釈した短文を発話ターン付きで保持し、`acknowledged` を返す。確定した直近の根拠を話題として使う。根拠の候補は行為者・対象・行為の基本形・否定・時制で重複をまとめ、同じ内容は直近の発話を使う。
@@ -13699,7 +13709,9 @@ py -3.12 tools/check_customer_docs.py --artifacts output/pdf --require-clean --r
 - 同じ最終ターンの明示照会、本文衝突、不連続な番号、入力境界、上限に達した場合の既存会話、返却値の分離を確認する。再起動後の会話初期化と、既存教材での短文解釈も比較する。
 - LOCALとPROCESSでAdapterからCognitionへの通常経路を実行する。旧Cognition設定で提供契約が増えないことを確認する。Cognition受理直後に呼出元を取り消す場合と応答を失う場合のそれぞれで、自動再送がなく、明示照合で同じ受領結果が返ることと、次の質問の根拠を確認する。
 
-`python -W error -m unittest tests.adapters.test_text_dialogue -v` で固定対話を実行できる。`python examples/teacher_input_demo.py --dialogue` は教示から応答・停止までの最小例。最終候補の正規wheel、CI、独立レビューとReleaseの記録は[#230](https://github.com/Tao-pyth/nymph-toolkit/issues/230)にまとめる。
+- Runtime共有枠の回帰（`tests/adapters/test_dialogue_capacity.py`）では、LOCAL同士、PROCESS同士、混在の3配置で63会話を作り、二つの提供元が最後の1枠を同時に取得する条件を作る。成功1件、65件目の拒否、既存会話の継続、解釈失敗、管理応答の喪失、同時起動した別Runtimeの独立性を照合する。
+
+`python -W error -m unittest tests.adapters.test_text_dialogue tests.adapters.test_dialogue_capacity -v` で固定対話と共有枠を実行できる。`python examples/teacher_input_demo.py --dialogue` は教示から応答・停止までの最小例。最終候補の正規wheel、CI、独立レビューとReleaseの記録は[#230](https://github.com/Tao-pyth/nymph-toolkit/issues/230)にまとめる。
 
 ---
 
