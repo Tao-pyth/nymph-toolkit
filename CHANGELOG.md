@@ -1,5 +1,9 @@
 # 変更履歴
 
+## 未リリースの計画
+
+- v1.20のDesktop観測について、Windows 11 x64を初期候補とする設計案、個別ZIPでの実機受入、観測受入後のPC操作の採否をロードマップに記録した。[B20の計画](docs/roadmap.md#desktop-observation-roadmap)・[ADR 0078 提案](docs/adr/0078-desktop-observation-proposal.md)
+
 ## v1.15.0（開発候補）
 
 - 会話別の発話に基づく短い日本語の応答、指示語と省略の解釈、複数候補の番号による確認を追加。[ADR 0053](docs/adr/0053-v1.15-japanese-dialogue.md)
