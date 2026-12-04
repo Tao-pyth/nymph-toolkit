@@ -12,7 +12,7 @@ Nymph Toolkit（NTK）は、人間との継続的な交流や外部環境での�
 
 ## 現在使える機能と公開状態
 
-公開版 **v1.12.0** は、Runtimeライブ診断と、送信を明示許可するResponses APIによる実AI前処理を追加します。Web・文書・テキスト対話の共通入力候補、Sleepの統合と活動循環、同意に基づくDiscord音声観測も収録しています。[v1.12.0 Release](https://github.com/Tao-pyth/nymph-toolkit/releases/tag/v1.12.0)
+公開版 **v1.13.0** は、日本語教材による学習・訂正・独立評価と、教師入力アダプターを追加します。Runtimeライブ診断、明示許可したResponses API前処理、Web・文書・テキスト対話の共通入力候補、Sleepの統合と活動循環、同意に基づくDiscord音声観測も収録しています。[v1.13.0 Release](https://github.com/Tao-pyth/nymph-toolkit/releases/tag/v1.13.0)
 
 | 機能 | 実装した範囲・操作 | 利用できる版・資料 |
 |---|---|---|
@@ -20,6 +20,7 @@ Nymph Toolkit（NTK）は、人間との継続的な交流や外部環境での�
 | Memory Subsystem | 出典付き記録のSQLite保存、`put` / `get` / `query`（`ntk.memory.records/1`） | v1.1.0から同梱。[Memory](docs/memory.md) |
 | Document Adapter | ローカルUTF-8 txt/mdを1記録としてMemoryへ保存、`ingest`（`ntk.document.import/1`） | v1.2.0から同梱。[Document](docs/document.md) |
 | Cognition Subsystem | 区切り・概念ラベル付き例の統計学習と根拠照会、`learn` / `inspect`（`ntk.cognition.learning/1`） | v1.8.0に同梱。[Cognition](docs/cognition.md) |
+| 日本語教材・教師入力 | 教材版の学習・訂正・独立評価、日本語の分節と根拠照会、教師入力アダプター | v1.13.0から同梱。[教材](docs/cognition.md#japanese-segmentation)・[教師入力](docs/interaction.md#japanese-teacher-input) |
 | Text Interaction・Cognition訂正 | 観測・教師情報・照会の5操作、revisionと命令ID付き注釈訂正 | v1.8.0に同梱。[入力・訂正ガイド](docs/interaction.md) |
 | Web Adapter | 許可originのHTTP文章取得・HTML本文抽出・Memory保存 | v1.8.0に同梱。[入力・訂正ガイド](docs/interaction.md) |
 | Agency | 根拠と内部状態からの決定・保存、Coreへの適用と活動循環 | v1.8.0に同梱。[判断](docs/agency.md)・[実行](docs/agency-execution.md) |
@@ -34,11 +35,7 @@ Agencyの初期決定・保存・照会に加え、v1.6段階で活動登録・�
 
 ## v1.19.0開発候補 — 同意した入力から候補を作る
 
-最新の採用済み段階はv1.19.0ですが、公開版はv1.12.0のままです。B19-01では `ntk.input.prepare/1` を公式個別ZIPへ移し、既存候補台帳とMemoryへの明示採用を維持します。ZIP・Responses API設定・既存台帳の連携は実装とローカル検証中で、v1.19全体の受入・公開を完了した状態ではありません。[進捗](docs/implementation-progress.md)・[B19-01の判断](docs/adr/0075-v1.19-official-input-candidate-zip.md)・[検証](docs/validation/v1.19-input-candidate-zip.md)
-
-## v1.19.0開発候補 — 同意した入力から候補を作る
-
-最新の採用済み段階はv1.19.0ですが、公開版はv1.12.0のままです。B19-01では `ntk.input.prepare/1` を公式個別ZIPへ移し、既存候補台帳とMemoryへの明示採用を維持します。ZIP・Responses API設定・既存台帳の連携は実装とローカル検証中で、v1.19全体の受入・公開を完了した状態ではありません。[進捗](docs/implementation-progress.md)・[B19-01の判断](docs/adr/0075-v1.19-official-input-candidate-zip.md)・[検証](docs/validation/v1.19-input-candidate-zip.md)
+最新の採用済み段階はv1.19.0ですが、公開版はv1.13.0です。B19-01では `ntk.input.prepare/1` を公式個別ZIPへ移し、既存候補台帳とMemoryへの明示採用を維持します。ZIP・Responses API設定・既存台帳の連携は実装とローカル検証中で、v1.19全体の受入・公開を完了した状態ではありません。[進捗](docs/implementation-progress.md)・[B19-01の判断](docs/adr/0075-v1.19-official-input-candidate-zip.md)・[検証](docs/validation/v1.19-input-candidate-zip.md)
 
 ## v1.18.0開発候補 — 出典を確認するMemory検索
 
@@ -82,9 +79,9 @@ Calendarが予定の開始・終了時刻をUTCで保存し、再起動後も指
 
 教師が原文と観測のIDを選ぶと、行為者・対象・行為・否定を照合し、出典、発生時刻、食い違った項目を確認できます。[出典付き観測の利用ガイド](docs/event-alignment.md)
 
-## v1.13.0開発候補 — 日本語教材と分節
+## v1.13.0 — 日本語教材と分節
 
-版付き教材で学習・訂正・独立評価を分け、Cognitionが教師語彙を使って短文の候補、基本形、未知範囲、原文の根拠を照会できるようにしました。教師入力アダプターでは、原文IDを指定して注釈・訂正・根拠を照会できます。統合検証はv1.13の親Issueで追跡します。[利用ガイド](docs/cognition.md#japanese-segmentation)・[親Issue #210](https://github.com/Tao-pyth/nymph-toolkit/issues/210)
+版付き教材で学習・訂正・独立評価を分け、Cognitionが教師語彙を使って短文の候補、基本形、未知範囲、原文の根拠を照会できます。教師入力アダプターでは、原文IDを指定して注釈・訂正・根拠を照会できます。[Release](https://github.com/Tao-pyth/nymph-toolkit/releases/tag/v1.13.0)・[利用ガイド](docs/cognition.md#japanese-segmentation)・[v1.13親Issue #210](https://github.com/Tao-pyth/nymph-toolkit/issues/210)
 
 ## v1.12.0 — Runtimeライブ診断と実AI前処理
 
@@ -162,9 +159,9 @@ R31により経験・知識と出典の最小保存/取得を実装しました�
 
 CoreとSubsystem・Adapterをつなぐ6区分の[接続契約](docs/module-contracts.md)を整備しました。公開ContractsのProtocol、登録前検証、安定API基準、両種別・4配置の契約試験を提供します。v0.9から必要なAPI整理を含むため、[移行手順](docs/migration-v1.md)を確認してください。[ADR 0026](docs/adr/0026-v1.0-core-connection-contracts.md)に判断を記録しています。
 
-配布物はwheel、sdist、引継ぎ書、顧客ガイド一式とSHA256SUMSです。CPython 3.12以上で通常導入できます。Discord VoiceとResponses APIは任意の依存を使います。[v1.12.0 Release](https://github.com/Tao-pyth/nymph-toolkit/releases/tag/v1.12.0)・[公開課題 #183](https://github.com/Tao-pyth/nymph-toolkit/issues/183)
+配布物はwheel、sdist、引継ぎ書、顧客ガイド一式とSHA256SUMSです。CPython 3.12以上で通常導入できます。Discord VoiceとResponses APIは任意の依存を使います。[v1.13.0 Release](https://github.com/Tao-pyth/nymph-toolkit/releases/tag/v1.13.0)・[v1.12公開課題 #183](https://github.com/Tao-pyth/nymph-toolkit/issues/183)
 
-21の実行例で起動・接続・活動・別プロセス実行・文書取込・初期学習・対話入力・活動判断・人格特性連携・睡眠活動・入力候補の準備・Runtime診断を試せます。Text例は明示指示を受けるJSON-linesモードも備えています。通常の実行例は後処理を終えると終了します。会話相手としてのNymphと常駐の自律実行は今後の開発項目です。
+22の実行例で起動・接続・活動・別プロセス実行・文書取込・初期学習・日本語の教師入力・対話入力・活動判断・人格特性連携・睡眠活動・入力候補の準備・Runtime診断を試せます。Text例は明示指示を受けるJSON-linesモードも備えています。通常の実行例は後処理を終えると終了します。会話相手としてのNymphと常駐の自律実行は今後の開発項目です。
 
 | 実装済みの責務 | 主な機能 |
 |---|---|
@@ -184,7 +181,7 @@ HybridGroup・HybridTaskManagerにより、同一PC・同じPython環境でLOCAL
 | やりたいこと | 最初に読む資料 | 確認できること |
 |---|---|---|
 | 導入・接続の全体像を説明する | [顧客向け契約・利用ガイド](docs/customer-guide.md) → [PDF/HTMLの取得・同期手順](docs/customer-guide-authoring.md) | Core・6契約・Memory・Document・Cognition・Text/Web・訂正・Agencyの図解と利用手順 |
-| 公開版を試す | [インストールと最初の実行](docs/getting-started.md) → [21の実行例](docs/tutorials.md) | Windows/Linuxの通常導入、期待出力、正常終了、ログ |
+| 公開版を試す | [インストールと最初の実行](docs/getting-started.md) → [22の実行例](docs/tutorials.md) | Windows/Linuxの通常導入、期待出力、正常終了、ログ |
 | 機能を接続する | [Architecture](docs/architecture.md) → [Core API](docs/core-api.md) | 責務と配置、現在の契約、各機能Docsへの入口 |
 | 開発に参加する | [参加方針](CONTRIBUTING.md) → [Issue運用](docs/issue-workflow.md) → [開発手順](docs/development.md) | 着手前の課題管理、editable環境、テストと配布検証 |
 | 問題を調べる | [トラブルシューティング](docs/troubleshooting.md) | 症状からの確認・対処・回復確認、報告に必要な情報 |

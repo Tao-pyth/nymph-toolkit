@@ -150,7 +150,7 @@ LinkFailureでは窓口close、要求元の中断完了報告、対象のhealth�
 
 ## 実行例とJSON-linesコンソール
 
-開発候補の例は本体を導入し、同版のsdistにあるソースからZIPを生成して使う。公開版v1.12.0の実行例は[公開版の手順](tutorials.md)を参照する。
+開発候補の例は本体を導入し、同版のsdistにあるソースからZIPを生成して使う。公開版v1.13.0の実行例は[公開版の手順](tutorials.md)を参照する。
 
 ```powershell
 python tools/build_adapter_zip.py text-interaction web --out-dir dist/adapters
@@ -172,7 +172,7 @@ python examples/text_interaction_demo.py --adapter-zip dist/adapters/ntk-text-in
 
 <a id="japanese-teacher-input"></a>
 
-## v1.13開発候補の教師入力
+## v1.13.0で公開した教師入力
 
 Teacher Input Adapterは、利用者の教示、訂正、分節、根拠照会をCognitionに渡します。`nymph_toolkit.adapters.teacher_input:factory` で登録し、`nymph_toolkit.contracts.teacher_input` の `TEACHER_INPUT_CONTRACT` を広告します。設定の `cognition_module_id` に `ntk.cognition.japanese/1` を提供する機能を指定します。[日本語分節の登録手順](cognition.md#japanese-segmentation)
 

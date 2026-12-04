@@ -2,9 +2,11 @@
 
 GitHub公開をV0.1、Core機能完成をV0.9とする目標は確定している。2026年11月20日に初期資料・開発基盤のv0.1.0と、最小Runtimeのv0.2.0を公開した。v0.1.0欄は初回公開時の記録として保持する。
 
-公開版v1.12.0は、Runtimeライブ診断と任意のResponses API前処理を追加する。配布後の検証と標準発効は公開課題に記録する。[v1.12.0 Release](https://github.com/Tao-pyth/nymph-toolkit/releases/tag/v1.12.0)・[公開課題 #183](https://github.com/Tao-pyth/nymph-toolkit/issues/183)
+公開版v1.13.0は、日本語教材による学習・訂正・独立評価と教師入力を追加する。配布後の取得・受入は公開課題に記録する。[v1.13.0 Release](https://github.com/Tao-pyth/nymph-toolkit/releases/tag/v1.13.0)・[v1.12公開課題 #183](https://github.com/Tao-pyth/nymph-toolkit/issues/183)
 
-## v1.12.0の公開手順
+## v1.12.0公開時の手順記録（現行公開版はv1.13.0）
+
+以下はv1.12.0公開時の確認項目を残すもので、現在の公開作業を示すものではない。最新の公開版と取得先は上記v1.13.0を参照する。
 
 1. [Runtime診断の受入](acceptance.md#ld-runtime-diagnostics)と[Responses APIの固定21件の結果](https://github.com/Tao-pyth/nymph-toolkit/issues/198#issuecomment-7350527593)を、統合候補へ対応付ける。通常配布・主要Docsの検証と、確定PRとマージ後mainのCIを記録する。[統合受入 #182](https://github.com/Tao-pyth/nymph-toolkit/issues/182)
 2. 確定mainと同じコミットからwheel、sdist、引継ぎ書、顧客ガイドのMarkdown・PDF・HTML・JSON、SHA256SUMSを用意する。顧客資料の原稿と参照SHAを照合し、PDFの全ページを表示する。

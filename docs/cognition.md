@@ -139,7 +139,7 @@ R35当初の訂正対象外を、R37・[ADR 0031](adr/0031-v1.4-text-web-and-cor
 
 <a id="japanese-segmentation"></a>
 
-## v1.13開発候補の日本語分節
+## v1.13.0で公開した日本語分節
 
 空白のない短文を、教師が示した表層形と基本形に基づいて分節します。要求側は `ntk.cognition.japanese/1` に接続し、同じMemoryの原文IDで教示できます。既存の学習・訂正を併用する構成では、それぞれの契約を広告します。[ADR 0047](adr/0047-v1.13-japanese-segmentation.md)
 
