@@ -33,8 +33,8 @@ def requester_factory(context, config):
 
 
 def group_at(root, *, inputs=Placement.LOCAL, storage=Placement.PROCESS, allowed_origins=None,
-             enable_teacher=False, web_from_zip=False, observation_predicates=None, dialogue_predicates=None,
-             enable_review=False):
+             enable_teacher=False, web_from_zip=False, enable_text=True, text_from_zip=False,
+             observation_predicates=None, dialogue_predicates=None, enable_review=False):
     """Build an unstarted example group using the chosen placements and storage root.
 
     enable_teacher adds the Japanese DB and teacher contract together. Supplying
@@ -76,9 +76,12 @@ def group_at(root, *, inputs=Placement.LOCAL, storage=Placement.PROCESS, allowed
         ("memory", ModuleKind.SUBSYSTEM, (), (MEMORY_CONTRACT,), "nymph_toolkit.subsystems.memory", {"path":str(root/"memory.db")}, storage),
         ("cognition", ModuleKind.SUBSYSTEM, ("memory",), cognition_contracts,
          "nymph_toolkit.subsystems.cognition", cognition_config, storage),
-        ("text", ModuleKind.ADAPTER, ("memory","cognition"), (TEXT_INTERACTION_CONTRACT,), "nymph_toolkit.adapters.text_interaction",
-         {"memory_module_id":"memory","cognition_module_id":"cognition"}, inputs),
     ]
+    if enable_text and not text_from_zip:
+        definitions.append(
+            ("text", ModuleKind.ADAPTER, ("memory", "cognition"), (TEXT_INTERACTION_CONTRACT,),
+             "nymph_toolkit_text_interaction", {"memory_module_id": "memory", "cognition_module_id": "cognition"}, inputs)
+        )
     if allowed_origins is not None:
         definitions.append(("web",ModuleKind.ADAPTER,("memory",),(WEB_CONTRACT,),"nymph_toolkit_web",
                             {"memory_module_id":"memory","allowed_origins":allowed_origins},inputs))
@@ -95,7 +98,9 @@ def group_at(root, *, inputs=Placement.LOCAL, storage=Placement.PROCESS, allowed
             version = "1.16.0"
         group.register_module(ModuleSpec(name,kind,depends),ModuleAdvertisement(name,version,contracts),
                               module+":factory",config,placement)
-    dependencies = ("text", "web") if allowed_origins is not None or web_from_zip else ("text",)
+    dependencies = ("text",) if enable_text else ()
+    if allowed_origins is not None or web_from_zip:
+        dependencies += ("web",)
     if enable_teacher:
         dependencies += ("teacher",)
     if observation_predicates is not None:

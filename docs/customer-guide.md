@@ -600,7 +600,7 @@ flowchart LR
 
 訂正は`enable_revision=true`と`ntk.cognition.revision/1`の宣言で明示有効化します。保存形式1を検証して2へ原子的に移行するため、**有効化前に停止したDBのバックアップを取得します。形式2を旧v1.3バイナリでは読めません。** 最大256学習例とは別に訂正履歴を管理します。
 
-`python examples/text_interaction_demo.py --interactive --data-dir .local/text-session`で1行1JSONの操作と結果を試せます。EOFで後処理して終了します。入力待ちでもCoreは動作を継続します。コマンド形式・5操作・失敗は[入力・訂正ガイド](interaction.md)へ。自然な自由会話や自律的な教師情報生成の完成を示す機能ではありません。
+開発候補では、公式Text Interaction ZIPを選んで1行1JSONの観測・学習・訂正・照会を試せます。入力待ちでもCoreは動作を継続し、EOFで後処理します。[Text ZIPの導入と移行](interaction.md#text-interaction-zip)
 
 <!-- pagebreak -->
 
@@ -1259,7 +1259,7 @@ flowchart LR
 
 初期化に成功した構成を `ntk.lock` に記録します。[自作Calendarと公式Documentの実行例](adapter-zip.md#adapter-start)で、2つのZIPを選んで起動できます。
 
-公式DocumentとWebはそれぞれのZIPを同じ構成で選べます。従来のモジュールID、Memoryの接続先とDB、入力設定を移行後も使えます。
+公式Document・Web・Text InteractionはそれぞれのZIPを同じ構成で選べます。従来のモジュールID、接続先とDB、入力設定を移行後も使えます。
 
 登録したGitHub配布元のRelease索引から、選択済みアダプタと互換なZIPを確認して次回用に準備できます。利用者が`prepare-updates`を実行して候補を取得します。起動中の構成、`ntk.toml`、成功ロックは変更しません。索引は64 KiB、Release一覧は1 MiB、ZIPは16 MiBまでです。同じ設定での次回起動では、ネットワークへ接続せず候補を再検査します。初期化に成功した場合だけ成功ロックを更新します。新しい版で起動できない場合は、前回成功した構成を`run --last-successful`で明示起動できます。
 

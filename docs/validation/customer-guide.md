@@ -145,3 +145,7 @@ PR run #566のCustomer Docs jobは成功した。Ubuntu/Python 3.13〜3.15で失
 ADR 0070、公式ZIP宣言、Web/Document併用の合成テストと照合し、顧客ガイドのWeb紹介とアダプタZIP構成・移行手順を同期した。公開v1.13.0とv1.18.0開発候補を区別し、既存Web契約のorigin・Memory制約を維持した。301入力のレビューhash、handoff、Docs/API/contracts/completionチェックが成功した。
 
 Windows・Node.js 24.22.3・ChromiumでCustomer Docsをpreview生成した。Markdown/HTML/PDF一致、50ページ・37図・全ページ配置検査（最小余白15 px）が成功し、PNG全50ページを2枚のコンタクトシートで目視、Web説明の21ページは拡大表示した。欠け・重なり・文字化けはなかった。公式Document/Web ZIPと索引を同じソースから生成し、38件の関連アダプタ回帰、公式Web/Document ZIP統合fixture各1件、Document PDFの2件が成功した。clean commit後の再生成とPR CIはこのローカルpreviewと別に確認する。公開v1.13.0のRelease添付は変更しない。
+
+## 2026-12-05 B18-07 Text Interaction個別ZIPの資料レビュー
+
+ADR 0071、Text Interactionのパッケージ宣言、Web/Text実行例、受入条件を照合し、顧客ガイド・interaction.md・adapter-zip.mdへ個別ZIPの選択、従来ID/DBの継続、Cognitionの学習/訂正契約、Web取得後の明示学習を同期した。公開v1.13.0と開発候補v1.18.0を区別し、Webを使わないText単独構成を説明した。Customer DocsのローカルPDF再生成・全ページ視覚比較は24時間runへの負荷を避けるため実行せず、更新後のPR Customer Docs CIで生成・表示検査を確認する。公開済みv1.13.0の添付は変更しない。
