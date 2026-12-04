@@ -127,10 +127,27 @@ python -W error -m unittest tests.subsystems.test_memory tests.subsystems.test_m
 
 例は一時ディレクトリ内でMemoryを別プロセス、要求側ダミーをLOCALに置き、直接/Core通信・最大ページ・失敗・再起動取得を確認して終了する。`PASS: Memory persistence, provenance, direct/Core RPC, restart, cleanup`が最後の出力。例のデータは終了時に削除される。実利用では保持する絶対パスを指定する。
 
-Memory自体には編集・訂正/削除・忘却、Working/Procedural Memory、意味検索、統合、学習は未実装。夢区分は保存上の区別で、生成や次の睡眠時の失効を実装したものではない。複製・移植・伝播を追加していない。
+編集・削除・忘却と派生記録の参照整合はB18-02で扱う。夢区分は記録の出典分類に使う。Working/Procedural Memory、記憶の統合・学習、複製・移植・伝播は後続範囲。
 
 Document連携はv1.2・ADR 0028、Cognitionによるgetと初期学習は開発段階v1.3・[ADR 0029](adr/0029-v1.3-cognition-learning.md)で具体化した。Memoryの保存/取得契約は変更しない。
 
 ## Sleepとの関係
 
 [v1.9 Sleep](sleep.md)は記録を読み、独自の統合状態と周期履歴を保持する。Sleepの忘却はMemory原本の削除・更新ではなく、既存records/1の契約を維持する。
+
+<a id="memory-search"></a>
+
+## v1.18開発候補の出典付き検索
+
+Memoryの設定で `enable_search = true` を指定し、既存の `MEMORY_CONTRACT` とあわせて `nymph_toolkit.contracts.memory.MEMORY_SEARCH_CONTRACT` を広告します。要求側が `MEMORY_SEARCH_KEY` を同じMemoryにbindした後、公開入口を呼びます。
+
+```python
+result = await context.core.invoke(
+    MEMORY_SEARCH_KEY, "search", [["大雨", "豪雨"], ["列車", "電車"]],
+    source_kind="observed", limit=5, timeout=5,
+)
+```
+
+各グループ内の言い換えは要求側が指定します。すべてのグループに本文が一致する記録から、先頭語の一致数が多い順、同点は保存順で返します。英字大小、互換文字、空白を正規化します。 `matches` の各要素は原本ID、出典と区分、保存順、一致語と先頭語の一致数を含みます。必要な原本は既存の `get` で取得します。
+
+任意の `kind` または `source_kind` で検索対象を絞れます。1〜4グループ・各1〜6語句（語句ごとに最大64文字）、最大8結果です。検索対象が4096記録を超えた場合は `memory.search_capacity` が返ります。保存形式は既存のままです。[契約の判断と評価](adr/0066-v1.18-memory-search.md)

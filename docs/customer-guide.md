@@ -1,6 +1,6 @@
 # NTK 契約・利用ガイド
 
-**Nymph Toolkit / 対象 v1.17.0（開発候補） / 公開版 v1.13.0 / 2026-12-05**
+**Nymph Toolkit / 対象 v1.18.0（開発候補） / 公開版 v1.13.0 / 2026-12-05**
 
 ## この資料で分かること
 
@@ -486,13 +486,15 @@ flowchart LR
 
 factoryは`nymph_toolkit.subsystems.memory:factory`、設定は絶対ファイルパス`path`です。1つのDBを1つの実体が所有します。SQLite対応Python、フレーム上限65536 bytes以上を使います。
 
-同時受付は1件です。未知形式・破損を自動上書きしません。取消や期限切れは未保存保証ではなく、要求側がIDで結果を確認します。Memory原本の編集・削除・忘却・意味検索は未実装です。Sleepの別状態での統合とは区別します。[Memoryガイド](memory.md)
+同時受付は1件です。未知形式・破損を自動上書きせず、取消や期限切れの結果はIDで確認します。
+
+v1.18の開発候補では、言い換えをグループで指定して本文を検索できます。検索結果から原本ID・出典・区分を確認し、既存のgetで原本を照会できます。原本の改訂・忘却は後続の課題です。[Memory検索の設定](memory.md#memory-search)
 
 <!-- pagebreak -->
 
 ## 16 Document：ローカル文書をMemoryへ取り込む
 
-Documentはv1.2から同梱するAdapterです。契約`ntk.document.import/1`の`ingest(request)`で、明示したUTF-8 txt/mdを1件のMemory記録にします。
+Documentは公開版に同梱しています。開発候補では公式ZIPから導入します。 `ntk.document.import/1` の `ingest(request)` で、明示したUTF-8 txt/mdを1件のMemory記録にします。
 
 ```mermaid
 flowchart LR
@@ -1254,7 +1256,7 @@ flowchart LR
 
 初期化に成功した構成を `ntk.lock` に記録します。[自作Calendarと公式Documentの実行例](adapter-zip.md#adapter-start)で、2つのZIPを選んで起動できます。
 
-公式Documentは `ntk-document-1.17.0.zip` を利用します。従来のモジュールID、Memoryの接続先とDB、入力先を移行後も使えます。
+公式Documentは `ntk-document-1.18.0.zip` を利用します。従来のモジュールID、Memoryの接続先とDB、入力先を移行後も使えます。
 
 [導入と構成](adapter-zip.md)・[起動と再現](adapter-zip.md#adapter-start)・[Documentの移行](document.md)
 
