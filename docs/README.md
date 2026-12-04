@@ -47,6 +47,7 @@ v1.2のDocument Adapterは[利用ガイド](document.md)・[ADR 0028](adr/0028-v
 | [voice.md](voice.md) | 音声導入・同意・契約・保持/削除 |
 | [validation/v1.10.md](validation/v1.10.md) | B10の試験と未検証範囲 |
 | [validation/v1.18-memory-search.md](validation/v1.18-memory-search.md) | B18-01固定評価データ・出典付き検索・PR/push CI結果と未完了範囲 |
+| [validation/v1.18-adapter-release-index.md](validation/v1.18-adapter-release-index.md) | B18-04公開Release索引・互換候補・サイズ境界の検証 |
 | [validation/v1.18-resident-continuity.md](validation/v1.18-resident-continuity.md) | B18-03 Windows常駐の24時間連続計測条件・実行記録・受入範囲 |
 | [validation/v1.14.md](validation/v1.14.md) | B14-01〜03の統合候補・配布・CI・顧客資料の確認状況 |
 | [validation/v1.17-resident-control-sharing.md](validation/v1.17-resident-control-sharing.md) | Windows常駐JSONの共有拒否、有限再試行、CI再発の検証記録 |
