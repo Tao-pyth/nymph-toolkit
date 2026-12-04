@@ -13563,7 +13563,7 @@ Windows・Node.js 24・Chromium 151.0.7922.34で同一MarkdownからHTML/PDFを�
 
 2026-12-05 05:17:46 JSTの読み取り専用snapshot（49/1,440、sequence 49、offset 2,880秒、`resident-0048`）を検証記録・進捗表へ同期した。24時間計測は未完了であるため、顧客ガイドの「受入未完了」表示を維持し、途中件数を利用者向け説明へ追加しない。`docs/implementation-progress.md`がCustomer Docsの入力であるため、291入力のSHA-256を更新し、review noteでこの照合理由を記録した。本文・図の契約変更はない。
 
-前回の42/1,440 snapshot時点でのプレビューは50ページ・37図となり、全50ページの目視と前回PNGとの差分確認で49ページ一致、差分は常駐説明を追記した42ページだけだった。今回の進捗ソース更新後はreview hashと生成物JSONが未再生成であるため、そのプレビューを今回のclean evidenceとして扱わない。最新ソースをコミットした後にNode.jsで再生成し、全ページを再表示確認して`--require-clean`を実施する。公開v1.13.0の既存Release添付は変更しない。
+Windows・Node.js 24.22.3・Chromium 151.0.7922.34でコミット`b51ae6e9539bf7c83fa3ed94e6a4703974ad7aab`からclean再生成した。`check_customer_docs.py --artifacts output/pdf --render-dir output/pdf/pages-b51`と`--require-clean`が成功し、Markdown/HTML/PDF一致、50ページ・37図を確認した。全50ページを5枚のコンタクトシートで目視し、前回確認済みPNGとのSHA-256比較では49ページが一致、差分は常駐説明の42ページのみだった。同ページを拡大して並べ、追記がページ内に収まり、文字欠け・重なり・図の判読性に問題がないことを確認した。最小余白は15 px。生成JSONは同コミットを参照し、`working_tree_dirty=false`。公開v1.13.0の既存Release添付は変更しない。
 
 ---
 
