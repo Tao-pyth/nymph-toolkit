@@ -13605,7 +13605,7 @@ cleanなcommit `3f4f8fcb3af949b9ac7062b0069e4ae9c7ae0a82`からHTML/PDFを再生
 
 ADR 0076の提案へ、Cognition `inspect`、Memory `get`/lifecycle `references`、Persona `get`、Core `ActivitySnapshot`の合成入力と、Self-Modelで再現する値・出典の対応を追加した。固定例は契約の読取意味を照合する設計資料であり、公開API・保存形式の採用や実装動作の検証ではない。能力をCognition件数で推定しない、Memory本文を複製しない、Persona特性から短期情動を推定しない、活動状態から選択・終了を決めない点を明記した。
 
-ADR 0076をcustomer-guide.sources.jsonの306入力へ反映し、Windows / Python 3.12 / Node 24.22.3 / pnpm 11.25.0 / Playwright Chromiumで顧客ガイドを再生成した。Markdown/PDF/HTML一致、50ページ・37図を確認した。全50ページのPNGは既存のレビュー済みページ画像とSHA-256が一致したため、顧客向け本文・図に変更はない。`tools/build_handoff.py`と`tools/check_docs.py`も成功した。このpreviewは変更中worktreeで、clean commitの`--require-clean`とPush後のCustomer Docs CIを別途確認する。
+ADR 0076をcustomer-guide.sources.jsonの306入力へ反映し、Windows / Python 3.12 / Node 24.22.3 / pnpm 11.25.0 / Playwright Chromiumで顧客ガイドを再生成した。Markdown/PDF/HTML一致、50ページ・37図を確認した。全50ページのPNGは既存のレビュー済みページ画像とSHA-256が一致したため、顧客向け本文・図に変更はない。`tools/build_handoff.py`と`tools/check_docs.py`も成功した。cleanなcommit `c36c8da975f46a5e3ca6bddab10d6d77c473f246`から再生成し、`check_customer_docs.py --require-clean`が成功した。JSONは同commitを参照し、working_tree_dirty=false、306入力・50ページ・37図を記録する。全50枚のclean PNGは先行してレビュー済みの画像とSHA-256が一致した。GitHub Core checks run #519はPush後に実行中。
 
 ---
 
