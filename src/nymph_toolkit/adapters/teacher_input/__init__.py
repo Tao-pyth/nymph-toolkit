@@ -6,8 +6,9 @@ from nymph_toolkit.contracts.cognition_japanese import COGNITION_JAPANESE_CONTRA
 from nymph_toolkit.contracts.teacher_input import TEACHER_INPUT_CONTRACT
 from .._interaction import InputAdapter, provider_id, snapshot
 from ._event_alignment import alignment_factory
+from ._review import review_factory
 
-__all__ = ["factory", "alignment_factory"]
+__all__ = ["factory", "alignment_factory", "review_factory"]
 
 
 class _TeacherInput(InputAdapter):

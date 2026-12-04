@@ -10,6 +10,7 @@ import sys
 import tempfile
 
 from nymph_toolkit.contracts.event_observation import EVENT_OBSERVATION_KEY, TEACHER_EVENT_ALIGNMENT_KEY
+from nymph_toolkit.contracts.japanese_review import TEACHER_REVIEW_KEY
 from nymph_toolkit.contracts.memory import MEMORY_KEY
 from nymph_toolkit.contracts.teacher_input import TEACHER_INPUT_KEY
 from nymph_toolkit.contracts.text_dialogue import TEXT_DIALOGUE_KEY
@@ -98,6 +99,41 @@ async def _teach_clause(client):
     )
     assert isinstance(taught, dict), repr(taught)
     return record
+
+
+async def run_review_demo(root):
+    """Propose a reading for a synthetic record, approve it and verify its receipt.
+
+    Supply a fresh writable directory for the example stores. Startup or
+    transport errors and unexpected decisions propagate after Runtime cleanup.
+    """
+    group = group_at(root, enable_review=True)
+    runtime = Runtime(group)
+    try:
+        await runtime.start()
+        client = group.client("requester")
+        for key, provider in ((MEMORY_KEY, "memory"), (TEACHER_INPUT_KEY, "teacher"), (TEACHER_REVIEW_KEY, "review")):
+            await client.bind(key, provider, timeout=5)
+        record = {"record_id": "paper", "kind": "knowledge", "content": "猫が紙をきる",
+                  "source_kind": "imagined", "source": "example:teacher-review", "occurred_at": "2026-12-03T00:00:00Z"}
+        saved = await client.invoke(MEMORY_KEY, "put", record, timeout=5)
+        assert isinstance(saved, dict), repr(saved)
+        annotation = [["猫", "猫"], ["が", "が"], ["紙", "紙"], ["を", "を"], ["きる", "切る"]]
+        proposed = await client.invoke(TEACHER_REVIEW_KEY, "propose", "paper-reading", "paper",
+                                       reason="ambiguous", annotation=annotation, expected_revision=None, timeout=10)
+        assert isinstance(proposed, dict) and proposed["status"] == "pending", repr(proposed)
+        prior = await client.invoke(TEACHER_INPUT_KEY, "get_annotation", "paper", timeout=5)
+        assert getattr(prior, "code", None) == "cognition.not_found", repr(prior)
+        # A custom UI presents the proposal before taking the teacher's vote.
+        # Confirm by reading the original ID, including after an uncertain reply.
+        approved = await client.invoke(TEACHER_REVIEW_KEY, "decide", "paper-reading", decision="approve", timeout=10)
+        confirmed = await client.invoke(TEACHER_REVIEW_KEY, "get_candidate", "paper-reading", timeout=5)
+        assert isinstance(approved, dict) and approved["status"] == "approved" and confirmed == approved, repr(approved)
+        lesson = await client.invoke(TEACHER_INPUT_KEY, "get_annotation", "paper", timeout=5)
+        assert lesson["annotation"] == annotation and lesson["fingerprint"] == confirmed["learning"]["fingerprint"]
+    finally:
+        await runtime.stop()
+    print("PASS: Teacher approval applies the proposed annotation and preserves its receipt")
 
 
 async def run_dialogue_demo(root):
@@ -190,6 +226,7 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--interactive", action="store_true", help="Read one UTF-8 JSON request per line")
     mode.add_argument("--dialogue", action="store_true", help="Teach a clause and run a two-turn conversation")
+    mode.add_argument("--review", action="store_true", help="Propose a lesson and confirm the teacher's approval")
     mode.add_argument("--event-alignment", action="store_true", help="Run the synthetic observation comparison")
     parser.add_argument("--data-dir", type=Path, help="Directory containing the selected Memory and Cognition databases")
     options = parser.parse_args()
@@ -206,6 +243,8 @@ def main():
             example = run_demo
             if options.dialogue:
                 example = run_dialogue_demo
+            elif options.review:
+                example = run_review_demo
             elif options.event_alignment:
                 example = run_alignment_demo
             asyncio.run(example(Path(root).resolve()))

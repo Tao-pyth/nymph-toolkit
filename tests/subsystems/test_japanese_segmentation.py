@@ -19,6 +19,7 @@ from nymph_toolkit.contracts.cognition_structure import COGNITION_STRUCTURE_CONT
 from nymph_toolkit.contracts.event_observation import (
     COGNITION_OBSERVATION_ALIGNMENT_CONTRACT, EVENT_OBSERVATION_CONTRACT, TEACHER_EVENT_ALIGNMENT_CONTRACT,
 )
+from nymph_toolkit.contracts.japanese_review import COGNITION_REVIEW_CONTRACT, TEACHER_REVIEW_CONTRACT
 from nymph_toolkit.contracts.memory import MEMORY_CONTRACT, MEMORY_KEY
 from nymph_toolkit.contracts.teacher_input import TEACHER_INPUT_CONTRACT, TEACHER_INPUT_KEY
 from nymph_toolkit.contracts.text_dialogue import COGNITION_DIALOGUE_CONTRACT, TEXT_DIALOGUE_CONTRACT
@@ -41,7 +42,7 @@ def limited_result_factory(context, config):
 
 
 def group_at(root, placement, *, result_budget=None, predicates=None,
-             enable_observation_alignment=False, enable_dialogue=False):
+             enable_observation_alignment=False, enable_dialogue=False, enable_review=False):
     store = FileStore(root / "core", root / "archive", retention=timedelta(days=1),
                       batch_size=16, flush_interval=.05)
     group = HybridGroup(HybridSettings(10, 3, 30, 65536, 32, 4), store)
@@ -67,9 +68,14 @@ def group_at(root, placement, *, result_budget=None, predicates=None,
     if enable_dialogue:
         cognition_config["enable_japanese_dialogue"] = True
         contracts += (COGNITION_DIALOGUE_CONTRACT,)
+    if enable_review:
+        cognition_config["enable_japanese_review"] = True
+        contracts += (COGNITION_REVIEW_CONTRACT,)
     cognition_version = "1.14.0" if predicates is not None else "1.13.0"
     if enable_dialogue:
         cognition_version = "1.15.0"
+    if enable_review:
+        cognition_version = "1.16.0"
     group.register_module(
         ModuleSpec("cognition", ModuleKind.SUBSYSTEM, ("memory",)),
         ModuleAdvertisement("cognition", cognition_version, contracts),
@@ -83,6 +89,14 @@ def group_at(root, placement, *, result_budget=None, predicates=None,
             "nymph_toolkit.adapters.text_dialogue:factory", {"cognition_module_id": "cognition"}, placement,
         )
         dependencies += ("dialogue",)
+    if enable_review:
+        group.register_module(
+            ModuleSpec("review", ModuleKind.ADAPTER, ("cognition",)),
+            ModuleAdvertisement("review", "1.16.0", (TEACHER_REVIEW_CONTRACT,)),
+            "nymph_toolkit.adapters.teacher_input:review_factory",
+            {"cognition_module_id": "cognition"}, placement,
+        )
+        dependencies += ("review",)
     if enable_observation_alignment:
         group.register_module(
             ModuleSpec("observations", ModuleKind.ADAPTER, ("memory",)),
