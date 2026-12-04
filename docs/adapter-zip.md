@@ -12,6 +12,8 @@ JSONの `installed` に配布物ID、版、配布元を示す作者のラベル�
 
 ZIPに `adapter.toml` と `src/my_calendar/__init__.py` を入れます。 `src/` にはアダプタの実装・関連資産を置きます。任意の `README.md` と `LICENSE` はZIP直下に置けます。
 
+[自作Calendarのソース](../examples/custom_calendar/src/my_calendar/__init__.py)と[対応する宣言](../examples/custom_calendar/adapter.toml)は以下の設定で動作します。ファクトリは設定を検証して `my.calendar.read/1` を登録し、初期化後に受付を公開します。作者は予定の取得元を差し替えられます。公開済みの操作名・非同期の呼出し方・結果形式を保ち、開いた資源は初期化失敗と停止の両方で回収してください。
+
 ```toml
 schema_version = 1
 package = "my.calendar"
@@ -74,6 +76,15 @@ enable_pdf = false
 ```powershell
 python -m nymph_toolkit.adapter_packages --root 'D:/ntk-config' run --base-factory my_ntk_configuration:make_group
 ```
+
+公式Documentと自作Calendarを組み合わせる[実行例](../examples/custom_adapter_demo.py)には、Memoryと要求元を登録する `base_group` も含まれています。v1.17の本体wheelをクリーン環境に導入し、同版のsdistを展開したディレクトリで実行します。
+
+```powershell
+python tools/build_adapter_zip.py document --out-dir dist/adapters
+python examples/custom_adapter_demo.py --adapter-zip dist/adapters/ntk-document-1.17.0.zip
+```
+
+実行例は一時構成にDocumentを手動リフレッシュで導入し、自作ZIPをinboxへ追加します。次の起動で両者を選択し、UTCの予定を読み、合成文書をMemoryへ1件保存します。終了後のリフレッシュでも同じ2つの配布物を照合できます。
 
 Pythonからは `async with start_configuration(catalog, make_group) as active:` を使います。 `active.group` と `active.runtime` を取得でき、終了時に協調停止と一時領域の回収を待ちます。
 

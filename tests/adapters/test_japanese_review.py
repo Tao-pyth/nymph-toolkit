@@ -2,13 +2,17 @@
 
 # SPDX-License-Identifier: Apache-2.0
 from contextlib import closing
+import asyncio
+import hashlib
+import json
 from pathlib import Path
 import sqlite3
 import tempfile
 from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
-from nymph_toolkit.contracts import Placement
+from nymph_toolkit.contracts import OutcomeUnknown, Placement
 from nymph_toolkit.contracts.cognition_japanese import COGNITION_JAPANESE_KEY
 from nymph_toolkit.contracts.japanese_review import COGNITION_REVIEW_KEY, TEACHER_REVIEW_KEY
 from nymph_toolkit.contracts.memory import MEMORY_KEY
@@ -133,6 +137,59 @@ class JapaneseReviewTests(unittest.IsolatedAsyncioTestCase):
                     self.assertTrue(all(group.process(name).cleanup_confirmed for name in group.modules))
 
 
+    async def test_uncertain_approval_is_read_back_without_a_second_vote(self):
+        for outcome in ("cancelled", "lost"):
+            with self.subTest(outcome=outcome), tempfile.TemporaryDirectory() as directory:
+                group = group_at(Path(directory).resolve(), Placement.LOCAL, enable_review=True)
+                runtime = Runtime(group)
+                try:
+                    await runtime.start()
+                    client = group.client("requester")
+                    for key, provider in ((MEMORY_KEY, "memory"), (TEACHER_REVIEW_KEY, "review"),
+                                          (COGNITION_JAPANESE_KEY, "cognition")):
+                        await client.bind(key, provider, timeout=5)
+                    await client.invoke(MEMORY_KEY, "put", original(ORIGINAL), timeout=5)
+                    await client.invoke(COGNITION_JAPANESE_KEY, "teach", ORIGINAL["record_id"], annotation=OLD, timeout=5)
+                    review = await client.prepare(TEACHER_REVIEW_KEY, timeout=5)
+                    try:
+                        proposed = await review.acall("propose", "fix", ORIGINAL["record_id"], reason="teacher_correction",
+                                                      annotation=CORRECTED, expected_revision=0, timeout=10)
+                        self.assertEqual(proposed["status"], "pending")
+                        acall = type(review).acall
+                        committed, release_reply = asyncio.Event(), asyncio.Event()
+                        votes = []
+
+                        async def withhold_reply(link, operation, *args, **kwargs):
+                            result = await acall(link, operation, *args, **kwargs)
+                            if link is not review and operation == "decide":
+                                votes.append(result)
+                                committed.set()
+                                await release_reply.wait()
+                                if outcome == "lost":
+                                    raise OutcomeUnknown("missing-reply")
+                            return result
+
+                        with patch.object(type(review), "acall", withhold_reply):
+                            vote = asyncio.create_task(review.acall("decide", "fix", decision="approve", timeout=10))
+                            try:
+                                await asyncio.wait_for(committed.wait(), 5)
+                                if outcome == "cancelled":
+                                    vote.cancel()
+                            finally:
+                                release_reply.set()
+                            with self.assertRaises(asyncio.CancelledError if outcome == "cancelled" else OutcomeUnknown):
+                                await vote
+                            confirmed = await review.acall("get_candidate", "fix", timeout=5)
+                            self.assertEqual(votes, [confirmed])
+                        current = await client.invoke(COGNITION_JAPANESE_KEY, "get_annotation", ORIGINAL["record_id"], timeout=5)
+                        self.assertEqual((confirmed["learning"]["revision"], current["revision"], current["annotation"]),
+                                         (1, 1, CORRECTED))
+                    finally:
+                        await review.close()
+                finally:
+                    await runtime.stop()
+
+
 def _sample(record_id, base_form="猫"):
     return {"record_id": record_id, "fingerprint": "a" * 64, "source_kind": "imagined",
             "tokens": ["猫"], "concepts": [], "base_forms": [base_form]}
@@ -220,3 +277,61 @@ class JapaneseReviewStorageTests(unittest.TestCase):
         self.assertEqual(self._propose(store, "last", "last-record")["status"], "approved")
         self.assertEqual(store.execute("decide", "overflow", "reject")["status"], "rejected")
         self.assertEqual(store.connection.execute("SELECT count(*) FROM samples").fetchone()[0], 256)
+        store.close()
+        store.open()
+        self.assertEqual(store.execute("get_candidate", "last")["learning"]["sequence"], 256)
+        self.assertEqual(store.execute("get_candidate", "overflow")["status"], "rejected")
+        self.assertEqual(store.execute("get_candidate", "case-0")["status"], "pending")
+        restored = store.execute("get_annotation", "record-0")
+        self.assertEqual((restored["revision"], restored["fingerprint"]), (1, before["fingerprint"]))
+        self.assertEqual(self._propose(store, "after-restart", "extra").code, "review.full")
+
+    def test_approval_receipts_must_match_the_original_lesson_and_command(self):
+        for damage in ("sequence", "missing_command", "wrong_decision"):
+            with self.subTest(damage=damage):
+                store = self._store()
+                self._propose(store, "new", "record")
+                new = store.execute("decide", "new", "approve")
+                store.execute("propose", _sample("record", "ねこ"), "fix", "teacher_correction", 0, "synthetic:b16", "猫")
+                correction = store.execute("decide", "fix", "approve")
+                # A genuine later change is valid; compare with immutable
+                # history rather than requiring today's lesson to equal its first version.
+                store.close()
+                store.open()
+                self.assertEqual(store.execute("get_candidate", "new"), new)
+                self.assertEqual(store.execute("get_candidate", "fix"), correction)
+                if damage == "sequence":
+                    candidate, receipt = "new", dict(new["learning"], sequence=2)
+                elif damage == "missing_command":
+                    self._propose(store, "other", "record", expected=0)
+                    candidate = "other"
+                    command = "ntk-review:" + hashlib.sha256(b"other").hexdigest()
+                    receipt = dict(correction["learning"], command_id=command)
+                else:
+                    candidate, receipt = "fix", dict(correction["learning"], status="no_change", revision=0)
+                encoded = json.dumps(receipt)
+                store.connection.execute("UPDATE teacher_reviews_v1 SET status='approved',learning=? WHERE candidate_id=?",
+                                         (encoded, candidate))
+                store.close()
+                with self.assertRaisesRegex(sqlite3.DatabaseError, "Invalid Japanese review"):
+                    store.open()
+                with closing(sqlite3.connect(store.path)) as db:
+                    saved = db.execute("SELECT learning FROM teacher_reviews_v1 WHERE candidate_id=?", (candidate,)).fetchone()
+                    self.assertEqual(saved, (encoded,))
+
+    def test_command_collision_and_full_history_leave_the_proposal_pending(self):
+        store = self._store()
+        original = _sample("record")
+        store.execute("learn", original)
+        reserved_id = "ntk-review:" + hashlib.sha256(b"collision").hexdigest()
+        existing = store.execute("correct", original, reserved_id, 0)
+        self.assertEqual(existing["status"], "no_change")
+        for candidate, expected in (("collision", "review.conflict"), ("overflow", "cognition.history_full")):
+            before = self._propose(store, candidate, "record", expected=0)
+            # The store suite tests the exact 4096 boundary. One occupied slot
+            # exercises the review transaction's handling of the same refusal.
+            with patch("nymph_toolkit.subsystems.cognition._store.MAX_CORRECTIONS", 1):
+                self.assertEqual(store.execute("decide", candidate, "approve").code, expected)
+            self.assertEqual(store.execute("get_candidate", candidate), before)
+        self.assertEqual(store.execute("get_annotation", "record")["revision"], 0)
+        self.assertEqual(store.connection.execute("SELECT count(*) FROM corrections").fetchone()[0], 1)

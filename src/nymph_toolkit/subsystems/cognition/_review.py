@@ -96,12 +96,33 @@ class ReviewStore(JapaneseStore):
                     or type(receipt["sequence"]) is not int or receipt["sequence"] < 1
                     or receipt["fingerprint"] != sample["fingerprint"]):
                 raise ValueError("Invalid Japanese teaching receipt")
+            row = self.connection.execute("SELECT * FROM samples WHERE record_id=?", (sample["record_id"],)).fetchone()
+            if row is None:
+                raise ValueError("Approved teaching has no stored lesson")
+            sequence, current = self._row(row)
+            # A later correction may legitimately change today's annotation.
+            # The earliest before-image still identifies the original teaching.
+            first = self.connection.execute(
+                "SELECT before_payload FROM corrections WHERE record_id=? ORDER BY rowid LIMIT 1",
+                (sample["record_id"],),
+            ).fetchone()
+            original = json.loads(first[0]) if first else current
+            if sequence != receipt["sequence"] or original != sample:
+                raise ValueError("Approved teaching disagrees with its stored lesson")
         elif (set(receipt) != {"record_id", "command_id", "revision", "status"}
                 or receipt["command_id"] != _command(candidate_id)
                 or receipt["status"] not in ("applied", "no_change")
                 or type(receipt["revision"]) is not int
                 or receipt["revision"] != revision + int(receipt["status"] == "applied")):
             raise ValueError("Invalid Japanese correction receipt")
+        else:
+            row = self.connection.execute(
+                "SELECT record_id, expected_revision, after_payload, result FROM corrections WHERE command_id=?",
+                (receipt["command_id"],),
+            ).fetchone()
+            if (row is None or row[:2] != (sample["record_id"], revision)
+                    or json.loads(row[2]) != sample or json.loads(row[3]) != receipt):
+                raise ValueError("Approved correction disagrees with its stored command")
 
     def _load(self, candidate_id):
         row = self.connection.execute(

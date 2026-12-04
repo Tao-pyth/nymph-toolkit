@@ -16,6 +16,8 @@ class _TeacherInput(InputAdapter):
         if type(config) is not dict or set(config) != {"cognition_module_id"}:
             raise ValueError("Teacher Input requires cognition_module_id")
         provider = provider_id(config["cognition_module_id"])
+        # Register during Core initialization. Provider discovery needs a running
+        # group, so InputAdapter checks the configured ID and contract on first use.
         handlers = {operation.name: getattr(self, operation.name)
                     for operation in TEACHER_INPUT_CONTRACT.operations}
         super().__init__(context, TEACHER_INPUT_CONTRACT, handlers,
@@ -23,9 +25,13 @@ class _TeacherInput(InputAdapter):
 
     async def _request(self, operation, *args, **kwargs):
         try:
+            # A LOCAL caller can still mutate its annotation while a slot or link is
+            # being acquired. Freeze the same JSON values a PROCESS peer would send.
             args, kwargs = snapshot([list(args), kwargs])
         except (TypeError, ValueError, RecursionError) as error:
             return OperationFailure("teacher.invalid", str(error))
+        # submit owns admitted work through cancellation and drains it on stop
+        # before closing links. Cognition owns the receipt for a write in doubt.
         return await self.submit(self.forward, COGNITION_JAPANESE_CONTRACT, operation, args, kwargs)
 
     async def teach(self, record_id, *, annotation):
@@ -48,4 +54,13 @@ class _TeacherInput(InputAdapter):
 
 
 def factory(context: ModuleContextProtocol, config: object) -> RuntimeService[object]:
+    """Register the five teacher handlers and return their unstarted runtime service.
+
+    Pass Core's initialization context and a dict containing cognition_module_id.
+    The selected provider must advertise the Japanese Cognition contract. Invalid
+    configuration or a frame limit below 65536 raises ValueError at construction.
+    A missing or full provider yields TemporaryUnavailable on a request. Transport
+    failures follow the Core link contract. After an uncertain write, get_annotation
+    reads current state. Resubmitting a correction may apply it for the first time.
+    """
     return _TeacherInput(context, config)

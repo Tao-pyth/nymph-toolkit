@@ -20,6 +20,7 @@ _FORBIDDEN = frozenset('\\:<>"|?*')
 
 
 class AdapterArchiveError(ValueError):
+    """Explain one rejected archive using a stable reason code and display message."""
     def __init__(self, code, message):
         self.code = code
         super().__init__(message)
@@ -27,6 +28,7 @@ class AdapterArchiveError(ValueError):
 
 @dataclass(frozen=True)
 class AdapterPackage:
+    """Identify an installed manifest, exact archive digest and verified storage directory."""
     manifest: AdapterManifest
     sha256: str
     directory: Path
@@ -147,7 +149,11 @@ def extract_selected(item, directory):
 
 
 class AdapterCatalog:
-    """Refresh ZIPs without loading adapter implementations."""
+    """Inspect ZIPs in an absolute composition root for the supplied or current environment.
+
+    An explicit refresh installs compatible files and reports rejected inputs
+    individually. Code is imported only when a selection is subsequently started.
+    """
 
     def __init__(self, root, *, environment=None):
         root = Path(root)
@@ -203,6 +209,7 @@ class AdapterCatalog:
         return AdapterPackage(manifest, digest, directory)
 
     def refresh(self):
+        """Return installed packages and per-path rejection details; root I/O errors propagate."""
         self.inbox.mkdir(parents=True, exist_ok=True)
         self.storage.mkdir(parents=True, exist_ok=True)
         rejected = []

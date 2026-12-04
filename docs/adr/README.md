@@ -29,7 +29,7 @@ ADRは設計判断の根拠と履歴を保存する。初稿の記録日は2026�
 | [0023 v0.7の実装契約](0023-v0.7-implementation-contracts.md) | R20の実施に伴う実装判断として採用。公開入口・通信・ストリーム・子管理・遠隔活動を具体化。実装とA07は各子Issueで追跡 | R20・#61〜#68、R21・#70のレビュー補足 |
 | [0024 v0.8の統合・障害・負荷検証条件](0024-v0.8-integration-validation.md) | R22の実施に伴う検証条件として採用。A08の4配置・障害・保存・計測・30分負荷・通常配布を具体化。受入結果は別記 | R22・#72〜#78・#80 |
 | [0025 v0.9のCore完成監査と配布前判定](0025-v0.9-core-completion.md) | R24の実施に伴う具体化として採用。64項目・既存受入・公開API・新規環境を照合。A09-04の公開後判定を分離。R25で停止競合#89・公開#88を追跡 | R24〜R25・#82〜#85・#87〜#89 |
-| [0026 v1.0 Core接続契約・互換性境界](0026-v1.0-core-connection-contracts.md) | R29に基づく実装判断として採用。6契約・公開型・登録検証・必要なAPI整理・B00・移行 | R29・親#10・子#98〜#102 |
+| [0026 v1.0 Core接続契約・互換性境界](0026-v1.0-core-connection-contracts.md) | R29に基づく実装判断として採用。6契約・公開型・登録検証・必要なAPI整理・B00・移行。[v1.19以降の配布物別の採番基準](0026-v1.0-core-connection-contracts.md#distribution-version-policy)を追補 | R29・親#10・子#98〜#102、2026年12月3日のユーザー指示 |
 | [0027 v1.1 Memoryの最小保存・取得](0027-v1.1-memory.md) | R31の実装判断。出典付き記録・3操作・SQLite・停止/失敗・B01。Coreの安定API維持 | R31・親#11・子#105〜#108 |
 | [0028 v1.2 Document AdapterとMemory連携](0028-v1.2-document-adapter.md) | R33の実装判断。UTF-8文書・1記録・出典/hash・接続・失敗/取消・B02。Core/Memory既存契約維持 | R33・親#12・子#112〜#115 |
 | [0029 v1.3 Cognitionの初期学習](0029-v1.3-cognition-learning.md) | 区切り/ラベル付き入力はR35補足回答で明示採用。語彙/語順/共起・Memory根拠・保存/失敗・B03の詳細は実装判断 | R35・親#13・子#119〜#122 |
@@ -40,6 +40,9 @@ ADRは設計判断の根拠と履歴を保存する。初稿の記録日は2026�
 | [0034 v1.6 Agencyの活動循環](0034-v1.6-agency-execution.md) | R37の実装判断。明示有効化・観測/決定・Core適用・中断再開/結果不明・B06 | 親#16・子#138〜#142 |
 | [0035 v1.7 Personaの特性と外部修正](0035-v1.7-persona.md) | R37の実装判断。特性/差分・版/ID・原子的保存/履歴・B07 | 親#17・子#144〜#148 |
 | [0036 v1.8 PersonaとAgency](0036-v1.8-persona-agency.md) | R37の実装判断。任意参照/動機重み・保存互換/根拠・B08 | 親#18・子#151〜#155 |
+| [0043 v1.14のローカル予定表と共通ユーザープロフィール](0043-calendar-roadmap.md) | NTK内の予定表を採用。共通プロフィール、Discordの紐付け、複数話者の対話は設計提案。B14-03〜04 | 2026年12月1日のユーザー指示・計画PR #184 |
+| [0044 常駐運転のロードマップ配分](0044-resident-runtime-roadmap.md) | 提案。v1.17のWindows常駐基盤、v1.18〜v1.19の試験運用、v1.20のDesktop観測への接続。診断画面とRuntimeの寿命を分離 | v1.17先行とサインイン中の初期運転を選んだユーザー判断 |
+| [0045 利用者が選ぶアダプタ構成とZIP配布](0045-user-adapter-composition.md) | ロードマップ反映を採用。v1.17候補にZIP導入、v1.18候補に任意の互換更新。全利用者向けアダプタをv1.17〜v1.20候補で順次個別配布へ移す計画 | 2026年12月2日のユーザー指示・計画PR #184 |
 
 ## 記録方法
 
@@ -129,3 +132,11 @@ Memory原本とCognition学習の削除、睡眠活動の循環、人格の自�
 [ADR 0063](0063-v1.17-adapter-composition-start.md)は、選択構成での起動、成功ロック、固定構成の再現を [#251](https://github.com/Tao-pyth/nymph-toolkit/issues/251) で具体化した。
 
 [ADR 0065](0065-v1.17-resident-control-sharing.md)は、Windows常駐JSONの共有拒否に対する有限再試行と、持続拒否時の状態・エラー境界を [#255](https://github.com/Tao-pyth/nymph-toolkit/issues/255) で具体化した。
+
+## v1.19の音声候補
+
+[ADR 0074](0074-v1.19-voice-consent-and-candidate-retention.md)は、音声・候補保持・Memory保存の同意分離、期限時/再起動時の候補消去、撤回後まで残す仮名化対応表を [#284](https://github.com/Tao-pyth/nymph-toolkit/issues/284) で採用した。B19-03のAPI・DB・失敗・競合の具体化は[#287](https://github.com/Tao-pyth/nymph-toolkit/issues/287)に記録してからコード変更へ進む。
+
+## v1.20のDesktop観測案
+
+[ADR 0078](0078-desktop-observation-proposal.md)は、Windows 11での観測・許可撤回・常駐時の再接続を [#290](https://github.com/Tao-pyth/nymph-toolkit/issues/290) で判断するための未採用の提案。

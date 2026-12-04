@@ -93,6 +93,36 @@ class RpcTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(PeerClosed):
             await task
 
+    async def test_late_cancel_does_not_strand_an_internal_reply_waiting_for_the_writer(self):
+        from unittest.mock import patch
+        from nymph_toolkit.core._rpc import _Incoming
+
+        server = self.peers[0]
+        handled, cancel_received = asyncio.Event(), asyncio.Event()
+        original_cancel = _Incoming.cancel
+
+        async def handler(operation, value):
+            handled.set()
+            return value
+
+        def observe_cancel(incoming):
+            original_cancel(incoming)
+            cancel_received.set()
+
+        server.handler = handler
+        with patch.object(_Incoming, "cancel", observe_cancel):
+            async with server._write_lock:
+                request = asyncio.create_task(self.client.call("echo", "granted", timeout=5, retain_result=False))
+                await asyncio.wait_for(handled.wait(), 2)
+                request.cancel()
+                with self.assertRaises(asyncio.CancelledError):
+                    await request
+                await asyncio.wait_for(cancel_received.wait(), 2)
+                future = self.client._pending[1]
+            self.assertEqual(await asyncio.wait_for(asyncio.shield(future), 2), (False, "granted"))
+            await asyncio.sleep(0)  # let the internal result's completion callback reclaim its slot
+            self.assertFalse(self.client._pending)
+
     async def test_generation_mismatch_closes_channel(self):
         await write_frame(self.client.writer, {"version": "ntk.ipc.v1", "generation": "old", "kind": "cancel", "id": 1}, 65536)
         await asyncio.wait_for(self.client.closed.wait(), 1)

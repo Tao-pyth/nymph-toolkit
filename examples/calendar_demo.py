@@ -34,6 +34,10 @@ ASSETS = Path(__file__).with_name("calendar_ui")
 
 @asynccontextmanager
 async def running_calendar(root):
+    """Start Calendar in a writable root and yield its manager, operator and Nymph.
+
+    The operator can write schedules. The Nymph binds only the read contract.
+    Startup and binding errors propagate, and exit waits for Runtime cleanup."""
     store = FileStore(root / "core", root / "archive", retention=timedelta(days=1),
                       batch_size=16, flush_interval=.05)
     group = HybridGroup(HybridSettings(10, 3, 30, 65536, 32, 4), store)
@@ -50,8 +54,8 @@ async def running_calendar(root):
         )
     group.enable_activities(clock_check_interval=.02, max_running=1)
     runtime = Runtime(group)
-    await runtime.start()
     try:
+        await runtime.start()
         operator, nymph = group.client("operator"), group.client("nymph")
         await operator.bind(CALENDAR_READ_KEY, "calendar", timeout=5)
         await operator.bind(CALENDAR_WRITE_KEY, "calendar", timeout=5)
@@ -63,6 +67,10 @@ async def running_calendar(root):
 
 
 async def first_available(nymph, start, end, duration):
+    """Return the earliest free start in an aware interval for a positive duration.
+
+    The requesting Nymph selects the slot after reading every overlapping
+    schedule. Return None when no slot fits or the typed query failure."""
     intervals, after = [], 0
     while True:
         page = await nymph.invoke(
@@ -84,6 +92,9 @@ async def first_available(nymph, start, end, duration):
 
 
 async def run_demo(root):
+    """Register a synthetic interval in a fresh root and verify a Nymph-selected activity.
+
+    Return after cleanup. A failed registration or unexpected activity result raises."""
     async with running_calendar(root) as (manager, operator, nymph):
         start = datetime.now(UTC) + timedelta(seconds=2)
         occupied_until = start + timedelta(seconds=1)
@@ -110,6 +121,10 @@ async def run_demo(root):
 
 
 class CalendarServer(ThreadingHTTPServer):
+    """Serve one loopback calendar UI backed by the bound operator client.
+
+    Constructor errors propagate. Each accepted request owns one worker slot
+    until its handler exits, including on a disconnected browser."""
     def __init__(self, loop, operator):
         super().__init__(("127.0.0.1", 0), Handler)
         self.loop, self.operator = loop, operator
@@ -119,9 +134,11 @@ class CalendarServer(ThreadingHTTPServer):
 
     @property
     def host(self):
+        """Return the Host header for this server's bound loopback port."""
         return f"127.0.0.1:{self.server_port}"
 
     def process_request(self, request, address):
+        """Admit one socket if a worker slot is free, closing excess requests."""
         if not self.slots.acquire(blocking=False):
             self.shutdown_request(request)
             return
@@ -132,12 +149,14 @@ class CalendarServer(ThreadingHTTPServer):
             raise
 
     def process_request_thread(self, request, address):
+        """Handle an admitted socket and always return its worker slot."""
         try:
             super().process_request_thread(request, address)
         finally:
             self.slots.release()
 
     async def command(self, path, arguments):
+        """Invoke the bound operator on the runtime loop and return a JSON-ready result."""
         if not self.accepting:
             return {"status": "not_available"}
         try:
@@ -167,14 +186,18 @@ class CalendarServer(ThreadingHTTPServer):
 
 
 class Handler(BaseHTTPRequestHandler):
+    """Read bounded local requests and send JSON results or HTTP errors to the browser."""
     def setup(self):
+        """Initialize a browser connection with a bounded socket wait."""
         super().setup()
         self.request.settimeout(6)
 
     def log_message(self, *args):
+        """Keep the example console reserved for the local URL and application output."""
         pass
 
     def respond(self, status, body=b"", content_type="text/plain"):
+        """Send a bounded response with its content type, length and browser policy."""
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
@@ -189,6 +212,7 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
+        """Serve the bundled UI files to the local host and reject other paths."""
         if self.headers.get("Host") != self.server.host:
             self.respond(403)
             return
@@ -205,6 +229,7 @@ class Handler(BaseHTTPRequestHandler):
         self.respond(200, body, mime + "; charset=utf-8")
 
     def do_POST(self):
+        """Validate a UI command and return its result, including an uncertain reply."""
         token = self.headers.get("X-NTK-Calendar", "")
         if (self.headers.get("Host") != self.server.host
                 or self.headers.get("Origin") != f"http://{self.server.host}"
@@ -244,6 +269,7 @@ class Handler(BaseHTTPRequestHandler):
 
 @asynccontextmanager
 async def serve_calendar(operator):
+    """Yield the loopback URL for an active operator and join the server on exit."""
     server = CalendarServer(asyncio.get_running_loop(), operator)
     thread = threading.Thread(target=server.serve_forever, name="ntk-calendar-ui")
     thread.start()
@@ -257,6 +283,10 @@ async def serve_calendar(operator):
 
 
 async def browser(root):
+    """Open the chosen calendar directory and serve it until cancelled.
+
+    Directory and startup errors propagate. Cancellation closes the server
+    before releasing the operator and stopping the Runtime."""
     root.mkdir(parents=True, exist_ok=True)
     async with running_calendar(root) as (_, operator, _):
         async with serve_calendar(operator) as url:
@@ -265,6 +295,7 @@ async def browser(root):
 
 
 def main():
+    """Run the synthetic example, or serve an explicit data directory with --browser."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--browser", action="store_true", help="Serve the local schedule form")
     parser.add_argument("--data-dir", type=Path, help="Directory that owns the calendar database")

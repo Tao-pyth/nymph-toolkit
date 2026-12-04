@@ -18,6 +18,7 @@ MAX_CONFIG_BYTES = 65536
 
 
 class AdapterPlanError(ValueError):
+    """A configuration or dependency prevented a plan; code identifies the reason."""
     def __init__(self, code, message):
         self.code = code
         super().__init__(message)
@@ -44,6 +45,7 @@ class _Selection:
 
 @dataclass(frozen=True)
 class PlannedAdapter:
+    """A resolved module ID, exact package, settings, placement and advertised contracts."""
     module_id: str
     package: AdapterPackage
     selection: _Selection
@@ -58,23 +60,27 @@ class PlannedAdapter:
         return tuple(dict.fromkeys(target for _, target in self.selection.dependencies))
 
     def factory_config(self):
+        """Build a new settings dictionary including the user's chosen provider IDs."""
         return dict(self.selection.config) | dict(self.selection.dependencies)
 
 
 @dataclass(frozen=True)
 class AdapterPlan:
+    """Dependency-ordered modules and their differences from the last successful lock."""
     adapters: tuple[PlannedAdapter, ...]
     added: tuple[str, ...]
     changed: tuple[str, ...]
     removed: tuple[str, ...]
 
     def lock_payload(self):
+        """Return the reproducible package, settings and digest selections as JSON values."""
         return {
             "schema_version": 1,
             "adapters": {item.module_id: item.selection.as_dict(item.package.sha256) for item in self.adapters},
         }
 
     def lock_bytes(self):
+        """Encode a versioned UTF-8 lock; raise AdapterPlanError if it exceeds 64 KiB."""
         encoded = json.dumps(self.lock_payload(), ensure_ascii=False, sort_keys=True,
                              separators=(",", ":"), allow_nan=False).encode("utf-8") + b"\n"
         if len(encoded) > MAX_CONFIG_BYTES:

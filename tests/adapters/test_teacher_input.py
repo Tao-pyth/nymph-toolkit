@@ -1,15 +1,17 @@
 """B13-02 uses the teacher boundary with an existing Memory record."""
 
 # SPDX-License-Identifier: Apache-2.0
+import asyncio
 import json
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from examples.interaction_setup import group_at
-from nymph_toolkit.contracts import OperationFailure, Placement
+from nymph_toolkit.contracts import OperationFailure, OutcomeUnknown, Placement
 from nymph_toolkit.contracts.memory import MEMORY_KEY
 from nymph_toolkit.contracts.teacher_input import TEACHER_INPUT_KEY
 from nymph_toolkit.contracts.text_interaction import TEXT_INTERACTION_KEY
@@ -98,6 +100,56 @@ class TeacherInputIntegrationTests(unittest.IsolatedAsyncioTestCase):
                     finally:
                         await runtime.stop()
                     self.assertTrue(all(group.process(name).cleanup_confirmed for name in group.modules))
+
+
+    async def test_uncertain_and_cancelled_corrections_can_be_read_without_replay(self):
+        directory = self.enterContext(tempfile.TemporaryDirectory())
+        group = group_at(Path(directory).resolve(), storage=Placement.LOCAL, enable_teacher=True)
+        runtime = Runtime(group)
+        await runtime.start()
+        self.addAsyncCleanup(runtime.stop)
+        client = group.client("requester")
+        await client.bind(MEMORY_KEY, "memory", timeout=5)
+        await client.bind(TEACHER_INPUT_KEY, "teacher", timeout=5)
+        teacher = await client.prepare(TEACHER_INPUT_KEY, timeout=5)
+        self.addAsyncCleanup(teacher.close)
+        # Hold the Cognition reply after the real SQLite commit. Queries,
+        # admission, Core recovery and the teacher adapter still run normally.
+        acall = type(teacher).acall
+        for mode in ("cancel", "lost"):
+            with self.subTest(mode=mode):
+                saved = await client.invoke(MEMORY_KEY, "put", dict(ORIGINAL, record_id=mode), timeout=5)
+                taught = await teacher.acall("teach", mode, annotation=BEFORE, timeout=5)
+                committed, release_reply = asyncio.Event(), asyncio.Event()
+                writes = []
+
+                async def delayed_reply(link, operation, *args, **kwargs):
+                    value = await acall(link, operation, *args, **kwargs)
+                    if operation == "correct" and link is not teacher:
+                        writes.append(value)
+                        committed.set()
+                        await release_reply.wait()
+                        if mode == "lost":
+                            raise OutcomeUnknown("test-reply")
+                    return value
+
+                with patch.object(type(teacher), "acall", delayed_reply):
+                    request = asyncio.create_task(teacher.acall(
+                        "correct", mode, command_id=mode, expected_revision=0, annotation=AFTER, timeout=5,
+                    ))
+                    try:
+                        await asyncio.wait_for(committed.wait(), 5)
+                        if mode == "cancel":
+                            request.cancel()
+                    finally:
+                        release_reply.set()
+                    with self.assertRaises(asyncio.CancelledError if mode == "cancel" else OutcomeUnknown):
+                        await request
+                    current = await teacher.acall("get_annotation", mode, timeout=5)
+                    self.assertEqual([(row["command_id"], row["revision"]) for row in writes], [(mode, 1)])
+                    self.assertEqual((current["revision"], current["annotation"]), (1, AFTER))
+                    self.assertEqual((current["record_id"], current["fingerprint"]), (mode, taught["fingerprint"]))
+                    self.assertEqual(await client.invoke(MEMORY_KEY, "get", mode, timeout=5), saved)
 
 
 class TeacherInputConsoleTests(unittest.TestCase):

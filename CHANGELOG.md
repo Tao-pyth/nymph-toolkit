@@ -1,5 +1,9 @@
 # 変更履歴
 
+## 未リリースの計画
+
+- v1.20のDesktop観測について、Windows 11 x64を初期候補とする設計案、個別ZIPでの実機受入、観測受入後のPC操作の採否をロードマップに記録した。[B20の計画](docs/roadmap.md#desktop-observation-roadmap)・[ADR 0078 提案](docs/adr/0078-desktop-observation-proposal.md)
+
 ## v1.18.0（開発候補）
 
 - 既存Memory DBの原本IDと出典を返す任意の言い換え検索を追加。[ADR 0066](docs/adr/0066-v1.18-memory-search.md)
@@ -33,7 +37,7 @@
 - 教師語彙・助詞・述語情報による短文の役割、行為、時制と否定の照会を追加。[ADR 0051](docs/adr/0051-v1.14-japanese-structure.md)
 - 出典付きの観測を明示保存し、教師が指定した原文と照合する入口を追加。[ADR 0052](docs/adr/0052-v1.14-event-alignment.md)
 
-## v1.13.0（開発候補）
+## v1.13.0
 
 - 固定日本語教材と独立評価を追加。Cognitionに教師語彙の教示・訂正、短文の分節と根拠照会を追加。[ADR 0046](docs/adr/0046-v1.13-japanese-curriculum.md)・[ADR 0047](docs/adr/0047-v1.13-japanese-segmentation.md)
 - Teacher Input AdapterとJSON Linesの実行例を追加。原文IDによる教示、訂正と根拠照会を提供。[ADR 0048](docs/adr/0048-v1.13-teacher-input.md)

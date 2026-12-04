@@ -2,8 +2,10 @@
 
 # SPDX-License-Identifier: Apache-2.0
 import asyncio
+from contextlib import closing
 from datetime import timedelta
 from pathlib import Path
+import sqlite3
 import tempfile
 import threading
 from types import SimpleNamespace
@@ -19,6 +21,7 @@ from nymph_toolkit.contracts.calendar import (
 )
 from nymph_toolkit.core import FileStore, HybridGroup, Runtime
 from nymph_toolkit.subsystems.calendar import factory
+from nymph_toolkit.subsystems.calendar._store import APPLICATION_ID, FORMAT_VERSION, Store
 
 MIDNIGHT = "2026-12-03T00:00:00Z"
 ONE = "2026-12-03T01:00:00Z"
@@ -41,6 +44,37 @@ def group_at(root, placement):
             "examples.interaction_setup:requester_factory", {}, Placement.LOCAL,
         )
     return group
+
+
+class CalendarStoreTests(unittest.TestCase):
+    def test_existing_database_with_missing_constraints_is_rejected_unchanged(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory).resolve() / "calendar.db"
+            with closing(sqlite3.connect(path)) as connection, connection:
+                connection.execute(
+                    "CREATE TABLE schedules (sequence INTEGER, schedule_id TEXT, start_utc TEXT, end_utc TEXT)",
+                )
+                connection.executemany(
+                    "INSERT INTO schedules VALUES (?, ?, ?, ?)",
+                    [
+                        (1, "duplicate", "2026-12-03T00:00:00.000000Z", "2026-12-03T01:00:00.000000Z"),
+                        (2, "duplicate", "2026-12-03T01:00:00.000000Z", "2026-12-03T02:00:00.000000Z"),
+                    ],
+                )
+                connection.execute(f"PRAGMA application_id={APPLICATION_ID}")
+                connection.execute(f"PRAGMA user_version={FORMAT_VERSION}")
+
+            with self.assertRaises(sqlite3.DatabaseError):
+                Store(str(path)).initialize()
+
+            with closing(sqlite3.connect(path)) as connection, connection:
+                rows = connection.execute(
+                    "SELECT sequence, schedule_id, start_utc, end_utc FROM schedules ORDER BY sequence",
+                ).fetchall()
+            self.assertEqual(rows, [
+                (1, "duplicate", "2026-12-03T00:00:00.000000Z", "2026-12-03T01:00:00.000000Z"),
+                (2, "duplicate", "2026-12-03T01:00:00.000000Z", "2026-12-03T02:00:00.000000Z"),
+            ])
 
 
 class CalendarIntegrationTests(unittest.IsolatedAsyncioTestCase):
@@ -120,25 +154,45 @@ class CalendarIntegrationTests(unittest.IsolatedAsyncioTestCase):
                     self.assertTrue(all(group.process(name).cleanup_confirmed for name in group.modules))
 
     async def test_unreadable_storage_is_not_an_empty_window(self):
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory).resolve()
-            group = group_at(root, Placement.LOCAL)
-            runtime = Runtime(group)
-            await runtime.start()
-            try:
-                nymph = group.client("nymph")
-                await nymph.bind(CALENDAR_READ_KEY, "calendar", timeout=5)
-                original = root / "calendar.db"
-                original.replace(root / "calendar.saved")
-                outcome = await nymph.invoke(CALENDAR_READ_KEY, "query", MIDNIGHT, ONE, timeout=5)
-                self.assertIsInstance(outcome, OperationFailure)
-                self.assertEqual(outcome.code, "calendar.storage")
-                self.assertFalse(original.exists())
-            finally:
-                await runtime.stop()
-
+        for placement in Placement:
+            with self.subTest(placement=placement), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory).resolve()
+                group = group_at(root, placement)
+                runtime = Runtime(group)
+                await runtime.start()
+                try:
+                    nymph = group.client("nymph")
+                    await nymph.bind(CALENDAR_READ_KEY, "calendar", timeout=5)
+                    original = root / "calendar.db"
+                    original.replace(root / "calendar.saved")
+                    outcome = await nymph.invoke(CALENDAR_READ_KEY, "query", MIDNIGHT, ONE, timeout=5)
+                    self.assertIsInstance(outcome, OperationFailure)
+                    self.assertEqual(outcome.code, "calendar.storage")
+                    self.assertFalse(original.exists())
+                    self.assertTrue((root / "calendar.saved").exists())
+                finally:
+                    await runtime.stop()
 
 class CalendarLifecycleTests(unittest.IsolatedAsyncioTestCase):
+    async def test_start_preserves_an_existing_database_with_application_tables(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        path = root / "existing.db"
+        with closing(sqlite3.connect(path)) as db, db:
+            db.execute("CREATE TABLE SQLiteNotes (note TEXT)")
+            db.execute("INSERT INTO SQLiteNotes VALUES (?)", ("keep",))
+        context = SimpleNamespace(settings=SimpleNamespace(max_frame_bytes=65536), provide=lambda *args: None)
+        calendar = factory(context, {"path": str(path)})
+        try:
+            with self.assertRaisesRegex(ValueError, "identity or version"):
+                await calendar.start()
+        finally:
+            await calendar.stop()
+        with closing(sqlite3.connect(f"{path.as_uri()}?mode=ro", uri=True)) as db:
+            self.assertEqual(db.execute("PRAGMA application_id").fetchone(), (0,))
+            self.assertEqual(db.execute("PRAGMA user_version").fetchone(), (0,))
+            self.assertEqual(db.execute("SELECT name FROM sqlite_master").fetchall(), [("SQLiteNotes",)])
+            self.assertEqual(db.execute("SELECT note FROM SQLiteNotes").fetchall(), [("keep",)])
+
     async def test_cancelling_request_preserves_in_flight_write_until_stop_drains(self):
         with tempfile.TemporaryDirectory() as directory:
             settings = SimpleNamespace(max_frame_bytes=65536)

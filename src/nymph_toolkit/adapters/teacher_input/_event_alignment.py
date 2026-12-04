@@ -30,6 +30,8 @@ class _EventAlignment(InputAdapter):
         return await self.submit(self._compare, record_id, observation_id)
 
     async def _compare(self, record_id, observation_id):
+        # Resolve the original first so its lookup failure is preserved. Only
+        # Memory's explicit not-found result for the second ID means no observation.
         original = await self.forward(MEMORY_CONTRACT, "get", (record_id,), {})
         if not isinstance(original, dict):
             return original
@@ -52,4 +54,12 @@ class _EventAlignment(InputAdapter):
 
 
 def alignment_factory(context: ModuleContextProtocol, config: object) -> RuntimeService[object]:
+    """Register the read-only compare operation and return an unstarted service.
+
+    Supply Core's context and the memory_module_id, observation_module_id and
+    cognition_module_id providers. Invalid configuration raises ValueError.
+    The adapter obtains authorized links on demand and returns the comparison
+    with both records' provenance. Lookup and transport failures propagate.
+    Stop drains the admitted comparison before releasing its links.
+    """
     return _EventAlignment(context, config)

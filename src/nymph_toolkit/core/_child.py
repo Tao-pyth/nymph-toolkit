@@ -20,7 +20,10 @@ async def main(port, module_id, generation):
         raise ValueError("Bootstrap identity mismatch")
     peer = None
     async def dispatch(operation, payload, timeout):
-        return await peer.call("core", {"operation": operation, "payload": payload}, timeout=timeout)
+        # Slot claims are reconciled by their provider-owned token. The internal
+        # transport receipt must not accumulate if the caller loses a reply.
+        return await peer.call("core", {"operation": operation, "payload": payload},
+                               timeout=timeout, retain_result=operation != "runtime_slot")
     async def event(kind, data):
         return await peer.call("event", {"kind": kind, "data": data},
                                timeout=bootstrap["settings"].call_timeout, retain_result=False)

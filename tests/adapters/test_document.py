@@ -134,6 +134,14 @@ class FakeCore:
 
 
 class DocumentTests(unittest.IsolatedAsyncioTestCase):
+    def test_direct_pdf_registration_rejects_an_incompatible_parser_before_advertising(self):
+        provided = []
+        context = SimpleNamespace(settings=SimpleNamespace(max_frame_bytes=65536), provide=lambda *pair: provided.append(pair))
+        with patch("nymph_toolkit_document.version", return_value="6.0.0"):
+            with self.assertRaisesRegex(ValueError, "pypdf==7.2.0"):
+                factory(context, {"root": str(self.root), "memory_module_id": "memory", "enable_pdf": True})
+        self.assertEqual(provided, [])
+
     async def asyncSetUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)

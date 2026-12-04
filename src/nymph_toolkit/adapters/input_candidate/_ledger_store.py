@@ -2,11 +2,15 @@
 
 # SPDX-License-Identifier: Apache-2.0
 from contextlib import closing, contextmanager
+from datetime import datetime
+from hashlib import sha256
 import json
 from pathlib import Path
+import re
 import sqlite3
 
 from nymph_toolkit.contracts import OperationFailure
+from nymph_toolkit.contracts._memory_record import FIELDS, canonical, identifier, timestamp
 
 APPLICATION_ID = 0x4E544B49
 MAX_CANDIDATES = 4096
@@ -22,6 +26,58 @@ _STATE_FIELDS = {
 
 def encode(payload):
     return json.dumps(payload, sort_keys=True, ensure_ascii=True, separators=(",", ":"), allow_nan=False)
+
+
+def fingerprint(text):
+    """Hash UTF-8 text, including the canonical JSON returned for a Memory record."""
+    return sha256(text.encode("utf-8")).hexdigest()
+
+
+def validate_preparation(method, version, model, provenance):
+    if method not in ("defaults", "mock_ai", "ai") or type(version) is not int or not 1 <= version <= 2**63 - 1:
+        raise ValueError("Invalid preparation method or version")
+    if method == "defaults":
+        if model is not None:
+            raise ValueError("Default preparation cannot identify a model")
+    elif type(model) is not str or not model.strip() or len(model.encode("utf-8")) > 256:
+        raise ValueError("Invalid preparation model")
+    if (type(provenance) is not dict or set(provenance) != FIELDS
+            or any(value not in ("explicit", "input", "default", "ai") for value in provenance.values())):
+        raise ValueError("Invalid field provenance")
+
+
+def _validate_evidence(payload):
+    # Read the evidence before expiry can remove the last copy of staged text,
+    # and before adoption can pass a stored record to the selected Memory.
+    identifier(payload["record_id"])
+    validate_preparation(payload["method_id"], payload["configuration_version"], payload["model_id"], payload["provenance"])
+    if (payload["input_type"] not in ("document", "conversation", "web")
+            or any(type(payload[k]) is not str or not payload[k].strip() for k in ("source", "acquisition"))):
+        raise ValueError("Invalid candidate provenance")
+    for key in ("request_sha256", "original_sha256", "record_sha256"):
+        if not re.fullmatch(r"[0-9a-f]{64}", payload[key]):
+            raise ValueError("Invalid candidate fingerprint")
+    for key in ("created_at", "expires_at"):
+        stamp = datetime.fromisoformat(timestamp(payload[key]))
+        if stamp.isoformat(timespec="microseconds") != payload[key]:
+            raise ValueError("Invalid ledger clock format")
+    ttl = datetime.fromisoformat(payload["expires_at"]) - datetime.fromisoformat(payload["created_at"])
+    if ttl.microseconds or not 1 <= ttl.total_seconds() <= 86400:
+        raise ValueError("Invalid candidate lifetime")
+    if "original" in payload and (type(payload["original"]) is not str
+            or fingerprint(payload["original"]) != payload["original_sha256"]):
+        raise ValueError("Original text differs from its provenance")
+    if "record" in payload:
+        record, normalized = canonical(payload["record"])
+        if (record != payload["record"] or record["record_id"] != payload["record_id"]
+                or record["source"] != payload["source"] or fingerprint(normalized) != payload["record_sha256"]):
+            raise ValueError("Staged Memory record differs from its provenance")
+    if "memory" in payload:
+        receipt = payload["memory"]
+        if (type(receipt) is not dict or set(receipt) != {"record_id", "stored_at", "sequence"}
+                or receipt["record_id"] != payload["record_id"] or type(receipt["sequence"]) is not int
+                or not 1 <= receipt["sequence"] <= 2**63 - 1 or timestamp(receipt["stored_at"]) != receipt["stored_at"]):
+            raise ValueError("Invalid adopted Memory receipt")
 
 
 class LedgerStore:
@@ -83,11 +139,8 @@ class LedgerStore:
             allowed = required if status == "expired" else required | {"original"}
             if type(payload) is not dict or not required <= payload.keys() or payload.keys() - allowed:
                 raise ValueError("Missing candidate ledger fields")
-            if any(type(payload[key]) is not str for key in (
-                "created_at", "expires_at", "request_sha256", "original_sha256", "record_sha256", "record_id",
-            )):
-                raise ValueError("Malformed ledger entry")
-        except (ValueError, TypeError, KeyError) as error:
+            _validate_evidence(payload)
+        except (ValueError, TypeError, KeyError, OverflowError, RecursionError) as error:
             raise sqlite3.DatabaseError("Invalid candidate ledger payload") from error
         if status == "staged" and now >= payload["expires_at"]:
             status = "expired"

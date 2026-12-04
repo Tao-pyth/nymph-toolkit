@@ -24,6 +24,8 @@ class _Calendar:
         self.store = Store(config["path"])
         self.started = self.ready = self.closing = False
         self.active = self.stop_task = None
+        # Advertising separate operations lets a Nymph request only the read
+        # contract. SQLite initialization belongs to start, after registration.
         context.provide(CALENDAR_READ_KEY, {"query": self.query})
         context.provide(CALENDAR_WRITE_KEY, {"register": self.register})
 
@@ -71,6 +73,8 @@ class _Calendar:
             return TemporaryUnavailable("Calendar is stopped or processing another operation")
         task = self.active = asyncio.create_task(self._execute(operation, *args))
         task.add_done_callback(self._completed)
+        # A caller can abandon its wait while the SQLite transaction commits.
+        # Keep ownership of the task so stop can drain it and the caller can query.
         return await asyncio.shield(task)
 
     def _completed(self, task):
@@ -101,4 +105,12 @@ class _Calendar:
 
 
 def factory(context: ModuleContextProtocol, config: object) -> RuntimeService[object]:
+    """Register calendar query and registration and return the unstarted service.
+
+    Pass Core's context with a frame size of at least 65536 and a single path
+    setting for a dedicated absolute SQLite filename. Invalid settings raise
+    ValueError. Start validates the existing database or initializes an empty
+    one. Requests return a record, a page, or a typed failure. Stop ends
+    admission and waits for an outstanding database operation to finish.
+    """
     return _Calendar(context, config)
