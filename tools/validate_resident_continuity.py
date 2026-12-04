@@ -96,11 +96,12 @@ def _verify_artifacts(args, artifact_inputs):
             raise RuntimeError("The installed package version does not match the supplied wheel")
         if not wheel_members:
             raise RuntimeError("The supplied wheel has no nymph_toolkit package files")
-        installed_members = {
-            PurePosixPath(str(member).replace("\\", "/")).as_posix()
-            for member in (installed.files or ())
-            if PurePosixPath(str(member).replace("\\", "/")).as_posix().startswith("nymph_toolkit/")
-        }
+        installed_members = set()
+        for member in installed.files or ():
+            path = PurePosixPath(str(member).replace("\\", "/"))
+            if (path.as_posix().startswith("nymph_toolkit/")
+                    and "__pycache__" not in path.parts and path.suffix not in {".pyc", ".pyo"}):
+                installed_members.add(path.as_posix())
         if installed_members != wheel_members:
             raise RuntimeError("Installed package file set differs from the supplied wheel")
         for name, module_file in loaded_modules:

@@ -68,8 +68,8 @@ class ResidentContinuityProvenanceTests(TestCase):
             add(prefix + "tools/validate_resident_continuity.py", (ROOT / "tools/validate_resident_continuity.py").read_bytes())
         return wheel, sdist, installed_root, members
 
-    def _verify(self, wheel, sdist, installed_root, members, *, imported_root=None):
-        fake_distribution = _Distribution(installed_root.parent, members)
+    def _verify(self, wheel, sdist, installed_root, members, *, imported_root=None, extra_metadata_members=()):
+        fake_distribution = _Distribution(installed_root.parent, set(members) | set(extra_metadata_members))
         args = SimpleNamespace(wheel=wheel, sdist=sdist)
         identities = VALIDATOR._artifact_inputs(args)
         import nymph_toolkit
@@ -109,6 +109,19 @@ class ResidentContinuityProvenanceTests(TestCase):
             wheel, sdist, installed_root, members = self._artifacts(directory, stale_installed=True)
             with self.assertRaisesRegex(RuntimeError, "On-disk installed package file set differs"):
                 self._verify(wheel, sdist, installed_root, members)
+
+    def test_generated_bytecode_entries_in_distribution_metadata_are_ignored(self):
+        with TemporaryDirectory() as directory:
+            wheel, sdist, installed_root, members = self._artifacts(directory)
+            result = self._verify(
+                wheel, sdist, installed_root, members,
+                extra_metadata_members={
+                    "nymph_toolkit/__pycache__/core.cpython-312.pyc",
+                    "nymph_toolkit/core.pyc",
+                    "nymph_toolkit/core.pyo",
+                },
+            )
+        self.assertEqual(result["package_version"], "1.18.0")
 
     def test_24_hour_profile_requires_exact_interval_and_artifacts(self):
         with self.assertRaisesRegex(ValueError, "exactly 1440"):
