@@ -26,18 +26,23 @@ def main():
         parser.error("Choose new output and sdist-extraction directories")
 
     with tarfile.open(sdist, "r:*") as archive:
-        members = [member for member in archive.getmembers()
-                   if member.isfile() and member.name.endswith("/tools/validate_resident_continuity.py")]
-        if len(members) != 1:
-            parser.error("The sdist must contain one resident-continuity validator")
-        stream = archive.extractfile(members[0])
-        if stream is None:
-            parser.error("Could not read the validator from the sdist")
-        validator_source = stream.read()
+        members = archive.getmembers()
+        required = {
+            "tools/validate_resident_continuity.py": "tools/validate_resident_continuity.py",
+            "examples/interaction_setup.py": "examples/interaction_setup.py",
+        }
+        for suffix, relative in required.items():
+            matches = [member for member in members if member.isfile() and member.name.endswith("/" + suffix)]
+            if len(matches) != 1:
+                parser.error(f"The sdist must contain one {suffix}")
+            stream = archive.extractfile(matches[0])
+            if stream is None:
+                parser.error(f"Could not read {suffix} from the sdist")
+            destination = script_root / relative
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_bytes(stream.read())
 
     validator = script_root / "tools" / "validate_resident_continuity.py"
-    validator.parent.mkdir(parents=True)
-    validator.write_bytes(validator_source)
     subprocess.run([sys.executable, "-m", "pip", "uninstall", "-y", "nymph-toolkit"], check=True)
     subprocess.run([sys.executable, "-m", "pip", "install", "--no-deps", str(wheel)], check=True)
     subprocess.run([
