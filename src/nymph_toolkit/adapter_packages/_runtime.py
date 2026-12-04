@@ -10,7 +10,7 @@ from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
 
-from nymph_toolkit.adapters._interaction import settled
+from nymph_toolkit.adapter_support import settled
 from nymph_toolkit.contracts import ModuleAdvertisement, ModuleKind, ModuleSpec, RuntimeState
 from nymph_toolkit.core import HybridGroup, Runtime
 from nymph_toolkit.resident._lease import ResidentBusy, acquire_lease

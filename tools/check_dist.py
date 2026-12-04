@@ -32,7 +32,8 @@ def main() -> None:
         assert "nymph_toolkit/core/module_group.py" in names
         assert "nymph_toolkit/contracts/registry.py" in names
         assert "nymph_toolkit/contracts/document.py" in names
-        assert not any(name.startswith(("nymph_toolkit/adapters/document/", "nymph_toolkit_document/")) for name in names)
+        assert not any(name.startswith(("nymph_toolkit/adapters/document/", "nymph_toolkit_document/",
+                                        "nymph_toolkit/adapters/web/", "nymph_toolkit_web/")) for name in names)
         for path in ("core/connections.py", "core/storage.py", "core/_storage_io.py", "contracts/connections.py",
                      "core/task_manager.py", "core/_activity_history.py", "contracts/activities.py",
                      "core/_activity_commands.py", "core/_activity_slots.py", "core/hybrid.py",
@@ -42,8 +43,7 @@ def main() -> None:
                      "contracts/cognition.py", "subsystems/cognition/__init__.py",
                      "subsystems/cognition/_store.py", "subsystems/cognition/_model.py",
                      "contracts/cognition_revision.py", "contracts/text_interaction.py", "contracts/web.py",
-                     "adapters/_interaction.py", "adapters/text_interaction/__init__.py",
-                     "adapters/web/__init__.py", "adapters/web/_reader.py", "contracts/agency.py",
+                     "adapter_support.py", "adapters/text_interaction/__init__.py", "contracts/agency.py",
                      "subsystems/agency/__init__.py", "subsystems/agency/_model.py", "subsystems/agency/_store.py", "subsystems/agency/_execution.py", "contracts/persona.py", "subsystems/persona/__init__.py", "subsystems/persona/_model.py", "subsystems/persona/_store.py", "contracts/sleep.py", "subsystems/sleep/__init__.py", "subsystems/sleep/_model.py", "subsystems/sleep/_store.py"):
             assert "nymph_toolkit/" + path in names
         for path in ("contracts/sleep_activity.py", "contracts/voice.py", "subsystems/sleep_activity/__init__.py",
@@ -105,6 +105,8 @@ def main() -> None:
             "assert importlib.util.find_spec('pypdf') is None; "
             "assert importlib.util.find_spec('nymph_toolkit.adapters.document') is None; "
             "assert importlib.util.find_spec('nymph_toolkit_document') is None; "
+            "assert importlib.util.find_spec('nymph_toolkit.adapters.web') is None; "
+            "assert importlib.util.find_spec('nymph_toolkit_web') is None; "
             "import nymph_toolkit.adapters.discord_voice as voice; import nymph_toolkit.subsystems.sleep_activity as sleep_activity; "
             "from nymph_toolkit.contracts.voice import VOICE_CONTRACT; from nymph_toolkit.contracts.sleep_activity import SLEEP_ACTIVITY_CONTRACT; "
             "assert Path(voice.__file__).resolve().is_relative_to(Path(sys.prefix).resolve()); "
@@ -146,9 +148,12 @@ def main() -> None:
         zip_directory = work / "adapters"
         for build_root, output in ((root, work / "reference-adapters"), (source_root, zip_directory)):
             subprocess.run([str(python), "-I", str(build_root / "tools/build_adapter_zip.py"),
-                            "document", "--out-dir", str(output)], cwd=work, env=env, check=True)
-        document_zip, = zip_directory.glob("*.zip")
-        assert document_zip.read_bytes() == (work / "reference-adapters" / document_zip.name).read_bytes()
+                            "document", "web", "--index", "--out-dir", str(output)], cwd=work, env=env, check=True)
+        document_zip, = zip_directory.glob("ntk-document-*.zip")
+        web_zip, = zip_directory.glob("ntk-web-*.zip")
+        index = zip_directory / "ntk-adapter-index.json"
+        for asset in (document_zip, web_zip, index):
+            assert asset.read_bytes() == (work / "reference-adapters" / asset.name).read_bytes()
         (work / "docs").mkdir()
         shutil.copyfile(root / "docs/api-reference.md", work / "docs/api-reference.md")
         shutil.copyfile(root / "docs/contracts-v1.json", work / "docs/contracts-v1.json")
@@ -157,19 +162,23 @@ def main() -> None:
         subprocess.run([str(python), "-I", str(work / "examples/hybrid_demo.py")], cwd=work, env=env, check=True)
         subprocess.run([str(python), "-I", str(work / "examples/module_contract_demo.py")], cwd=work, env=env, check=True)
         subprocess.run([str(python), "-I", str(work / "examples/memory_demo.py")], cwd=work, env=env, check=True)
-        for name in ("document_demo.py", "cognition_demo.py"):
-            subprocess.run([str(python), "-I", str(work / "examples" / name), "--adapter-zip", str(document_zip)],
+        for name, adapter in (("document_demo.py", document_zip), ("cognition_demo.py", document_zip), ("web_demo.py", web_zip)):
+            subprocess.run([str(python), "-I", str(work / "examples" / name), "--adapter-zip", str(adapter)],
                            cwd=work, env=env, check=True)
         subprocess.run([str(python), "-I", str(source_root / "examples/custom_adapter_demo.py"),
                         "--adapter-zip", str(document_zip)], cwd=work, env=env, check=True)
-        document_env = dict(env, NTK_TEST_DOCUMENT_ZIP=str(document_zip))
-        subprocess.run([str(python), "-I", "-W", "error", "-m", "unittest", "discover",
-                        "-s", str(work / "tests"), "-t", str(work), "-p", "official_document_zip.py", "-v"],
-                       cwd=work, env=document_env, check=True)
-        subprocess.run([sys.executable, "-m", "build", "--wheel", "--outdir", str(zip_directory),
-                        str(source_root / "packages/document")], cwd=work, env=env, check=True)
-        document_wheel, = zip_directory.glob("*.whl")
-        subprocess.run([str(python), "-m", "pip", "install", "--no-deps", "--no-index", str(document_wheel)],
+        adapter_env = dict(env, NTK_TEST_DOCUMENT_ZIP=str(document_zip), NTK_TEST_WEB_ZIP=str(web_zip),
+                           NTK_TEST_ADAPTER_INDEX=str(index))
+        for fixture in ("official_document_zip.py", "official_web_zip.py"):
+            subprocess.run([str(python), "-I", "-W", "error", "-m", "unittest", "discover",
+                            "-s", str(work / "tests"), "-t", str(work), "-p", fixture, "-v"],
+                           cwd=work, env=adapter_env, check=True)
+        for name in ("document", "web"):
+            subprocess.run([sys.executable, "-m", "build", "--wheel", "--outdir", str(zip_directory),
+                            str(directories[0] / "packages" / name)], cwd=work, env=env, check=True)
+        adapter_wheels = sorted(zip_directory.glob("*.whl"))
+        assert len(adapter_wheels) == 2
+        subprocess.run([str(python), "-m", "pip", "install", "--no-deps", "--no-index", *map(str, adapter_wheels)],
                        cwd=work, env=env, check=True)
         subprocess.run([str(python), "-I", str(work / "examples/text_interaction_demo.py")], cwd=work, env=env, check=True)
         subprocess.run([str(python), "-I", str(work / "examples/teacher_input_demo.py")], cwd=work, env=env, check=True)
@@ -180,7 +189,6 @@ def main() -> None:
         subprocess.run([str(python), "-I", str(work / "examples/teacher_input_demo.py"), "--dialogue"],
                        cwd=work, env=env, check=True)
         subprocess.run([str(python), "-I", str(work / "examples/calendar_demo.py")], cwd=work, env=env, check=True)
-        subprocess.run([str(python), "-I", str(work / "examples/web_demo.py")], cwd=work, env=env, check=True)
         subprocess.run([str(python), "-I", str(work / "examples/agency_demo.py")], cwd=work, env=env, check=True)
         subprocess.run([str(python), "-I", str(work / "examples/agency_execution_demo.py")], cwd=work, env=env, check=True)
         subprocess.run([str(python), "-I", str(work / "examples/persona_demo.py")], cwd=work, env=env, check=True)

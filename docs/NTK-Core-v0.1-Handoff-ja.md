@@ -84,7 +84,7 @@ R37でv1.10まで実装・検証を反復する目標が指示された。v1.4�
 22. [Persona：人格特性の参照と外部修正（v1.7候補）](#section-22)
 23. [Agencyの活動実行と継続判断（v1.6候補）](#section-23)
 24. [Agency：根拠と内部状態から活動を決める](#section-24)
-25. [Text Interaction・Web入力と学習訂正（v1.8.0）](#section-25)
+25. [Text Interaction・Web入力と学習訂正](#section-25)
 26. [出典付き観測と短文の照合（v1.14開発候補）](#section-26)
 27. [文脈付きの短い日本語対話](#section-27)
 28. [日本語教材候補と教師の判断](#section-28)
@@ -169,64 +169,66 @@ R37でv1.10まで実装・検証を反復する目標が指示された。v1.4�
 107. [ADR 0067 v1.18 Windows常駐の長時間検証](#section-107)
 108. [ADR 0068 v1.18 アダプタ公開索引と互換候補の準備](#section-108)
 109. [ADR 0069 v1.18 準備済みアダプタを次の起動で選ぶ](#section-109)
-110. [ADR 0074 v1.19 音声同意・候補保持・撤回](#section-110)
-111. [ADR 0078 Desktop Adapterの初期観測契約（提案）](#section-111)
-112. [NTK開発ロードマップ](#section-112)
-113. [受入基準・検討案と検証記録](#section-113)
-114. [Core採用事項と検証証拠の対応](#section-114)
-115. [顧客向け契約・利用ガイドの検証記録](#section-115)
-116. [v1.3候補までの実装機能と資料の整合点検](#section-116)
-117. [v0.9.0利用者向けDocsの検証記録](#section-117)
-118. [v0.2 Runtime受入記録](#section-118)
-119. [v0.3受入記録](#section-119)
-120. [v0.4の受入記録](#section-120)
-121. [v0.5の受入確認と検証経過](#section-121)
-122. [v0.6の受入確認と検証経過](#section-122)
-123. [v0.7の受入確認と検証経過](#section-123)
-124. [v0.8 統合・障害・負荷検証記録](#section-124)
-125. [v0.9 Core機能完成の検証記録](#section-125)
-126. [v1.0 Core接続契約の検証](#section-126)
-127. [v1.1 Memoryの受入記録](#section-127)
-128. [v1.10 睡眠活動・音声観測の検証記録](#section-128)
-129. [B13-01 固定教材の基準結果](#section-129)
-130. [B13-01 日本語分節の検証](#section-130)
-131. [B13-02 教師入力の検証](#section-131)
-132. [B14-03 予定表の入力画面と活動選択の検証](#section-132)
-133. [B14-03 予定表の保存・照会の検証](#section-133)
-134. [B14-02 短文と出典付き観測の照合](#section-134)
-135. [B14-01 短文の役割・時制・否定の検証](#section-135)
-136. [v1.14 統合受入記録（開発候補）](#section-136)
-137. [B15-01 短い日本語対話の検証](#section-137)
-138. [B16-01・02 教師による候補判断と容量の検証](#section-138)
-139. [B16-01・02 固定評価版1の結果](#section-139)
-140. [B17-05・06 アダプタ構成の事前検証](#section-140)
-141. [B17-05・06 アダプタ構成の起動と再現](#section-141)
-142. [B17-05 アダプタZIP導入前検証](#section-142)
-143. [B17-01 入力候補台帳の検証](#section-143)
-144. [B17-03 診断配信の停止と再接続](#section-144)
-145. [B17-02 PDFのページ出典と明示取込](#section-145)
-146. [v1.17候補 — 公式Document ZIP](#section-146)
-147. [B17 Windows常駐制御JSONの共有競合検証](#section-147)
-148. [B17-03・04 Windows常駐所有の検証](#section-148)
-149. [B17-03・04 Windowsサインイン設定と常駐コマンドの検証](#section-149)
-150. [v1.18 B18-04 — 公開索引と互換候補の準備](#section-150)
-151. [v1.18 B18-05 — 準備済み更新の適用と回復](#section-151)
-152. [v1.18 B18-01 — 出典付きMemory検索](#section-152)
-153. [v1.18 B18-03 — Windows常駐の連続運転](#section-153)
-154. [v1.2 Document Adapterの受入・検証記録](#section-154)
-155. [v1.3 Cognitionの受入・検証記録](#section-155)
-156. [v1.4 B04実装・検証記録](#section-156)
-157. [v1.5 Agencyの検証記録](#section-157)
-158. [v1.6 Agency活動循環の検証記録](#section-158)
-159. [v1.7 Personaの検証記録](#section-159)
-160. [v1.8 Persona連携の検証記録](#section-160)
-161. [v1.9 Sleep初期機能の検証記録](#section-161)
-162. [WindowsのTCP終了処理の修正・検証（#94）](#section-162)
-163. [開発準備とGit運用](#section-163)
-164. [マイルストーンと親子Issueの運用](#section-164)
-165. [公開準備とリリース手順](#section-165)
-166. [変更履歴](#section-166)
-167. [Apache License 2.0（原文）](#section-167)
+110. [ADR 0070 v1.18 公式Webの個別ZIP](#section-110)
+111. [ADR 0074 v1.19 音声同意・候補保持・撤回](#section-111)
+112. [ADR 0078 Desktop Adapterの初期観測契約（提案）](#section-112)
+113. [NTK開発ロードマップ](#section-113)
+114. [受入基準・検討案と検証記録](#section-114)
+115. [Core採用事項と検証証拠の対応](#section-115)
+116. [顧客向け契約・利用ガイドの検証記録](#section-116)
+117. [v1.3候補までの実装機能と資料の整合点検](#section-117)
+118. [v0.9.0利用者向けDocsの検証記録](#section-118)
+119. [v0.2 Runtime受入記録](#section-119)
+120. [v0.3受入記録](#section-120)
+121. [v0.4の受入記録](#section-121)
+122. [v0.5の受入確認と検証経過](#section-122)
+123. [v0.6の受入確認と検証経過](#section-123)
+124. [v0.7の受入確認と検証経過](#section-124)
+125. [v0.8 統合・障害・負荷検証記録](#section-125)
+126. [v0.9 Core機能完成の検証記録](#section-126)
+127. [v1.0 Core接続契約の検証](#section-127)
+128. [v1.1 Memoryの受入記録](#section-128)
+129. [v1.10 睡眠活動・音声観測の検証記録](#section-129)
+130. [B13-01 固定教材の基準結果](#section-130)
+131. [B13-01 日本語分節の検証](#section-131)
+132. [B13-02 教師入力の検証](#section-132)
+133. [B14-03 予定表の入力画面と活動選択の検証](#section-133)
+134. [B14-03 予定表の保存・照会の検証](#section-134)
+135. [B14-02 短文と出典付き観測の照合](#section-135)
+136. [B14-01 短文の役割・時制・否定の検証](#section-136)
+137. [v1.14 統合受入記録（開発候補）](#section-137)
+138. [B15-01 短い日本語対話の検証](#section-138)
+139. [B16-01・02 教師による候補判断と容量の検証](#section-139)
+140. [B16-01・02 固定評価版1の結果](#section-140)
+141. [B17-05・06 アダプタ構成の事前検証](#section-141)
+142. [B17-05・06 アダプタ構成の起動と再現](#section-142)
+143. [B17-05 アダプタZIP導入前検証](#section-143)
+144. [B17-01 入力候補台帳の検証](#section-144)
+145. [B17-03 診断配信の停止と再接続](#section-145)
+146. [B17-02 PDFのページ出典と明示取込](#section-146)
+147. [v1.17候補 — 公式Document ZIP](#section-147)
+148. [B17 Windows常駐制御JSONの共有競合検証](#section-148)
+149. [B17-03・04 Windows常駐所有の検証](#section-149)
+150. [B17-03・04 Windowsサインイン設定と常駐コマンドの検証](#section-150)
+151. [v1.18 B18-04 — 公開索引と互換候補の準備](#section-151)
+152. [v1.18 B18-05 — 準備済み更新の適用と回復](#section-152)
+153. [v1.18 B18-01 — 出典付きMemory検索](#section-153)
+154. [v1.18 B18-06 — 公式Web ZIP](#section-154)
+155. [v1.18 B18-03 — Windows常駐の連続運転](#section-155)
+156. [v1.2 Document Adapterの受入・検証記録](#section-156)
+157. [v1.3 Cognitionの受入・検証記録](#section-157)
+158. [v1.4 B04実装・検証記録](#section-158)
+159. [v1.5 Agencyの検証記録](#section-159)
+160. [v1.6 Agency活動循環の検証記録](#section-160)
+161. [v1.7 Personaの検証記録](#section-161)
+162. [v1.8 Persona連携の検証記録](#section-162)
+163. [v1.9 Sleep初期機能の検証記録](#section-163)
+164. [WindowsのTCP終了処理の修正・検証（#94）](#section-164)
+165. [開発準備とGit運用](#section-165)
+166. [マイルストーンと親子Issueの運用](#section-166)
+167. [公開準備とリリース手順](#section-167)
+168. [変更履歴](#section-168)
+169. [Apache License 2.0（原文）](#section-169)
 
 ---
 
@@ -272,6 +274,8 @@ Agencyの初期決定・保存・照会に加え、v1.6段階で活動登録・�
 ### v1.18.0開発候補 — 出典を確認するMemory検索
 
 言い換えをグループで指定してMemoryの本文を検索し、原本IDと出典を確認できます。既存の検索対象を出典区分で絞り、元の記録を照会できます。Memory検索の設定と利用（`docs/memory.md#memory-search`）
+
+公式Webを個別ZIPから導入し、Documentと同じ構成で利用できます。Web ZIPの設定と移行（`docs/interaction.md#web-adapter-zip`）
 
 ### v1.17.0開発候補 — 入力候補の期限と来歴
 
@@ -607,6 +611,8 @@ v1.2のDocument Adapterは利用ガイド（`docs/document.md`）・ADR 0028（`
 | validation/v1.10.md（`docs/validation/v1.10.md`） | B10の試験と未検証範囲 |
 | validation/v1.18-memory-search.md（`docs/validation/v1.18-memory-search.md`） | B18-01固定評価データ・出典付き検索・PR/push CI結果と未完了範囲 |
 | validation/v1.18-adapter-release-index.md（`docs/validation/v1.18-adapter-release-index.md`） | B18-04公開Release索引・互換候補・サイズ境界の検証 |
+| validation/v1.18-adapter-update-application.md（`docs/validation/v1.18-adapter-update-application.md`） | B18-05次回起動への更新適用・成功ロック・明示回復の検証 |
+| validation/v1.18-official-web-zip.md（`docs/validation/v1.18-official-web-zip.md`） | B18-06公式Web個別ZIP・origin制限・Document併用の検証 |
 | validation/v1.18-resident-continuity.md（`docs/validation/v1.18-resident-continuity.md`） | B18-03 Windows常駐の24時間連続計測条件・実行記録・受入範囲 |
 | validation/v1.14.md（`docs/validation/v1.14.md`） | B14-01〜03の統合候補・配布・CI・顧客資料の確認状況 |
 | validation/v1.17-resident-control-sharing.md（`docs/validation/v1.17-resident-control-sharing.md`） | Windows常駐JSONの共有拒否、有限再試行、CI再発の検証記録 |
@@ -1490,7 +1496,7 @@ flowchart LR
 
 取消・期限切れは未保存保証ではありません。所有する取得worker・操作・窓口の後処理を待ち、結果不明はMemory ID等を明示照会します。連携エラーでは中断完了報告と対象のhealth確認を行い、元操作を再送しません。
 
-`python examples/web_demo.py`は所有するローカルHTTPサーバーで取得・出典・明示学習を確認し、後処理後にPASSで終了します。公開サイトの互換性試験とは区別します。詳細契約・上限・エラー（`docs/interaction.md`）
+開発候補の公式Webは個別ZIPから導入します。実行例はそのZIPを選び、ローカルHTTPサーバーで取得・出典・明示学習を確認します。Web ZIPの導入と移行（`docs/interaction.md#web-adapter-zip`）
 
 <!-- pagebreak -->
 
@@ -2119,7 +2125,7 @@ flowchart LR
 
 初期化に成功した構成を `ntk.lock` に記録します。自作Calendarと公式Documentの実行例（`docs/adapter-zip.md#adapter-start`）で、2つのZIPを選んで起動できます。
 
-公式Documentは `ntk-document-1.18.0.zip` を利用します。従来のモジュールID、Memoryの接続先とDB、入力先を移行後も使えます。
+公式DocumentとWebはそれぞれのZIPを同じ構成で選べます。従来のモジュールID、Memoryの接続先とDB、入力設定を移行後も使えます。
 
 登録したGitHub配布元のRelease索引から、選択済みアダプタと互換なZIPを確認して次回用に準備できます。利用者が`prepare-updates`を実行して候補を取得します。起動中の構成、`ntk.toml`、成功ロックは変更しません。索引は64 KiB、Release一覧は1 MiB、ZIPは16 MiBまでです。同じ設定での次回起動では、ネットワークへ接続せず候補を再検査します。初期化に成功した場合だけ成功ロックを更新します。新しい版で起動できない場合は、前回成功した構成を`run --last-successful`で明示起動できます。
 
@@ -3533,14 +3539,16 @@ nymph-toolkit/
 │     ├─ contracts/                  # Core共通型とMemory/Cognition/Agency/Persona/Sleep/Adapter業務契約
 │     ├─ adapters/text_interaction/  # 観測・教師入力・訂正・照会
 │     ├─ adapters/discord_voice/     # Python受信管理・bridge.mjs・モデルhash・node/lock
-│     ├─ adapters/web/               # 許可originのHTTP文章取得
-│     ├─ adapters/_interaction.py    # 新規入力Adapterの所有・接続補助
+│     ├─ adapter_support.py          # 入力Adapterの所有・接続補助
 │     ├─ subsystems/memory/           # 同梱する最小Memory
 │     ├─ subsystems/cognition/        # 明示区切り/ラベルの初期学習
 │     ├─ subsystems/agency/           # 根拠付き判断・活動循環と専用履歴
 │     ├─ subsystems/persona/          # 長期特性・外部差分・専用履歴
 │     ├─ subsystems/sleep_activity/   # 睡眠活動・結果照合・専用履歴
 │     └─ subsystems/sleep/            # 統合根拠/減衰・夢・人格案と周期履歴
+├─ packages/
+│  ├─ document/                      # 文書取込の公式ZIP用ソース
+│  └─ web/                           # 許可originのHTTP文章取得の公式ZIP用ソース
 └─ tests/                            # subsystems/にMemory/Cognition/Agency/Persona/Sleepの単体・統合試験
    ├─ core/
    ├─ adapters/                     # Document単体・4配置・障害試験
@@ -5010,9 +5018,9 @@ persona設定を指定しなければ旧utility-v1を維持する。任意person
 
 収録元 `docs/interaction.md`
 
-## Text Interaction・Web入力と学習訂正（v1.8.0）
+## Text Interaction・Web入力と学習訂正
 
-R37・ADR 0031（`docs/adr/0031-v1.4-text-web-and-correction.md`）の実装判断。Text/Web入力と注釈訂正をv1.8.0に同梱する。現状と検証範囲はB04記録（`docs/validation/v1.4.md`）、後続v1.10までの作業は進捗（`docs/implementation-progress.md`）で区別する。
+R37・ADR 0031（`docs/adr/0031-v1.4-text-web-and-correction.md`）でText/Web入力と注釈訂正を実装し、v1.8.0へ同梱した。v1.18開発候補のWebは[個別ZIP](#web-adapter-zip)で導入する。初期の検証範囲はB04記録（`docs/validation/v1.4.md`）、後続の進捗は実装記録（`docs/implementation-progress.md`）を参照する。
 
 ### 観測から訂正まで
 
@@ -5030,11 +5038,11 @@ flowchart LR
 
 ### 登録と配置
 
-| 機能 | factory（`nymph_toolkit.`に続く名前） | 設定 | 提供する契約 |
+| 機能 | factory | 設定 | 提供する契約 |
 |---|---|---|---|
-| Text Interaction | `adapters.text_interaction:factory` | `memory_module_id`・`cognition_module_id` | `ntk.text.interaction/1` |
-| Web | `adapters.web:factory` | `memory_module_id`・`allowed_origins` | `ntk.web.import/1` |
-| Cognitionの訂正 | `subsystems.cognition:factory` | 既存設定に`enable_revision: true` | 既存learning/1に加え`ntk.cognition.revision/1` |
+| Text Interaction | `nymph_toolkit.adapters.text_interaction:factory` | `memory_module_id`・`cognition_module_id` | `ntk.text.interaction/1` |
+| Web | `nymph_toolkit_web:factory`（開発候補のZIP） | `memory_module_id`・`allowed_origins` | `ntk.web.import/1` |
+| Cognitionの訂正 | `nymph_toolkit.subsystems.cognition:factory` | 既存設定に`enable_revision: true` | 既存learning/1に加え`ntk.cognition.revision/1` |
 
 Contractsはそれぞれ`nymph_toolkit.contracts.text_interaction`、`.web`、`.cognition_revision`から`*_KEY`・`*_CONTRACT`をimportする。TextはMemoryとCognition、WebはMemoryへの必須依存をModuleSpecに記載する。Cognitionには両契約を広告する。完全な構成例はinteraction_setup.py（`examples/interaction_setup.py`）。全操作はASYNC、LOCAL/PROCESSとも同じ意味を持ち、frame上限は65536 bytes以上。
 
@@ -5086,6 +5094,28 @@ command_idはCognition内で一意、非空・前後空白なし・UTF-8 128 byt
 
 `web.invalid/origin/redirect/unsupported/too_large/http/read/timeout`は取得前後の業務失敗で、この場合Memory putを呼ばない。putに進んだ後はMemoryの結果を返す。origin制限は運用上の取得許可であり、敵対的DNSや機能を隔離する境界ではない。
 
+<a id="web-adapter-zip"></a>
+
+#### Webの個別ZIPと従来設定の移行
+
+公式 `ntk-web-1.18.0.zip` を構成ルートのinboxへ置き、起動構成（`docs/adapter-zip.md#adapter-configuration`）に追加します。以前の `nymph_toolkit.adapters.web:factory` 登録で使用したWebのモジュールID、Memory ID、許可originを引き継ぎます。MemoryのDBパスは既存の基礎構成で指定します。
+
+```toml
+[adapters.web]
+package = "ntk.web"
+source = "official"
+version = "1.18.0"
+placement = "process"
+
+[adapters.web.dependencies]
+memory_module_id = "memory_main"
+
+[adapters.web.config]
+allowed_origins = ["https://example.org", "http://127.0.0.1:8080"]
+```
+
+Documentと同じ `ntk.toml` に選択できます。許可originは1〜32個の非空文字列です。各originは従来どおりscheme、host、portで照合します。個別配布の判断（`docs/adr/0070-v1.18-official-web-zip.md`）・検証（`docs/validation/v1.18-official-web-zip.md`）
+
 ### 取消・終了・連携エラー
 
 各Adapterは同時受付1件。所有worker/taskと窓口の後処理が終わるまでstopは待つ。受付済み処理の呼出側を取り消しても、処理は保存まで進む場合があるため、未保存保証とはしない。結果不明・期限切れでも自動再送しない。Memory IDで原本を取得し、訂正後の現在版は原文IDで照会する。
@@ -5094,11 +5124,12 @@ LinkFailureでは窓口close、要求元の中断完了報告、対象のhealth�
 
 ### 実行例とJSON-linesコンソール
 
-公開wheelを通常導入し、同版sdistの実行例を使う。
+開発候補の例は本体を導入し、同版のsdistにあるソースからWeb ZIPを生成して使う。公開版v1.12.0の実行例は公開版の手順（`docs/tutorials.md`）を参照する。
 
 ```powershell
 python examples/text_interaction_demo.py
-python examples/web_demo.py
+python tools/build_adapter_zip.py web --out-dir dist/adapters
+python examples/web_demo.py --adapter-zip dist/adapters/ntk-web-1.18.0.zip
 python examples/text_interaction_demo.py --interactive --data-dir .local/text-session
 ```
 
@@ -5497,6 +5528,24 @@ enable_pdf = false
 同じ配布元・ID・版で複数のZIPが見つかった場合は `sha256` を指定します。資格情報型の設定は `credential:名前` で参照します。既存Subsystemの広告を渡して `plan_configuration(catalog, existing=advertisements)` を呼ぶと、依存順と追加・変更・取外しを取得できます。実際の起動と成功した構成の確定は別の操作です。構成の判断（`docs/adr/0062-v1.17-adapter-composition-plan.md`）
 
 この例に使う公式配布物は `ntk-document-1.18.0.zip` です。以前の同梱Documentから移す場合は、既存のモジュールID、Memory ID、入力rootとDBを引き継ぎます。Documentの導入・移行（`docs/document.md`）
+
+公式Webは `ntk-web-1.18.0.zip` として同じinboxへ追加します。Documentと併用するときも、Memoryの接続先と許可originを個別に設定します。
+
+```toml
+[adapters.web]
+package = "ntk.web"
+source = "official"
+version = "1.18.0"
+placement = "process"
+
+[adapters.web.dependencies]
+memory_module_id = "memory_main"
+
+[adapters.web.config]
+allowed_origins = ["https://example.org", "http://127.0.0.1:8080"]
+```
+
+移行時は従来のWebモジュールID、Memory ID、許可originを保ちます。許可originは1〜32個の非空文字列で、各値を従来どおりscheme、host、portで照合します。ADR 0070（`docs/adr/0070-v1.18-official-web-zip.md`）・検証（`docs/validation/v1.18-official-web-zip.md`）
 
 <a id="adapter-start"></a>
 
@@ -7934,6 +7983,7 @@ ADRは設計判断の根拠と履歴を保存する。初稿の記録日は2026�
 | 0045 利用者が選ぶアダプタ構成とZIP配布（`docs/adr/0045-user-adapter-composition.md`） | ロードマップ反映を採用。v1.17候補にZIP導入、v1.18候補に任意の互換更新。全利用者向けアダプタをv1.17〜v1.20候補で順次個別配布へ移す計画 | 2026年12月2日のユーザー指示・計画PR #184 |
 | 0068 v1.18 アダプタ公開索引と互換候補の準備（`docs/adr/0068-v1.18-adapter-release-index.md`） | 登録済み公開Releaseから互換候補を明示的に準備。設定・成功ロック・稼働中構成は更新操作だけで変更しない | 親#257・Issue #262・ADR 0061〜0062・計画PR #184 |
 | 0069 v1.18 準備済みアダプタの次回起動適用（`docs/adr/0069-v1.18-apply-prepared-adapters.md`） | 同じ構成の次回起動で候補を再検査。全初期化の成功時だけロックを更新し、前回成功構成の明示回復を維持 | 親#257・Issue #264・ADR 0063・0068 |
+| 0070 v1.18 公式Webの個別ZIP（`docs/adr/0070-v1.18-official-web-zip.md`） | B18-06で公式Web実装を個別ZIPへ移し、Documentと同じ構成・更新を利用 | 親#257・Issue #266・ADR 0031・0064・0069 |
 
 ### 記録方法
 
@@ -12177,6 +12227,26 @@ v1.18開発候補に採用。親 [#257](https://github.com/Tao-pyth/nymph-toolki
 
 <a id="section-110"></a>
 
+収録元 `docs/adr/0070-v1.18-official-web-zip.md`
+
+## ADR 0070 v1.18 公式Webの個別ZIP
+
+### 状態
+
+開発候補に採用。親 #257・子 [#266](https://github.com/Tao-pyth/nymph-toolkit/issues/266) をv1.18.0に登録した。ADR 0031（`docs/adr/0031-v1.4-text-web-and-correction.md`） のHTTP・Memory契約、ADR 0064（`docs/adr/0064-v1.17-official-document-zip.md`） の個別ZIP、ADR 0069（`docs/adr/0069-v1.18-apply-prepared-adapters.md`） の更新を使う。
+
+### 判断
+
+- 公式ソースを `packages/web/src/nymph_toolkit_web/` へ移す。ZIPは `ntk-web-1.18.0.zip`、配布物ID `ntk.web`、ラベル `official`、ファクトリ `nymph_toolkit_web:factory`。Windows/Linux・CPython 3.12〜3.15・NTK 1.18.0。Web公開契約は本体に収録し、実装を通常wheelから外す。
+- 本体に共通の `nymph_toolkit.adapter_support` を置き、Web・Textその他の入力アダプタが既存の協調停止と共有呼び出し処理を利用する。ZIP同士の直接Python importを必要としない。
+- `allowed_origins` を初版宣言の追加型 `text_list` で表し、構成では非空1〜32件・各2048 UTF-8バイト以下の文字列を受け付ける。既存のURL/originの意味判定はWebで維持する。起動計画内ではリストの内容を固定し、登録時に独立したリストを渡す。
+- `tools/build_adapter_zip.py document web --index` で、同一入力からZIPと公開索引を再生成できる。公式Document・Webの永続データは選んだMemoryが所有し、ZIPの保存形式欄には `stateless-1` を宣言する。
+- 旧Web登録から移す場合は同じモジュールID・Memory依存・許可originを構成に設定する。公開添付の生成・公開後照合はリリース工程とする。同じ実装で比較用に作った旧版ZIPと公開候補を使い、登録済みの模擬ReleaseからWebだけが更新されることを照合する。
+
+---
+
+<a id="section-111"></a>
+
 収録元 `docs/adr/0074-v1.19-voice-consent-and-candidate-retention.md`
 
 ## ADR 0074 v1.19 音声同意・候補保持・撤回
@@ -12248,7 +12318,7 @@ ADR 0038（`docs/adr/0038-v1.10-sleep-cycle-and-voice.md`） のVoice Adapterは
 
 ---
 
-<a id="section-111"></a>
+<a id="section-112"></a>
 
 収録元 `docs/adr/0078-desktop-observation-proposal.md`
 
@@ -12303,7 +12373,7 @@ ADR 0038（`docs/adr/0038-v1.10-sleep-cycle-and-voice.md`） のVoice Adapterは
 
 ---
 
-<a id="section-112"></a>
+<a id="section-113"></a>
 
 収録元 `docs/roadmap.md`
 
@@ -12802,7 +12872,7 @@ R37に記録したv1.10.0までの反復実装は当時の目標として保持�
 
 ---
 
-<a id="section-113"></a>
+<a id="section-114"></a>
 
 収録元 `docs/acceptance.md`
 
@@ -13423,7 +13493,7 @@ Documentと自作Calendarを指定して、接続先の契約、依存順、設�
 
 ---
 
-<a id="section-114"></a>
+<a id="section-115"></a>
 
 収録元 `docs/validation/core-coverage.md`
 
@@ -13518,7 +13588,7 @@ v1.xの案、本番Subsystem/Adapter、分散実行や複製・移植・伝播�
 
 ---
 
-<a id="section-115"></a>
+<a id="section-116"></a>
 
 収録元 `docs/validation/customer-guide.md`
 
@@ -13664,9 +13734,15 @@ PR run #566のCustomer Docs jobは成功した。Ubuntu/Python 3.13〜3.15で失
 
 旧公開PR #267 head `1b1f35e` のCI run #47252263278（#470）は必須jobとCustomer Docsが成功した。#265最終head `0e2abbd4`上のcandidate `62e04f6`からclean worktreeでHTML/PDFを再生成し、`--require-clean`が成功した。Markdown/HTML/PDF一致、50ページ・37図、全ページ配置検査も成功した。旧clean候補`2fead843`との全50ページPNG SHA-256比較は全件一致。全ページの最小余白は15 px、ページ43は70 pxで、拡大表示に欠け・重なりはない。新PR #267 headのCIは別途確認する。公開v1.13.0のRelease添付は変更しない。
 
+### 2026-12-05 B18-06 公式Web個別ZIP資料レビュー
+
+ADR 0070、公式ZIP宣言、Web/Document併用の合成テストと照合し、顧客ガイドのWeb紹介とアダプタZIP構成・移行手順を同期した。公開v1.13.0とv1.18.0開発候補を区別し、既存Web契約のorigin・Memory制約を維持した。301入力のレビューhash、handoff、Docs/API/contracts/completionチェックが成功した。
+
+Windows・Node.js 24.22.3・ChromiumでCustomer Docsをpreview生成した。Markdown/HTML/PDF一致、50ページ・37図・全ページ配置検査（最小余白15 px）が成功し、PNG全50ページを2枚のコンタクトシートで目視、Web説明の21ページは拡大表示した。欠け・重なり・文字化けはなかった。公式Document/Web ZIPと索引を同じソースから生成し、38件の関連アダプタ回帰、公式Web/Document ZIP統合fixture各1件、Document PDFの2件が成功した。clean commit後の再生成とPR CIはこのローカルpreviewと別に確認する。公開v1.13.0のRelease添付は変更しない。
+
 ---
 
-<a id="section-116"></a>
+<a id="section-117"></a>
 
 収録元 `docs/validation/docs-current.md`
 
@@ -13723,7 +13799,7 @@ v1.3.0のレビュー・マージ・公開後確認は未完了。Cognitionの�
 
 ---
 
-<a id="section-117"></a>
+<a id="section-118"></a>
 
 収録元 `docs/validation/docs-onboarding.md`
 
@@ -13802,7 +13878,7 @@ git diff --check
 
 ---
 
-<a id="section-118"></a>
+<a id="section-119"></a>
 
 収録元 `docs/validation/v0.2.md`
 
@@ -13872,7 +13948,7 @@ Windows・Linuxの上記Python版以外、macOS、別Python実装、別プロセ
 
 ---
 
-<a id="section-119"></a>
+<a id="section-120"></a>
 
 収録元 `docs/validation/v0.3.md`
 
@@ -13943,7 +14019,7 @@ CIではWindows/Linux × CPython 3.12・3.13・3.14・3.15で同じ確認を行�
 
 ---
 
-<a id="section-120"></a>
+<a id="section-121"></a>
 
 収録元 `docs/validation/v0.4.md`
 
@@ -14022,7 +14098,7 @@ Windows 11（10.0.26200）・CPython 3.15.2、同一プロセスのechoダミー
 
 ---
 
-<a id="section-121"></a>
+<a id="section-122"></a>
 
 収録元 `docs/validation/v0.5.md`
 
@@ -14074,7 +14150,7 @@ Windows 11（10.0.26200）・CPython 3.15.2、同一プロセスのechoダミー
 
 ---
 
-<a id="section-122"></a>
+<a id="section-123"></a>
 
 収録元 `docs/validation/v0.6.md`
 
@@ -14135,7 +14211,7 @@ IPC、本番Subsystem/Adapter、稼働中の実体着脱、プロセスを越え
 
 ---
 
-<a id="section-123"></a>
+<a id="section-124"></a>
 
 収録元 `docs/validation/v0.7.md`
 
@@ -14196,7 +14272,7 @@ v0.8のA08（網羅的な障害の組合せ、性能・メモリ測定、長時�
 
 ---
 
-<a id="section-124"></a>
+<a id="section-125"></a>
 
 収録元 `docs/validation/v0.8.md`
 
@@ -14325,7 +14401,7 @@ R22時点ではv0.8.0タグ・Releaseを作成していなかった。後続R23�
 
 ---
 
-<a id="section-125"></a>
+<a id="section-126"></a>
 
 収録元 `docs/validation/v0.9.md`
 
@@ -14413,7 +14489,7 @@ Windows/Linux × CPython 3.12〜3.15の全8環境で、ソース・通常wheel�
 
 ---
 
-<a id="section-126"></a>
+<a id="section-127"></a>
 
 収録元 `docs/validation/v1.0.md`
 
@@ -14484,7 +14560,7 @@ PR #103のhead cc445daをレビューし、契約型と実体、検証の副作�
 
 ---
 
-<a id="section-127"></a>
+<a id="section-128"></a>
 
 収録元 `docs/validation/v1.1.md`
 
@@ -14556,7 +14632,7 @@ R32の公開指示により、[#110](https://github.com/Tao-pyth/nymph-toolkit/i
 
 ---
 
-<a id="section-128"></a>
+<a id="section-129"></a>
 
 収録元 `docs/validation/v1.10.md`
 
@@ -14747,7 +14823,7 @@ v1.9のCI 45414242583はWindows3.13のCognition終了確認で1件失敗。子#1
 
 ---
 
-<a id="section-129"></a>
+<a id="section-130"></a>
 
 収録元 `docs/validation/v1.13-curriculum.md`
 
@@ -14779,7 +14855,7 @@ python -W error -m unittest tests.subsystems.test_japanese_curriculum -v
 
 ---
 
-<a id="section-130"></a>
+<a id="section-131"></a>
 
 収録元 `docs/validation/v1.13-segmentation.md`
 
@@ -14803,7 +14879,7 @@ python -W error -m unittest tests.subsystems.test_japanese_curriculum tests.subs
 
 ---
 
-<a id="section-131"></a>
+<a id="section-132"></a>
 
 収録元 `docs/validation/v1.13-teacher-input.md`
 
@@ -14825,7 +14901,7 @@ python examples/teacher_input_demo.py
 
 ---
 
-<a id="section-132"></a>
+<a id="section-133"></a>
 
 収録元 `docs/validation/v1.14-calendar-input.md`
 
@@ -14847,7 +14923,7 @@ python examples/calendar_demo.py
 
 ---
 
-<a id="section-133"></a>
+<a id="section-134"></a>
 
 収録元 `docs/validation/v1.14-calendar.md`
 
@@ -14871,7 +14947,7 @@ python -W error -m unittest tests.subsystems.test_calendar -v
 
 ---
 
-<a id="section-134"></a>
+<a id="section-135"></a>
 
 収録元 `docs/validation/v1.14-event-alignment.md`
 
@@ -14892,7 +14968,7 @@ python -W error -m unittest tests.adapters.test_event_alignment tests.subsystems
 
 ---
 
-<a id="section-135"></a>
+<a id="section-136"></a>
 
 収録元 `docs/validation/v1.14-japanese-structure.md`
 
@@ -14912,7 +14988,7 @@ python -W error -m unittest tests.subsystems.test_japanese_structure tests.subsy
 
 ---
 
-<a id="section-136"></a>
+<a id="section-137"></a>
 
 収録元 `docs/validation/v1.14.md`
 
@@ -14966,7 +15042,7 @@ py -3.12 tools/check_customer_docs.py --artifacts output/pdf --require-clean --r
 
 ---
 
-<a id="section-137"></a>
+<a id="section-138"></a>
 
 収録元 `docs/validation/v1.15-text-dialogue.md`
 
@@ -14985,7 +15061,7 @@ py -3.12 tools/check_customer_docs.py --artifacts output/pdf --require-clean --r
 
 ---
 
-<a id="section-138"></a>
+<a id="section-139"></a>
 
 収録元 `docs/validation/v1.16-japanese-review.md`
 
@@ -15001,7 +15077,7 @@ py -3.12 tools/check_customer_docs.py --artifacts output/pdf --require-clean --r
 
 ---
 
-<a id="section-139"></a>
+<a id="section-140"></a>
 
 収録元 `docs/validation/v1.16-review-evaluation.md`
 
@@ -15022,7 +15098,7 @@ py -3.12 tools/check_customer_docs.py --artifacts output/pdf --require-clean --r
 
 ---
 
-<a id="section-140"></a>
+<a id="section-141"></a>
 
 収録元 `docs/validation/v1.17-adapter-composition-plan.md`
 
@@ -15036,7 +15112,7 @@ py -3.12 tools/check_customer_docs.py --artifacts output/pdf --require-clean --r
 
 ---
 
-<a id="section-141"></a>
+<a id="section-142"></a>
 
 収録元 `docs/validation/v1.17-adapter-composition-start.md`
 
@@ -15057,7 +15133,7 @@ py -3.12 tools/check_customer_docs.py --artifacts output/pdf --require-clean --r
 
 ---
 
-<a id="section-142"></a>
+<a id="section-143"></a>
 
 収録元 `docs/validation/v1.17-adapter-zip-catalog.md`
 
@@ -15072,7 +15148,7 @@ py -3.12 tools/check_customer_docs.py --artifacts output/pdf --require-clean --r
 
 ---
 
-<a id="section-143"></a>
+<a id="section-144"></a>
 
 収録元 `docs/validation/v1.17-candidate-ledger.md`
 
@@ -15088,7 +15164,7 @@ ADR 0056（`docs/adr/0056-v1.17-input-candidate-ledger.md`） の条件を 台�
 
 ---
 
-<a id="section-144"></a>
+<a id="section-145"></a>
 
 収録元 `docs/validation/v1.17-diagnostic-reconnect.md`
 
@@ -15103,7 +15179,7 @@ ADR 0056（`docs/adr/0056-v1.17-input-candidate-ledger.md`） の条件を 台�
 
 ---
 
-<a id="section-145"></a>
+<a id="section-146"></a>
 
 収録元 `docs/validation/v1.17-document-pdf.md`
 
@@ -15118,7 +15194,7 @@ ADR 0056（`docs/adr/0056-v1.17-input-candidate-ledger.md`） の条件を 台�
 
 ---
 
-<a id="section-146"></a>
+<a id="section-147"></a>
 
 収録元 `docs/validation/v1.17-official-document-zip.md`
 
@@ -15139,7 +15215,7 @@ ADR 0056（`docs/adr/0056-v1.17-input-candidate-ledger.md`） の条件を 台�
 
 ---
 
-<a id="section-147"></a>
+<a id="section-148"></a>
 
 収録元 `docs/validation/v1.17-resident-control-sharing.md`
 
@@ -15165,7 +15241,7 @@ PR #259の最終head `f3ca93a3ea00d28c6cee885a68b94dcef068d637` で全体CIが�
 
 ---
 
-<a id="section-148"></a>
+<a id="section-149"></a>
 
 収録元 `docs/validation/v1.17-resident-owner.md`
 
@@ -15180,7 +15256,7 @@ PR #259の最終head `f3ca93a3ea00d28c6cee885a68b94dcef068d637` で全体CIが�
 
 ---
 
-<a id="section-149"></a>
+<a id="section-150"></a>
 
 収録元 `docs/validation/v1.17-resident-signin.md`
 
@@ -15207,7 +15283,7 @@ B17-03・04の実機受入は未完了です。計測中のNYMPHから独立し�
 
 ---
 
-<a id="section-150"></a>
+<a id="section-151"></a>
 
 収録元 `docs/validation/v1.18-adapter-release-index.md`
 
@@ -15249,7 +15325,7 @@ Ubuntu/Python 3.13・3.14・3.15の全体テストでIncompleteRead回帰が失�
 
 ---
 
-<a id="section-151"></a>
+<a id="section-152"></a>
 
 収録元 `docs/validation/v1.18-adapter-update-application.md`
 
@@ -15285,7 +15361,7 @@ PR #265では前head run #568が成功しているが、#267の新head CIは別�
 
 ---
 
-<a id="section-152"></a>
+<a id="section-153"></a>
 
 収録元 `docs/validation/v1.18-memory-search.md`
 
@@ -15314,7 +15390,23 @@ PR #261 head `ccc2d4ea46fb6e223aa6469e9b6066f159d484c4` の[CI run #47385192451]
 
 ---
 
-<a id="section-153"></a>
+<a id="section-154"></a>
+
+収録元 `docs/validation/v1.18-official-web-zip.md`
+
+## v1.18 B18-06 — 公式Web ZIP
+
+[子Issue #266](https://github.com/Tao-pyth/nymph-toolkit/issues/266)・ADR 0070（`docs/adr/0070-v1.18-official-web-zip.md`）で追跡します。
+
+本体wheelにWeb実装が存在しないことを確認します。合成localhostのHTTPページと一時Markdownを、公式Web・Document ZIPを同じ構成で起動してMemoryに保存します。許可originの文字列リスト、リストの型が違う設定、非許可originの拒否、元URLと保存結果を照合します。
+
+公式Webと同じ実装を持つ試験用の基準版を、公開候補の実物ZIPと模擬Releaseで比較します。Webだけが次の起動で更新されること、DocumentのハッシュとMemoryの先行記録を再起動後も照会できることを、LOCAL/PROCESSのWeb配置で確認します。
+
+公式ZIPと索引は同じソースで再生成し、ハッシュと内容を照合します。実際の公開Releaseへの添付と公開後の取得は別に記録します。
+
+---
+
+<a id="section-155"></a>
 
 収録元 `docs/validation/v1.18-resident-continuity.md`
 
@@ -15383,7 +15475,7 @@ source commit `70de9ab2d60bbf87ef2caf31277af055c7f36845`、run ID `c8373f2d36aa4
 
 ---
 
-<a id="section-154"></a>
+<a id="section-156"></a>
 
 収録元 `docs/validation/v1.2.md`
 
@@ -15456,7 +15548,7 @@ B02-01〜06の初期実装受入は合格。今回の実装判断、公開Core/M
 
 ---
 
-<a id="section-155"></a>
+<a id="section-157"></a>
 
 収録元 `docs/validation/v1.3.md`
 
@@ -15521,7 +15613,7 @@ B03-01〜06の初期実装受入は合格。今回の実装判断と未採用範
 
 ---
 
-<a id="section-156"></a>
+<a id="section-158"></a>
 
 収録元 `docs/validation/v1.4.md`
 
@@ -15576,7 +15668,7 @@ artifact 14914438438を取得し、clean対象SHA・132入力・Markdown/PDF/HTM
 
 ---
 
-<a id="section-157"></a>
+<a id="section-159"></a>
 
 収録元 `docs/validation/v1.5.md`
 
@@ -15635,7 +15727,7 @@ python tools/check_docs.py
 
 ---
 
-<a id="section-158"></a>
+<a id="section-160"></a>
 
 収録元 `docs/validation/v1.6.md`
 
@@ -15692,7 +15784,7 @@ PR #143 / d0f22ebe642b2601b98f2b1376640d404f7dba1eでB06-01〜06の採用範囲�
 
 ---
 
-<a id="section-159"></a>
+<a id="section-161"></a>
 
 収録元 `docs/validation/v1.7.md`
 
@@ -15754,7 +15846,7 @@ python tools/check_dist.py --dist-dir .git/v17-dist
 
 ---
 
-<a id="section-160"></a>
+<a id="section-162"></a>
 
 収録元 `docs/validation/v1.8.md`
 
@@ -15809,7 +15901,7 @@ PR [#156](https://github.com/Tao-pyth/nymph-toolkit/pull/156)、9d690ea001df6a1d
 
 ---
 
-<a id="section-161"></a>
+<a id="section-163"></a>
 
 収録元 `docs/validation/v1.9.md`
 
@@ -15897,7 +15989,7 @@ v1.9ブランチ限定のWindows/Python3.13診断ジョブで実行し、成否�
 
 ---
 
-<a id="section-162"></a>
+<a id="section-164"></a>
 
 収録元 `docs/validation/windows-shutdown.md`
 
@@ -15972,7 +16064,7 @@ PR初回pushで結果追記後の引継ぎ書生成が一時的なファイル�
 
 ---
 
-<a id="section-163"></a>
+<a id="section-165"></a>
 
 収録元 `docs/development.md`
 
@@ -16017,10 +16109,11 @@ Docsを変更した場合は引継ぎ書を同期する。顧客資料の確認�
 .venv/Scripts/python.exe tools/check_api.py
 .venv/Scripts/python.exe tools/check_contracts.py
 .venv/Scripts/python.exe tools/check_completion.py
-.venv/Scripts/python.exe tools/build_adapter_zip.py document --out-dir dist/adapters
+.venv/Scripts/python.exe tools/build_adapter_zip.py document web --out-dir dist/adapters --index
 .venv/Scripts/python.exe examples/document_demo.py --adapter-zip dist/adapters/ntk-document-1.18.0.zip
 .venv/Scripts/python.exe examples/cognition_demo.py --adapter-zip dist/adapters/ntk-document-1.18.0.zip
-.venv/Scripts/python.exe -m pip install --no-deps ./packages/document
+.venv/Scripts/python.exe examples/web_demo.py --adapter-zip dist/adapters/ntk-web-1.18.0.zip
+.venv/Scripts/python.exe -m pip install --no-deps ./packages/document ./packages/web
 .venv/Scripts/python.exe -W error -m unittest discover -s tests -t . -v
 .venv/Scripts/python.exe examples/runtime_demo.py
 .venv/Scripts/python.exe examples/registry_demo.py
@@ -16037,7 +16130,7 @@ Docsを変更した場合は引継ぎ書を同期する。顧客資料の確認�
 
 distには対象版のwheelとsdistを一つずつ置く。古い版が残っている場合は対象を確認して作業フォルダ外へ保管する。check_distは新規仮想環境へwheelを通常インストールして全件テストを実行し、公開import・LICENSE・メタデータ、sdistから同一wheelへの再ビルドを確認する。ソースとwheelの両方で、SQLiteへ4,096件を実際に保存する履歴上限の試験を行う。
 
-DocumentとCognitionのZIP実行例は、本体だけを導入した仮想環境で先に確認する。続く総合試験では、従来の登録経路と実装単体も照合するため独立Documentパッケージを明示インストールする。ZIP選択の再確認には本体だけを入れた環境を使う。
+Document、Cognition、WebのZIP実行例は、本体だけを導入した仮想環境で先に確認する。続く総合試験では、従来の登録経路と実装単体も照合するため独立Document・Webパッケージを明示インストールする。ZIP選択の再確認には本体だけを入れた環境を使う。
 
 ### CIが実行する検証
 
@@ -16235,7 +16328,7 @@ v1.7時点の手順では`python -m pip install -e .`後に配布版1.7.0を確�
 
 ---
 
-<a id="section-164"></a>
+<a id="section-166"></a>
 
 収録元 `docs/issue-workflow.md`
 
@@ -16580,7 +16673,7 @@ Runtime停止・再起動は同じ親とマイルストーンの[#188](https://g
 
 ---
 
-<a id="section-165"></a>
+<a id="section-167"></a>
 
 収録元 `docs/release.md`
 
@@ -16910,7 +17003,7 @@ v1.4 PR #131へ積み重ねたAgencyの開発候補。親#15・子#132〜#136・
 
 ---
 
-<a id="section-166"></a>
+<a id="section-168"></a>
 
 収録元 `CHANGELOG.md`
 
@@ -16927,6 +17020,7 @@ v1.4 PR #131へ積み重ねたAgencyの開発候補。親#15・子#132〜#136・
 - 公開ReleaseとのHTTP通信中断を、候補ごとの失敗結果としてJSONで返す。
 - 準備済みの互換版を次回起動で選び、成功した版と取得元を記録する。ADR 0069（`docs/adr/0069-v1.18-apply-prepared-adapters.md`）
 - 公式Document ZIPのv1.18.0候補は、v1.17.0とv1.18.0に対応する。
+- 公式Web実装を個別ZIPへ移し、Documentと同じ構成・公開索引・互換更新で利用できるようにする。ADR 0070（`docs/adr/0070-v1.18-official-web-zip.md`）
 
 ### v1.17.0（開発候補）
 
@@ -17203,7 +17297,7 @@ v1.4 PR #131へ積み重ねたAgencyの開発候補。親#15・子#132〜#136・
 
 ---
 
-<a id="section-167"></a>
+<a id="section-169"></a>
 
 収録元 `LICENSE`
 
