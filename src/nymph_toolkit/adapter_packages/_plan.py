@@ -3,9 +3,12 @@
 # SPDX-License-Identifier: Apache-2.0
 from dataclasses import dataclass, replace
 from importlib.metadata import PackageNotFoundError, version
+import json
+import math
 import re
 
 from nymph_toolkit.contracts import ModuleAdvertisement, Placement
+from nymph_toolkit.adapter_support import credential_reference_name
 from ._archive import AdapterPackage
 from ._manifest import VERSION, _NAME, _PACKAGE, _match, _table
 from ._state_files import encode_state, read_configuration, read_prepared, read_state, release_origin
@@ -155,6 +158,60 @@ def _config_matches(value, kind):
         return type(value) is int and -(2**53 - 1) <= value <= 2**53 - 1
     if kind == "boolean":
         return type(value) is bool
+    if kind == "json":
+        try:
+            count = 0
+
+            def visit(item, depth, ancestors):
+                nonlocal count
+                if depth > 16:
+                    raise ValueError("JSON configuration exceeds its depth limit")
+                count += 1
+                if count > 4096:
+                    raise ValueError("JSON configuration exceeds its value limit")
+                if type(item) is dict:
+                    identity = id(item)
+                    if identity in ancestors or any(type(key) is not str for key in item):
+                        raise ValueError("Invalid JSON object")
+                    ancestors.add(identity)
+                    try:
+                        for child in item.values():
+                            visit(child, depth + 1, ancestors)
+                    finally:
+                        ancestors.remove(identity)
+                elif type(item) in (list, tuple):
+                    identity = id(item)
+                    if identity in ancestors:
+                        raise ValueError("Cyclic JSON array")
+                    ancestors.add(identity)
+                    try:
+                        for child in item:
+                            visit(child, depth + 1, ancestors)
+                    finally:
+                        ancestors.remove(identity)
+                elif type(item) is str:
+                    item.encode("utf-8")
+                elif type(item) is float:
+                    if not math.isfinite(item):
+                        raise ValueError("JSON numbers must be finite")
+                elif item is not None and type(item) not in (int, bool):
+                    raise ValueError("Unsupported JSON configuration value")
+
+            visit(value, 1, set())
+
+            def thaw(item):
+                if type(item) is dict:
+                    return {key: thaw(child) for key, child in item.items()}
+                if type(item) in (list, tuple):
+                    return [thaw(child) for child in item]
+                return item
+
+            encoded = json.dumps(
+                thaw(value), ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False,
+            ).encode("utf-8")
+            return len(encoded) <= 32768
+        except (ValueError, TypeError, OverflowError, RecursionError, UnicodeEncodeError):
+            return False
     return type(value) is str and _CREDENTIAL.fullmatch(value) is not None
 
 
@@ -185,6 +242,11 @@ def _plan_adapter(module_id, selection, installed):
                 raise AdapterPlanError("config", f"{module_id}: missing configuration field {name}")
         elif not _config_matches(settings[name], field.kind):
             raise AdapterPlanError("config", f"{module_id}: invalid configuration field {name}")
+        elif field.kind == "credential_ref" and field.label is not None:
+            try:
+                credential_reference_name(settings[name])
+            except ValueError as error:
+                raise AdapterPlanError("config", f"{module_id}: invalid credential reference for {name}") from error
     if set(dict(selection.dependencies)) != set(dict(manifest.dependencies)):
         raise AdapterPlanError("dependency", f"{module_id}: dependency roles must match the manifest")
     for requirement in manifest.python_requirements:

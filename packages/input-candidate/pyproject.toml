@@ -1,0 +1,22 @@
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "nymph-toolkit-input-candidate"
+version = "1.19.0"
+description = "The official input candidate adapter for Nymph Toolkit."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+dependencies = ["nymph-toolkit>=1.18.0,<1.20.0"]
+
+[project.optional-dependencies]
+ai = ["httpx==0.28.1"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/nymph_toolkit_input_candidate"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/src", "/adapter.toml", "/pyproject.toml", "/README.md", "/LICENSE"]
