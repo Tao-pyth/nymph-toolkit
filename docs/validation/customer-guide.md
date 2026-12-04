@@ -137,3 +137,8 @@ Windows・Node.js 24.22.3・Chromium 151.0.7922.34でコミット`b51ae6e9539bf7
 #265最終親head 0e2abbdのpush run #572は成功、PR run #573は確認時点で実行中。PR #276はこのheadを親にしてローカルで積み直し、関連17テストが成功したが、更新後のPR #276 CIはpush後に確認する。旧headのrun #568や先行run #486は今回のheadの検証証拠とは扱わない。
 
 顧客ガイド18Xとdocs/adapter-zip.mdには、登録配布元からの互換候補準備、応答上限、取得失敗時の結果、ntk.tomlと成功ロックの不変を記載済みである。更新したCHANGELOG・進捗表と本文・図を照合し、顧客向け説明は変えず入力SHA-256だけ同期する。公開v1.13.0のRelease添付は変更しない。
+
+
+## PR #276最終親のclean顧客資料確認（2026-12-05）
+
+最終親0e2abbdから積み直したPR #276 commit 4aa79b1b5c94ef6bd7e3272f1554b351344426a6の顧客ガイドをWindows / Node.js 24.22.3 / Chromium 151.0.7922.34で生成した。Markdown/PDF/HTML一致、295入力、50ページ・37図、配置検査が成功し、--require-cleanも成功した。manifestは同commitを参照し、working_tree_dirty=falseを記録する。全50ページのPNGをコンタクトシートで確認し、18Xの43ページを拡大して、本文・図・表の欠けや重なりがなく、最小余白15 pxであることを確認した。今回の変更では顧客ガイド本文・図を変更していない。公開v1.13.0のRelease添付は変更しない。
