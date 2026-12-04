@@ -4,7 +4,7 @@
   "status": "development",
   "published_version": "1.12.0",
   "reviewed_on": "2026-12-04",
-  "review_note": "2026-12-04にv1.18のCI最新結果と、終端イベントなく1,303/1,440で中断したB18-03計測の証拠を同期し、公開v1.12.0・開発候補v1.18.0の顧客向け本文・図・契約・利用条件・制約・公開状態を再照合した。未解決事項は開発候補の進捗として記録し、顧客向け契約・本文・図は変えない。",
+  "review_note": "2026-12-04にPR #263のB18-03中断記録を同期し、PR #278のSQLite初回journal作成競合修正を実装・契約・顧客向け説明へ照合した。顧客ガイド本文・図の契約は変更せず、公開v1.12.0と開発候補v1.18.0の区別を維持した。",
   "sources": {
     "AGENTS.md": "7feab6b78eae2645346f26c265f9f977c12453c59f9c209885b9e03f7687eccd",
     "CHANGELOG.md": "8ed853156bebb810d64c03636850876dee31117c6e183fadc6d16ea83c24f5f2",
@@ -256,7 +256,7 @@
     "src/nymph_toolkit/resident/__init__.py": "f7ad8eb8b2009b7540fd36787b60ff387597815a1266fbf341cae1cc58f84ed0",
     "src/nymph_toolkit/resident/__main__.py": "5f11b73a42ea5ad04f6dc028180c1e0f40a31f4e647ff2456ff817693b8d164b",
     "src/nymph_toolkit/resident/_control.py": "72ba07432467ffa70ff4c3c42ddd3bfe422294ef69c7cffc5fdb76cf40290aec",
-    "src/nymph_toolkit/resident/_journal.py": "5c8339bf1ddfd4b3190116c19b041a78af8681f0f49e81c63f612811287dfebf",
+    "src/nymph_toolkit/resident/_journal.py": "f2d56149f6b2e8d75ffb1d8c4f34705f09d537d224fe28f7512efdfc913a0526",
     "src/nymph_toolkit/resident/_lease.py": "af55fddf4be493a038d75250a597d184e43b35d7bc7e3be391c099ad900e78f5",
     "src/nymph_toolkit/resident/_signin.py": "a92e68f45d8ab629f956a0b458ba6eb084db157cbebd025126dfb096908014fb",
     "src/nymph_toolkit/subsystems/__init__.py": "c5cec314174d0688ab53d3a17f4c12d9c533b1b8710fad6144d34989f68222c8",
