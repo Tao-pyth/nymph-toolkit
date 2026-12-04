@@ -4,7 +4,7 @@
   "status": "development",
   "published_version": "1.13.0",
   "reviewed_on": "2026-12-05",
-  "review_note": "B18-03 current status updated from read-only run snapshots. The customer guide states that 24-hour acceptance remains pending until the fixed 1440-sample and shutdown checks finish.",
+  "review_note": "B18-03を2026-12-05 05:17:46 JSTの49/1440・offset 2880秒snapshotへ同期。24時間受入は継続中と照合し、顧客ガイドの未完了表示を維持。本文・図の契約変更なし。",
   "sources": {
     "AGENTS.md": "1e3876c12059e0da1b3201bf0bcdb4fdd4887b92b521063333400722eae8e6f9",
     "CHANGELOG.md": "2124cd5995b9a3af76e44f3e51c15c1298afc1cc25bc1fce78612ebada1405fa",
@@ -97,7 +97,7 @@
     "docs/event-alignment.md": "f2a0bd39ab5e20636965313fa6fca2fae1ded9723522791f0ccabab7720cf024",
     "docs/getting-started.md": "a33c20c580b08c6930b7e10cb1ddc874c535f1b5e6e3129f24a80431327a018a",
     "docs/hybrid.md": "fae74a53f5c0ae1b9be69381484565f170c639bdea4a1034d27e273129e6001d",
-    "docs/implementation-progress.md": "b68c655f860d21b18f131f3a02ac082e41e31140e5502279029bc2e8cac8fc02",
+    "docs/implementation-progress.md": "97bcb3fe74f0595950170b315cea46432e0d21408e595dac88efa2a42a026a7c",
     "docs/interaction.md": "35b786759fd51cf79cbc85937a21b52ca77494afcc6c2c5ca9b6b8b9d081ff42",
     "docs/issue-workflow.md": "c7e736fc8964dce988c64a1e347342d392cee0999ece823a02b793709ee69e6d",
     "docs/japanese-review.md": "a64f0d41eb809c8845b8c465cd9e01b462335fa91ee79ef67407e43d4178ecb2",
