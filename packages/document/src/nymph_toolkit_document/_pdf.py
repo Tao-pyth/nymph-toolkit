@@ -8,8 +8,7 @@ from pypdf import PdfReader
 from pypdf.errors import PyPdfError
 
 from nymph_toolkit.contracts import OperationFailure
-from nymph_toolkit.contracts._memory_record import KINDS, SOURCES, RecordTooLarge, canonical, identifier, timestamp
-from ._reader import read_file
+from ._reader import _metadata, _record, read_file
 
 MAX_FILE_BYTES = 1024 * 1024
 MAX_PAGES = 32
@@ -66,23 +65,11 @@ def read_pdf_record(root, request):
     try:
         if type(request) is not dict or set(request) != _INGEST_FIELDS:
             raise ValueError("PDF ingest requires path, page, record_id, kind, source_kind and occurred_at")
-        identifier(request["record_id"])
-        if request["kind"] not in KINDS or request["source_kind"] not in SOURCES:
-            raise ValueError("Unknown kind or source_kind")
-        occurred = timestamp(request["occurred_at"])
+        metadata = _metadata(request)
     except (ValueError, TypeError, OverflowError) as error:
         return OperationFailure("document.invalid", str(error))
     extracted = read_page(root, request["path"], request["page"])
     if isinstance(extracted, OperationFailure):
         return extracted
     value = extracted["input"]
-    try:
-        record, _ = canonical({
-            "record_id": request["record_id"], "kind": request["kind"], "source_kind": request["source_kind"],
-            "occurred_at": occurred, "source": value["source"], "content": value["content"],
-        })
-        return record
-    except RecordTooLarge:
-        return OperationFailure("document.too_large", "Memory record exceeds 4096 JSON bytes; no record saved")
-    except (ValueError, TypeError, OverflowError) as error:
-        return OperationFailure("document.invalid", str(error))
+    return _record(metadata, value["content"], value["source"])

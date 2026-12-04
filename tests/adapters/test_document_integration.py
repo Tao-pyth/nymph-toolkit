@@ -198,7 +198,15 @@ class DocumentIntegrationTests(unittest.IsolatedAsyncioTestCase):
                         self.assertEqual(db.execute("SELECT record_id FROM records").fetchall(), [("doc-1",)])
 
     def test_document_imports_only_public_contracts(self):
-        for path in Path(document.__file__).parent.glob("*.py"):
+        for path in Path(document.__file__).parent.rglob("*.py"):
             for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
-                names = [a.name for a in node.names] if isinstance(node, ast.Import) else [node.module or ""] if isinstance(node, ast.ImportFrom) else []
-                self.assertFalse(any(n.startswith(("nymph_toolkit.core", "nymph_toolkit.subsystems")) for n in names), path)
+                if isinstance(node, ast.Import):
+                    names = [alias.name for alias in node.names]
+                elif isinstance(node, ast.ImportFrom) and node.level == 0:
+                    names = [f"{node.module}.{alias.name}" for alias in node.names]
+                else:
+                    continue
+                for name in names:
+                    if name.split(".")[0] == "nymph_toolkit":
+                        self.assertTrue(name.startswith("nymph_toolkit.contracts."), (path, name))
+                        self.assertFalse(any(part.startswith("_") for part in name.split(".")), (path, name))

@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
+from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
 from nymph_toolkit.contracts import (
@@ -50,8 +51,14 @@ class _Document:
         self.ready = self.closing = self.busy = self.bound = False
         self.enable_pdf = config.get("enable_pdf", False)
         if self.enable_pdf:
+            # ZIP planning checks the manifest. Direct factory registrations
+            # must enforce the same parser version before advertising pdf/1.
             try:
+                if version("pypdf") != "7.2.0":
+                    raise ValueError("enable_pdf requires pypdf==7.2.0")
                 from ._pdf import read_page, read_pdf_record
+            except PackageNotFoundError as error:
+                raise ValueError("enable_pdf requires pypdf==7.2.0") from error
             except ModuleNotFoundError as error:
                 if error.name != "pypdf":
                     raise
