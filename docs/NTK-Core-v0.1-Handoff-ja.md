@@ -13508,6 +13508,10 @@ roadmapの割当をv1.20 Desktop、v1.21 動機・情動・Self-Model、v1.22 �
 
 Windows / Python 3.12.10 / Node.js 24.22.3 / pnpm 11.25.0 / Playwright Chromium 151.0.7922.34で、305入力の照合後にMarkdown/HTML/PDFを生成した。形式間一致、50ページ・37図、配置検査が成功した。全ページを5枚の接触シートで目視し、文字欠け・重なり・文字化け・図の判読困難はなかった。これは変更中のworktree previewで、`working_tree_dirty=true`。clean commitの再生成・`--require-clean`とPush後のCustomer Docs CIを次に確認する。
 
+### 2026-12-04 v1.18候補 Customer Docs clean検証
+
+cleanなcommit `3f4f8fcb3af949b9ac7062b0069e4ae9c7ae0a82`からHTML/PDFを再生成した。`check_customer_docs.py --require-clean`に成功し、JSONは同commitを参照、`working_tree_dirty=false`、305入力・50ページ・37図を記録する。5枚の接触シートはpreviewで確認したものとすべて同一で、全50ページに欠け・重なり・文字化け・図の判読困難はない。PDF SHA-256は`e361a212bc4dc134cb3490241644f316690ba3227ff0b18eb36ce70604f2c615`、HTML SHA-256は`6d7b0f4c00c1960850ec4e0e9396bcef9d0fe95fdfa9ede0604908808c4a5a2c`。Customer Docs CIはPush後に確認する。
+
 ---
 
 <a id="section-117"></a>
