@@ -173,3 +173,9 @@ Windows / Python 3.12.10 / Node.js 24 / pnpm 11.25.0 / Chromium 151.0.7922.34で
 開発進捗へB18-03の18:46 JST実測値と、B19-01のCI run #47303315344完了・run #47307245832進行中を反映した。B18の8時間時点`delivery_stopped`は試験スクリプトの1/3位置で予定された診断操作で、24時間測定を停止していないとスクリプトの条件と実行記録を照合した。公開機能・利用契約・制約・図には変更がないため顧客ガイド本文は維持し、レビュー証跡の理由を更新した。
 
 Windows / Python 3.12.10 / Node.js 24.22.3 / pnpm 11.25.0 / Chromium 151.0.7922.34で305入力を確認し、cleanなcommit `ebd49cecbac9727f4d8492c08d2783a9bf3b50a6`からHTML/PDFを生成した。`--require-clean`、Markdown/HTML/PDF一致、50ページ・37図、配置検査が成功した。全50ページの生成PNGを5枚の接触シートで目視し、文字欠け・重なり・文字化け・図の判読困難はない。PDF SHA-256は`f9589eee409f9aeb333d8b1141fc181670d7d12005702612c7aca83b48a54898`、HTML SHA-256は`6d968f0fba61d1c492658c3a2ab49361cbe9e3ae000bd236a05085f8fad578b2`。Push後のCustomer Docs CIは未確認。
+
+## 2026-12-04 B18-08受入・B19-03保持条件・ロードマップ同期
+
+roadmapの割当をv1.20 Desktop、v1.21 動機・情動・Self-Model、v1.22 個体データへ整合し、v1.19を現在の実装対象、v1.20〜v1.23を後続計画として区別した。GitHub #310の完了条件をacceptanceへ追加し、PR #311のテスト限定範囲（製品コード・observe契約を変更しない）を記録した。音声候補TTL後の削除・期限印の方針を受入表に記し、#287で未確定のrevoke_scope応答保持期間を明示した。これらは計画/受入状況の変更で、顧客ガイドの公開機能・利用契約・図に変更はないため本文を維持した。確認証跡にはこの判断をレビュー理由として記録した。
+
+Windows / Python 3.12.10 / Node.js 24.22.3 / pnpm 11.25.0 / Playwright Chromium 151.0.7922.34で、305入力の照合後にMarkdown/HTML/PDFを生成した。形式間一致、50ページ・37図、配置検査が成功した。全ページを5枚の接触シートで目視し、文字欠け・重なり・文字化け・図の判読困難はなかった。これは変更中のworktree previewで、`working_tree_dirty=true`。clean commitの再生成・`--require-clean`とPush後のCustomer Docs CIを次に確認する。

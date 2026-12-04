@@ -347,12 +347,12 @@ R33の開発に続き、PR #116のレビュー・マージ・公開が指示さ�
 | 接続・配布 | 公開接続契約と互換性、単一配布と任意依存 | 個別分割の必要性と版の対応。独立導入が必要な対象から判断 |
 | Memory・Document | 出典付きSQLite記録、UTF-8 txt/mdの明示取込とv1.17候補のPDFページ取込 | v1.18のB18-01で言い換えを指定する出典付き検索を評価する。改訂・忘却、既存のCognition・Sleepへの影響はB18-02で扱う。[v1.18親Issue](https://github.com/Tao-pyth/nymph-toolkit/issues/257) |
 | Cognition・Text・Web | 教師付き学習、注釈訂正、明示観測とWeb本文取込 | 未分割文からの学習・自由会話は版未割当。既存の教師付き学習、注釈訂正、明示観測を基点に、評価教材と観測方法を決める。実外部AI前処理は[v1.12の設定・管理と並行する作業](#v112-adapter-integration)で扱う |
-| Agency・Persona | 規則ベース判断、実行循環、外部差分適用、人格を使う判断 | 動機・情動・Self-Modelは版未割当。Agencyの判断根拠とPersonaの版付き状態を基点に、状態表現・観測方法・更新主体を決める。Coreは実行管理を担う |
+| Agency・Persona | 規則ベース判断、実行循環、外部差分適用、人格を使う判断 | 動機・情動・Self-Modelは[v1.21 #295](https://github.com/Tao-pyth/nymph-toolkit/issues/295)へ割当済み。具体的な状態表現・観測方法・更新主体はIssue/ADRで決める。Coreは実行管理を担う |
 | Sleep・Discord Voice | Sleep内の統合・忘却・夢・人格案、睡眠活動、同意付き期限内観測。Discord Bot確認はADR 0040でクリア | 個体全体の発達状態の継続性、音声候補化の同意・保持・削除。音声候補化はv1.11の入力契約とv1.10の音声観測契約を前提に検討する |
-| Desktop | 版未割当 | 対象OSと観測範囲を先に定め、Coreの接続・活動契約と既存の取得経路を踏まえて操作権限・承認・失敗時の動作と受入条件を設計する |
-| 個体データ | 版未割当 | 記憶・発達状態の復元と、複製・移植・伝播に必要な同一性・由来・責務を決定 |
+| Desktop | v1.20 #289 | 対象OSと観測範囲を先に定め、Coreの接続・活動契約と既存の取得経路を踏まえて操作権限・承認・失敗時の動作と受入条件を設計する |
+| 個体データ | v1.22 #299 | 記憶・発達状態の復元と、複製・移植・伝播に必要な同一性・由来・責務を決定 |
 
-版未割当の課題は、先行契約・検証法を具体化してから配分する。配分の変更は理由、依存関係、受入への影響をIssue・ADR・ロードマップへ記録する。
+残る版未割当の課題は、先行契約・検証法を具体化してから配分する。配分の変更は理由、依存関係、受入への影響をIssue・ADR・ロードマップへ記録する。
 
 ## v1.18.0の採用範囲（2026年12月4日）
 
@@ -371,12 +371,12 @@ R37に記録したv1.10.0までの反復実装は当時の目標として保持�
 
 ## v1.19.0 現在の採用範囲（2026年12月4日）
 
-最新の採用済みマイルストーンは[#29 v1.19.0](https://github.com/Tao-pyth/nymph-toolkit/milestone/29)、親Issueは[#283](https://github.com/Tao-pyth/nymph-toolkit/issues/283)。B19の受入・公開は未完了で、公開版は引き続きv1.13.0である。
+現在の実装対象マイルストーンは[#29 v1.19.0](https://github.com/Tao-pyth/nymph-toolkit/milestone/29)、親Issueは[#283](https://github.com/Tao-pyth/nymph-toolkit/issues/283)。後続計画はv1.20〜v1.23に割り当て済みだが、B18/B19の受入・公開が先行する。B19の受入・公開は未完了で、公開版は引き続きv1.13.0である。
 
 | 段階 | 採用範囲 | Issue・状態 |
 |---|---|---|
 | B19-00 | 音声・候補・Memoryそれぞれの同意と撤回 | [#284](https://github.com/Tao-pyth/nymph-toolkit/issues/284)。音声候補のTTL後は本文・採用payload・要求指紋・参加者/セッション情報・出典・同意参照・時刻と期限を消し、候補IDと`expired`だけを残す。期限印は同一IDの再利用を拒否し、4096行上限に数える。具体的な実装条件は#287へ記録する。 |
-| B19-01 | `ntk.input.prepare/1` の公式個別ZIP、設定JSON型、Responses資格情報参照と明示許可。候補台帳DBは本体wheelに維持 | [#285](https://github.com/Tao-pyth/nymph-toolkit/issues/285)・[ADR 0075](adr/0075-v1.19-official-input-candidate-zip.md)。実装・ローカル統合確認済み。追加Push CI run #47303315344（commit `f581a81`）は18:16 JST時点で10成功・4 Windows全回帰ジョブ実行中・任意診断2 skip・失敗なし。ブランチPush済みだがPR未作成。Issue受入・公開後確認が残る。 |
+| B19-01 | `ntk.input.prepare/1` の公式個別ZIP、設定JSON型、Responses資格情報参照と明示許可。候補台帳DBは本体wheelに維持 | [#285](https://github.com/Tao-pyth/nymph-toolkit/issues/285)・[ADR 0075](adr/0075-v1.19-official-input-candidate-zip.md)。実装・ローカル統合確認済み。Push CI run #47303315344（commit `f581a81`）は14成功・任意診断2 skipで完了。最新Push CI run #47311418837（commit `88fea65956bdada042d67af24a857d6893314405`）は19:18 JST時点で10成功・Windows/Python 3.12〜3.15の4全回帰ジョブ実行中・任意診断2 skip・失敗なし。ブランチPush済みだがPR未作成。Issue受入・公開後確認が残る。 |
 | B19-02 | Discord Voiceの公式個別ZIP | [#286](https://github.com/Tao-pyth/nymph-toolkit/issues/286)。B19-01受入後。 |
 | B19-03 | 音声候補・台帳・Memoryの撤回/採用連携 | [#287](https://github.com/Tao-pyth/nymph-toolkit/issues/287)。TTL後の保持判断はADR 0074へ具体化済み。GitHub連携の403によりIssue更新が未反映のため、IssueへAPI/移行/受入条件を記録するまで未着手。 |
 | B19-04 | Windows常駐構成で2つのZIPと同意を統合 | [#288](https://github.com/Tao-pyth/nymph-toolkit/issues/288)。先行ZIP・同意判断の受入後。 |

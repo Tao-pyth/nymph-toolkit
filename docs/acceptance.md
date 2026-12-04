@@ -509,6 +509,7 @@ Documentと自作Calendarを指定して、接続先の契約、依存順、設�
 | B18-03 | Windowsで同じRuntimeを24時間計測し、予定した保存・活動完了と再接続・終了を照合する。実サインインとスリープ復帰は別試験。[常駐計測](validation/v1.18-resident-continuity.md) |
 | B18-04・05 | 登録済みReleaseと索引の互換性、準備と次回の適用、失敗時の前回成功構成を照合する。[索引](validation/v1.18-adapter-release-index.md)・[適用](validation/v1.18-adapter-update-application.md) |
 | B18-06・07 | 本体wheelと公式アダプタを独立に導入し、Web＋DocumentとText単独の既存契約・出典・DBを照合する。[Web](validation/v1.18-official-web-zip.md)・[Text](validation/v1.18-official-text-zip.md) |
+| B18-08 #310 | 初期PENDING期間と観測前の余裕を確保する。観測後、同じactivityがduration=20秒・priority=1000・より早いplanned startへ更新された状態を待つ。score=1000による即時開始を考慮してPENDING/RUNNINGのどちらも受け入れ、PENDINGなら更新値を保ったままRUNNINGになるまで待つ。RUNNING後のduration/priority更新とplanned start不変、未完了タスクなしを確認する。製品コード・observe契約は変更対象外。[Issue #310](https://github.com/Tao-pyth/nymph-toolkit/issues/310)・[PR #311](https://github.com/Tao-pyth/nymph-toolkit/pull/311) |
 
 ## B19 — 同意したDiscord音声から入力候補を作る
 
@@ -517,5 +518,5 @@ Documentと自作Calendarを指定して、接続先の契約、依存順、設�
 | B19-00 #284 | 音声取得/ASR、候補保持、Memory保持の同意を分ける。未同意、途中参加、撤回、期限切れ、採用前後をADR 0074の期待表と照合する。Memory論理忘却、派生履歴、物理消去の限界を結果に記録する |
 | B19-01 #285 | 入力候補アダプタを個別ZIPとして導入し、prepare/1、既定値・模擬AI・採用済み実AI方式、資格情報参照、明示送信許可、候補採用とMemory保存を確認する。現在のローカル確認は[検証記録](validation/v1.19-input-candidate-zip.md)に記録し、Issue完了の証拠と分ける |
 | B19-02 #286 | #285の導入受入後、Discord Voiceを個別ZIPで導入し、既存の明示接続・同意、期限、撤回、停止とNode/ASR資源回収を確認する |
-| B19-03 #287 | 一人の一観測ごとの文字起こし・出典を候補台帳で照合する。候補同意なしでは保存しない。期限を台帳/本人許可の小さい値にし、撤回で候補を失効、採用後は関連Memoryを論理forgetする。unknown状態の再送なし、学習・外部AI送信なしを確認する |
+| B19-03 #287 | 一人の一観測ごとの文字起こし・出典を候補台帳で照合する。候補同意なしでは保存しない。期限を台帳/本人許可の小さい値にし、期限後は本文・採用payload・要求指紋・参加者/セッション・出典・同意参照・時刻/期限を消して候補IDと`expired`だけを残し、同一IDの再利用を拒否して4096行上限に数える。未失効候補の冪等性指紋は`source_scope`・保持秒・候補同意参照・Memory同意参照も含める。一致要求は同じ候補を返してprepareを再実行せず、いずれかの差は競合にする。期限後は同一要求でも`expired`として拒否し、候補IDを再利用しない。撤回で候補を失効、採用後は関連Memoryを論理forgetする。unknown状態の再送なし、学習・外部AI送信なしを確認する。`revoke_scope`応答記録の保持期間はIssue/ADRで決定してから着手する |
 | B19-04 #288 | 2つの配布ZIPをWindows常駐構成で組み、再接続・再起動後も音声未接続から開始し、明示同意後だけ候補化する。OS、電源、サインイン、起動ID、時刻を記録する |
