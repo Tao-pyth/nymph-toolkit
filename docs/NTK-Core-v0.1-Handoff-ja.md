@@ -12355,6 +12355,19 @@ Memory本文、音声本文、参加者・セッション情報をSelf-Model用�
 4. 活動状態は `ActivitySnapshot` の取得値・revisionとして示し、同じ状態観測からCoreが活動選択や終了を決めたことにしない。
 5. 提供元がない場合と、提供元の取得が失敗した場合を別の `unknown` 理由として示し、既定値で穴埋めしない。
 
+#### 固定入力から値と出典を再現する合成例（提案）
+
+以下の値は表示・照合用のfixtureで、公開フィールド名や保存形式を採用するものではない。各提供元から逐次取得した観測を並べ、全体の同時性を主張しない。
+
+| 例 | 既存契約から得る固定入力 | Self-Modelで再現する値と出典 |
+|---|---|---|
+| 能力 | `ntk.cognition.learning/1.inspect("hello", source_kind="reported")`から `known=true, count=2, documents=2, source_counts={"reported":2}`、evidence `sequence=4, record_id="memory-17", fingerprint="0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef", source_kind="reported"` を得る | 能力値は `unknown / not_assessed`。Cognitionの例数・概念頻度を能力尺度にしない。出典は選択済みCognition module ID、contract ID/version、照会語とsource_kind、evidenceのrecord ID/fingerprint、個別の`observed_at` |
+| 経験 | Memory `get("memory-17")`が `kind="knowledge", source_kind="observed", source="fixture:manual", occurred_at="2026-12-04T12:00:00Z"` を返し、Memory lifecycle `references`が同IDを`active`と返す | 経験参照は `memory-17 / observed / active`。本文はSelf-Modelへ複製しない。出典はMemory module ID、利用した公開contract、原本ID、取得したsource/revision/fingerprint（存在する場合）、lifecycle結果と個別の`observed_at` |
+| 長期人格 | `ntk.persona.traits/1.get()`が `module_id="persona.demo", revision=3, traits={"curiosity":750}, updated_at="2026-12-04T11:59:00Z"` を返す | 長期特性は `curiosity=750`、revision 3として示す。出典はPersona module ID、contract ID/version、revision、updated_atと個別の`observed_at`。短期情動はこのtraitから算出しない |
+| 活動中の状態 | Core `ActivitySnapshot`が `requester_id="nymph", activity_id="activity-9", state=RUNNING, revision=5, scheduled_revision=2, timing_confirmed=true, cleanup_confirmed=true` を返す | 活動状態とrevisionをそのまま示す。出典はTaskManagerのActivitySnapshot、ActivityKey、取得時revision、個別の`observed_at`。状態観測だけで活動を選択・変更・終了しない |
+| 不明値と取得失敗 | 評価契約・提供元の未宣言、または既存Provider操作が`TemporaryUnavailable`を返す | 評価契約なしは `unknown / not_assessed`、提供元未宣言は `unknown / provider_not_declared` と分ける。`TemporaryUnavailable`はその型/codeを保った失敗として返し、値を推定せず、成功・unknownへ置換しない |
+
+固定入力から上表の値と出典が再現できることを#296で照合する。取得時刻は提供元ごとに異なり得る。Cognition例数から能力を、Persona特性から短期状態を、ActivitySnapshotから選択理由を推定しない。この表も未採用提案であり、実装の実行結果を示さない。
 #296の受入例はAgency・Personaの既存契約と照合し、入力と出典から項目の値を再現できることを確認する。全ソースの同時スナップショット、一般知能の測定、感情の正しさはこの確認の主張範囲に含めない。
 
 ### 未決事項と後続条件
@@ -13587,6 +13600,12 @@ Windows / Python 3.12.10 / Node.js 24.22.3 / pnpm 11.25.0 / Playwright Chromium 
 ### 2026-12-04 v1.18候補 Customer Docs clean検証
 
 cleanなcommit `3f4f8fcb3af949b9ac7062b0069e4ae9c7ae0a82`からHTML/PDFを再生成した。`check_customer_docs.py --require-clean`に成功し、JSONは同commitを参照、`working_tree_dirty=false`、305入力・50ページ・37図を記録する。5枚の接触シートはpreviewで確認したものとすべて同一で、全50ページに欠け・重なり・文字化け・図の判読困難はない。PDF SHA-256は`e361a212bc4dc134cb3490241644f316690ba3227ff0b18eb36ce70604f2c615`、HTML SHA-256は`6d7b0f4c00c1960850ec4e0e9396bcef9d0fe95fdfa9ede0604908808c4a5a2c`。Customer Docs CIはPush後に確認する。
+
+### v1.21 Self-Model固定例の設計照合（2026-12-04）
+
+ADR 0076の提案へ、Cognition `inspect`、Memory `get`/lifecycle `references`、Persona `get`、Core `ActivitySnapshot`の合成入力と、Self-Modelで再現する値・出典の対応を追加した。固定例は契約の読取意味を照合する設計資料であり、公開API・保存形式の採用や実装動作の検証ではない。能力をCognition件数で推定しない、Memory本文を複製しない、Persona特性から短期情動を推定しない、活動状態から選択・終了を決めない点を明記した。
+
+ADR 0076をcustomer-guide.sources.jsonの306入力へ反映し、Windows / Python 3.12 / Node 24.22.3 / pnpm 11.25.0 / Playwright Chromiumで顧客ガイドを再生成した。Markdown/PDF/HTML一致、50ページ・37図を確認した。全50ページのPNGは既存のレビュー済みページ画像とSHA-256が一致したため、顧客向け本文・図に変更はない。`tools/build_handoff.py`と`tools/check_docs.py`も成功した。このpreviewは変更中worktreeで、clean commitの`--require-clean`とPush後のCustomer Docs CIを別途確認する。
 
 ---
 

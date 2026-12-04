@@ -4,7 +4,7 @@
   "status": "development",
   "published_version": "1.13.0",
   "reviewed_on": "2026-12-04",
-  "review_note": "ADR 0076は未採用の設計提案であり、公開機能・公開契約を変更しないため顧客向けガイド本文と図は変更不要と判断。",
+  "review_note": "ADR 0076の未採用提案に固定合成例を追加し、Cognition・Memory・Persona・ActivitySnapshotの値と出典を既存契約に照合した。v1.21は未実装設計のため公開ガイドの本文と図は変更しない。",
   "sources": {
     "AGENTS.md": "7feab6b78eae2645346f26c265f9f977c12453c59f9c209885b9e03f7687eccd",
     "CHANGELOG.md": "6734c2362aeb32d92fb7e6efd1c50573d3d6c4f14cd1dea7db28dbdc5986e500",
@@ -83,7 +83,7 @@
     "docs/adr/0073-v1.18-derived-evidence-validity.md": "377fdf0681490a586b84875ef64d9d91845d8bf7fe97aca9aea8bffb18232620",
     "docs/adr/0074-v1.19-voice-consent-and-candidate-retention.md": "0c55e43200237e532ffb233059884f04bb4e11d6c53def167ca95d5c084fcea5",
     "docs/adr/0075-v1.19-official-input-candidate-zip.md": "abf7229be18e31a11e6117411ce1b0b0676d4b43d3240e96564c65fa8a5a4442",
-    "docs/adr/0076-v1.21-self-model-proposal.md": "ceea075a018923e0c696ed097f530a81796db7b7f3aa63cfefbc4dd7e91d6675",
+    "docs/adr/0076-v1.21-self-model-proposal.md": "c032f3f4306d0b18828a3e44c3c108cb3919db609ad5f9e9d6b6996df8b4c1dc",
     "docs/adr/README.md": "5a3cc409b485e25d64c4cdec617b1ccefa0f9b74389f4a1f697c06d1fa616e54",
     "docs/agency-execution.md": "21d07f76f936b5303726141a40dccf7ccd9a03a0861f0cbf32b6bf5ead7ce89d",
     "docs/agency.md": "61e4df267523faaf7f7a6f625c697b1ab7e455f05a0075ee559bfa8a1b52a5eb",
