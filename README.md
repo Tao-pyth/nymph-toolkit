@@ -35,11 +35,7 @@ Agencyの初期決定・保存・照会に加え、v1.6段階で活動登録・�
 
 ## v1.19.0開発候補 — 同意した入力から候補を作る
 
-最新の採用済み段階はv1.19.0ですが、公開版はv1.12.0のままです。B19-01では `ntk.input.prepare/1` を公式個別ZIPへ移し、既存候補台帳とMemoryへの明示採用を維持します。ZIP・Responses API設定・既存台帳の連携は実装とローカル検証中で、v1.19全体の受入・公開を完了した状態ではありません。[進捗](docs/implementation-progress.md)・[B19-01の判断](docs/adr/0075-v1.19-official-input-candidate-zip.md)・[検証](docs/validation/v1.19-input-candidate-zip.md)
-
-## v1.19.0開発候補 — 同意した入力から候補を作る
-
-最新の採用済み段階はv1.19.0ですが、公開版はv1.12.0のままです。B19-01では `ntk.input.prepare/1` を公式個別ZIPへ移し、既存候補台帳とMemoryへの明示採用を維持します。ZIP・Responses API設定・既存台帳の連携は実装とローカル検証中で、v1.19全体の受入・公開を完了した状態ではありません。[進捗](docs/implementation-progress.md)・[B19-01の判断](docs/adr/0075-v1.19-official-input-candidate-zip.md)・[検証](docs/validation/v1.19-input-candidate-zip.md)
+最新の採用済み段階はv1.19.0ですが、公開版はv1.13.0です。B19-01では `ntk.input.prepare/1` を公式個別ZIPへ移し、既存候補台帳とMemoryへの明示採用を維持します。ZIP・Responses API設定・既存台帳の連携は実装とローカル検証中で、v1.19全体の受入・公開を完了した状態ではありません。[進捗](docs/implementation-progress.md)・[B19-01の判断](docs/adr/0075-v1.19-official-input-candidate-zip.md)・[検証](docs/validation/v1.19-input-candidate-zip.md)
 
 ## v1.18.0開発候補 — 出典を確認するMemory検索
 

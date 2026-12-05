@@ -281,11 +281,7 @@ Agencyの初期決定・保存・照会に加え、v1.6段階で活動登録・�
 
 ### v1.19.0開発候補 — 同意した入力から候補を作る
 
-最新の採用済み段階はv1.19.0ですが、公開版はv1.12.0のままです。B19-01では `ntk.input.prepare/1` を公式個別ZIPへ移し、既存候補台帳とMemoryへの明示採用を維持します。ZIP・Responses API設定・既存台帳の連携は実装とローカル検証中で、v1.19全体の受入・公開を完了した状態ではありません。進捗（`docs/implementation-progress.md`）・B19-01の判断（`docs/adr/0075-v1.19-official-input-candidate-zip.md`）・検証（`docs/validation/v1.19-input-candidate-zip.md`）
-
-### v1.19.0開発候補 — 同意した入力から候補を作る
-
-最新の採用済み段階はv1.19.0ですが、公開版はv1.12.0のままです。B19-01では `ntk.input.prepare/1` を公式個別ZIPへ移し、既存候補台帳とMemoryへの明示採用を維持します。ZIP・Responses API設定・既存台帳の連携は実装とローカル検証中で、v1.19全体の受入・公開を完了した状態ではありません。進捗（`docs/implementation-progress.md`）・B19-01の判断（`docs/adr/0075-v1.19-official-input-candidate-zip.md`）・検証（`docs/validation/v1.19-input-candidate-zip.md`）
+最新の採用済み段階はv1.19.0ですが、公開版はv1.13.0です。B19-01では `ntk.input.prepare/1` を公式個別ZIPへ移し、既存候補台帳とMemoryへの明示採用を維持します。ZIP・Responses API設定・既存台帳の連携は実装とローカル検証中で、v1.19全体の受入・公開を完了した状態ではありません。進捗（`docs/implementation-progress.md`）・B19-01の判断（`docs/adr/0075-v1.19-official-input-candidate-zip.md`）・検証（`docs/validation/v1.19-input-candidate-zip.md`）
 
 ### v1.18.0開発候補 — 出典を確認するMemory検索
 
@@ -15852,7 +15848,7 @@ source commit `70de9ab2d60bbf87ef2caf31277af055c7f36845`、run ID `c8373f2d36aa4
 
 ## v1.19 B19-01 — Input Candidate公式ZIPのローカル確認
 
-対象Issueは親[#283](https://github.com/Tao-pyth/nymph-toolkit/issues/283)配下の[#285](https://github.com/Tao-pyth/nymph-toolkit/issues/285)、設計判断はADR 0075（`docs/adr/0075-v1.19-official-input-candidate-zip.md`）。本記録は元候補ブランチの実装証跡と、#274 head `28a709b`から作ったPR候補のDocs確認を分けて示す。PR CI、Issue完了、v1.19公開後確認を示さない。
+対象Issueは親[#283](https://github.com/Tao-pyth/nymph-toolkit/issues/283)配下の[#285](https://github.com/Tao-pyth/nymph-toolkit/issues/285)、設計判断はADR 0075（`docs/adr/0075-v1.19-official-input-candidate-zip.md`）。この記録は、先行候補ブランチで得た実装証跡と、PR #274 head `ae99fb9`を基点に積み直した現候補ブランチの確認を区別する。先行ブランチのテスト・CIは現候補の合格証拠ではない。現候補のPR CI、Issue完了、v1.19公開後確認も完了扱いにしない。
 
 ### 確認環境と配布物
 
@@ -15892,7 +15888,7 @@ Responses APIへの実送信は行っていない。これはADR 0075（`docs/ad
 
 元候補ブランチのHEAD `bdaca760` に対するpush run [#47417445930](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47417445930) は16ジョブ成功（任意診断2件skip、失敗0件）。Windows/LinuxのCPython 3.12〜3.15、Document PDF両OS、Customer Docs、AI offline、Voice依存ジョブが成功した。このCIは元ブランチの証拠であり、#274 headから作った本PR候補のCI結果とは区別する。本ブランチのCIはPR作成後に確認する。
 
-顧客向け資料は、customer-guide.md（`docs/customer-guide.md`）の18K節と設定・移行手順（`docs/interaction.md#input-candidate-zip`）を実装・契約に合わせ、wheel側台帳との分離を図で示した。`customer-guide.sources.json`は304入力を確認済みとして更新した。Windows、Node.js 24.22.3、pnpm 11.25.0で、clean commit `bf1574b`からCustomer Docsを再生成し、50ページ・37図のMarkdown/PDF/HTML同期と配置検査が成功した。全50ページのPNGをコンタクトシートで確認し、変更した30ページ、ZIP配布の説明がある43ページ、表紙・最終ページも個別表示して、欠け・重なり・ページ外へのはみ出しがないことを確認した。`tools/check_docs.py`、`build_handoff.py --check`、`check_api.py`、`check_contracts.py`、`check_completion.py`も成功した。この検証記録を含む最終コミットからのclean buildと画像確認もpush前に実施する。
+顧客向け資料は、customer-guide.md（`docs/customer-guide.md`）の18K節と設定・移行手順（`docs/interaction.md#input-candidate-zip`）を実装・契約に合わせ、wheel側台帳との分離を図で示した。現候補の`customer-guide.sources.json`は315入力の内容ハッシュを確認済みとして更新し、`tools/check_customer_docs.py`が成功した。`tools/build_handoff.py`も177の完全な出典文書と一致した。これらは原稿・ハッシュ・引継ぎ書の同期確認であり、現候補のclean PDF/HTML再生成や全ページの画像確認を示さない。先行候補のclean commit `bf1574b`で行った50ページ・37図の生成と画像確認は履歴上の証跡で、現候補の合格証拠にはしない。現候補の配布物・回帰・Customer Docs結果は、現コミットに対するActions結果を別途確認して追記する。
 
 [#284](https://github.com/Tao-pyth/nymph-toolkit/issues/284)では、音声観測・候補保持・Memory保存の許可を分け、Memory保存は明示採用後に限る高位の方針が採用されている。#284はopenで、シナリオ受入は未完了である。B19-01はこの音声固有方針を実装・検証しない。候補期限・撤回の詳細や候補連携APIはそれぞれの対応Issueで扱い、本記録では[#287](https://github.com/Tao-pyth/nymph-toolkit/issues/287)のRPC・SQLite・処理順・結果不明・移行を決めない。
 

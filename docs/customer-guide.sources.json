@@ -4,7 +4,7 @@
   "status": "development",
   "published_version": "1.13.0",
   "reviewed_on": "2026-12-05",
-  "review_note": "Reviewed B19-01 official Input Candidate ZIP scope against ADR 0075, including JSON configuration bounds, explicit Responses API send permission, the pinned httpx runtime prerequisite, existing ledger and Memory preservation, and manual migration. Kept B18 evidence from current PR #274 head; did not treat stale CI or unrun local current-branch tests as acceptance.",
+  "review_note": "Reviewed B19-01 official Input Candidate ZIP scope against ADR 0075; corrected README release state and removed duplicate B19 section. Current branch hashes are checked, but no clean PDF/HTML build or visual inspection claimed.",
   "sources": {
     "AGENTS.md": "1e3876c12059e0da1b3201bf0bcdb4fdd4887b92b521063333400722eae8e6f9",
     "CHANGELOG.md": "17b096514ec3067ad17c9666b5d72ddb8a7d44e4b0a31c825993045f0456b1f5",
@@ -188,7 +188,7 @@
     "packages/web/src/nymph_toolkit_web/__init__.py": "f7f7ff607b8efc892cf831de352bb63054f56d0a4157457b010c0d5fedc10006",
     "packages/web/src/nymph_toolkit_web/_reader.py": "37ad06aa2f7c6e228a28146dcface32bab3a644b01514390826e4db1b7d0d6ed",
     "pyproject.toml": "d056b5404d3269912f51a182d79f9a7adc65d63cc9a711f6c5db597133075e52",
-    "README.md": "1b91d90cd4dcc72dceee0de0bd87a1dc5618b7c43a7f8bce612af2a4be24968f",
+    "README.md": "6fae7a761e7fba0a1a5fc846c7ff011df97fae4c2da6d7f7bcfed21d6cc03057",
     "src/nymph_toolkit/__init__.py": "90a90fefd525a635a058f5b1277f6af4d42fd001f4591f2d2dc8770e8a1d3301",
     "src/nymph_toolkit/_dialogue_turn.py": "29458282df9c4d620bff77c2927dc908bde6784587daa88e6093921b7fa00317",
     "src/nymph_toolkit/_event_observation.py": "3d0d7bb50b218af9483fa6f676cc808d57118876e7c2344840e3d836ea9b07a9",
