@@ -167,6 +167,7 @@ class InputCandidateZipTests(unittest.IsolatedAsyncioTestCase):
             ):
                 new_result = await migrated.prepare(supplied)
 
+            self.assertEqual(new_result, old_result)
             for result in (old_result, new_result):
                 self.assertEqual(result["status"], "ready")
                 self.assertEqual(result["record"]["content"], "移行後の要約")
