@@ -4,7 +4,7 @@
   "status": "development",
   "published_version": "1.13.0",
   "reviewed_on": "2026-12-06",
-  "review_note": "B18-03 run c8373f2d36aa4265812a0b940a81a1c4の24時間受入が完了した。検証記録と進捗表を照合し、顧客ガイドを1440件の完了・Memory照合・同一起動ID再接続・子回収の合格と、別受入のスリープ復帰/実サインイン、性能上限未定の制約に同期した。確認日を表紙と証跡の双方で2026-12-06へ揃えた。",
+  "review_note": "2026-12-06にimplementation-progress.mdのB18-03 CI記録を照合。追記はWindows/Python 3.13のjob全体が60分上限で止まり、check_dist実行中だった事実であり、step単体の超過や製品契約・公開版の変更ではない。customer-guide.mdの18Wと24時間受入・未確認のスリープ復帰/実サインインを再確認し、本文の変更不要と判断。",
   "sources": {
     "AGENTS.md": "1e3876c12059e0da1b3201bf0bcdb4fdd4887b92b521063333400722eae8e6f9",
     "CHANGELOG.md": "2124cd5995b9a3af76e44f3e51c15c1298afc1cc25bc1fce78612ebada1405fa",
@@ -97,7 +97,7 @@
     "docs/event-alignment.md": "f2a0bd39ab5e20636965313fa6fca2fae1ded9723522791f0ccabab7720cf024",
     "docs/getting-started.md": "a33c20c580b08c6930b7e10cb1ddc874c535f1b5e6e3129f24a80431327a018a",
     "docs/hybrid.md": "fae74a53f5c0ae1b9be69381484565f170c639bdea4a1034d27e273129e6001d",
-    "docs/implementation-progress.md": "e86f5b3c151255831c8731d0f5aeac27f71e8b8f90df42ea8219ce9fe4b80257",
+    "docs/implementation-progress.md": "967f6d0045ff834a20e7d1652befc3280dd597345d5498fab2d6dcb4c4375d67",
     "docs/interaction.md": "35b786759fd51cf79cbc85937a21b52ca77494afcc6c2c5ca9b6b8b9d081ff42",
     "docs/issue-workflow.md": "c7e736fc8964dce988c64a1e347342d392cee0999ece823a02b793709ee69e6d",
     "docs/japanese-review.md": "a64f0d41eb809c8845b8c465cd9e01b462335fa91ee79ef67407e43d4178ecb2",
