@@ -13894,6 +13894,12 @@ PR #313の次の文書head `08bfc369b69318e0a9d8feb40e0c1d54ecb823f7` を対象�
 
 PR #313の現head `d8198c13a55bd4a6268f9405ad37880ae3d41960` の[Core checks run #47528388341](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47528388341)は16ジョブ成功・3 skip・失敗0件で完了し、Customer DocsとDocument PDF（Windows/Linux）が成功した。artifact `customer-docs-d8198c13a55bd4a6268f9405ad37880ae3d41960`（ID `15936286598`、ZIP SHA-256 `bb42312f89437a0bb2994158e2b4883f73e3c72c76ac63644784051a53333610`）のclean manifestはMarkdown SHA-256 `a30bf096b0d05053fbb3f52d3eeb468b04ce09b0a13a15426854c57321c22392`、review SHA-256 `0f7a23b652ab413b7d5b47cf45bc68476bd269f3900ca96cd821ebc1a443bd65`、PDF SHA-256 `9c2c248cab8169a4893a166209f5c85b77f32d92a73f26f586d4c3ca285e4ea0`、HTML SHA-256 `5e3358dc3f0515f21b9afaa144d390e66ea9349de66421aa9093b2eb8956bfc6`、50ページ、37図、範囲外0件を示す。referenceは現head、`working_tree_dirty=false`。前artifactとの全50ページPNGのSHA-256比較で変更ページは0件、Markdown本文も一致した。HTMLはコミット参照の更新を含み、PDFのバイトハッシュは変わったが、全ページのレンダリング画像は一致する。これにより前回の全ページ目視確認を現headへ適用できる。B18-03測定後のローカルclean再生成は未実施である。
 
+### 2026-12-06 B18-03測定後のclean再生成
+
+24時間測定の最終結果を顧客ガイドへ反映したcommit `9736b6fddd039bea3b27d97d001671c1337df83d` から、clean worktreeでCustomer Markdown/PDF/HTMLを再生成した。`check_customer_docs.py --artifacts output/pdf --render-dir output/pdf/pages-9736b6f --require-clean` は成功。manifestは同commit、`working_tree_dirty=false`、50ページ、37図、範囲外0件を記録し、Markdown/review/PDF/HTMLのSHA-256はそれぞれ `6e4c6afce2b0b0acacb76b94c8ea23071de76efcc07eedcee8c9ae8432fb8de5`、`c94046638eb5f7586678027b4f89055ff8326cb1234ffe16cadcde95ac998580`、`10caa2d326bda1ec67ccb122bc991467cbc9c45eac7387e1f47409bfc0430c30`、`14f54807842b7d2648bdd0886f9c3917bf9a218e4e26df1a94801b078cf0146a`だった。
+
+前回のclean artifact `aea5d35` と50ページのPNGを画素比較した。表紙と各ページのフッターは確認日変更、本文が変わったのは常駐の説明を更新した42ページだけで、他ページの本文と図は一致した。表紙・42ページ・隣の43ページを目視し、24時間測定結果と別受入の制約が収まり、文字切れ・重なりがないことを確認した。
+
 ### v1.12.0配布用スナップショット（#183）
 
 公開版の表紙・ヘッダー、同梱機能、Responses APIの合成文書21件合格、Runtime診断、導入時の版と21例を対応する本文と図に照合した。WindowsとEdgeでMarkdown・PDF・HTMLの一致を確認した。全38ページを再描画してヘッダーを確認し、本文が変わった1、2、18、30〜34、38ページを目視した。残る29ページの本文は前候補と同じ表示だった。タグと同じ成果物の照合は[公開課題 #183](https://github.com/Tao-pyth/nymph-toolkit/issues/183)に記録する。
