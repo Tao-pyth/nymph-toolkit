@@ -4,7 +4,7 @@
   "status": "development",
   "published_version": "1.13.0",
   "reviewed_on": "2026-12-05",
-  "review_note": "Reviewed B19-01 official Input Candidate ZIP scope against ADR 0075; corrected README release state and removed duplicate B19 section. Current branch hashes are checked, but no clean PDF/HTML build or visual inspection claimed.",
+  "review_note": "Reviewed B19-01 official Input Candidate ZIP scope against ADR 0075; updated the distribution check to run the extracted-sdist regression suite with the rebuilt adapter ZIP fixtures.",
   "sources": {
     "AGENTS.md": "1e3876c12059e0da1b3201bf0bcdb4fdd4887b92b521063333400722eae8e6f9",
     "CHANGELOG.md": "17b096514ec3067ad17c9666b5d72ddb8a7d44e4b0a31c825993045f0456b1f5",

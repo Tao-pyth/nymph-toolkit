@@ -215,7 +215,7 @@ def main() -> None:
         subprocess.run(
             [str(python), "-I", "-W", "error", "-m", "unittest", "discover",
              "-s", str(work / "tests"), "-t", str(work), "-v"],
-            cwd=work, env=env, check=True,
+            cwd=work, env=adapter_env, check=True,
         )
         subprocess.run([str(python), "-I", "-W", "error", str(work / "tools/validate_hybrid_load.py"),
                         "--duration", "1", "--requests", "8", "--chunks", "4", "--cycle-requests", "4",
