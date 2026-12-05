@@ -1,5 +1,11 @@
 # 顧客向け契約・利用ガイドの検証記録
 
+## v1.19 B19-01のCI生成資料を全ページ確認（2026-12-05）
+
+PR #313の文書コミット `82c14347267c1083a09c3ed026e1015455b45b8f` から生成された[Customer Docs CI run #47516622046](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47516622046)を確認した。Customer Docs jobでは `build.mjs` と `check_customer_docs.py --artifacts output/pdf --require-clean --render-dir output/pdf/pages` が成功した。artifact `customer-docs-82c14347267c1083a09c3ed026e1015455b45b8f` のmanifestはclean checkout、50ページ、37図、ページ配置の範囲外0件を記録している。
+
+原稿のSHA-256 `a30bf096b0d05053fbb3f52d3eeb468b04ce09b0a13a15426854c57321c22392` は対象コミットのMarkdownと一致し、PDFは `bbc104ee32e7b3bd93e97e884b8555364518fff6f9b08f59a2de8ac1abe4f796`、HTMLは `da29836a9eb81a9b2ca583646070aac01ad0146477cf022823fe9fc157a8ae25` だった。artifactの50ページPNGをすべて目視し、文字欠け・重なり・図の判読性・余白に問題がないことを確認した。これはCIのclean checkoutで生成された成果物の確認であり、B18-03測定後に予定するローカルclean再生成は別途残る。
+
 ## v1.12.0配布用スナップショット（#183）
 
 公開版の表紙・ヘッダー、同梱機能、Responses APIの合成文書21件合格、Runtime診断、導入時の版と21例を対応する本文と図に照合した。WindowsとEdgeでMarkdown・PDF・HTMLの一致を確認した。全38ページを再描画してヘッダーを確認し、本文が変わった1、2、18、30〜34、38ページを目視した。残る29ページの本文は前候補と同じ表示だった。タグと同じ成果物の照合は[公開課題 #183](https://github.com/Tao-pyth/nymph-toolkit/issues/183)に記録する。

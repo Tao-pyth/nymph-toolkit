@@ -4,7 +4,7 @@
   "status": "development",
   "published_version": "1.13.0",
   "reviewed_on": "2026-12-05",
-  "review_note": "v1.19検証記録にPR CI全ジョブの成功とWindows 3.13再実行結果を追記。",
+  "review_note": "v1.19検証記録にPR CI全ジョブの成功、Windows 3.13再実行、B19-01 clean Customer Docs CI artifact（50ページ・37図）の全ページ目視確認を記録。本文・図は候補と公開状態に整合し変更不要と判断。B18-03測定後のローカルclean再生成は残る。",
   "sources": {
     "AGENTS.md": "1e3876c12059e0da1b3201bf0bcdb4fdd4887b92b521063333400722eae8e6f9",
     "CHANGELOG.md": "17b096514ec3067ad17c9666b5d72ddb8a7d44e4b0a31c825993045f0456b1f5",
