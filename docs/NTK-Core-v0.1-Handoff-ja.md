@@ -91,7 +91,7 @@ R37でv1.10まで実装・検証を反復する目標が指示された。v1.4�
 29. [入力候補の期限・明示採用・来歴](#section-29)
 30. [Windowsの常駐Runtime所有](#section-30)
 31. [アダプタZIPの導入規格](#section-31)
-32. [v1.18.0までの実装・検証の進捗](#section-32)
+32. [v1.19.0までの実装・検証の進捗](#section-32)
 33. [Cognition Subsystem — v1.3の初期学習](#section-33)
 34. [Document Adapter — 文書入力とMemory連携](#section-34)
 35. [Memory Subsystem v1.1](#section-35)
@@ -174,67 +174,69 @@ R37でv1.10まで実装・検証を反復する目標が指示された。v1.4�
 112. [ADR 0072 v1.18 Memory原本の明示改訂と論理忘却](#section-112)
 113. [ADR 0073 v1.18 Cognition・Sleepの保存済み根拠状態](#section-113)
 114. [ADR 0074 v1.19 音声同意・候補保持・撤回](#section-114)
-115. [ADR 0078 Desktop Adapterの初期観測契約（提案）](#section-115)
-116. [NTK開発ロードマップ](#section-116)
-117. [受入基準・検討案と検証記録](#section-117)
-118. [Core採用事項と検証証拠の対応](#section-118)
-119. [顧客向け契約・利用ガイドの検証記録](#section-119)
-120. [v1.3候補までの実装機能と資料の整合点検](#section-120)
-121. [v0.9.0利用者向けDocsの検証記録](#section-121)
-122. [v0.2 Runtime受入記録](#section-122)
-123. [v0.3受入記録](#section-123)
-124. [v0.4の受入記録](#section-124)
-125. [v0.5の受入確認と検証経過](#section-125)
-126. [v0.6の受入確認と検証経過](#section-126)
-127. [v0.7の受入確認と検証経過](#section-127)
-128. [v0.8 統合・障害・負荷検証記録](#section-128)
-129. [v0.9 Core機能完成の検証記録](#section-129)
-130. [v1.0 Core接続契約の検証](#section-130)
-131. [v1.1 Memoryの受入記録](#section-131)
-132. [v1.10 睡眠活動・音声観測の検証記録](#section-132)
-133. [B13-01 固定教材の基準結果](#section-133)
-134. [B13-01 日本語分節の検証](#section-134)
-135. [B13-02 教師入力の検証](#section-135)
-136. [B14-03 予定表の入力画面と活動選択の検証](#section-136)
-137. [B14-03 予定表の保存・照会の検証](#section-137)
-138. [B14-02 短文と出典付き観測の照合](#section-138)
-139. [B14-01 短文の役割・時制・否定の検証](#section-139)
-140. [v1.14 統合受入記録（開発候補）](#section-140)
-141. [B15-01 短い日本語対話の検証](#section-141)
-142. [B16-01・02 教師による候補判断と容量の検証](#section-142)
-143. [B16-01・02 固定評価版1の結果](#section-143)
-144. [B17-05・06 アダプタ構成の事前検証](#section-144)
-145. [B17-05・06 アダプタ構成の起動と再現](#section-145)
-146. [B17-05 アダプタZIP導入前検証](#section-146)
-147. [B17-01 入力候補台帳の検証](#section-147)
-148. [B17-03 診断配信の停止と再接続](#section-148)
-149. [B17-02 PDFのページ出典と明示取込](#section-149)
-150. [v1.17候補 — 公式Document ZIP](#section-150)
-151. [B17 Windows常駐制御JSONの共有競合検証](#section-151)
-152. [B17-03・04 Windows常駐所有の検証](#section-152)
-153. [B17-03・04 Windowsサインイン設定と常駐コマンドの検証](#section-153)
-154. [v1.18 B18-04 — 公開索引と互換候補の準備](#section-154)
-155. [v1.18 B18-05 — 準備済み更新の適用と回復](#section-155)
-156. [v1.18 B18-02 — Cognition/Sleepの保存済み根拠状態](#section-156)
-157. [v1.18 B18-02 — Memory原本の変更と有効状態](#section-157)
-158. [v1.18 B18-01 — 出典付きMemory検索](#section-158)
-159. [v1.18 B18-07 — 公式Text Interaction ZIP](#section-159)
-160. [v1.18 B18-06 — 公式Web ZIP](#section-160)
-161. [v1.18 B18-03 — Windows常駐の連続運転](#section-161)
-162. [v1.2 Document Adapterの受入・検証記録](#section-162)
-163. [v1.3 Cognitionの受入・検証記録](#section-163)
-164. [v1.4 B04実装・検証記録](#section-164)
-165. [v1.5 Agencyの検証記録](#section-165)
-166. [v1.6 Agency活動循環の検証記録](#section-166)
-167. [v1.7 Personaの検証記録](#section-167)
-168. [v1.8 Persona連携の検証記録](#section-168)
-169. [v1.9 Sleep初期機能の検証記録](#section-169)
-170. [WindowsのTCP終了処理の修正・検証（#94）](#section-170)
-171. [開発準備とGit運用](#section-171)
-172. [マイルストーンと親子Issueの運用](#section-172)
-173. [公開準備とリリース手順](#section-173)
-174. [変更履歴](#section-174)
-175. [Apache License 2.0（原文）](#section-175)
+115. [ADR 0075 v1.19 公式Input Candidate個別ZIP](#section-115)
+116. [ADR 0078 Desktop Adapterの初期観測契約（提案）](#section-116)
+117. [NTK開発ロードマップ](#section-117)
+118. [受入基準・検討案と検証記録](#section-118)
+119. [Core採用事項と検証証拠の対応](#section-119)
+120. [顧客向け契約・利用ガイドの検証記録](#section-120)
+121. [v1.3候補までの実装機能と資料の整合点検](#section-121)
+122. [v0.9.0利用者向けDocsの検証記録](#section-122)
+123. [v0.2 Runtime受入記録](#section-123)
+124. [v0.3受入記録](#section-124)
+125. [v0.4の受入記録](#section-125)
+126. [v0.5の受入確認と検証経過](#section-126)
+127. [v0.6の受入確認と検証経過](#section-127)
+128. [v0.7の受入確認と検証経過](#section-128)
+129. [v0.8 統合・障害・負荷検証記録](#section-129)
+130. [v0.9 Core機能完成の検証記録](#section-130)
+131. [v1.0 Core接続契約の検証](#section-131)
+132. [v1.1 Memoryの受入記録](#section-132)
+133. [v1.10 睡眠活動・音声観測の検証記録](#section-133)
+134. [B13-01 固定教材の基準結果](#section-134)
+135. [B13-01 日本語分節の検証](#section-135)
+136. [B13-02 教師入力の検証](#section-136)
+137. [B14-03 予定表の入力画面と活動選択の検証](#section-137)
+138. [B14-03 予定表の保存・照会の検証](#section-138)
+139. [B14-02 短文と出典付き観測の照合](#section-139)
+140. [B14-01 短文の役割・時制・否定の検証](#section-140)
+141. [v1.14 統合受入記録（開発候補）](#section-141)
+142. [B15-01 短い日本語対話の検証](#section-142)
+143. [B16-01・02 教師による候補判断と容量の検証](#section-143)
+144. [B16-01・02 固定評価版1の結果](#section-144)
+145. [B17-05・06 アダプタ構成の事前検証](#section-145)
+146. [B17-05・06 アダプタ構成の起動と再現](#section-146)
+147. [B17-05 アダプタZIP導入前検証](#section-147)
+148. [B17-01 入力候補台帳の検証](#section-148)
+149. [B17-03 診断配信の停止と再接続](#section-149)
+150. [B17-02 PDFのページ出典と明示取込](#section-150)
+151. [v1.17候補 — 公式Document ZIP](#section-151)
+152. [B17 Windows常駐制御JSONの共有競合検証](#section-152)
+153. [B17-03・04 Windows常駐所有の検証](#section-153)
+154. [B17-03・04 Windowsサインイン設定と常駐コマンドの検証](#section-154)
+155. [v1.18 B18-04 — 公開索引と互換候補の準備](#section-155)
+156. [v1.18 B18-05 — 準備済み更新の適用と回復](#section-156)
+157. [v1.18 B18-02 — Cognition/Sleepの保存済み根拠状態](#section-157)
+158. [v1.18 B18-02 — Memory原本の変更と有効状態](#section-158)
+159. [v1.18 B18-01 — 出典付きMemory検索](#section-159)
+160. [v1.18 B18-07 — 公式Text Interaction ZIP](#section-160)
+161. [v1.18 B18-06 — 公式Web ZIP](#section-161)
+162. [v1.18 B18-03 — Windows常駐の連続運転](#section-162)
+163. [v1.19 B19-01 — Input Candidate公式ZIPのローカル確認](#section-163)
+164. [v1.2 Document Adapterの受入・検証記録](#section-164)
+165. [v1.3 Cognitionの受入・検証記録](#section-165)
+166. [v1.4 B04実装・検証記録](#section-166)
+167. [v1.5 Agencyの検証記録](#section-167)
+168. [v1.6 Agency活動循環の検証記録](#section-168)
+169. [v1.7 Personaの検証記録](#section-169)
+170. [v1.8 Persona連携の検証記録](#section-170)
+171. [v1.9 Sleep初期機能の検証記録](#section-171)
+172. [WindowsのTCP終了処理の修正・検証（#94）](#section-172)
+173. [開発準備とGit運用](#section-173)
+174. [マイルストーンと親子Issueの運用](#section-174)
+175. [公開準備とリリース手順](#section-175)
+176. [変更履歴](#section-176)
+177. [Apache License 2.0（原文）](#section-177)
 
 ---
 
@@ -276,6 +278,14 @@ Nymph Toolkit（NTK）は、人間との継続的な交流や外部環境での�
 | Runtimeライブ診断 | 実行状態、任意報告、状態照会。同じローカル画面からRuntime起動・停止・再起動と既存活動の中断・再開・終了 | v1.12.0から同梱。ランチャー（`docs/adr/0041-browser-runtime-launcher.md`）・停止と再起動（`docs/adr/0042-browser-runtime-stop-and-restart.md`） |
 
 Agencyの初期決定・保存・照会に加え、v1.6段階で活動登録・変更・中断再開・結果を使う継続判断を実装しています。Personaの保持・参照・外部修正をv1.7段階で追加しました。v1.8ではPersonaの特性をAgencyの選択へ反映します。睡眠活動の循環とDiscord Voiceはv1.10で追加しました。Desktop Adapterは後続です。v1.5の実装受入はB05記録（`docs/validation/v1.5.md`）、各版の検証状況は進捗（`docs/implementation-progress.md`）へ記録します。将来案と各段階の採用範囲はロードマップ（`docs/roadmap.md`）にあります。
+
+### v1.19.0開発候補 — 同意した入力から候補を作る
+
+最新の採用済み段階はv1.19.0ですが、公開版はv1.12.0のままです。B19-01では `ntk.input.prepare/1` を公式個別ZIPへ移し、既存候補台帳とMemoryへの明示採用を維持します。ZIP・Responses API設定・既存台帳の連携は実装とローカル検証中で、v1.19全体の受入・公開を完了した状態ではありません。進捗（`docs/implementation-progress.md`）・B19-01の判断（`docs/adr/0075-v1.19-official-input-candidate-zip.md`）・検証（`docs/validation/v1.19-input-candidate-zip.md`）
+
+### v1.19.0開発候補 — 同意した入力から候補を作る
+
+最新の採用済み段階はv1.19.0ですが、公開版はv1.12.0のままです。B19-01では `ntk.input.prepare/1` を公式個別ZIPへ移し、既存候補台帳とMemoryへの明示採用を維持します。ZIP・Responses API設定・既存台帳の連携は実装とローカル検証中で、v1.19全体の受入・公開を完了した状態ではありません。進捗（`docs/implementation-progress.md`）・B19-01の判断（`docs/adr/0075-v1.19-official-input-candidate-zip.md`）・検証（`docs/validation/v1.19-input-candidate-zip.md`）
 
 ### v1.18.0開発候補 — 出典を確認するMemory検索
 
@@ -624,6 +634,7 @@ v1.2のDocument Adapterは利用ガイド（`docs/document.md`）・ADR 0028（`
 | validation/v1.18-official-web-zip.md（`docs/validation/v1.18-official-web-zip.md`） | B18-06公式Web個別ZIP・origin制限・Document併用の検証 |
 | validation/v1.18-official-text-zip.md（`docs/validation/v1.18-official-text-zip.md`） | B18-07公式Text Interaction個別ZIP・明示学習/訂正・Web併用の検証 |
 | validation/v1.18-resident-continuity.md（`docs/validation/v1.18-resident-continuity.md`） | B18-03 Windows常駐の24時間連続計測条件・実行記録・受入範囲 |
+| validation/v1.19-input-candidate-zip.md（`docs/validation/v1.19-input-candidate-zip.md`） | B19-01公式Input Candidate ZIP、互換性、既存台帳・Memory連携のローカル確認 |
 | validation/v1.14.md（`docs/validation/v1.14.md`） | B14-01〜03の統合候補・配布・CI・顧客資料の確認状況 |
 | validation/v1.17-resident-control-sharing.md（`docs/validation/v1.17-resident-control-sharing.md`） | Windows常駐JSONの共有拒否、有限再試行、CI再発の検証記録 |
 | validation/v1.9.md（`docs/validation/v1.9.md`） | B09の確認状況 |
@@ -1782,6 +1793,8 @@ flowchart LR
 
 要約・抽出では、AIが設定値・版・適用条件・記載箇所を根拠とともに抽出します。NTKは値の単位を保持し、適用条件や記載箇所が抽出されなかったときは、確認できた原文の記載を候補に示します。版を裏付けられない場合は版を未特定とし、同じ版と条件での矛盾や例外の条件も知らせます。保存前に候補を原文と照合してください。GPT-5.4で合成文書の抽出21/21件が合格しました。ADR 0033と設定（`docs/adr/0033-input-candidate-contract.md`）
 
+v1.19開発候補では、`ntk.input.prepare/1` を個別ZIPで導入できます。図のとおり、候補台帳とそのSQLiteは本体wheelに残り、ZIPは準備処理だけを提供します。既定値・模擬AI・明示許可付きResponses API方式を選べます。AI方式を使う場合は、NTKを起動するPython環境へ `httpx==0.28.1` を事前導入します。ZIP導入機能は依存を自動インストールせず、起動時に不足または版違いを検出します。資格情報は参照名だけを構成へ保存します。ZIPの設定と移行（`docs/interaction.md#input-candidate-zip`）
+
 <!-- pagebreak -->
 
 ### 18L Runtimeライブ診断とブラウザーランチャー
@@ -2331,7 +2344,7 @@ Registryの`available`、稼働報告の`state`、受付の`accepting`、接続�
 
 手順は導入（`docs/getting-started.md`）・実行例（`docs/tutorials.md`）・問題解決（`docs/troubleshooting.md`）、契約はCore API（`docs/core-api.md`）・API一覧（`docs/api-reference.md`）、判断はADR索引（`docs/adr/README.md`）、証拠はB00（`docs/validation/v1.0.md`）・B01（`docs/validation/v1.1.md`）・B02（`docs/validation/v1.2.md`）・B03（`docs/validation/v1.3.md`）・B04（`docs/validation/v1.4.md`）・B05（`docs/validation/v1.5.md`）・B06（`docs/validation/v1.6.md`）・B07（`docs/validation/v1.7.md`）・B08（`docs/validation/v1.8.md`）・B09（`docs/validation/v1.9.md`）・B10（`docs/validation/v1.10.md`）・B14統合受入（`docs/validation/v1.14.md`）を参照してください。Windows終了時の修正は検証記録（`docs/validation/windows-shutdown.md`）にあります。
 
-本資料とNTKの自作コード・Contracts・設計文書にはApache-2.0（`LICENSE`）を適用します。第三者成果物とNymphの個体データは、それぞれの条件で扱います。本資料は公開版v1.13.0の内容と、受入済みの短文構造・観測照合・予定表・短い対話、教師による教材審査、v1.17候補の入力候補台帳・PDF取込・常駐とアダプタZIPを説明します。
+本資料とNTKの自作コード・Contracts・設計文書にはApache-2.0（`LICENSE`）を適用します。第三者成果物とNymphの個体データは、それぞれの条件で扱います。本資料では、公開版v1.13.0、受入済みのv1.14〜v1.16機能、v1.17・v1.18の開発候補、およびv1.19 B19-01のInput Candidate個別ZIP候補を区別して説明します。
 
 ---
 
@@ -2341,7 +2354,7 @@ Registryの`available`、稼働報告の`state`、受付の`accepting`、接続�
 
 ## 顧客向け主要Docsの更新・同期・配布
 
-R36・ADR 0030（`docs/adr/0030-customer-docs-as-primary.md`）により、customer-guide.md（`docs/customer-guide.md`）・PDF・HTMLは主要Docsである。対象ブランチ/コミットの実装と同時に更新する。この資料は公開版v1.13.0と、v1.18.0開発候補の機能を説明する。読者は導入担当者・開発担当者の両方。
+R36・ADR 0030（`docs/adr/0030-customer-docs-as-primary.md`）により、customer-guide.md（`docs/customer-guide.md`）・PDF・HTMLは主要Docsである。対象ブランチ/コミットの実装と同時に更新する。この資料は公開版v1.13.0と、v1.18.0本体候補およびv1.19.0個別アダプタ候補の機能を区別して説明する。読者は導入担当者・開発担当者の両方。
 
 ### 正本と同期対象
 
@@ -5038,7 +5051,7 @@ persona設定を指定しなければ旧utility-v1を維持する。任意person
 
 ## Text Interaction・Web入力と学習訂正
 
-R37・ADR 0031（`docs/adr/0031-v1.4-text-web-and-correction.md`）でText/Web入力と注釈訂正を実装し、v1.8.0へ同梱した。v1.18開発候補では[Text Interaction](#text-interaction-zip)と[Web](#web-adapter-zip)を個別ZIPで導入する。初期の検証範囲はB04記録（`docs/validation/v1.4.md`）、後続の進捗は実装記録（`docs/implementation-progress.md`）を参照する。
+R37・ADR 0031（`docs/adr/0031-v1.4-text-web-and-correction.md`）でText/Web入力と注釈訂正を実装し、v1.8.0へ同梱した。v1.18開発候補では[Text Interaction](#text-interaction-zip)と[Web](#web-adapter-zip)、v1.19開発候補では[Input Candidate](#input-candidate-zip)を個別ZIPで導入する。初期の検証範囲はB04記録（`docs/validation/v1.4.md`）、後続の進捗は実装記録（`docs/implementation-progress.md`）を参照する。
 
 ### 観測から訂正まで
 
@@ -5153,6 +5166,38 @@ allowed_origins = ["https://example.org", "http://127.0.0.1:8080"]
 ```
 
 Documentと同じ `ntk.toml` に選択できます。許可originは1〜32個の非空文字列です。各originは従来どおりscheme、host、portで照合します。個別配布の判断（`docs/adr/0070-v1.18-official-web-zip.md`）・検証（`docs/validation/v1.18-official-web-zip.md`）
+
+<a id="input-candidate-zip"></a>
+
+#### Input Candidateの個別ZIPと従来設定の移行
+
+v1.19開発候補の公式 `ntk-input-candidate-1.19.0.zip` は、既存の `ntk.input.prepare/1` だけを提供します。既存の候補台帳AdapterとSQLiteは本体wheel側に残します。従来の準備アダプタ設定を同じモジュールIDの `[adapters.<module_id>.config]` へ写し、台帳側の `preparation_module_id` にそのIDを指定すると、保存済み候補と台帳DBを引き続き利用できます。自動設定移行はしません。
+
+移行時はNTKを停止し、`ntk.toml`・存在する場合は `ntk.lock`・候補台帳SQLiteをバックアップします。CoreのGroup factoryから、従来の `nymph_toolkit.adapters.input_candidate:factory` による準備Adapter登録だけを外します。台帳・Memoryと、そのモジュールID、台帳DBの `path`、保持設定は維持します。ZIP選択テーブルの名前には、台帳の `preparation_module_id` と同じ既存の準備用モジュールIDを使います（例 `prepare`）。従来のmethod・既定値・モデル・操作・期限を新しい `[adapters.prepare.config]` へ手動で写します。AI方式では旧設定の `provider = "responses"` を削除し、`enable_ai = true` を追加します。新ZIPはResponses APIに固定です。旧設定が `provider = "codex"` の場合は公式ZIPへ移行できません。公式wheelもResponses API専用であり、Codex CLI経路は後続課題 [#207](https://github.com/Tao-pyth/nymph-toolkit/issues/207) に残っています。独自のCodex実装を使う場合は、その実装側の登録・移行手順を維持してください。公式wheelの直接登録でCodexを継続できるとは案内していません。資格情報は実値を写さず `api_key_ref = "credential:OPENAI_API_KEY"` のような参照へ置き換えます。台帳の `preparation_module_id` は変更しません。
+
+起動後は `ntk.lock` の選択ZIPとSHA-256を確認し、台帳の `get_candidate` で移行前の候補IDが同じ本文・出典で取得できることを照合します。Memoryには自動保存されません。必要な候補だけ、従来どおり明示的に `adopt` します。SQLiteの形式変更やレコード再作成はありません。
+
+```toml
+[adapters.prepare]
+package = "ntk.input_candidate"
+source = "official"
+version = "1.19.0"
+placement = "process"
+
+[adapters.prepare.config]
+method = "defaults"
+configuration_version = 1
+enable_ai = false
+defaults = { document = { kind = "knowledge", source_kind = "reported" }, web = { kind = "knowledge", source_kind = "reported" }, conversation = { kind = "experience", source_kind = "observed" } }
+```
+
+`method` は `defaults`、`mock_ai`、`ai` から選びます。実AI方式はResponses APIに固定します。AI方式では、NTKを起動するPython環境へ `httpx==0.28.1` を事前に導入してください。ZIP導入機能は依存を自動インストールせず、起動時に不足または版違いを検出して停止します。
+
+```powershell
+python -m pip install httpx==0.28.1
+```
+
+起動時に `model_id`・`operation`・`timeout` と `api_key_ref = "credential:OPENAI_API_KEY"` を設定します。設定・ロックにAPIキーそのものは保存しません。各要求で `permission = {"destination":"responses","fields":["content"]}` が完全一致した場合だけ本文を送ります。明示値・出典・記録ID・時刻は送信しません。候補をMemoryへ保存するかは、既存台帳への採用操作で要求側が明示します。判断（`docs/adr/0075-v1.19-official-input-candidate-zip.md`）・検証（`docs/validation/v1.19-input-candidate-zip.md`）
 
 ### 取消・終了・連携エラー
 
@@ -5601,10 +5646,10 @@ cognition_module_id = "cognition_main"
 
 Web取得とText学習を組み合わせる場合は、両ZIPで同じMemory IDを指定します。取得しただけでは学習せず、Textの `learn` を明示して実行します。Textの導入と移行（`docs/interaction.md#text-interaction-zip`）・ADR 0071（`docs/adr/0071-v1.18-official-text-interaction-zip.md`）・検証（`docs/validation/v1.18-official-text-zip.md`）
 
-公式Document・Web・Text Interaction ZIPと公開索引を、開発候補のソースからまとめて生成できます。
+公式Document・Web・Text Interaction・Input Candidate ZIPと公開索引を、開発候補のソースからまとめて生成できます。
 
 ```powershell
-python tools/build_adapter_zip.py document web text-interaction --out-dir dist/adapters --index
+python tools/build_adapter_zip.py document web text-interaction input-candidate --out-dir dist/adapters --index
 ```
 
 <a id="adapter-start"></a>
@@ -5650,13 +5695,18 @@ python -m nymph_toolkit.adapter_packages --root 'D:/ntk-config' prepare-updates
 
 選択中のZIPを同じRelease索引で照合し、現在のNTK版と上限版を満たす候補の契約、設定、依存、保存形式、SHA-256を確認します。最新Releaseが非対応なら過去Releaseも探索します。結果には準備済み、手動、固定、確認が必要、取得失敗を含めます。上限は索引64 KiB、Release一覧1 MiB、候補ZIP16 MiBで、超過応答は候補に保存しません。実行中の構成や成功ロックは変わりません。準備したZIPと構成指紋は `ntk.pending` に記録します。通常の次回起動はネットワークへ接続せず、同じ `ntk.toml` に対応する候補を再検査し、全アダプタの初期化が成功した場合だけ `ntk.lock` を更新します。構成を編集した場合は候補を適用しません。新規版で起動できないときは、`run --last-successful` で前回成功構成を明示起動できます。ADR 0068（`docs/adr/0068-v1.18-adapter-release-index.md`）・ADR 0069（`docs/adr/0069-v1.18-apply-prepared-adapters.md`）・検証（`docs/validation/v1.18-adapter-update-application.md`）
 
+
+### Input Candidateの個別ZIP
+
+開発候補の `ntk-input-candidate-1.19.0.zip` は `ntk.input.prepare/1` の実装を配布します。候補台帳・SQLite・Memoryは本体wheelに残ります。従来のwheel直登録から移行するときは、同じmodule ID、台帳DBパス、Memory接続を保ち、停止状態で構成を手動更新します。詳細はInput Candidateの導入と移行（`docs/interaction.md#input-candidate-zip`）・ADR 0075（`docs/adr/0075-v1.19-official-input-candidate-zip.md`）・検証記録（`docs/validation/v1.19-input-candidate-zip.md`）を参照してください。
+
 ---
 
 <a id="section-32"></a>
 
 収録元 `docs/implementation-progress.md`
 
-## v1.18.0までの実装・検証の進捗
+## v1.19.0までの実装・検証の進捗
 
 R37（2026年11月24日）に定めたv1.10.0までの反復実装は履歴上の目標である。v1.18.0の実装・受入は親[#257](https://github.com/Tao-pyth/nymph-toolkit/issues/257)とB18-01〜08で追跡し、v1.19.0の採用済み設計は親[#283](https://github.com/Tao-pyth/nymph-toolkit/issues/283)とADR 0074に記録する。公開版はv1.13.0で、v1.18.0とv1.19.0は開発候補である。各段階の具体値/APIは実装前にADRへ記録し、Nymph/Core境界と研究方針を維持する。Issue・PRが開いている間は実装・受入・公開を完了として扱わない。
 
@@ -8173,6 +8223,10 @@ ADR 0078（`docs/adr/0078-desktop-observation-proposal.md`）は、Windows 11で
 ### v1.18のMemory根拠と配布
 
 ADR 0066（`docs/adr/0066-v1.18-memory-search.md`）は出典付き検索と固定評価、ADR 0067（`docs/adr/0067-v1.18-resident-continuity-validation.md`）はWindows常駐の計測、ADR 0068（`docs/adr/0068-v1.18-adapter-release-index.md`）・ADR 0069（`docs/adr/0069-v1.18-apply-prepared-adapters.md`）は公開索引と互換更新、ADR 0070（`docs/adr/0070-v1.18-official-web-zip.md`）・ADR 0071（`docs/adr/0071-v1.18-official-text-interaction-zip.md`）は公式アダプタZIP、ADR 0072（`docs/adr/0072-v1.18-memory-record-lifecycle.md`）はMemory原本の置換・論理忘却、ADR 0073（`docs/adr/0073-v1.18-derived-evidence-validity.md`）はCognition/Sleepの保存済み根拠状態をそれぞれ記録する。
+
+### v1.19のInput Candidate個別ZIP
+
+ADR 0075（`docs/adr/0075-v1.19-official-input-candidate-zip.md`）は、既存の `ntk.input.prepare/1` を公式ZIPで個別配布し、既存候補台帳と接続する契約を[#285](https://github.com/Tao-pyth/nymph-toolkit/issues/285)で具体化した。音声固有の同意・保持契約と候補連携の詳細はこのADRの前提にせず、それぞれの対応Issueで扱う。
 
 ---
 
@@ -12505,6 +12559,38 @@ ADR 0038（`docs/adr/0038-v1.10-sleep-cycle-and-voice.md`） のVoice Adapterは
 
 <a id="section-115"></a>
 
+収録元 `docs/adr/0075-v1.19-official-input-candidate-zip.md`
+
+## ADR 0075 v1.19 公式Input Candidate個別ZIP
+
+### 状態
+
+開発候補に採用。親 [#283](https://github.com/Tao-pyth/nymph-toolkit/issues/283)・実装 [#285](https://github.com/Tao-pyth/nymph-toolkit/issues/285) を対象とし、ADR 0033（`docs/adr/0033-input-candidate-contract.md`）の `ntk.input.prepare/1`、ADR 0056（`docs/adr/0056-v1.17-input-candidate-ledger.md`）の候補台帳、ADR 0061（`docs/adr/0061-v1.17-adapter-zip-catalog.md`）のZIP形式を維持する。
+
+### 判断
+
+- ZIPの配布物IDは `ntk.input_candidate`、初版は `1.19.0`、ファイル名は `ntk-input-candidate-1.19.0.zip`、公式ソースは `packages/input-candidate/` とする。NTK `1.18.0`・`1.19.0`、CPython 3.12〜3.15、Windows/Linuxに対応する。保存データを持たないため索引の `data_format` は `stateless-1`、`migration` は `false`。
+- ZIPは `ntk.input.prepare/1` のみを提供する。既存の `ntk.input.candidate_ledger/1` と専用SQLiteは本体wheel側に残し、準備アダプタをZIPに置き換えてもDB形式・候補ID・明示採用の動作を変えない。受入ではZIP準備先と既存台帳を接続して、明示採用後のMemory保存を確認する。
+- 公式実装はZIP内に含め、wheel内の既存実装は互換経路として維持する。ZIP実装は公開Contractsと既存の `nymph_toolkit.adapter_support` のライフサイクル部品を使い、`nymph_toolkit.adapters.*` と `contracts._memory_record` の内部実装へ依存しない。Memoryレコードの入力検証は同じ列挙値・時刻・4096 JSON bytes上限を適用する。
+- マニフェストv1に、入れ子の設定を宣言する `json` 型を追加する。JSON互換のobject/array/string/finite number/boolean/nullだけを許し、深さはrootを1として16以下、object・array・scalarの合計ノード数は4096以下、キー順ソート・空白なし・非ASCIIをUTF-8にする正規JSONは32768 bytes以下とする。非文字列key、NaN/Infinity、循環参照、過大値、過深値は構成適用前に拒否する。既存の設定型とv1マニフェストは変更なく有効。`credential_ref` 型には任意の80文字以下の `label` を宣言できる。labelを付けた設定名はCredentialFieldの管理ID規則に従い、参照先も既定credentials.confで扱える資格情報キー名に限定する。他の設定型で `label` は拒否する。
+- `[config.api_key_ref]` は `type="credential_ref"`、`required=false`、`label="OpenAI API key"` とする。参照（例 `credential:OPENAI_API_KEY`）だけを `ntk.toml` / `ntk.lock` に保持し、実値を保存しない。AI方式ではこの参照を必須にする。`adapter_packages._loader.management_fields(config)` は選択済みmanifestの参照とlabelから既存の `CredentialField` を返し、パッケージコードを管理項目の取得目的でロードしない。アダプタは参照先の環境変数を優先し、未設定なら既定credentials.confから取得する。
+- ZIP設定は `method` (`defaults`/`mock_ai`/`ai`)、正の `configuration_version`、必須boolの `enable_ai`、任意の既定値 `defaults`、模擬応答 `response`、AIモデル・操作・期限を表す。`enable_ai` は `method == "ai"` と一致させる。`httpx==0.28.1` は `enable_ai=true` の場合のみ必要とし、起動構成の依存照合で不足・版違いを拒否する。ZIP導入機能はPython依存を自動インストールしないため、AI方式の利用者はNTKを起動するPython環境に明示導入する。AI方式はResponses APIに固定する。
+- 公式ZIPは `nymph_toolkit.adapter_support` の `InputAdapter`、JSON snapshot、Memory record schema/正規化、credential reference helperのみを使う。`nymph_toolkit.adapters.*`、`contracts._memory_record`、内部候補台帳はimportしない。これにより既存Contractsとv1.18/1.19間のMemory入力制約を維持する。既存 `nymph_toolkit.adapters.input_candidate` wheel実装は互換経路として残す。
+- 外部送信は既存契約どおり、各 `prepare` 要求の `permission={"destination":"responses","fields":["content"]}` が完全一致した場合だけ行う。明示値・出典・保存ID・時刻は外へ送らない。期限、サイズ、不正応答、取消、構造化出力の扱いはADR 0033とv1.12 Responses API実装を維持する。受入は合成データ、模擬HTTP応答、ローカルHTTP fixtureで行い、Responses APIへの実送信を含めない。
+- 既存の公式wheel直登録からZIP選択へ移る利用者には、従来の `method`・`configuration_version`・既定値/AI設定をZIPの `[adapters.<module_id>.config]` に写し、接続先・配置を `[adapters.<module_id>]` に指定する手順を示す。選択テーブルの `<module_id>` は既存台帳の `preparation_module_id` と一致させる。AI方式では旧 `provider = "responses"` を除き、新ZIP向けの `enable_ai = true` と資格情報参照 `api_key_ref` を設定する。旧 `provider = "codex"` はこのZIPへ移行できない。公式wheelもResponses API専用であり、Codex CLI経路は後続課題 [#207](https://github.com/Tao-pyth/nymph-toolkit/issues/207) に残るため、公式wheelの直接登録でCodexを継続できるとは案内しない。独自実装を使う利用者は、その実装側の登録・移行手順を維持する。新ZIPはResponses APIに固定する。自動で設定や資格情報を移行せず、入力候補台帳DBと保存済み候補は引き継ぐ。
+
+### 受入
+
+通常wheelとZIPで `prepare/1` を確認し、defaults/mock_ai/AI設定、JSON型の境界、資格情報参照、権限なしで通信しないこと、許可後の模擬要求、台帳での候補保存・明示採用・Memory照会、LOCAL/PROCESS配置、対応NTK版、手動移行手順を照合する。既存wheel利用者の構成、既存の候補台帳DB、前回成功ロックを保持する。配布ZIPとCustomer Docsの生成・表示確認・CIは公開準備の結果と区別して記録する。
+
+### 根拠と限界
+
+個別ZIPごとの採番・互換条件・公開判断は[#279](https://github.com/Tao-pyth/nymph-toolkit/issues/279)に従う。候補期限・撤回に関する音声固有の保持契約と、候補化の接続契約は本ADRの範囲ではない。それぞれの対応Issueで具体化し、ここでは採用内容を前提にしない。B19-01では既存候補台帳との互換を保ち、`ntk.input.prepare/1` の個別配布だけを扱う。既存wheelの候補台帳をZIP化したものとして誤認させない。
+
+---
+
+<a id="section-116"></a>
+
 収録元 `docs/adr/0078-desktop-observation-proposal.md`
 
 ## ADR 0078 Desktop Adapterの初期観測契約（提案）
@@ -12558,7 +12644,7 @@ ADR 0038（`docs/adr/0038-v1.10-sleep-cycle-and-voice.md`） のVoice Adapterは
 
 ---
 
-<a id="section-116"></a>
+<a id="section-117"></a>
 
 収録元 `docs/roadmap.md`
 
@@ -13057,7 +13143,7 @@ R37に記録したv1.10.0までの反復実装は当時の目標として保持�
 
 ---
 
-<a id="section-117"></a>
+<a id="section-118"></a>
 
 収録元 `docs/acceptance.md`
 
@@ -13686,9 +13772,15 @@ Documentと自作Calendarを指定して、接続先の契約、依存順、設�
 | B18-04・05 | 登録済みReleaseと索引の互換性、準備と次回の適用、失敗時の前回成功構成を照合する。索引（`docs/validation/v1.18-adapter-release-index.md`）・適用（`docs/validation/v1.18-adapter-update-application.md`） |
 | B18-06・07 | 本体wheelと公式アダプタを独立に導入し、Web＋DocumentとText単独の既存契約・出典・DBを照合する。Web（`docs/validation/v1.18-official-web-zip.md`）・Text（`docs/validation/v1.18-official-text-zip.md`） |
 
+### v1.19 B19-01 — Input Candidate公式ZIP
+
+[#285](https://github.com/Tao-pyth/nymph-toolkit/issues/285)の範囲で、通常wheelと公式ZIPの両方から `ntk.input.prepare/1` を利用できることを確認する。ZIPの配布ID・版・索引・対応NTK版を照合し、JSON設定の型・サイズ・深さ・ノード境界と資格情報参照を検証する。AI方式に必要な `httpx==0.28.1` は有効時だけ起動前の構成計画で照合され、不足・版違いを拒否し、無効時は照合しないことを確認する。送信許可がない要求や宛先・項目・権限キーが不一致の要求で資格情報読出しと通信を行わず、完全一致の許可がある要求だけがローカルHTTP fixtureへ本文を送ること、明示項目や出典等を送らないことを確認する。
+
+LOCAL/PROCESS配置で既存wheel側の候補台帳と接続し、候補のstage・読出し・明示採用後のMemory保存を確認する。旧wheel直登録からZIP選択への手動移行では、同じ候補ID・本文・出典とSQLiteを保つことを確認する。実Responses API送信、音声同意・撤回、候補期限後の保持、B19-03のRPC・SQLite・処理順・結果不明の仕様は本受入に含めない。B19-01検証記録（`docs/validation/v1.19-input-candidate-zip.md`）
+
 ---
 
-<a id="section-118"></a>
+<a id="section-119"></a>
 
 収録元 `docs/validation/core-coverage.md`
 
@@ -13783,7 +13875,7 @@ v1.xの案、本番Subsystem/Adapter、分散実行や複製・移植・伝播�
 
 ---
 
-<a id="section-119"></a>
+<a id="section-120"></a>
 
 収録元 `docs/validation/customer-guide.md`
 
@@ -13953,7 +14045,7 @@ ADR 0073、Cognitionの学習履歴とMemory現在状態の照合、Sleep周期�
 
 ---
 
-<a id="section-120"></a>
+<a id="section-121"></a>
 
 収録元 `docs/validation/docs-current.md`
 
@@ -14010,7 +14102,7 @@ v1.3.0のレビュー・マージ・公開後確認は未完了。Cognitionの�
 
 ---
 
-<a id="section-121"></a>
+<a id="section-122"></a>
 
 収録元 `docs/validation/docs-onboarding.md`
 
@@ -14089,7 +14181,7 @@ git diff --check
 
 ---
 
-<a id="section-122"></a>
+<a id="section-123"></a>
 
 収録元 `docs/validation/v0.2.md`
 
@@ -14159,7 +14251,7 @@ Windows・Linuxの上記Python版以外、macOS、別Python実装、別プロセ
 
 ---
 
-<a id="section-123"></a>
+<a id="section-124"></a>
 
 収録元 `docs/validation/v0.3.md`
 
@@ -14230,7 +14322,7 @@ CIではWindows/Linux × CPython 3.12・3.13・3.14・3.15で同じ確認を行�
 
 ---
 
-<a id="section-124"></a>
+<a id="section-125"></a>
 
 収録元 `docs/validation/v0.4.md`
 
@@ -14309,7 +14401,7 @@ Windows 11（10.0.26200）・CPython 3.15.2、同一プロセスのechoダミー
 
 ---
 
-<a id="section-125"></a>
+<a id="section-126"></a>
 
 収録元 `docs/validation/v0.5.md`
 
@@ -14361,7 +14453,7 @@ Windows 11（10.0.26200）・CPython 3.15.2、同一プロセスのechoダミー
 
 ---
 
-<a id="section-126"></a>
+<a id="section-127"></a>
 
 収録元 `docs/validation/v0.6.md`
 
@@ -14422,7 +14514,7 @@ IPC、本番Subsystem/Adapter、稼働中の実体着脱、プロセスを越え
 
 ---
 
-<a id="section-127"></a>
+<a id="section-128"></a>
 
 収録元 `docs/validation/v0.7.md`
 
@@ -14483,7 +14575,7 @@ v0.8のA08（網羅的な障害の組合せ、性能・メモリ測定、長時�
 
 ---
 
-<a id="section-128"></a>
+<a id="section-129"></a>
 
 収録元 `docs/validation/v0.8.md`
 
@@ -14612,7 +14704,7 @@ R22時点ではv0.8.0タグ・Releaseを作成していなかった。後続R23�
 
 ---
 
-<a id="section-129"></a>
+<a id="section-130"></a>
 
 収録元 `docs/validation/v0.9.md`
 
@@ -14700,7 +14792,7 @@ Windows/Linux × CPython 3.12〜3.15の全8環境で、ソース・通常wheel�
 
 ---
 
-<a id="section-130"></a>
+<a id="section-131"></a>
 
 収録元 `docs/validation/v1.0.md`
 
@@ -14771,7 +14863,7 @@ PR #103のhead cc445daをレビューし、契約型と実体、検証の副作�
 
 ---
 
-<a id="section-131"></a>
+<a id="section-132"></a>
 
 収録元 `docs/validation/v1.1.md`
 
@@ -14843,7 +14935,7 @@ R32の公開指示により、[#110](https://github.com/Tao-pyth/nymph-toolkit/i
 
 ---
 
-<a id="section-132"></a>
+<a id="section-133"></a>
 
 収録元 `docs/validation/v1.10.md`
 
@@ -15034,7 +15126,7 @@ v1.9のCI 45414242583はWindows3.13のCognition終了確認で1件失敗。子#1
 
 ---
 
-<a id="section-133"></a>
+<a id="section-134"></a>
 
 収録元 `docs/validation/v1.13-curriculum.md`
 
@@ -15066,7 +15158,7 @@ python -W error -m unittest tests.subsystems.test_japanese_curriculum -v
 
 ---
 
-<a id="section-134"></a>
+<a id="section-135"></a>
 
 収録元 `docs/validation/v1.13-segmentation.md`
 
@@ -15090,7 +15182,7 @@ python -W error -m unittest tests.subsystems.test_japanese_curriculum tests.subs
 
 ---
 
-<a id="section-135"></a>
+<a id="section-136"></a>
 
 収録元 `docs/validation/v1.13-teacher-input.md`
 
@@ -15112,7 +15204,7 @@ python examples/teacher_input_demo.py
 
 ---
 
-<a id="section-136"></a>
+<a id="section-137"></a>
 
 収録元 `docs/validation/v1.14-calendar-input.md`
 
@@ -15134,7 +15226,7 @@ python examples/calendar_demo.py
 
 ---
 
-<a id="section-137"></a>
+<a id="section-138"></a>
 
 収録元 `docs/validation/v1.14-calendar.md`
 
@@ -15158,7 +15250,7 @@ python -W error -m unittest tests.subsystems.test_calendar -v
 
 ---
 
-<a id="section-138"></a>
+<a id="section-139"></a>
 
 収録元 `docs/validation/v1.14-event-alignment.md`
 
@@ -15179,7 +15271,7 @@ python -W error -m unittest tests.adapters.test_event_alignment tests.subsystems
 
 ---
 
-<a id="section-139"></a>
+<a id="section-140"></a>
 
 収録元 `docs/validation/v1.14-japanese-structure.md`
 
@@ -15199,7 +15291,7 @@ python -W error -m unittest tests.subsystems.test_japanese_structure tests.subsy
 
 ---
 
-<a id="section-140"></a>
+<a id="section-141"></a>
 
 収録元 `docs/validation/v1.14.md`
 
@@ -15253,7 +15345,7 @@ py -3.12 tools/check_customer_docs.py --artifacts output/pdf --require-clean --r
 
 ---
 
-<a id="section-141"></a>
+<a id="section-142"></a>
 
 収録元 `docs/validation/v1.15-text-dialogue.md`
 
@@ -15272,7 +15364,7 @@ py -3.12 tools/check_customer_docs.py --artifacts output/pdf --require-clean --r
 
 ---
 
-<a id="section-142"></a>
+<a id="section-143"></a>
 
 収録元 `docs/validation/v1.16-japanese-review.md`
 
@@ -15288,7 +15380,7 @@ py -3.12 tools/check_customer_docs.py --artifacts output/pdf --require-clean --r
 
 ---
 
-<a id="section-143"></a>
+<a id="section-144"></a>
 
 収録元 `docs/validation/v1.16-review-evaluation.md`
 
@@ -15309,7 +15401,7 @@ py -3.12 tools/check_customer_docs.py --artifacts output/pdf --require-clean --r
 
 ---
 
-<a id="section-144"></a>
+<a id="section-145"></a>
 
 収録元 `docs/validation/v1.17-adapter-composition-plan.md`
 
@@ -15323,7 +15415,7 @@ py -3.12 tools/check_customer_docs.py --artifacts output/pdf --require-clean --r
 
 ---
 
-<a id="section-145"></a>
+<a id="section-146"></a>
 
 収録元 `docs/validation/v1.17-adapter-composition-start.md`
 
@@ -15344,7 +15436,7 @@ py -3.12 tools/check_customer_docs.py --artifacts output/pdf --require-clean --r
 
 ---
 
-<a id="section-146"></a>
+<a id="section-147"></a>
 
 収録元 `docs/validation/v1.17-adapter-zip-catalog.md`
 
@@ -15359,7 +15451,7 @@ py -3.12 tools/check_customer_docs.py --artifacts output/pdf --require-clean --r
 
 ---
 
-<a id="section-147"></a>
+<a id="section-148"></a>
 
 収録元 `docs/validation/v1.17-candidate-ledger.md`
 
@@ -15375,7 +15467,7 @@ ADR 0056（`docs/adr/0056-v1.17-input-candidate-ledger.md`） の条件を 台�
 
 ---
 
-<a id="section-148"></a>
+<a id="section-149"></a>
 
 収録元 `docs/validation/v1.17-diagnostic-reconnect.md`
 
@@ -15390,7 +15482,7 @@ ADR 0056（`docs/adr/0056-v1.17-input-candidate-ledger.md`） の条件を 台�
 
 ---
 
-<a id="section-149"></a>
+<a id="section-150"></a>
 
 収録元 `docs/validation/v1.17-document-pdf.md`
 
@@ -15405,7 +15497,7 @@ ADR 0056（`docs/adr/0056-v1.17-input-candidate-ledger.md`） の条件を 台�
 
 ---
 
-<a id="section-150"></a>
+<a id="section-151"></a>
 
 収録元 `docs/validation/v1.17-official-document-zip.md`
 
@@ -15426,7 +15518,7 @@ ADR 0056（`docs/adr/0056-v1.17-input-candidate-ledger.md`） の条件を 台�
 
 ---
 
-<a id="section-151"></a>
+<a id="section-152"></a>
 
 収録元 `docs/validation/v1.17-resident-control-sharing.md`
 
@@ -15452,7 +15544,7 @@ PR #259の最終head `f3ca93a3ea00d28c6cee885a68b94dcef068d637` で全体CIが�
 
 ---
 
-<a id="section-152"></a>
+<a id="section-153"></a>
 
 収録元 `docs/validation/v1.17-resident-owner.md`
 
@@ -15467,7 +15559,7 @@ PR #259の最終head `f3ca93a3ea00d28c6cee885a68b94dcef068d637` で全体CIが�
 
 ---
 
-<a id="section-153"></a>
+<a id="section-154"></a>
 
 収録元 `docs/validation/v1.17-resident-signin.md`
 
@@ -15494,7 +15586,7 @@ B17-03・04の実機受入は未完了です。計測中のNYMPHから独立し�
 
 ---
 
-<a id="section-154"></a>
+<a id="section-155"></a>
 
 収録元 `docs/validation/v1.18-adapter-release-index.md`
 
@@ -15536,7 +15628,7 @@ Ubuntu/Python 3.13・3.14・3.15の全体テストでIncompleteRead回帰が失�
 
 ---
 
-<a id="section-155"></a>
+<a id="section-156"></a>
 
 収録元 `docs/validation/v1.18-adapter-update-application.md`
 
@@ -15572,7 +15664,7 @@ PR #265では前head run #568が成功しているが、#267の新head CIは別�
 
 ---
 
-<a id="section-156"></a>
+<a id="section-157"></a>
 
 収録元 `docs/validation/v1.18-memory-derived-evidence.md`
 
@@ -15599,7 +15691,7 @@ B18-02原本側の保存失敗・命令履歴上限・形式1移行は v1.18-mem
 
 ---
 
-<a id="section-157"></a>
+<a id="section-158"></a>
 
 収録元 `docs/validation/v1.18-memory-lifecycle.md`
 
@@ -15616,7 +15708,7 @@ CognitionとSleepの参照は[#271](https://github.com/Tao-pyth/nymph-toolkit/is
 
 ---
 
-<a id="section-158"></a>
+<a id="section-159"></a>
 
 収録元 `docs/validation/v1.18-memory-search.md`
 
@@ -15645,7 +15737,7 @@ PR #261 head `ccc2d4ea46fb6e223aa6469e9b6066f159d484c4` の[CI run #47385192451]
 
 ---
 
-<a id="section-159"></a>
+<a id="section-160"></a>
 
 収録元 `docs/validation/v1.18-official-text-zip.md`
 
@@ -15659,7 +15751,7 @@ WebとTextの両ZIPを選ぶ実行例では、許可したローカルHTTPの教
 
 ---
 
-<a id="section-160"></a>
+<a id="section-161"></a>
 
 収録元 `docs/validation/v1.18-official-web-zip.md`
 
@@ -15675,7 +15767,7 @@ WebとTextの両ZIPを選ぶ実行例では、許可したローカルHTTPの教
 
 ---
 
-<a id="section-161"></a>
+<a id="section-162"></a>
 
 収録元 `docs/validation/v1.18-resident-continuity.md`
 
@@ -15754,7 +15846,61 @@ source commit `70de9ab2d60bbf87ef2caf31277af055c7f36845`、run ID `c8373f2d36aa4
 
 ---
 
-<a id="section-162"></a>
+<a id="section-163"></a>
+
+収録元 `docs/validation/v1.19-input-candidate-zip.md`
+
+## v1.19 B19-01 — Input Candidate公式ZIPのローカル確認
+
+対象Issueは親[#283](https://github.com/Tao-pyth/nymph-toolkit/issues/283)配下の[#285](https://github.com/Tao-pyth/nymph-toolkit/issues/285)、設計判断はADR 0075（`docs/adr/0075-v1.19-official-input-candidate-zip.md`）。本記録は元候補ブランチの実装証跡と、#274 head `28a709b`から作ったPR候補のDocs確認を分けて示す。PR CI、Issue完了、v1.19公開後確認を示さない。
+
+### 確認環境と配布物
+
+- Windows 11、CPython 3.12。
+- 開発候補の本体パッケージは1.18.0、Input Candidate ZIPは1.19.0。
+- `python tools/build_adapter_zip.py input-candidate --index` が成功。
+- ZIPは51,748 bytes。構成は `adapter.toml`、README、LICENSE、factoryと2つの補助Pythonファイル。
+- 索引は `ntk.input_candidate` / `1.19.0`、SHA-256 `4645315fcc5a821fabcd0873d9f3da26293c82c7f8dfe4bcc6dde117aa9726c8`、`data_format=stateless-1`、`migration=false`、NTK `1.18.0`/`1.19.0`。
+- ソース静的確認で `nymph_toolkit.adapters.*`、`contracts._memory_record`、候補台帳のwheel内部をZIPから直接importしないことを照合。
+
+### ローカルテスト
+
+Windows/Python 3.12で対象変更周辺22テストが成功した。更新した公式wheel/sdistを使う `tools/check_dist.py --dist-dir .local/b19-dist` では、インストール済み配布物に対する695テスト（任意PDF依存2件skip）、root/sdistの公式4 ZIPと索引のバイト一致、4配置のhybrid load（1.072秒）、sdistから再構築したwheelの一致が成功した。移行テスト単独とInput Candidate ZIPテスト9件も成功した。
+
+この実績は現行差分に含むwheelからZIPへの移行比較テスト、AI有効時だけの `httpx` 依存照合テスト、および送信許可・payload境界の追加確認を反映する前の結果である。現行のZIPテストファイルは11テストメソッドを含み、更新後の再実行は未確認のため、上記の成功を現行差分の合格証拠とは扱わない。
+
+```powershell
+.\.venv\Scripts\python.exe -W error -m unittest tests.adapters.test_input_candidate_zip tests.adapters.test_text_interaction tests.adapters.test_document_pdf tests.adapters.test_voice_credentials -v
+.\.venv\Scripts\python.exe -W error -m unittest discover -s tests -t . -v
+```
+
+確認した内容:
+
+- `defaults` と `mock_ai` の応答・明示項目・候補の由来。
+- 実AI設定で要求ごとの送信許可がない場合、資格情報の読出しと通信の両方が呼ばれない。
+- 許可後の要求は外部APIでなくローカルHTTP fixtureへ1回だけ送る。資格情報・非保存設定・HTTP後処理を確認。
+- 管理画面の資格情報欄はmanifestから作られ、ZIP factoryをロードしない。実キーでなく `credential:OPENAI_API_KEY` 参照だけを `ntk.lock` に保持。
+- JSON設定の正規化サイズ32 KiB、root深さ16、4096ノード、有限数、文字列キー、循環拒否。
+- `adapter_support` の資格情報参照処理を標準ライブラリで実装し、ZIPから内部 `nymph_toolkit.adapters.*` へのimportをなくした。既存 `_credentials` は同じ共通処理を利用する。
+- NTK 1.18.0/1.19.0とWindows/Linuxの組合せでmanifest compatibilityが一致する。これはCatalog上の互換宣言検査であり、4環境での実行試験ではない。
+- ZIP準備アダプタをLOCAL/PROCESSに配置して、既存wheelの候補台帳がstageし、明示adopt後にMemoryへ保存すること。
+- 旧wheel直登録の `prepare` で候補を台帳へstageした後に停止し、同じモジュールIDとSQLiteパスを維持してZIP選択へ切替える手順を再現。移行後の `get_candidate` で同一本文・出典を確認し、その候補だけを明示adoptしてMemoryへ保存すること。
+- 既存のwheel実装、候補DB、Memory操作、前回成功ロック、Document PDF、資格情報管理を含む全回帰。
+### 制約と残作業
+
+Responses APIへの実送信は行っていない。これはADR 0075（`docs/adr/0075-v1.19-official-input-candidate-zip.md`）の受入方法が合成データ、模擬HTTP応答、ローカルHTTP fixtureであり、実送信を含まないためである。fixtureでは要求ごとの送信許可、資格情報参照、明示項目を外へ送らないこと、HTTP後処理を確認した。外部API提供者の実応答や外部ネットワーク性能は証明しない。
+
+元候補ブランチのHEAD `bdaca760` に対するpush run [#47417445930](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47417445930) は16ジョブ成功（任意診断2件skip、失敗0件）。Windows/LinuxのCPython 3.12〜3.15、Document PDF両OS、Customer Docs、AI offline、Voice依存ジョブが成功した。このCIは元ブランチの証拠であり、#274 headから作った本PR候補のCI結果とは区別する。本ブランチのCIはPR作成後に確認する。
+
+顧客向け資料は、customer-guide.md（`docs/customer-guide.md`）の18K節と設定・移行手順（`docs/interaction.md#input-candidate-zip`）を実装・契約に合わせ、wheel側台帳との分離を図で示した。`customer-guide.sources.json`は304入力を確認済みとして更新した。Windows、Node.js 24.22.3、pnpm 11.25.0で、clean commit `bf1574b`からCustomer Docsを再生成し、50ページ・37図のMarkdown/PDF/HTML同期と配置検査が成功した。全50ページのPNGをコンタクトシートで確認し、変更した30ページ、ZIP配布の説明がある43ページ、表紙・最終ページも個別表示して、欠け・重なり・ページ外へのはみ出しがないことを確認した。`tools/check_docs.py`、`build_handoff.py --check`、`check_api.py`、`check_contracts.py`、`check_completion.py`も成功した。この検証記録を含む最終コミットからのclean buildと画像確認もpush前に実施する。
+
+[#284](https://github.com/Tao-pyth/nymph-toolkit/issues/284)では、音声観測・候補保持・Memory保存の許可を分け、Memory保存は明示採用後に限る高位の方針が採用されている。#284はopenで、シナリオ受入は未完了である。B19-01はこの音声固有方針を実装・検証しない。候補期限・撤回の詳細や候補連携APIはそれぞれの対応Issueで扱い、本記録では[#287](https://github.com/Tao-pyth/nymph-toolkit/issues/287)のRPC・SQLite・処理順・結果不明・移行を決めない。
+
+親[#283](https://github.com/Tao-pyth/nymph-toolkit/issues/283)の先行課題表記は2026年12月5日に更新し、#175をv1.12 Runtimeライブ診断として明記したうえで、資格情報・管理項目の基盤である子 #191/#193、AI送信の #196/#197、Responses API受入・公開範囲の #198/#208 を関連付けた。これらの追跡修正は機能不足を示すものではない。[#237](https://github.com/Tao-pyth/nymph-toolkit/issues/237)と[#257](https://github.com/Tao-pyth/nymph-toolkit/issues/257)はまだopenであり、#20・#174・#175および上記のv1.12子課題はclosedである。親条件、#285のIssue受入、公開後取得は本記録では完了扱いにしない。
+
+---
+
+<a id="section-164"></a>
 
 収録元 `docs/validation/v1.2.md`
 
@@ -15827,7 +15973,7 @@ B02-01〜06の初期実装受入は合格。今回の実装判断、公開Core/M
 
 ---
 
-<a id="section-163"></a>
+<a id="section-165"></a>
 
 収録元 `docs/validation/v1.3.md`
 
@@ -15892,7 +16038,7 @@ B03-01〜06の初期実装受入は合格。今回の実装判断と未採用範
 
 ---
 
-<a id="section-164"></a>
+<a id="section-166"></a>
 
 収録元 `docs/validation/v1.4.md`
 
@@ -15947,7 +16093,7 @@ artifact 14914438438を取得し、clean対象SHA・132入力・Markdown/PDF/HTM
 
 ---
 
-<a id="section-165"></a>
+<a id="section-167"></a>
 
 収録元 `docs/validation/v1.5.md`
 
@@ -16006,7 +16152,7 @@ python tools/check_docs.py
 
 ---
 
-<a id="section-166"></a>
+<a id="section-168"></a>
 
 収録元 `docs/validation/v1.6.md`
 
@@ -16063,7 +16209,7 @@ PR #143 / d0f22ebe642b2601b98f2b1376640d404f7dba1eでB06-01〜06の採用範囲�
 
 ---
 
-<a id="section-167"></a>
+<a id="section-169"></a>
 
 収録元 `docs/validation/v1.7.md`
 
@@ -16125,7 +16271,7 @@ python tools/check_dist.py --dist-dir .git/v17-dist
 
 ---
 
-<a id="section-168"></a>
+<a id="section-170"></a>
 
 収録元 `docs/validation/v1.8.md`
 
@@ -16180,7 +16326,7 @@ PR [#156](https://github.com/Tao-pyth/nymph-toolkit/pull/156)、9d690ea001df6a1d
 
 ---
 
-<a id="section-169"></a>
+<a id="section-171"></a>
 
 収録元 `docs/validation/v1.9.md`
 
@@ -16268,7 +16414,7 @@ v1.9ブランチ限定のWindows/Python3.13診断ジョブで実行し、成否�
 
 ---
 
-<a id="section-170"></a>
+<a id="section-172"></a>
 
 収録元 `docs/validation/windows-shutdown.md`
 
@@ -16343,7 +16489,7 @@ PR初回pushで結果追記後の引継ぎ書生成が一時的なファイル�
 
 ---
 
-<a id="section-171"></a>
+<a id="section-173"></a>
 
 収録元 `docs/development.md`
 
@@ -16608,7 +16754,7 @@ v1.7時点の手順では`python -m pip install -e .`後に配布版1.7.0を確�
 
 ---
 
-<a id="section-172"></a>
+<a id="section-174"></a>
 
 収録元 `docs/issue-workflow.md`
 
@@ -16951,9 +17097,13 @@ v0.4着手指示に基づき、以下をすべて親Issue #4・マイルスト�
 同一ブラウザー画面のランチャー操作は[#187](https://github.com/Tao-pyth/nymph-toolkit/issues/187)をv1.12.0・親#175配下へ先行登録し、ADR 0041（`docs/adr/0041-browser-runtime-launcher.md`）で範囲を採用した。
 Runtime停止・再起動は同じ親とマイルストーンの[#188](https://github.com/Tao-pyth/nymph-toolkit/issues/188)を先行登録し、ADR 0042（`docs/adr/0042-browser-runtime-stop-and-restart.md`）に判断を記録した。
 
+### v1.19 B19-01 Input Candidate公式ZIP
+
+マイルストーン[#29 v1.19.0](https://github.com/Tao-pyth/nymph-toolkit/milestone/29)、親[#283](https://github.com/Tao-pyth/nymph-toolkit/issues/283)、子[#285](https://github.com/Tao-pyth/nymph-toolkit/issues/285)の実親子関係と同じマイルストーンへの所属を確認してから着手した。#285はZIP内の `ntk.input.prepare/1`、設定JSON型の上限、Responses APIの資格情報参照と要求ごとの送信許可、既存候補台帳との互換、手動移行を受入対象にする。ADR 0075（`docs/adr/0075-v1.19-official-input-candidate-zip.md`）へ具体契約を先行記録した。ADR 0074に記録した高位の同意・保持方針は#284の対象であり、本対応では実装・受入を主張しない。#287のAPI・保存・処理順等の詳細も本対応に含めず、#285の独立した受入範囲に留める。ローカル確認結果は検証記録（`docs/validation/v1.19-input-candidate-zip.md`）に残し、CI・PR・Issue完了とは区別する。
+
 ---
 
-<a id="section-173"></a>
+<a id="section-175"></a>
 
 収録元 `docs/release.md`
 
@@ -17283,7 +17433,7 @@ v1.4 PR #131へ積み重ねたAgencyの開発候補。親#15・子#132〜#136・
 
 ---
 
-<a id="section-174"></a>
+<a id="section-176"></a>
 
 収録元 `CHANGELOG.md`
 
@@ -17292,6 +17442,12 @@ v1.4 PR #131へ積み重ねたAgencyの開発候補。親#15・子#132〜#136・
 ### 未リリースの計画
 
 - v1.20のDesktop観測について、Windows 11 x64を初期候補とする設計案、個別ZIPでの実機受入、観測受入後のPC操作の採否をロードマップに記録した。B20の計画（`docs/roadmap.md#desktop-observation-roadmap`）・ADR 0078 提案（`docs/adr/0078-desktop-observation-proposal.md`）
+
+### v1.19.0（開発候補）
+
+- `ntk.input.prepare/1` を公式の個別ZIPで選択できるようにする。候補台帳と既存SQLiteは本体wheelに維持し、手動構成移行で既存データを使う。ADR 0075（`docs/adr/0075-v1.19-official-input-candidate-zip.md`）
+- アダプタZIP設定にJSON型と、資格情報参照に管理画面ラベルを追加。Responses API方式は要求ごとの完全一致送信許可と資格情報参照を使い、実値を構成へ保存しない。
+- B19-01の個別ZIP、候補台帳・Memory接続、互換性と移行の検証は [#285](https://github.com/Tao-pyth/nymph-toolkit/issues/285) で追跡。v1.19の公開や受入完了を示す記録ではない。
 
 ### v1.18.0（開発候補）
 
@@ -17580,7 +17736,7 @@ v1.4 PR #131へ積み重ねたAgencyの開発候補。親#15・子#132〜#136・
 
 ---
 
-<a id="section-175"></a>
+<a id="section-177"></a>
 
 収録元 `LICENSE`
 
