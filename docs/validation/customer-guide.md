@@ -6,6 +6,8 @@ PR #313の文書コミット `82c14347267c1083a09c3ed026e1015455b45b8f` から�
 
 原稿のSHA-256 `a30bf096b0d05053fbb3f52d3eeb468b04ce09b0a13a15426854c57321c22392` は対象コミットのMarkdownと一致し、PDFは `bbc104ee32e7b3bd93e97e884b8555364518fff6f9b08f59a2de8ac1abe4f796`、HTMLは `da29836a9eb81a9b2ca583646070aac01ad0146477cf022823fe9fc157a8ae25` だった。artifactの50ページPNGをすべて目視し、文字欠け・重なり・図の判読性・余白に問題がないことを確認した。これはCIのclean checkoutで生成された成果物の確認であり、B18-03測定後に予定するローカルclean再生成は別途残る。
 
+PR #313の次の文書head `08bfc369b69318e0a9d8feb40e0c1d54ecb823f7` を対象とする[Customer Docs CI run #47524293091](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47524293091)でもCustomer Docs jobが成功した。artifact `customer-docs-08bfc369b69318e0a9d8feb40e0c1d54ecb823f7`（ID `15934586971`、ZIP SHA-256 `af508d9f2e113de2e7bf2c77b7ed82ce64ffeb1ac6e5f242328d7788fb8b065a`）のmanifestはclean checkout、Markdown SHA-256 `a30bf096b0d05053fbb3f52d3eeb468b04ce09b0a13a15426854c57321c22392`、review SHA-256 `0f7a23b652ab413b7d5b47cf45bc68476bd269f3900ca96cd821ebc1a443bd65`、PDF SHA-256 `aa77bf17f7c8fad2100eff0c2e5cee68bfe2253e8ec78d96da4b0bc9c894fc46`、HTML SHA-256 `a5dcd62030d74ed780c501856ca01b790b07c9174bcadf7a3bb3a40d69405ac8`、50ページ、37図、範囲外要素0件を記録する。前回目視したartifactの全50ページと画像SHA-256を比較し、変更ページ0件、名前順にPNGのファイル名と各SHA-256をLFで連結したページ集合のSHA-256 `8cba0cf10a65064fad86609a695d7604d2270cb9e21b165c4157417678e5972a`を確認した。
+
 ## v1.12.0配布用スナップショット（#183）
 
 公開版の表紙・ヘッダー、同梱機能、Responses APIの合成文書21件合格、Runtime診断、導入時の版と21例を対応する本文と図に照合した。WindowsとEdgeでMarkdown・PDF・HTMLの一致を確認した。全38ページを再描画してヘッダーを確認し、本文が変わった1、2、18、30〜34、38ページを目視した。残る29ページの本文は前候補と同じ表示だった。タグと同じ成果物の照合は[公開課題 #183](https://github.com/Tao-pyth/nymph-toolkit/issues/183)に記録する。
@@ -166,4 +168,4 @@ ADR 0073、Cognitionの学習履歴とMemory現在状態の照合、Sleep周期�
 
 ## 2026-12-05 B18-03 計測状況とCustomer Docs作業の重複記録
 
-進捗表とB18-03検証記録を06:34 JSTの読み取り専用snapshotへ更新した。旧validatorも同一マシンで稼働していたこと、#270のローカル作業と#285のCustomer Docs clean build/PNG reviewが測定中に重なったことを記録し、影響を除外できない旨を明示した。顧客ガイドの機能・契約・利用説明には変更がなく、24時間受入未完了の扱いを維持する。ローカルPDF生成・PNG表示確認は追加せず、このDocs変更後のCustomer Docs CIで生成と表示検査を確認し、全ページの視覚レビューは測定後に行う。
+進捗表とB18-03検証記録を06:34 JSTの読み取り専用snapshotへ更新した。旧validatorも同一マシンで稼働していたこと、#270のローカル作業と#285のCustomer Docs clean build/PNG reviewが測定中に重なったことを記録し、影響を除外できない旨を明示した。顧客ガイドの機能・契約・利用説明には変更がなく、24時間受入未完了の扱いを維持する。ローカルPDF生成・PNG表示確認は追加せず、このDocs変更後のCustomer Docs CIでclean checkoutの生成と表示検査を確認した。最新artifactの50ページPNGは、全ページを目視済みの前回artifactとSHA-256が一致し、ページ差分はなかった。B18-03測定後のローカルclean再生成は未実施である。
