@@ -122,7 +122,7 @@ Documentと同じ `ntk.toml` に選択できます。許可originは1〜32個の
 
 v1.19開発候補の公式 `ntk-input-candidate-1.19.0.zip` は、既存の `ntk.input.prepare/1` だけを提供します。既存の候補台帳AdapterとSQLiteは本体wheel側に残します。従来の準備アダプタ設定を同じモジュールIDの `[adapters.<module_id>.config]` へ写し、台帳側の `preparation_module_id` にそのIDを指定すると、保存済み候補と台帳DBを引き続き利用できます。自動設定移行はしません。
 
-移行時はNTKを停止し、`ntk.toml`・存在する場合は `ntk.lock`・候補台帳SQLiteをバックアップします。CoreのGroup factoryから、従来の `nymph_toolkit.adapters.input_candidate:factory` による準備Adapter登録だけを外します。台帳・Memoryと、そのモジュールID、台帳DBの `path`、保持設定は維持します。ZIP選択テーブルの名前には、台帳の `preparation_module_id` と同じ既存の準備用モジュールIDを使います（例 `prepare`）。従来のmethod・既定値・モデル・操作・期限を新しい `[adapters.prepare.config]` へ手動で写します。AI方式では旧設定の `provider = "responses"` を削除し、`enable_ai = true` を追加します。新ZIPはResponses APIに固定です。旧設定が `provider = "codex"` の場合はこのZIPへ移行できません。呼出し先をResponses APIへ自動変更せず、Codexを使い続ける間は従来wheelの直接登録を維持してください。資格情報は実値を写さず `api_key_ref = "credential:OPENAI_API_KEY"` のような参照へ置き換えます。台帳の `preparation_module_id` は変更しません。
+移行時はNTKを停止し、`ntk.toml`・存在する場合は `ntk.lock`・候補台帳SQLiteをバックアップします。CoreのGroup factoryから、従来の `nymph_toolkit.adapters.input_candidate:factory` による準備Adapter登録だけを外します。台帳・Memoryと、そのモジュールID、台帳DBの `path`、保持設定は維持します。ZIP選択テーブルの名前には、台帳の `preparation_module_id` と同じ既存の準備用モジュールIDを使います（例 `prepare`）。従来のmethod・既定値・モデル・操作・期限を新しい `[adapters.prepare.config]` へ手動で写します。AI方式では旧設定の `provider = "responses"` を削除し、`enable_ai = true` を追加します。新ZIPはResponses APIに固定です。旧設定が `provider = "codex"` の場合は公式ZIPへ移行できません。公式wheelもResponses API専用であり、Codex CLI経路は後続課題 [#207](https://github.com/Tao-pyth/nymph-toolkit/issues/207) に残っています。独自のCodex実装を使う場合は、その実装側の登録・移行手順を維持してください。公式wheelの直接登録でCodexを継続できるとは案内していません。資格情報は実値を写さず `api_key_ref = "credential:OPENAI_API_KEY"` のような参照へ置き換えます。台帳の `preparation_module_id` は変更しません。
 
 起動後は `ntk.lock` の選択ZIPとSHA-256を確認し、台帳の `get_candidate` で移行前の候補IDが同じ本文・出典で取得できることを照合します。Memoryには自動保存されません。必要な候補だけ、従来どおり明示的に `adopt` します。SQLiteの形式変更やレコード再作成はありません。
 
@@ -140,7 +140,13 @@ enable_ai = false
 defaults = { document = { kind = "knowledge", source_kind = "reported" }, web = { kind = "knowledge", source_kind = "reported" }, conversation = { kind = "experience", source_kind = "observed" } }
 ```
 
-`method` は `defaults`、`mock_ai`、`ai` から選びます。実AI方式はResponses APIに固定し、起動時に `model_id`・`operation`・`timeout` と `api_key_ref = "credential:OPENAI_API_KEY"` を設定します。設定・ロックにAPIキーそのものは保存しません。各要求で `permission = {"destination":"responses","fields":["content"]}` を明示した場合だけ本文を送ります。明示値・出典・記録ID・時刻は送信しません。候補をMemoryへ保存するかは、既存台帳への採用操作で要求側が明示します。[判断](adr/0075-v1.19-official-input-candidate-zip.md)・[検証](validation/v1.19-input-candidate-zip.md)
+`method` は `defaults`、`mock_ai`、`ai` から選びます。実AI方式はResponses APIに固定します。AI方式では、NTKを起動するPython環境へ `httpx==0.28.1` を事前に導入してください。ZIP導入機能は依存を自動インストールせず、起動時に不足または版違いを検出して停止します。
+
+```powershell
+python -m pip install httpx==0.28.1
+```
+
+起動時に `model_id`・`operation`・`timeout` と `api_key_ref = "credential:OPENAI_API_KEY"` を設定します。設定・ロックにAPIキーそのものは保存しません。各要求で `permission = {"destination":"responses","fields":["content"]}` が完全一致した場合だけ本文を送ります。明示値・出典・記録ID・時刻は送信しません。候補をMemoryへ保存するかは、既存台帳への採用操作で要求側が明示します。[判断](adr/0075-v1.19-official-input-candidate-zip.md)・[検証](validation/v1.19-input-candidate-zip.md)
 
 ## 取消・終了・連携エラー
 
