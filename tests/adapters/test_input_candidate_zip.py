@@ -4,6 +4,7 @@
 import json
 import os
 from datetime import timedelta
+from importlib.metadata import PackageNotFoundError
 from pathlib import Path
 import shutil
 import sys
@@ -11,7 +12,9 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from nymph_toolkit.adapter_packages import AdapterCatalog, Environment, start_configuration
+from nymph_toolkit.adapter_packages import (
+    AdapterCatalog, AdapterPlanError, Environment, plan_configuration, start_configuration,
+)
 from nymph_toolkit.adapter_packages._loader import factory as package_factory, management_fields, remove_modules
 from nymph_toolkit.adapter_support import lookup_credential_reference
 from nymph_toolkit.adapters import input_candidate as legacy_input_candidate
@@ -98,15 +101,26 @@ class InputCandidateZipTests(unittest.IsolatedAsyncioTestCase):
                 "model_id": "fixture-model", "operation": "extract",
                 "api_key_ref": "credential:OPENAI_API_KEY",
             })
-            denied = request("conversation")
-            denied.pop("permission")
-            with patch.object(module, "lookup_credential_reference") as secret, patch.object(
-                module, "prepare_with_responses",
-            ) as backend:
-                result = await service.prepare(denied)
-                self.assertEqual(result["code"], "send_not_permitted")
-                secret.assert_not_called()
-                backend.assert_not_called()
+            invalid_permissions = (
+                ("missing", None),
+                ("wrong_destination", {"destination": "codex", "fields": ["content"]}),
+                ("extra_field", {"destination": "responses", "fields": ["content", "source"]}),
+                ("extra_key", {"destination": "responses", "fields": ["content"], "purpose": "fixture"}),
+            )
+            for name, permission in invalid_permissions:
+                with self.subTest(permission=name):
+                    denied = request("conversation")
+                    if permission is None:
+                        denied.pop("permission")
+                    else:
+                        denied["permission"] = permission
+                    with patch.object(module, "lookup_credential_reference") as secret, patch.object(
+                        module, "prepare_with_responses",
+                    ) as backend:
+                        result = await service.prepare(denied)
+                        self.assertEqual(result["code"], "send_not_permitted")
+                        secret.assert_not_called()
+                        backend.assert_not_called()
 
             transport = _Transport(_body(json.dumps(_structured(content="確認済み"))))
             prepare = module.prepare_with_responses
@@ -115,6 +129,10 @@ class InputCandidateZipTests(unittest.IsolatedAsyncioTestCase):
                 return await prepare(**kwargs, client_factory=transport.client)
 
             value = request("conversation")
+            value["record_id"] = "record-id-sentinel-27f"
+            value["input"]["source"] = "source-sentinel-71b"
+            value["input"]["acquisition"] = "acquisition-sentinel-836"
+            value["fields"]["occurred_at"] = "2098-12-31T23:59:59+00:00"
             value["permission"] = {"destination": "responses", "fields": ["content"]}
             with patch.object(module, "lookup_credential_reference", return_value="fixture-secret") as secret, \
                     patch.object(module, "prepare_with_responses", side_effect=local_backend):
@@ -127,9 +145,73 @@ class InputCandidateZipTests(unittest.IsolatedAsyncioTestCase):
             method, url, message = transport.calls[0]
             self.assertEqual((method, url), ("POST", "https://api.openai.com/v1/responses"))
             self.assertEqual(message["headers"]["Authorization"], "Bearer fixture-secret")
-            self.assertEqual(message["json"]["input"], value["input"]["content"])
-            self.assertFalse(message["json"]["store"])
+            payload = message["json"]
+            self.assertEqual(set(payload), {"model", "instructions", "input", "store", "stream", "tools", "text"})
+            self.assertEqual(payload["input"], value["input"]["content"])
+            self.assertFalse(payload["store"])
+            serialized_payload = json.dumps(payload, ensure_ascii=False)
+            for sentinel in (
+                "record-id-sentinel-27f", "source-sentinel-71b", "acquisition-sentinel-836",
+                "2098-12-31T23:59:59+00:00",
+            ):
+                self.assertNotIn(sentinel, serialized_payload)
             self.assertEqual(transport.released, ["response", "client"])
+
+    def test_httpx_requirement_is_conditional_and_checked_during_planning(self):
+        with TemporaryDirectory() as directory:
+            catalog, _ = self._catalog(directory)
+            config = catalog.root / "ntk.toml"
+            config.write_text('''schema_version = 1
+
+[adapters.prepare]
+package = "ntk.input_candidate"
+source = "official"
+version = "1.19.0"
+placement = "local"
+
+[adapters.prepare.config]
+method = "ai"
+configuration_version = 1
+enable_ai = true
+model_id = "fixture-model"
+operation = "extract"
+api_key_ref = "credential:OPENAI_API_KEY"
+''', encoding="utf-8")
+
+            missing_dependency_cases = (
+                ("missing", {"side_effect": PackageNotFoundError}),
+                ("wrong_version", {"return_value": "0.28.0"}),
+            )
+            for name, patch_kwargs in missing_dependency_cases:
+                with self.subTest(dependency=name), patch(
+                    "nymph_toolkit.adapter_packages._plan.version", **patch_kwargs,
+                ):
+                    with self.assertRaises(AdapterPlanError) as failure:
+                        plan_configuration(catalog)
+                    self.assertEqual(failure.exception.code, "python_dependency")
+                    self.assertIn("httpx==0.28.1", str(failure.exception))
+
+            with patch("nymph_toolkit.adapter_packages._plan.version", return_value="0.28.1"):
+                self.assertEqual(plan_configuration(catalog).adapters[0].module_id, "prepare")
+
+            config.write_text('''schema_version = 1
+
+[adapters.prepare]
+package = "ntk.input_candidate"
+source = "official"
+version = "1.19.0"
+placement = "local"
+
+[adapters.prepare.config]
+method = "defaults"
+configuration_version = 1
+enable_ai = false
+''', encoding="utf-8")
+            with patch(
+                "nymph_toolkit.adapter_packages._plan.version",
+                side_effect=AssertionError("unexpected lookup"),
+            ):
+                self.assertEqual(plan_configuration(catalog).adapters[0].module_id, "prepare")
 
     async def test_legacy_ai_settings_are_manually_mapped_to_zip_settings(self):
         with TemporaryDirectory() as directory:

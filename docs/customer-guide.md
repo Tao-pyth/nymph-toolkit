@@ -906,7 +906,7 @@ flowchart LR
 
 要約・抽出では、AIが設定値・版・適用条件・記載箇所を根拠とともに抽出します。NTKは値の単位を保持し、適用条件や記載箇所が抽出されなかったときは、確認できた原文の記載を候補に示します。版を裏付けられない場合は版を未特定とし、同じ版と条件での矛盾や例外の条件も知らせます。保存前に候補を原文と照合してください。GPT-5.4で合成文書の抽出21/21件が合格しました。[ADR 0033と設定](adr/0033-input-candidate-contract.md)
 
-v1.19開発候補では、`ntk.input.prepare/1` を個別ZIPで導入できます。候補台帳とそのSQLiteは本体wheelに残り、ZIPは既定値・模擬AI・明示許可付きResponses API方式を提供します。資格情報は参照名だけを構成へ保存します。[ZIPの設定と移行](interaction.md#input-candidate-zip)
+v1.19開発候補では、`ntk.input.prepare/1` を個別ZIPで導入できます。図のとおり、候補台帳とそのSQLiteは本体wheelに残り、ZIPは準備処理だけを提供します。既定値・模擬AI・明示許可付きResponses API方式を選べます。AI方式を使う場合は、NTKを起動するPython環境へ `httpx==0.28.1` を事前導入します。ZIP導入機能は依存を自動インストールせず、起動時に不足または版違いを検出します。資格情報は参照名だけを構成へ保存します。[ZIPの設定と移行](interaction.md#input-candidate-zip)
 
 <!-- pagebreak -->
 

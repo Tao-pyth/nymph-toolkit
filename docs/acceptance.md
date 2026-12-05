@@ -625,6 +625,6 @@ Documentと自作Calendarを指定して、接続先の契約、依存順、設�
 
 ## v1.19 B19-01 — Input Candidate公式ZIP
 
-[#285](https://github.com/Tao-pyth/nymph-toolkit/issues/285)の範囲で、通常wheelと公式ZIPの両方から `ntk.input.prepare/1` を利用できることを確認する。ZIPの配布ID・版・索引・対応NTK版を照合し、JSON設定の型・サイズ・深さ・ノード境界と資格情報参照を検証する。送信許可がない要求で資格情報読出しと通信を行わず、完全一致の許可がある要求だけがローカルHTTP fixtureへ本文を送ること、明示項目や出典等を送らないことを確認する。
+[#285](https://github.com/Tao-pyth/nymph-toolkit/issues/285)の範囲で、通常wheelと公式ZIPの両方から `ntk.input.prepare/1` を利用できることを確認する。ZIPの配布ID・版・索引・対応NTK版を照合し、JSON設定の型・サイズ・深さ・ノード境界と資格情報参照を検証する。AI方式に必要な `httpx==0.28.1` は有効時だけ起動前の構成計画で照合され、不足・版違いを拒否し、無効時は照合しないことを確認する。送信許可がない要求や宛先・項目・権限キーが不一致の要求で資格情報読出しと通信を行わず、完全一致の許可がある要求だけがローカルHTTP fixtureへ本文を送ること、明示項目や出典等を送らないことを確認する。
 
 LOCAL/PROCESS配置で既存wheel側の候補台帳と接続し、候補のstage・読出し・明示採用後のMemory保存を確認する。旧wheel直登録からZIP選択への手動移行では、同じ候補ID・本文・出典とSQLiteを保つことを確認する。実Responses API送信、音声同意・撤回、候補期限後の保持、B19-03のRPC・SQLite・処理順・結果不明の仕様は本受入に含めない。[B19-01検証記録](validation/v1.19-input-candidate-zip.md)
