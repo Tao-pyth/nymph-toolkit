@@ -191,6 +191,11 @@ def main() -> None:
         assert len(adapter_wheels) == len(official)
         subprocess.run([str(python), "-m", "pip", "install", "--no-deps", "--no-index", *map(str, adapter_wheels)],
                        cwd=work, env=env, check=True)
+        subprocess.run(
+            [str(python), "-I", "-c", "import nymph_toolkit_document, nymph_toolkit_web, "
+             "nymph_toolkit_text_interaction, nymph_toolkit_input_candidate"],
+            cwd=work, env=env, check=True,
+        )
         subprocess.run([str(python), "-I", str(work / "examples/teacher_input_demo.py")], cwd=work, env=env, check=True)
         subprocess.run([str(python), "-I", str(work / "examples/teacher_input_demo.py"), "--event-alignment"],
                        cwd=work, env=env, check=True)
@@ -212,6 +217,11 @@ def main() -> None:
         subprocess.run([str(python), "-I", str(work / "examples/runtime_diagnostics_demo.py"), "--seconds", "2"], cwd=work, env=env, check=True)
         subprocess.run([str(python), "-I", str(work / "examples/voice_capture.py"), "--help"], cwd=work, env=env, check=True)
         subprocess.run([str(python), "-I", str(work / "tools/validate_voice_live.py"), "--help"], cwd=work, env=env, check=True)
+        subprocess.run(
+            [str(python), "-m", "pip", "uninstall", "--yes", "nymph-toolkit-document", "nymph-toolkit-web",
+             "nymph-toolkit-text-interaction", "nymph-toolkit-input-candidate"],
+            cwd=work, env=env, check=True,
+        )
         subprocess.run(
             [str(python), "-I", "-W", "error", "-m", "unittest", "discover",
              "-s", str(work / "tests"), "-t", str(work), "-v"],

@@ -1789,7 +1789,7 @@ flowchart LR
 
 要約・抽出では、AIが設定値・版・適用条件・記載箇所を根拠とともに抽出します。NTKは値の単位を保持し、適用条件や記載箇所が抽出されなかったときは、確認できた原文の記載を候補に示します。版を裏付けられない場合は版を未特定とし、同じ版と条件での矛盾や例外の条件も知らせます。保存前に候補を原文と照合してください。GPT-5.4で合成文書の抽出21/21件が合格しました。ADR 0033と設定（`docs/adr/0033-input-candidate-contract.md`）
 
-v1.19開発候補では、`ntk.input.prepare/1` を個別ZIPで導入できます。図のとおり、候補台帳とそのSQLiteは本体wheelに残り、ZIPは準備処理だけを提供します。既定値・模擬AI・明示許可付きResponses API方式を選べます。AI方式を使う場合は、NTKを起動するPython環境へ `httpx==0.28.1` を事前導入します。ZIP導入機能は依存を自動インストールせず、起動時に不足または版違いを検出します。資格情報は参照名だけを構成へ保存します。ZIPの設定と移行（`docs/interaction.md#input-candidate-zip`）
+v1.19開発候補では、`ntk.input.prepare/1` を個別ZIPで導入できます。図のとおり、候補台帳とそのSQLiteは本体wheelに残り、ZIPは準備処理だけを提供します。既定値・模擬AI・明示許可付きResponses API方式を選べます。AI方式を使う場合は、NTKを起動するPython環境へ `httpx==0.28.1` を事前導入します。ZIP導入機能は依存を自動インストールせず、起動時に不足または版違いを検出します。資格情報は参照名だけを構成へ保存します。個別wheel `nymph-toolkit-input-candidate` とZIPは同じ環境では併用できず、wheelからZIPへ切り替える場合は個別wheelをアンインストールします。ZIPの設定と移行（`docs/interaction.md#input-candidate-zip`）
 
 <!-- pagebreak -->
 
@@ -5170,6 +5170,12 @@ Documentと同じ `ntk.toml` に選択できます。許可originは1〜32個の
 v1.19開発候補の公式 `ntk-input-candidate-1.19.0.zip` は、既存の `ntk.input.prepare/1` だけを提供します。既存の候補台帳AdapterとSQLiteは本体wheel側に残します。従来の準備アダプタ設定を同じモジュールIDの `[adapters.<module_id>.config]` へ写し、台帳側の `preparation_module_id` にそのIDを指定すると、保存済み候補と台帳DBを引き続き利用できます。自動設定移行はしません。
 
 移行時はNTKを停止し、`ntk.toml`・存在する場合は `ntk.lock`・候補台帳SQLiteをバックアップします。CoreのGroup factoryから、従来の `nymph_toolkit.adapters.input_candidate:factory` による準備Adapter登録だけを外します。台帳・Memoryと、そのモジュールID、台帳DBの `path`、保持設定は維持します。ZIP選択テーブルの名前には、台帳の `preparation_module_id` と同じ既存の準備用モジュールIDを使います（例 `prepare`）。従来のmethod・既定値・モデル・操作・期限を新しい `[adapters.prepare.config]` へ手動で写します。AI方式では旧設定の `provider = "responses"` を削除し、`enable_ai = true` を追加します。新ZIPはResponses APIに固定です。旧設定が `provider = "codex"` の場合は公式ZIPへ移行できません。公式wheelもResponses API専用であり、Codex CLI経路は後続課題 [#207](https://github.com/Tao-pyth/nymph-toolkit/issues/207) に残っています。独自のCodex実装を使う場合は、その実装側の登録・移行手順を維持してください。公式wheelの直接登録でCodexを継続できるとは案内していません。資格情報は実値を写さず `api_key_ref = "credential:OPENAI_API_KEY"` のような参照へ置き換えます。台帳の `preparation_module_id` は変更しません。
+
+別配布物の `nymph-toolkit-input-candidate` wheelとZIPは、同じPython import名を使うため同じ環境に同時インストールした状態ではZIPを選べません。wheelを使っていた場合は、NTKを起動するPython環境でZIPへ切り替える前に個別wheelを外します。本体wheelに含まれる旧 `nymph_toolkit.adapters.input_candidate` 実装や候補台帳SQLiteは削除しません。
+
+```powershell
+python -m pip uninstall nymph-toolkit-input-candidate
+```
 
 起動後は `ntk.lock` の選択ZIPとSHA-256を確認し、台帳の `get_candidate` で移行前の候補IDが同じ本文・出典で取得できることを照合します。Memoryには自動保存されません。必要な候補だけ、従来どおり明示的に `adopt` します。SQLiteの形式変更やレコード再作成はありません。
 
@@ -12572,6 +12578,7 @@ ADR 0038（`docs/adr/0038-v1.10-sleep-cycle-and-voice.md`） のVoice Adapterは
 - `[config.api_key_ref]` は `type="credential_ref"`、`required=false`、`label="OpenAI API key"` とする。参照（例 `credential:OPENAI_API_KEY`）だけを `ntk.toml` / `ntk.lock` に保持し、実値を保存しない。AI方式ではこの参照を必須にする。`adapter_packages._loader.management_fields(config)` は選択済みmanifestの参照とlabelから既存の `CredentialField` を返し、パッケージコードを管理項目の取得目的でロードしない。アダプタは参照先の環境変数を優先し、未設定なら既定credentials.confから取得する。
 - ZIP設定は `method` (`defaults`/`mock_ai`/`ai`)、正の `configuration_version`、必須boolの `enable_ai`、任意の既定値 `defaults`、模擬応答 `response`、AIモデル・操作・期限を表す。`enable_ai` は `method == "ai"` と一致させる。`httpx==0.28.1` は `enable_ai=true` の場合のみ必要とし、起動構成の依存照合で不足・版違いを拒否する。ZIP導入機能はPython依存を自動インストールしないため、AI方式の利用者はNTKを起動するPython環境に明示導入する。AI方式はResponses APIに固定する。
 - 公式ZIPは `nymph_toolkit.adapter_support` の `InputAdapter`、JSON snapshot、Memory record schema/正規化、credential reference helperのみを使う。`nymph_toolkit.adapters.*`、`contracts._memory_record`、内部候補台帳はimportしない。これにより既存Contractsとv1.18/1.19間のMemory入力制約を維持する。既存 `nymph_toolkit.adapters.input_candidate` wheel実装は互換経路として残す。
+- 個別wheel `nymph-toolkit-input-candidate` とZIPは同じfactory import名を使う。既存Python importを上書きしないため、同じPython環境へ同時に置いたままZIPを選択する構成は拒否する。両配布形態は代替の実行形態として扱い、個別wheelからZIPへ切り替える場合はそのPython環境から個別wheelをアンインストールする。本体wheel内の `nymph_toolkit.adapters.input_candidate` 互換実装と候補台帳SQLiteはアンインストール対象にしない。
 - 外部送信は既存契約どおり、各 `prepare` 要求の `permission={"destination":"responses","fields":["content"]}` が完全一致した場合だけ行う。明示値・出典・保存ID・時刻は外へ送らない。期限、サイズ、不正応答、取消、構造化出力の扱いはADR 0033とv1.12 Responses API実装を維持する。受入は合成データ、模擬HTTP応答、ローカルHTTP fixtureで行い、Responses APIへの実送信を含めない。
 - 既存の公式wheel直登録からZIP選択へ移る利用者には、従来の `method`・`configuration_version`・既定値/AI設定をZIPの `[adapters.<module_id>.config]` に写し、接続先・配置を `[adapters.<module_id>]` に指定する手順を示す。選択テーブルの `<module_id>` は既存台帳の `preparation_module_id` と一致させる。AI方式では旧 `provider = "responses"` を除き、新ZIP向けの `enable_ai = true` と資格情報参照 `api_key_ref` を設定する。旧 `provider = "codex"` はこのZIPへ移行できない。公式wheelもResponses API専用であり、Codex CLI経路は後続課題 [#207](https://github.com/Tao-pyth/nymph-toolkit/issues/207) に残るため、公式wheelの直接登録でCodexを継続できるとは案内しない。独自実装を使う利用者は、その実装側の登録・移行手順を維持する。新ZIPはResponses APIに固定する。自動で設定や資格情報を移行せず、入力候補台帳DBと保存済み候補は引き継ぐ。
 
@@ -15887,6 +15894,8 @@ Windows/Python 3.12で対象変更周辺22テストが成功した。更新し�
 Responses APIへの実送信は行っていない。これはADR 0075（`docs/adr/0075-v1.19-official-input-candidate-zip.md`）の受入方法が合成データ、模擬HTTP応答、ローカルHTTP fixtureであり、実送信を含まないためである。fixtureでは要求ごとの送信許可、資格情報参照、明示項目を外へ送らないこと、HTTP後処理を確認した。外部API提供者の実応答や外部ネットワーク性能は証明しない。
 
 元候補ブランチのHEAD `bdaca760` に対するpush run [#47417445930](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47417445930) は16ジョブ成功（任意診断2件skip、失敗0件）。Windows/LinuxのCPython 3.12〜3.15、Document PDF両OS、Customer Docs、AI offline、Voice依存ジョブが成功した。このCIは元ブランチの証拠であり、#274 headから作った本PR候補のCI結果とは区別する。本ブランチのCIはPR作成後に確認する。
+
+現候補のPR CIは候補ごとの失敗理由を分離して記録する。`1cb88e8` のrun [#47507260984](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47507260984) は `check_dist.py` のsdist内全回帰で、再構築したZIP fixture用環境変数を渡さず9件が失敗した。`6e53e78` のrun [#47508341305](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47508341305) はfixture環境を渡した後、公式アダプターwheelを同じ隔離環境にインストール済みのままZIP選択回帰を実行し、7件で `nymph_toolkit_input_candidate` のimport名前空間衝突が発生した。wheelと選択ZIPの同名importを置き換えない設計は維持し、wheel smokeとwheel依存例の後に4つの配布wheelを隔離環境からアンインストールしてZIP全回帰を行う修正を加えた。これはwheelとZIPの同環境共存を採用する変更ではない。修正後のPR CIは未確認であり、現時点で合格とは扱わない。
 
 顧客向け資料は、customer-guide.md（`docs/customer-guide.md`）の18K節と設定・移行手順（`docs/interaction.md#input-candidate-zip`）を実装・契約に合わせ、wheel側台帳との分離を図で示した。現候補の`customer-guide.sources.json`は315入力の内容ハッシュを確認済みとして更新し、`tools/check_customer_docs.py`が成功した。`tools/build_handoff.py`も177の完全な出典文書と一致した。これらは原稿・ハッシュ・引継ぎ書の同期確認であり、現候補のclean PDF/HTML再生成や全ページの画像確認を示さない。先行候補のclean commit `bf1574b`で行った50ページ・37図の生成と画像確認は履歴上の証跡で、現候補の合格証拠にはしない。現候補の配布物・回帰・Customer Docs結果は、現コミットに対するActions結果を別途確認して追記する。
 
