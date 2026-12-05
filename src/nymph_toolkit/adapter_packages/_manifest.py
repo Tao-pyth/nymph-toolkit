@@ -15,9 +15,10 @@ _MINOR = re.compile(rf"{_PART}\.{_PART}\Z")
 _PACKAGE = re.compile(r"[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)+\Z")
 _NAME = re.compile(r"[a-z][a-z0-9_.-]{0,79}\Z")
 _FIELD = re.compile(r"[A-Za-z_][A-Za-z0-9_]{0,63}\Z")
+_MANAGEMENT_ID = re.compile(r"[a-z][a-z0-9_-]{0,63}\Z")
 _FACTORY = re.compile(r"(?:[A-Za-z_]\w*\.)*[A-Za-z_]\w*:[A-Za-z_]\w*\Z", re.ASCII)
 _PLATFORMS = {"win32", "linux", "darwin"}
-_TYPES = {"text", "text_list", "integer", "boolean", "credential_ref"}
+_TYPES = {"text", "text_list", "integer", "boolean", "credential_ref", "json"}
 MAX_MANIFEST_BYTES = 32768
 
 
@@ -43,6 +44,7 @@ class Provided:
 class ConfigField:
     kind: str
     required: bool
+    label: str | None = None
 
 
 @dataclass(frozen=True)
@@ -141,11 +143,17 @@ def _config_fields(table):
     result = {}
     for name, row in table.items():
         _match(name, _FIELD, "configuration name")
-        _table(row, {"type"}, {"required"}, "configuration")
+        _table(row, {"type"}, {"required", "label"}, "configuration")
         kind, required = row["type"], row.get("required", True)
         if type(kind) is not str or kind not in _TYPES or type(required) is not bool:
             raise ValueError("Invalid configuration type or required flag")
-        result[name] = ConfigField(kind, required)
+        label = row.get("label")
+        if label is not None and (
+            kind != "credential_ref" or _MANAGEMENT_ID.fullmatch(name) is None
+            or type(label) is not str or not label.strip() or len(label) > 80
+        ):
+            raise ValueError("Only valid credential fields may declare a nonempty label of at most 80 characters")
+        result[name] = ConfigField(kind, required, label)
     return result
 
 

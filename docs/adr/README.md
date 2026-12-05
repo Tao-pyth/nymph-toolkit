@@ -150,3 +150,7 @@ Memory原本とCognition学習の削除、睡眠活動の循環、人格の自�
 ## v1.18のMemory根拠と配布
 
 [ADR 0066](0066-v1.18-memory-search.md)は出典付き検索と固定評価、[ADR 0067](0067-v1.18-resident-continuity-validation.md)はWindows常駐の計測、[ADR 0068](0068-v1.18-adapter-release-index.md)・[ADR 0069](0069-v1.18-apply-prepared-adapters.md)は公開索引と互換更新、[ADR 0070](0070-v1.18-official-web-zip.md)・[ADR 0071](0071-v1.18-official-text-interaction-zip.md)は公式アダプタZIP、[ADR 0072](0072-v1.18-memory-record-lifecycle.md)はMemory原本の置換・論理忘却、[ADR 0073](0073-v1.18-derived-evidence-validity.md)はCognition/Sleepの保存済み根拠状態をそれぞれ記録する。
+
+## v1.19のInput Candidate個別ZIP
+
+[ADR 0075](0075-v1.19-official-input-candidate-zip.md)は、既存の `ntk.input.prepare/1` を公式ZIPで個別配布し、既存候補台帳と接続する契約を[#285](https://github.com/Tao-pyth/nymph-toolkit/issues/285)で具体化した。音声固有の同意・保持契約と候補連携の詳細はこのADRの前提にせず、それぞれの対応Issueで扱う。

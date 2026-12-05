@@ -4,6 +4,9 @@
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
 import json
+import os
+from pathlib import Path
+import re
 
 from nymph_toolkit.contracts import (
     ConnectionNotReadyError, LinkFailure, OperatingState, OutcomeUnknown,
@@ -32,6 +35,119 @@ def provider_id(value):
     if type(value) is not str or not value or value != value.strip():
         raise ValueError("provider module IDs must be nonempty trimmed text")
     return value
+
+
+def memory_record_labels():
+    """Return the supported public Memory record label values."""
+    from nymph_toolkit.contracts._memory_record import KINDS, SOURCES
+
+    return {"kind": KINDS, "source_kind": SOURCES}
+
+
+def memory_record_identifier(value):
+    """Validate a record ID using the Memory record contract."""
+    from nymph_toolkit.contracts._memory_record import identifier
+
+    return identifier(value)
+
+
+def memory_record_timestamp(value):
+    """Normalize a record timestamp using the Memory record contract."""
+    from nymph_toolkit.contracts._memory_record import timestamp
+
+    return timestamp(value)
+
+
+class MemoryRecordTooLarge(ValueError):
+    """A normalized Memory record exceeds its public wire limit."""
+
+
+def canonical_memory_record(value):
+    """Validate and normalize a Memory record for an adapter response."""
+    from nymph_toolkit.contracts._memory_record import RecordTooLarge, canonical
+
+    try:
+        return canonical(value)
+    except RecordTooLarge:
+        raise MemoryRecordTooLarge("Normalized record exceeds 4096 JSON bytes") from None
+
+
+def default_credentials_file():
+    """Return the standard per-user credential file used by built-in adapters."""
+    if os.name == "nt":
+        local_app_data = os.environ.get("LOCALAPPDATA")
+        root = Path(local_app_data) if local_app_data else Path.home() / "AppData" / "Local"
+        return root / "NYMPH-toolkit" / "credentials.conf"
+    return Path.home() / ".config" / "nymph-toolkit" / "credentials.conf"
+
+
+def credential_reference_name(reference):
+    """Resolve a credential:NAME reference to the credential-store key."""
+    if type(reference) is not str or not reference.startswith("credential:"):
+        raise ValueError("Expected a credential reference")
+    name = reference.removeprefix("credential:")
+    if not _credential_name_valid(name):
+        raise ValueError("Credential references require a valid credential name")
+    return name
+
+
+def lookup_credential_reference(reference, path=None):
+    """Look up a referenced secret, preferring its environment variable."""
+    return _credential_lookup_secret(
+        default_credentials_file() if path is None else Path(path), credential_reference_name(reference),
+    )
+
+
+_CREDENTIAL_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]{0,127}")
+
+
+def _credential_name_valid(name):
+    return isinstance(name, str) and _CREDENTIAL_NAME.fullmatch(name) is not None
+
+
+def _credential_value_valid(value):
+    return (isinstance(value, str) and 0 < len(value) <= 4096
+            and bool(value.strip()) and not re.search(r"[\x00\r\n\ud800-\udfff]", value))
+
+
+class _CredentialFileError(ValueError):
+    """Credential file cannot safely be read or used."""
+
+
+def _credential_entries(pairs):
+    result = {}
+    for name, value in pairs:
+        if (not _credential_name_valid(name) or not _credential_value_valid(value)
+                or name in result):
+            raise _CredentialFileError("Credential file contains invalid or duplicate entries")
+        result[name] = value
+    return result
+
+
+def _credential_read(path):
+    try:
+        with Path(path).open(encoding="utf-8") as stream:
+            entries = json.load(stream, object_pairs_hook=_credential_entries)
+    except FileNotFoundError:
+        return {}
+    except _CredentialFileError:
+        raise
+    except (ValueError, OSError, RecursionError):
+        raise _CredentialFileError("Cannot read the credential file as a UTF-8 JSON object") from None
+    if not isinstance(entries, dict):
+        raise _CredentialFileError("Credential file must be a JSON object")
+    return entries
+
+
+def _credential_read_secret(path, name):
+    return _credential_read(path).get(name)
+
+
+def _credential_lookup_secret(path, name):
+    value = os.environ.get(name)
+    if not value and path is not None:
+        value = _credential_read_secret(path, name)
+    return value if _credential_value_valid(value) else None
 
 
 async def settled(future):

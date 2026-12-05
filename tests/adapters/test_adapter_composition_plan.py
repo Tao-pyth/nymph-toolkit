@@ -81,6 +81,17 @@ class AdapterCompositionPlanTests(unittest.TestCase):
         self.assertEqual((next_plan.added, next_plan.changed, next_plan.removed), ((), ("document",), ("calendar",)))
         self.assertEqual(lock.read_bytes(), saved)
 
+    def test_json_configuration_survives_planning_and_lock_serialization(self):
+        catalog = self._workspace()
+        archive(catalog.inbox / "document.zip")
+        value = '[1, "猫", { values = [2, 3] }]'
+        self._write(catalog, selection(extra=f"json_settings = {value}\n"))
+        plan = plan_configuration(catalog, existing=(MEMORY,))
+        settings = plan.adapters[0].factory_config()
+        self.assertEqual(settings["json_settings"], [1, "猫", {"values": [2, 3]}])
+        encoded = plan.lock_bytes()
+        self.assertIn('"json_settings":[1,"猫",{"values":[2,3]}]', encoded.decode("utf-8"))
+
     def test_rejects_unavailable_hash_configuration_aliases_and_missing_py_deps(self):
         catalog = self._workspace()
         expected = archive(catalog.inbox / "document.zip")
