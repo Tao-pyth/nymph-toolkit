@@ -218,8 +218,7 @@ def main() -> None:
         subprocess.run([str(python), "-I", str(work / "examples/voice_capture.py"), "--help"], cwd=work, env=env, check=True)
         subprocess.run([str(python), "-I", str(work / "tools/validate_voice_live.py"), "--help"], cwd=work, env=env, check=True)
         subprocess.run(
-            [str(python), "-m", "pip", "uninstall", "--yes", "nymph-toolkit-document", "nymph-toolkit-web",
-             "nymph-toolkit-text-interaction", "nymph-toolkit-input-candidate"],
+            [str(python), "-m", "pip", "uninstall", "--yes", "nymph-toolkit-input-candidate"],
             cwd=work, env=env, check=True,
         )
         subprocess.run(
