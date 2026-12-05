@@ -855,7 +855,7 @@ v1.5は親#15・子#132〜#136を先行登録し、ADR 0032（`docs/adr/0032-v1.
 
 ## NTK 契約・利用ガイド
 
-**Nymph Toolkit / 対象 v1.18.0（開発候補） / 公開版 v1.13.0 / 2026-12-05**
+**Nymph Toolkit / 対象 v1.18.0（開発候補） / 公開版 v1.13.0 / 2026-12-06**
 
 ### この資料で分かること
 
@@ -2081,7 +2081,7 @@ flowchart LR
 
 常駐コマンドの起動・診断配信・協調停止をWindowsの別プロセスで確認しました。状態照会と競合するJSON読込・制御ファイル操作は、Windowsの共有拒否だけ短い上限付きで再試行します。上限後の読込拒否はエラーのまま返り、所有者不在や停止中へ読み替えません。実サインインは別途検証します。
 
-長時間計測（`docs/validation/v1.18-resident-continuity.md`）では、合成教材で活動の完了と保存を照合し、診断配信を止めてから同じ起動IDへ再接続します。24時間連続運転の受入はまだ未完了です。同一wheel/sdistを使う実機計測を開始し、規定の1440サンプル・活動/Memory照合・協調停止まで確認した後に結果を記録します。
+長時間計測（`docs/validation/v1.18-resident-continuity.md`）では、同一wheel/sdistによる24時間運転で1,440件の活動完了とMemory保存を照合し、診断配信の停止後に同じ起動IDへ再接続して協調停止・子プロセス回収まで確認しました。この受入はWindows 11/Python 3.15.2の1環境で完了しています。OSスリープ/復帰と実サインインの確認は別試験です。CPU・メモリ・履歴量は観測値として記録し、全環境共通の性能上限を保証するものではありません。
 
 常駐コマンドとサインイン設定（`docs/resident-runtime.md#resident-commands`）
 
@@ -5614,13 +5614,13 @@ v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues
 
 ### v1.18 — 根拠参照・連続運転・候補更新
 
-親[#257](https://github.com/Tao-pyth/nymph-toolkit/issues/257)の子Issueはすべて未完了である。2026-12-05時点の実装・検証状況を示す。PRの合格CIは個別変更の証拠であり、統合・受入・公開の完了を意味しない。
+親[#257](https://github.com/Tao-pyth/nymph-toolkit/issues/257)の子Issueはすべて未完了である。2026-12-06時点の実装・検証状況を示す。PRの合格CIは個別変更の証拠であり、統合・受入・公開の完了を意味しない。
 
 | 対応 | 対象と現在の状態 |
 |---|---|
 | B18-01 [#258](https://github.com/Tao-pyth/nymph-toolkit/issues/258) | 固定評価データによる出典付きMemory検索と、Calendarカスタム例の1.17/1.18互換修正をPR #261へ統合。head `ccc2d4e` のCI run #47385192451は必須16件成功・任意診断3件skip。PRはdraft、Issueはopenで統合受入が残る。検証記録（`docs/validation/v1.18-memory-search.md`） |
 | B18-02 [#269](https://github.com/Tao-pyth/nymph-toolkit/issues/269)・[#271](https://github.com/Tao-pyth/nymph-toolkit/issues/271) | 原本の改訂・論理忘却とCognition/Sleep派生根拠を分けて検証。[PR #273](https://github.com/Tao-pyth/nymph-toolkit/pull/273)、[#274](https://github.com/Tao-pyth/nymph-toolkit/pull/274)、[#275](https://github.com/Tao-pyth/nymph-toolkit/pull/275)は各必須28件成功・4件スキップ。積み上げ先への統合・受入が残る。 |
-| B18-03 [#260](https://github.com/Tao-pyth/nymph-toolkit/issues/260) | 修正版成果物CI run #47401121612（commit 70de9ab）は16成功・3任意skip。source 70de9ab、wheel/sdist SHA-256固定の24時間run c8373f2d36aa4265812a0b940a81a1c4は2026-12-05 04:29 JST開始、05:17:46 JST時点49/1,440・sequence 49・offset 2,880秒で継続中。最新sampleは`resident-0048`（2026-12-04T20:17:46.973Z / 05:17:46.973 JST）で、measurements.jsonlとmemory.dbの最終更新も同時刻。24時間受入は未完了（予定終了12月6日04:29 JST）。旧validator run 3cbdc8c66e304c94b2a53899b0a00defは04:44 JSTに1,228/1,440まで確認したが、配布物来歴を証明できないため合格には使わない。OSスリープ/復帰と実サインインは別受入。検証記録（`docs/validation/v1.18-resident-continuity.md`） |
+| B18-03 [#260](https://github.com/Tao-pyth/nymph-toolkit/issues/260) | 修正版成果物CI run #47401121612（commit 70de9ab）は16成功・3任意skip。同一wheel/sdistによる24時間run `c8373f2d36aa4265812a0b940a81a1c4` は2026-12-05 04:29:46 JST開始、12月6日04:29:51 JST終了。1,440/1,440サンプルとoffset連続、Memory記録・活動完了の全件照合、診断停止/同一run再接続、協調停止・子回収が成功。PR #263はDraftのままで、Docs/CI同期と積上げ先との統合が残る。OSスリープ/復帰・実サインインは別受入。CPU/メモリ/履歴量は今回の1環境で記録し、許容上限値や一般性能保証は定義していない。検証記録（`docs/validation/v1.18-resident-continuity.md`） |
 | B18-04 [#262](https://github.com/Tao-pyth/nymph-toolkit/issues/262) | Release索引・互換更新準備。[PR #265](https://github.com/Tao-pyth/nymph-toolkit/pull/265)と上限超過受入の[#276](https://github.com/Tao-pyth/nymph-toolkit/pull/276)の旧基点CIは成功。PR #265は#263の最新headへの更新が必要。Calendarカスタム例の1.17/1.18互換修正はPR #261 head `ccc2d4e` の統合CIで必須16件成功・任意診断3件skip。統合・公開受入が残る。 |
 | B18-05 [#264](https://github.com/Tao-pyth/nymph-toolkit/issues/264) | 次回起動への更新適用と前回成功構成の回復。[PR #267](https://github.com/Tao-pyth/nymph-toolkit/pull/267)はWindows/Python 3.13で既存Persona停止テストが`cleanup_confirmed=False`となり失敗。失敗ログは理由を記録しておらず、#264範囲外のCore停止経路として分離調査が必要。[SHA-256固定を追加したPR #277](https://github.com/Tao-pyth/nymph-toolkit/pull/277)は必須28件成功・4件スキップ。 |
 | B18-06 [#266](https://github.com/Tao-pyth/nymph-toolkit/issues/266) | Document併用での公式Web個別ZIP。[PR #270](https://github.com/Tao-pyth/nymph-toolkit/pull/270)は必須28件成功・4件スキップ。統合・配布受入が残る。 |
@@ -15197,6 +15197,18 @@ validatorの初期版は、親プロセスがパッケージをimportした後�
 source commit `70de9ab2d60bbf87ef2caf31277af055c7f36845`、run ID `c8373f2d36aa4265812a0b940a81a1c4`、保存先 `.local/b18-day-run-70de9ab`。開始は2026-12-05 04:29:46 JST。2026-12-04T20:17:46.973Z（2026-12-05 05:17:46.973 JST）の読み取り専用snapshotで49/1,440 samples、sequence 49、offset 2,880秒、record `resident-0048`。`measurements.jsonl`と`memory.db`の最終更新も05:17:46 JST。24時間の照合・終端確認には至っていない。
 
 使用したwheel SHA-256は `D400F4E35C31053679587226E3184DEC244023BA1EBD2D6EFE1FE57F62547085`、sdist SHA-256は `4D3E84643D78CC3A192B02DF4F5309391DC6290DCF57054E24BC2ACC67F58BE1`。条件はWindows 11 Pro 10.0.26300、Python 3.15.2、Active Console、バッテリーなし、Balanced、ACスリープなし、Display Idle 0、Intentional Sleepなし。予定終了は2026-12-06 04:29:46 JST。sample、終端event、活動/Memory照合、診断停止/再接続、協調停止と子回収の確認まで合格とは扱わない。
+
+### 同一wheel/sdistによる24時間受入結果（2026-12-06）
+
+run `c8373f2d36aa4265812a0b940a81a1c4` は2026-12-05 04:29:46.948 JSTに開始し、2026-12-06 04:29:51.403 JSTに `completed` 終端イベントで終了した。観測時間は86,400.004396秒。`measurements.jsonl` は1,440サンプルを記録し、sequence 1〜1,440、offset 0〜86,340秒が60秒間隔で連続する。サンプル間の実時間は59.960〜61.104秒、予定offsetとの差の最大は約0.041秒で、時計の大きな空白はなかった。診断配信はoffset 28,800秒で停止し、57,600秒で同じrun IDへ再接続した。
+
+同一起動IDの所有PID 3680とMemory子PID 12440を使用した。終了イベントは保存済み活動1,440件、Memory記録1,440件、`child_cleanup_confirmed=true`を記録した。終了後に測定対象PIDが残っていないことも確認した。Memory DBは1,440件すべてについてrecord ID、順序、種類、出典、固定教材内容が予定値に一致した。Core履歴の完了活動1,440件も活動ID・Memory sequence・出典が予定順に一致する。
+
+実測中の所有側CPU累計は最大41.875秒、ワーキングセットは最大55,480,320 bytes。Memory子のCPU累計は最大0.0625秒、ワーキングセットは最大4,415,488 bytes。履歴JSONLのsample記録は4,802 bytesから6,112,124 bytesへ増加し、停止後にflushされた最終履歴は6,250,780 bytesだった。これらは今回のWindows 11/Python 3.15.2の1実機での観測値であり、他環境の性能上限を示さない。
+
+測定前に記録した配布物はwheel `nymph_toolkit-1.18.0-py3-none-any.whl`（SHA-256 `d400f4e35c31053679587226e3184dec244023ba1ebd2d6efe1fe57f62547085`）とsdist `nymph_toolkit-1.18.0.tar.gz`（SHA-256 `4d3e84643d78cc3a192b02df4f5309391dc6290dcf57054e24bc2acc67f58be1`）。validatorは同じwheel/sdistのパッケージ内容と実行中モジュールの一致を検証した。ソースコミット `70de9ab2d60bbf87ef2caf31277af055c7f36845` は実行者申告値であり、配布物との暗号学的な結び付きではない。
+
+B18-03の24時間連続運転・固定活動・Memory照合・診断再接続・協調停止と子回収は合格。OSスリープ/復帰と実サインインは別試験のままで、この実測では確認していない。受入条件はCPU・メモリ・履歴量の記録を求めるが資源使用量の上限値を定めていないため、本結果だけから許容性能や他構成への適合を結論しない。
 
 ### 初回journal読取で区別できない空DB状態（2026-12-05）
 
