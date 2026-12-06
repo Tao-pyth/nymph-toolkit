@@ -5746,7 +5746,7 @@ v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues
 | 対応 | 対象と現在の状態 |
 |---|---|
 | B18-01 [#258](https://github.com/Tao-pyth/nymph-toolkit/issues/258) | 固定評価データによる出典付きMemory検索とCalendar例の互換修正。PR #261 head `a7256be` のrun [#650](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47609536239)は16成功・3任意skip。PR/IssueはDraft/openで統合受入が残る。検証記録（`docs/validation/v1.18-memory-search.md`） |
-| B18-02 [#269](https://github.com/Tao-pyth/nymph-toolkit/issues/269)・[#271](https://github.com/Tao-pyth/nymph-toolkit/issues/271) | Memory原本の明示置換・論理失効と参照照合。PR #273は#272 head `51c43a5`を含むマージ候補`a9c986a`へローカル更新。旧head `1c81675`のrun #646（16成功・3任意skip）は新baseを含まない。Windows/Python 3.12の焦点7試験が成功。`a9c986a`のclean Customer Docsは50ページ・37図で成功し、全ページと15・16ページを確認。検証記録を含むdocs-only更新後に最終headを再生成してからPushし、CIと#274/#275追従を確認する。検証記録（`docs/validation/v1.18-memory-lifecycle.md`） |
+| B18-02 [#269](https://github.com/Tao-pyth/nymph-toolkit/issues/269)・[#271](https://github.com/Tao-pyth/nymph-toolkit/issues/271) | Memory原本の明示置換・論理失効と参照照合。PR #273 remote head `d877ffd`はPR #272 head `51c43a5`を含み、CI #668は16成功・3任意skip・失敗0件で完了したが修正前のheadを検証。追加コミットでは形式2の正準DDL制約検証とDB不変の拒否回帰を実装し、Windows/Python 3.12焦点テスト8件が成功。Docs/handoff/API/Contracts/completion検査が成功し、clean Customer Docsは50ページ・37図、50ページのPNG SHA-256は前回確認済み成果物と一致。Push後の新CIと#274/#275追従が残る。検証記録（`docs/validation/v1.18-memory-lifecycle.md`） |
 | B18-03 [#260](https://github.com/Tao-pyth/nymph-toolkit/issues/260) | 24時間run `c8373f2d36aa4265812a0b940a81a1c4` は86,400秒・1,440/1,440サンプルで成功。更新head `4a537b5`のrun [#652](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47609559668)は16成功・3任意skip。統合受入、OSスリープ復帰、実サインインは未完了。検証記録（`docs/validation/v1.18-resident-continuity.md`） |
 | B18-04 [#262](https://github.com/Tao-pyth/nymph-toolkit/issues/262) | PR #265 head `addab9c`のrun [#654](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47610604785)は16成功・3任意skip。境界値PR #276 head `0c1836b`のrun [#656](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47611215880)も16成功・3任意skip。#259 run #648の`diagnostics.json` Permission deniedは再発しなかったが、WinErrorと保持時間がなく根因は未確定。CI回帰と実際のWindowsサインイン受入は別であり、後者・公開Release実取得・B18統合受入が残る。検証記録（`docs/validation/v1.18-adapter-release-index.md`） |
 | B18-05 [#264](https://github.com/Tao-pyth/nymph-toolkit/issues/264) | 次回起動への更新適用と前回成功構成の回復。PR #267 head `3d4c25f`のrun [#660](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47612527549)は16成功・3任意skip。境界値確認PR #277 head `d50b2dc`のrun [#662](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47612936703)も16成功・3任意skip。公開Release実取得とB18統合受入が残る。検証記録（`docs/validation/v1.18-adapter-update-application.md`） |
@@ -6116,7 +6116,7 @@ group.register_module(
 )
 ```
 
-設定は絶対ファイルパスの`path`だけ。起動時に新規/空のSQLiteを初期化し、既存DBは識別・版・構造・quick_checkを確認する。未知形式や破損を自動上書きしない。SQLiteを含むCPython 3.12〜3.15、HybridSettings.max_frame_bytes >= 65536が必要。1ファイルは1つのMemory実体が所有する。
+設定は絶対ファイルパスの`path`だけ。起動時に新規/空のSQLiteを初期化し、既存DBは識別・版・構造・quick_checkを確認する。形式2のMemory lifecycle表は主キー・一意制約・外部キー・CHECK制約も検証する。未知形式や破損を自動修復・上書きしない。SQLiteを含むCPython 3.12〜3.15、HybridSettings.max_frame_bytes >= 65536が必要。1ファイルは1つのMemory実体が所有する。
 
 ### 3つの操作
 
@@ -12354,6 +12354,7 @@ v1.18開発候補のB18-02原本側に採用。親 [#257](https://github.com/Tao
 ### 保存と確認
 
 - 初期設定のままでは従来の保存形式1を使う。既存形式1を検証し、明示有効化した場合にのみトランザクションで形式2へ移行する。形式2の既存DBは新コードで有効化を解除しても、原本の有効状態を通常の取得に反映する。
+- 形式2の起動時検証では、record_changesのテーブル定義を所有形式の正準DDLと照合し、列・主キー・一意制約・外部キー・CHECK制約を確認する。不足または不一致の形式2 DBは自動修復・上書き・移行せず、エラーで拒否してファイルを保持する。
 - SQLiteの1枠の受付と従来の失敗処理を使う。元記録を上書きせず、置換先の追加・失効・命令結果をまとめてcommitする。開始前は専用の停止済みバックアップを運用側が取る。旧コードは形式2を開けない。
 - 合成の旧DBから改訂・論理忘却し、出典、取得、検索、命令照会、故障注入のrollback、再起動を照合する。派生学習・統合の履歴や判断を自動更新する処理はこの子Issueの範囲外とする。
 
@@ -13878,6 +13879,10 @@ ADR 0072、Memory lifecycle公開契約・保存形式、検索と従来取得�
 The Text Interaction ZIP stack and B18-02 Memory lifecycle guide were reviewed together. The source review covers 307 inputs; the customer guide still marks v1.18.0 as a development candidate and v1.13.0 as the published release. Docs, API, contracts, completion, and Markdown/PDF/HTML consistency checks pass.
 
 The earlier preview referenced old HEAD `1c816750fb314982d185e2549e5f3c3e501a0992` with `working_tree_dirty=true` and was not distributable. After the local merge refresh, exact commit `a9c986a` was clean-generated on Windows with Node.js 24.22.3 and Chromium 151.0.7922.34. `tools/check_customer_docs.py --artifacts output/pdf --require-clean --render-dir output/pdf/pages` passed for 50 pages and 37 diagrams. All 50 page images were reviewed in 13 contact sheets; pages 15–16 were checked full size. No clipping, overlap, missing diagrams, or unreadable text was found. PR #272 run #666 separately completed successfully with 16 successful jobs, 3 optional skips, and 0 failures.
+
+### 2026-12-06 Memory lifecycle schema review
+
+The customer guide already states that unknown or corrupt Memory databases are not overwritten and documents lifecycle operations, so the stricter format-2 constraint validation adds no new user workflow or contract. The ADR and Memory developer guide describe the validation detail. Keep the existing customer text and diagram; refresh the reviewed-input hashes and review note after the source change. Existing full-page visual evidence remains relevant because no customer-guide content or page layout changed.
 
 ---
 
@@ -15560,6 +15565,12 @@ The merged candidate passes Docs/API/contracts/completion and source-hash checks
 The #273 working branch has been refreshed locally onto PR #272 head `51c43a5065b108a17dc679f4c5aeab2cab768042`. The earlier #273 PR run #646 validates only head `1c81675`; it does not validate the refreshed stack. Windows/Python 3.12 focused regression `tests.subsystems.test_memory_lifecycle` and `tests.subsystems.test_memory_integration` passed 7 tests in 25.155 seconds.
 
 At 06:16:56 UTC, PR #272 run #666 completed successfully with 16 successful jobs, 3 optional skips, and 0 failures. Windows/Python 3.12 `check_dist.py`, all Windows distribution examples including Web+Text, and Customer Docs/PDF jobs passed. On the local merged candidate `a9c986a`, clean Customer Markdown/PDF/HTML generation and `--require-clean` also passed with 50 pages and 37 diagrams. All 50 page images were reviewed in 13 contact sheets, with pages 15–16 checked full size; no clipping, overlap, missing diagrams, or unreadable text was found. The final evidence-record commit must be clean-generated before pushing the refreshed #273 head.
+
+### 2026-12-06 lifecycle schema validation correction
+
+Review found that format-2 startup validation checked lifecycle column names/types and foreign-key rows but did not confirm the table's declared primary key, uniqueness, foreign-key, or CHECK constraints. A structurally weakened `record_changes` table could therefore be accepted as format 2. The validator now compares SQLite's stored table definition to the canonical application-owned DDL before continuing validation. A malformed format-2 database is rejected without repair or mutation.
+
+Added an offline regression that creates a format-2 database with the expected columns but no declared constraints, asserts startup rejection, and compares the database bytes before and after. This closes the gap within #269's existing DB-format validation and fail-closed rules; it does not change the customer workflow. Windows/Python 3.12 lifecycle and integration tests passed all 8 cases in 24.942 seconds, including the new no-constraints/no-mutation regression. PR #273 run #668 finished with 16 successful jobs, 3 optional skips, and 0 failures on the previous head `d877ffd`. It does not cover this correction; a new PR run is required after push.
 
 ---
 

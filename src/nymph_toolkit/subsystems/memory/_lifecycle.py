@@ -24,6 +24,10 @@ ACTIVE = "AND NOT EXISTS (SELECT 1 FROM record_changes WHERE record_changes.reco
 _COMMAND_LIMIT = 4096
 
 
+def _schema_signature(statement):
+    return statement.strip().rstrip(";").casefold()
+
+
 @contextmanager
 def transaction(connection):
     connection.execute("BEGIN IMMEDIATE")
@@ -36,6 +40,12 @@ def transaction(connection):
 
 
 def validate(connection):
+    # Format 2 is application-owned; keep SQLite's declared constraints intact.
+    definition = connection.execute(
+        "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'record_changes'"
+    ).fetchone()
+    if definition is None or _schema_signature(definition[0]) != _schema_signature(SCHEMA):
+        raise ValueError("Invalid Memory lifecycle schema")
     fields = connection.execute("PRAGMA table_info(record_changes)").fetchall()
     if [(row[1], row[2]) for row in fields] != [(name, "TEXT") for name in _COLUMNS]:
         raise ValueError("Invalid Memory lifecycle schema")
