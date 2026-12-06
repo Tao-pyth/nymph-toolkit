@@ -4,7 +4,7 @@
   "status": "development",
   "published_version": "1.13.0",
   "reviewed_on": "2026-12-06",
-  "review_note": "Reviewed the verified 24-hour resident run and current B18 CI states from GitHub. Updated downstream PR status counts; replaced links to validation files absent from this PR base with explicit prerequisite notes.",
+  "review_note": "2026-12-06: Reviewed B18-04 current CI failure and B18 owner.json status-poll remediation, refreshed progress and validation evidence; customer-facing contract text remains unchanged.",
   "sources": {
     "AGENTS.md": "1e3876c12059e0da1b3201bf0bcdb4fdd4887b92b521063333400722eae8e6f9",
     "CHANGELOG.md": "f3980d6592e39e85936743fd3f02802302a39811994a1fbd0dc225b553448944",
@@ -98,7 +98,7 @@
     "docs/event-alignment.md": "f2a0bd39ab5e20636965313fa6fca2fae1ded9723522791f0ccabab7720cf024",
     "docs/getting-started.md": "a33c20c580b08c6930b7e10cb1ddc874c535f1b5e6e3129f24a80431327a018a",
     "docs/hybrid.md": "fae74a53f5c0ae1b9be69381484565f170c639bdea4a1034d27e273129e6001d",
-    "docs/implementation-progress.md": "bca5543159cfd9d78213b3d8f90de4e1e6298b8afc3220e264f7552df37c0429",
+    "docs/implementation-progress.md": "7068ade72b13317e9df68b74c8fc49bbaaa563600287bbcce176d9d2fd6e9055",
     "docs/interaction.md": "35b786759fd51cf79cbc85937a21b52ca77494afcc6c2c5ca9b6b8b9d081ff42",
     "docs/issue-workflow.md": "c7e736fc8964dce988c64a1e347342d392cee0999ece823a02b793709ee69e6d",
     "docs/japanese-review.md": "a64f0d41eb809c8845b8c465cd9e01b462335fa91ee79ef67407e43d4178ecb2",
