@@ -153,3 +153,10 @@ ADR 0071、Text Interactionのパッケージ宣言、Web/Text実行例、受入
 ## 2026-12-05 B18-02 Memory原本ライフサイクルの資料レビュー
 
 ADR 0072、Memory lifecycle公開契約・保存形式、検索と従来取得の有効状態、顧客ガイドの操作・移行説明を照合した。顧客ガイドでは改訂先に新規IDを使い、論理失効と保持中の照会を示し、派生学習/Sleep記録の自動削除とは扱わない。Text ZIPの導入説明を含む統合後PDFはローカル生成せず、PR Customer Docs CIでページ数・HTML/PDF一致・配置検査を確認する。全ページの視覚比較は常駐計測負荷がなくなった後に行う。
+
+
+## 2026-12-06 B18-02 / B18-07 integrated candidate preview
+
+The Text Interaction ZIP stack and B18-02 Memory lifecycle guide were reviewed together. The source review covers 307 inputs; the customer guide still marks v1.18.0 as a development candidate and v1.13.0 as the published release. Docs, API, contracts, completion, and Markdown/PDF/HTML consistency checks pass.
+
+A pre-commit preview was generated on Windows with Node.js 24.22.3 and Chromium 151.0.7922.34. It rendered 50 pages and 37 diagrams; the layout verifier passed with a minimum 15 px footer gap. All 50 page PNGs were reviewed in seven contact sheets, and pages 15–16 were checked full size. No clipping, overlap, missing diagrams, or unreadable text was found. This preview references old HEAD `1c816750fb314982d185e2549e5f3c3e501a0992` with `working_tree_dirty=true`; it is not the distributable artifact. Exact-commit clean generation, `--require-clean`, and the refreshed PR CI remain pending. At 2026-12-06 06:16:56 UTC, PR #272 run #666 completed successfully with 16 successful jobs, 3 optional skips, and 0 failures; Windows/Python 3.12 `check_dist.py`, Customer Docs, and both Document PDF jobs succeeded.
