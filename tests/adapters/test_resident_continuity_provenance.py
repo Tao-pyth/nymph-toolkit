@@ -9,7 +9,7 @@ import sys
 from tarfile import TarInfo, open as open_tar
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
-from unittest import TestCase
+from unittest import IsolatedAsyncioTestCase, TestCase
 from unittest.mock import patch
 from zipfile import ZipFile
 
@@ -129,6 +129,22 @@ class ResidentContinuityProvenanceTests(TestCase):
         with self.assertRaisesRegex(ValueError, "requires --wheel and --sdist"):
             VALIDATOR._measurement_mode(86400, 60, None, None)
         self.assertEqual(VALIDATOR._measurement_mode(86400, 60, Path("x.whl"), Path("x.tar.gz")), "24h")
+
+
+class ResidentContinuityDeadlineTests(IsolatedAsyncioTestCase):
+    async def test_wait_rechecks_deadline_after_early_timer_wakeup(self):
+        clock = SimpleNamespace(value=0.0)
+        delays = []
+
+        async def early_sleep(delay):
+            delays.append(delay)
+            clock.value += delay - 0.25 if len(delays) == 1 else delay + 0.01
+
+        loop = SimpleNamespace(time=lambda: clock.value)
+        await VALIDATOR._wait_until_monotonic(loop, 6.0, sleep=early_sleep)
+
+        self.assertEqual(len(delays), 2)
+        self.assertGreaterEqual(loop.time(), 6.0)
 
 
 if __name__ == "__main__":
