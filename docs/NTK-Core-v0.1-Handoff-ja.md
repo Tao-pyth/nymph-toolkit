@@ -5650,7 +5650,7 @@ v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues
 | B18-02 [#269](https://github.com/Tao-pyth/nymph-toolkit/issues/269)・[#271](https://github.com/Tao-pyth/nymph-toolkit/issues/271) | Memory原本の明示置換・論理失効、参照照合。[PR #273](https://github.com/Tao-pyth/nymph-toolkit/pull/273) head `1c81675`のrun #646は16成功・3任意skip、push run #645も成功。#274/#275のrun #598/#600も旧baseで成功。#274の新base積み直しと、各PRの統合CI・受入が残る。 |
 | B18-03 [#260](https://github.com/Tao-pyth/nymph-toolkit/issues/260) | 24時間run `c8373f2d36aa4265812a0b940a81a1c4` は86,400秒・1,440/1,440サンプルで成功。先行PR #263 head `cf7ae7c`のrun #622は15成功・3 skip、Windows/Python 3.13の60分job上限で`check_dist.py`中に終了。更新head `4a537b5`のrun #652はCI待ち。統合受入・OSスリープ復帰・実サインインは未完了。検証記録（`docs/validation/v1.18-resident-continuity.md`） |
 | B18-04 [#262](https://github.com/Tao-pyth/nymph-toolkit/issues/262) | PR #265 head `addab9c`のrun [#654](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47610604785)は実行中。境界値PR #276 head `0c1836b`は新baseへ更新し、run [#656](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47611215880)を実行中。#259 run [#648](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47608264548)はWindows/Python 3.13のsdist全体回帰で失敗し、`diagnostics.json`のPermission deniedにより常駐子プロセスが終了した。これは`owner.json`状態ポーリングだけを再試行する`5e419fe`では扱えていない新しい観測で、WinErrorと継続時間はログに残らず原因未確定。公開Release実取得・B18統合受入は未完了。検証記録（`docs/validation/v1.18-adapter-release-index.md`） |
-| B18-05 [#264](https://github.com/Tao-pyth/nymph-toolkit/issues/264) | 次回起動への更新適用と前回成功構成の回復。PR #267を最新のPR #265 head `addab9c`へ更新。旧head `8601cff`のrun #636は16成功・3任意skipだが旧baseの結果。新base CIと公開Release実取得が残る。 |
+| B18-05 [#264](https://github.com/Tao-pyth/nymph-toolkit/issues/264) | 次回起動への更新適用と前回成功構成の回復。PR #267 head `3d4c25f`は最新の#265 head `addab9c`を取り込み、run [#660](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47612527549)を待機中。固定SHA256受入のPR #277も#267最新headを取り込み中。旧headの成功run #636/#624はそれぞれ旧baseの結果。更新後CI・公開Release実取得・統合受入が残る。検証記録（`docs/validation/v1.18-adapter-update-application.md`） |
 | B18-06 [#266](https://github.com/Tao-pyth/nymph-toolkit/issues/266) | Document併用での公式Web個別ZIP。PR #270 head `13f9e1c`のrun #638は16成功・3任意skip。旧baseの結果のため、#267以降の更新後にCIと公開Release取得を再確認する。 |
 | B18-07 [#268](https://github.com/Tao-pyth/nymph-toolkit/issues/268) | Webに依存しない公式Text Interaction個別ZIP。PR #272 head `66bc64a`のrun #640は16成功・3任意skip。旧baseの結果のため、#270以降の更新後に再検証する。B18統合と公開Release添付は未完了。 |
 | B18-08 [#310](https://github.com/Tao-pyth/nymph-toolkit/issues/310) | Agency状態待ち回帰。PR #311 head `62f4fed`を最新のPR #265 head `addab9c`へ更新してPush済み。更新後CIを確認中。旧head `5dff2a7`のrun #634は16成功・3任意skipだが旧baseの結果。過去の異なる障害が一般に解消した証拠とはしない。 |
@@ -15279,6 +15279,7 @@ PR #259のrun [#648](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/4760
 | 再度の準備 | 同じ設定では、すでに成功した版が照会の基準になる |
 | 初期化失敗・ZIP欠損 | 起動失敗と成功ロック保持を照合し、前回成功した構成を明示起動する |
 | 構成の編集・候補ファイル破損 | 過去の構成の候補を適用せず、壊れた候補は失敗として報告する |
+| 明示SHA256固定と自動更新の併用 | Documentだけを次回起動で更新し、同時にReleaseへ新ZIPがあるCalendarは元の版・digestに固定する |
 
 試験用のアダプタと配布元を使う。実際の公開添付と配布後の匿名取得は別の工程で記録する。
 
@@ -15296,7 +15297,23 @@ py -3.12 -W error -m unittest tests.adapters.test_adapter_state_files tests.adap
 
 `tools/check_docs.py`、`tools/check_customer_docs.py`、`tools/check_api.py`、`tools/check_contracts.py`、`tools/check_completion.py`も成功した。clean worktreeの候補commit `62e04f6628976c5389c67b95b1a76c29605250ce`からCustomer Markdown/PDF/HTMLを生成し、`--require-clean`に成功した。manifestは同commitを参照し、`working_tree_dirty=false`、50ページ・37図を記録した。旧clean候補 `2fead843c59f1ca3f211ca81ba8cf39b99e4bccc` と全50ページPNGのSHA-256を比較し、50ページすべて一致した。全ページの最小配置余白は15 px、ページ43は70 pxで、拡大表示に欠け・重なりがないことを確認した。
 
-PR #265の前head `a8fc5ea` run #568（run ID `47415731345`）はCustomer Docs、Document PDF、Voice、手動転送、Ubuntu/Python 3.12〜3.15が成功した一方、Windows/Python 3.12〜3.15の全体jobは取消で完了せず、全matrix合格ではない。#267 head `b21af61`の旧base PR run #575（run ID `47420602413`）は16必須job成功・3任意skipだが、これは新baseを含まない。PR #265 head `5f5dd20`へ更新した後の#267新headのPR/push CIを別途確認する。PR #267のさらに前の公開headに対するrun #47252263278（#470）の成功も、run #575または新base headの結果を代替しない。
+PR #265では前head run #568が成功している。新#267 head `b21af61c163d4f7ca7207161ba389eae7e545fcd` のPR run #47420602413（#575）は16 job成功、3任意job skipで完了した。Windows/Python 3.12〜3.15、Ubuntu/Python 3.12〜3.15、Customer Docs、PDF、Voice、手動転送を含む。PR #267の公開中の旧headに対するrun #47252263278（#470）の成功、およびPR #265 run #568は、それぞれ新headのCI結果と区別する。
+
+### PR #277 — SHA256固定と互換更新の併用
+
+PR #277はB18-05に残した明示SHA256固定のCalendarとRelease更新候補のDocumentを同時に扱う受入を追加する。準備中は成功ロックと稼働中構成を維持し、Calendarの新ZIPを取得せず、次回起動ではDocumentのみ更新する。Calendar/Documentそれぞれの成功ロックdigestを検証する。
+
+PR #277をPR #267 head `b21af61c163d4f7ca7207161ba389eae7e545fcd` 上へ積み直した。旧PR #277 head `3ce2a4e0ee3e38493c0ca3c3064e4ba98eb2ea13` のWindows/Python 3.15.2 focused module 3件成功は旧headの証跡として保持する。新head `524de3fec87ff1ad984ff3690d2e12353d666fca` ではWindows/Python 3.12.10の`test_adapter_update_application` 3件が成功し、PR run #47422034642（#579）は16 job成功、3任意job skipで完了した。Windows/Python 3.12〜3.15、Ubuntu/Python 3.12〜3.15、Customer Docs、PDF、Voice、手動転送を含む。現在のWindows環境にはPython 3.15.2がないため、同minorのローカル再実行はできない。
+
+新head候補 `c8dac31a8a5a821677ea93afa3203a183f758d08` で`tools/build_handoff.py`、`check_docs.py`、`check_customer_docs.py`、`check_api.py`、`check_contracts.py`、`check_completion.py`が成功した。clean worktreeからCustomer Markdown/PDF/HTMLを生成し、`--require-clean`は成功した。manifestは同commit参照、`working_tree_dirty=false`、50ページ・37図を記録。PR #267 head `b21af61c`のclean成果物と全50ページPNGをSHA-256比較し、全件一致した。最小配置余白は15 px、ページ43は70 px。
+
+2026-12-06に、確認日を2026-12-06へ合わせたclean commit `6a9f2bc6369857629e7cb1649f66116f93074be1`から顧客Markdown/PDF/HTMLを再生成した。`check_customer_docs.py --require-clean`は成功し、manifestは同commit・`working_tree_dirty=false`・50ページ・37図を記録した。前回clean成果物（`524de3fe`）と全50ページPNGを画素比較し、全ページの差分は表紙およびフッターの確認日だけだった。表紙を目視し、日付が正しく表示され、文字切れ・重なりがないことを確認した。本文、図、他の49ページの配置・内容は変更されていない。
+
+PR #267の現head run #575とPR #277の現head run #579はそれぞれ16 job成功、3任意job skipで完了した。両PRともDraftで、マージ・統合受入は未完了。公開Release実取得と配布後の匿名取得もB18-05のこのCI検証には含めていない。
+
+### 最新baseへの更新（2026-12-06）
+
+PR #267はPR #265 head `addab9cc7970a48e127052d3e7f4754f59ec8619`を取り込み、head `3d4c25fd4017d1f2eecd5dc751255e8e5702f3e3`としてPush済み。新headのrun [#660](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47612527549)は待機中で、旧head `8601cff`のrun #636は新baseを含まない。固定SHA256受入PR #277も最新のPR #267 headを取り込んだ。旧head `8b3162f`のrun #624は16必須job成功・3任意skipだが旧baseの結果であり、更新後の新head CIとB18-05統合受入は未完了である。両PRともDraftのまま。公開Release実取得・配布後の匿名取得は別受入として残す。
 
 ---
 
