@@ -85,6 +85,28 @@ allowed_origins = ["https://example.org", "http://127.0.0.1:8080"]
 
 移行時は従来のWebモジュールID、Memory ID、許可originを保ちます。許可originは1〜32個の非空文字列で、各値を従来どおりscheme、host、portで照合します。[ADR 0070](adr/0070-v1.18-official-web-zip.md)・[検証](validation/v1.18-official-web-zip.md)
 
+公式Text Interactionは `ntk-text-interaction-1.18.0.zip` として追加します。以前のText Interaction登録で使ったモジュールID、Memory/Cognitionの接続先、DBを引き継ぎます。Cognitionには学習と訂正の両契約を広告し、Webを選ばない構成でもTextを利用できます。
+
+```toml
+[adapters.text]
+package = "ntk.text_interaction"
+source = "official"
+version = "1.18.0"
+placement = "local"
+
+[adapters.text.dependencies]
+memory_module_id = "memory_main"
+cognition_module_id = "cognition_main"
+```
+
+Web取得とText学習を組み合わせる場合は、両ZIPで同じMemory IDを指定します。取得しただけでは学習せず、Textの `learn` を明示して実行します。[Textの導入と移行](interaction.md#text-interaction-zip)・[ADR 0071](adr/0071-v1.18-official-text-interaction-zip.md)・[検証](validation/v1.18-official-text-zip.md)
+
+公式Document・Web・Text Interaction ZIPと公開索引を、開発候補のソースからまとめて生成できます。
+
+```powershell
+python tools/build_adapter_zip.py document web text-interaction --out-dir dist/adapters --index
+```
+
 <a id="adapter-start"></a>
 
 ## 起動と前回の選択を再現する

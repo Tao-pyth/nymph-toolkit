@@ -66,6 +66,7 @@ class AdapterManifest:
     dependencies: tuple[tuple[str, ContractKey], ...]
     config: tuple[tuple[str, ConfigField], ...]
     python_requirements: tuple[PythonRequirement, ...]
+    additional_dependencies: tuple[tuple[str, ContractKey], ...] = ()
 
     def incompatibilities(self, environment):
         return tuple(
@@ -151,12 +152,17 @@ def _config_fields(table):
 def _dependencies(table, config):
     if type(table) is not dict or len(table) > 32 or table.keys() & config.keys():
         raise ValueError("Invalid or conflicting dependency roles")
-    return tuple(
-        (_match(role, _FIELD, "dependency role"), _contract_key(
-            _table(row, {"id", "version"}, set(), "dependency"),
-        ))
-        for role, row in sorted(table.items())
-    )
+    primary, additional = [], []
+    for role, row in sorted(table.items()):
+        _match(role, _FIELD, "dependency role")
+        _table(row, {"id", "version"}, {"also"}, "dependency")
+        key = _contract_key(row)
+        also = tuple(_contract_key(_table(item, {"id", "version"}, set(), "additional dependency"))
+                     for item in _list(row.get("also", []), "additional dependencies", nonempty=False))
+        _unique((key, *also), "contract in dependency role")
+        primary.append((role, key))
+        additional.extend((role, repeated_key) for repeated_key in also)
+    return tuple(primary), tuple(additional)
 
 
 def _requirements(rows, config):
@@ -187,6 +193,7 @@ def parse_manifest(encoded):
     if set(platforms) - _PLATFORMS:
         raise ValueError("Unknown platform in manifest")
     config = _config_fields(value.get("config", {}))
+    dependencies, additional_dependencies = _dependencies(value.get("dependencies", {}), config)
     provides = tuple(_provided(row, config) for row in _list(value["provides"], "provided contracts", nonempty=False))
     _unique((provided.contract.key for provided in provides), "provided contract")
     return AdapterManifest(
@@ -199,7 +206,8 @@ def parse_manifest(encoded):
                         for item in _list(compatible["python"], "CPython")), "CPython version"),
         platforms=platforms,
         provides=provides,
-        dependencies=_dependencies(value.get("dependencies", {}), config),
+        dependencies=dependencies,
         config=tuple(sorted(config.items())),
         python_requirements=_requirements(value.get("python_requirements", []), config),
+        additional_dependencies=additional_dependencies,
     )

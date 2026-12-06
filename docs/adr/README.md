@@ -46,6 +46,7 @@ ADRは設計判断の根拠と履歴を保存する。初稿の記録日は2026�
 | [0068 v1.18 アダプタ公開索引と互換候補の準備](0068-v1.18-adapter-release-index.md) | 登録済み公開Releaseから互換候補を明示的に準備。設定・成功ロック・稼働中構成は更新操作だけで変更しない | 親#257・Issue #262・ADR 0061〜0062・計画PR #184 |
 | [0069 v1.18 準備済みアダプタの次回起動適用](0069-v1.18-apply-prepared-adapters.md) | 同じ構成の次回起動で候補を再検査。全初期化の成功時だけロックを更新し、前回成功構成の明示回復を維持 | 親#257・Issue #264・ADR 0063・0068 |
 | [0070 v1.18 公式Webの個別ZIP](0070-v1.18-official-web-zip.md) | B18-06で公式Web実装を個別ZIPへ移し、Documentと同じ構成・更新を利用 | 親#257・Issue #266・ADR 0031・0064・0069 |
+| [0071 v1.18 公式Text Interactionの個別ZIP](0071-v1.18-official-text-interaction-zip.md) | B18-07でText Interactionを個別ZIPへ移し、Memory/Cognitionへの接続とWebからの明示学習を維持 | 親#257・Issue #268・ADR 0031・0070 |
 
 ## 記録方法
 

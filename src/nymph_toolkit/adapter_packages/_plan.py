@@ -207,9 +207,11 @@ def _order(planned, existing):
     names = {name: {contract.key for contract in row.contracts} for name, row in existing.items()}
     names.update((name, {contract.key for contract in row.contracts}) for name, row in planned.items())
     for name, row in planned.items():
-        declared = dict(row.package.manifest.dependencies)
-        for role, target in row.selection.dependencies:
-            if target not in names or declared[role] not in names[target]:
+        dependencies = dict(row.selection.dependencies)
+        manifest = row.package.manifest
+        for role, key in manifest.dependencies + manifest.additional_dependencies:
+            target = dependencies[role]
+            if target not in names or key not in names[target]:
                 raise AdapterPlanError("dependency", f"{name}: {target} cannot provide the contract for {role}")
     ready, pending = set(existing), dict(planned)
     ordered = []
