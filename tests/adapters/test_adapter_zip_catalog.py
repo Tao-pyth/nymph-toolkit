@@ -5,6 +5,7 @@ from contextlib import redirect_stdout
 from hashlib import sha256
 from io import StringIO
 import json
+import math
 from pathlib import Path
 import sys
 import tempfile
@@ -15,13 +16,17 @@ import zipfile
 from nymph_toolkit.adapter_packages import AdapterCatalog, Environment
 from nymph_toolkit.adapter_packages.__main__ import main
 from nymph_toolkit.adapter_packages._archive import MAX_MEMBERS
+from nymph_toolkit.adapter_packages._manifest import parse_manifest
+from nymph_toolkit.adapter_packages._plan import _config_matches
 
 ENVIRONMENT = Environment("1.17.0", "3.12", sys.platform)
 MODULE = "ntk_unexecuted_fixture"
 CODE = 'raise AssertionError("Discovery executed the adapter")\n'
 
 
-def manifest(package="ntk.document", source="official", python="3.12", contract="ntk.document.import"):
+def manifest(package="ntk.document", source="official", python="3.12", contract="ntk.document.import",
+             credential_label=None):
+    label = "" if credential_label is None else f'label = "{credential_label}"\n'
     return f'''schema_version = 1
 package = "{package}"
 version = "1.17.0"
@@ -57,6 +62,11 @@ required = false
 
 [config.secret]
 type = "credential_ref"
+required = false
+{label}
+
+[config.json_settings]
+type = "json"
 required = false
 
 [[python_requirements]]
@@ -110,6 +120,40 @@ class AdapterZipCatalogTests(unittest.TestCase):
         result = json.loads(output.getvalue())
         self.assertEqual(len(result["installed"]), 4)
         self.assertFalse(result["rejected"])
+
+    def test_json_configuration_uses_canonical_size_depth_and_value_limits(self):
+        self.assertTrue(_config_matches({"日本語": [1, True, None]}, "json"))
+        self.assertTrue(_config_matches("a" * 32766, "json"))
+        self.assertFalse(_config_matches("a" * 32767, "json"))
+        self.assertTrue(_config_matches([None] * 4095, "json"))
+        self.assertFalse(_config_matches([None] * 4096, "json"))
+        depth_16 = 0
+        for _ in range(15):
+            depth_16 = [depth_16]
+        self.assertTrue(_config_matches(depth_16, "json"))
+        self.assertFalse(_config_matches([depth_16], "json"))
+        self.assertFalse(_config_matches({1: "non-string key"}, "json"))
+        self.assertFalse(_config_matches(math.nan, "json"))
+        self.assertFalse(_config_matches(math.inf, "json"))
+        cyclic = []
+        cyclic.append(cyclic)
+        self.assertFalse(_config_matches(cyclic, "json"))
+
+    def test_only_credential_manifest_fields_may_have_labels(self):
+        declaration = manifest(credential_label="Fixture API key")
+        parsed = parse_manifest(declaration.encode("utf-8"))
+        fields = dict(parsed.config)
+        self.assertEqual(fields["secret"].label, "Fixture API key")
+        invalid = declaration.replace(
+            '[config.root]\ntype = "text"', '[config.root]\ntype = "text"\nlabel = "not a credential"',
+        )
+        with self.assertRaisesRegex(ValueError, "credential fields"):
+            parse_manifest(invalid.encode("utf-8"))
+        invalid_name = declaration.replace(
+            '[config.secret]', '[config.API_KEY]',
+        )
+        with self.assertRaisesRegex(ValueError, "credential fields"):
+            parse_manifest(invalid_name.encode("utf-8"))
 
     def test_rejected_archives_do_not_create_unsafe_or_incompatible_packages(self):
         catalog = self._catalog()

@@ -1,6 +1,6 @@
 # NTK 契約・利用ガイド
 
-**Nymph Toolkit / 対象 v1.18.0（開発候補） / 公開版 v1.13.0 / 2026-12-05**
+**Nymph Toolkit / 対象 v1.18.0（開発候補） / 公開版 v1.13.0 / 2026-12-06**
 
 ## この資料で分かること
 
@@ -906,6 +906,8 @@ flowchart LR
 
 要約・抽出では、AIが設定値・版・適用条件・記載箇所を根拠とともに抽出します。NTKは値の単位を保持し、適用条件や記載箇所が抽出されなかったときは、確認できた原文の記載を候補に示します。版を裏付けられない場合は版を未特定とし、同じ版と条件での矛盾や例外の条件も知らせます。保存前に候補を原文と照合してください。GPT-5.4で合成文書の抽出21/21件が合格しました。[ADR 0033と設定](adr/0033-input-candidate-contract.md)
 
+v1.19開発候補では、`ntk.input.prepare/1` を個別ZIPで導入できます。図のとおり、候補台帳とそのSQLiteは本体wheelに残り、ZIPは準備処理だけを提供します。既定値・模擬AI・明示許可付きResponses API方式を選べます。AI方式を使う場合は、NTKを起動するPython環境へ `httpx==0.28.1` を事前導入します。ZIP導入機能は依存を自動インストールせず、起動時に不足または版違いを検出します。資格情報は参照名だけを構成へ保存します。個別wheel `nymph-toolkit-input-candidate` とZIPは同じ環境では併用できず、wheelからZIPへ切り替える場合は個別wheelをアンインストールします。[ZIPの設定と移行](interaction.md#input-candidate-zip)
+
 <!-- pagebreak -->
 
 ## 18L Runtimeライブ診断とブラウザーランチャー
@@ -1230,7 +1232,7 @@ flowchart LR
 
 常駐コマンドの起動・診断配信・協調停止をWindowsの別プロセスで確認しました。状態照会と競合するJSON読込・制御ファイル操作は、Windowsの共有拒否だけ短い上限付きで再試行します。上限後の読込拒否はエラーのまま返り、所有者不在や停止中へ読み替えません。実サインインは別途検証します。
 
-[長時間計測](validation/v1.18-resident-continuity.md)では、合成教材で活動の完了と保存を照合し、診断配信を止めてから同じ起動IDへ再接続します。24時間連続運転の受入はまだ未完了です。同一wheel/sdistを使う実機計測を開始し、規定の1440サンプル・活動/Memory照合・協調停止まで確認した後に結果を記録します。
+[長時間計測](validation/v1.18-resident-continuity.md)では、同一wheel/sdistからの実機24時間測定を完了し、1,440/1,440サンプル、活動とMemory記録の一致、診断の停止・再接続、協調停止後の子プロセス回収を確認しました。OSスリープ/復帰と実サインインは別の受入として残ります。CPU・メモリ・履歴サイズは記録していますが、一般上限は定めていません。
 
 [常駐コマンドとサインイン設定](resident-runtime.md#resident-commands)
 
@@ -1455,4 +1457,4 @@ Registryの`available`、稼働報告の`state`、受付の`accepting`、接続�
 
 手順は[導入](getting-started.md)・[実行例](tutorials.md)・[問題解決](troubleshooting.md)、契約は[Core API](core-api.md)・[API一覧](api-reference.md)、判断は[ADR索引](adr/README.md)、証拠は[B00](validation/v1.0.md)・[B01](validation/v1.1.md)・[B02](validation/v1.2.md)・[B03](validation/v1.3.md)・[B04](validation/v1.4.md)・[B05](validation/v1.5.md)・[B06](validation/v1.6.md)・[B07](validation/v1.7.md)・[B08](validation/v1.8.md)・[B09](validation/v1.9.md)・[B10](validation/v1.10.md)・[B14統合受入](validation/v1.14.md)を参照してください。Windows終了時の修正は[検証記録](validation/windows-shutdown.md)にあります。
 
-本資料とNTKの自作コード・Contracts・設計文書には[Apache-2.0](../LICENSE)を適用します。第三者成果物とNymphの個体データは、それぞれの条件で扱います。本資料は公開版v1.13.0の内容と、受入済みの短文構造・観測照合・予定表・短い対話、教師による教材審査、v1.17候補の入力候補台帳・PDF取込・常駐とアダプタZIPを説明します。
+本資料とNTKの自作コード・Contracts・設計文書には[Apache-2.0](../LICENSE)を適用します。第三者成果物とNymphの個体データは、それぞれの条件で扱います。本資料では、公開版v1.13.0、受入済みのv1.14〜v1.16機能、v1.17・v1.18の開発候補、およびv1.19 B19-01のInput Candidate個別ZIP候補を区別して説明します。

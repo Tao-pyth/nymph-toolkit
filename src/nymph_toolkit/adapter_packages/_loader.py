@@ -7,7 +7,9 @@ from importlib.util import module_from_spec
 from pathlib import Path
 import sys
 
+from nymph_toolkit.adapter_support import credential_reference_name, default_credentials_file
 from nymph_toolkit.contracts import ModuleContextProtocol, RuntimeService
+from nymph_toolkit.contracts.diagnostics import CredentialField
 
 
 def _belongs(module, source):
@@ -45,3 +47,29 @@ def factory(context: ModuleContextProtocol, config: object) -> RuntimeService[ob
     if not _belongs(module, source):
         raise ImportError("The selected factory is outside its source directory")
     return getattr(module, name)(context, config["settings"])
+
+
+def management_fields(config):
+    """Describe selected ZIP credentials from its manifest without importing its factory."""
+    if type(config) is not dict:
+        return ()
+    manifest = config.get("manifest_config", {})
+    settings = config.get("settings", {})
+    if type(manifest) is not dict or type(settings) is not dict:
+        raise ValueError("Invalid adapter package management configuration")
+    fields = []
+    for name, declaration in manifest.items():
+        if type(declaration) is not dict or declaration.get("type") != "credential_ref":
+            continue
+        label = declaration.get("label")
+        reference = settings.get(name)
+        if label is None or reference is None:
+            continue
+        key = credential_reference_name(reference)
+        fields.append(CredentialField(name, label, default_credentials_file(), key))
+    if len(fields) > 16:
+        raise ValueError("An adapter package declares too many management fields")
+    return tuple(fields)
+
+
+factory.management_fields = management_fields

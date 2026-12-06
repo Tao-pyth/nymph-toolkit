@@ -8,7 +8,10 @@ from pathlib import Path
 import tomllib
 from zipfile import ZipFile, ZipInfo
 
-_DATA_FORMAT = {"document": "stateless-1", "text-interaction": "stateless-1", "web": "stateless-1"}
+_DATA_FORMAT = {
+    "document": "stateless-1", "input-candidate": "stateless-1",
+    "text-interaction": "stateless-1", "web": "stateless-1",
+}
 
 
 def build_adapter(source: Path, out_dir: Path) -> Path:

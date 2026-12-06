@@ -33,6 +33,10 @@ Nymph Toolkit（NTK）は、人間との継続的な交流や外部環境での�
 
 Agencyの初期決定・保存・照会に加え、v1.6段階で活動登録・変更・中断再開・結果を使う継続判断を実装しています。Personaの保持・参照・外部修正をv1.7段階で追加しました。v1.8ではPersonaの特性をAgencyの選択へ反映します。睡眠活動の循環とDiscord Voiceはv1.10で追加しました。Desktop Adapterは後続です。v1.5の実装受入は[B05記録](docs/validation/v1.5.md)、各版の検証状況は[進捗](docs/implementation-progress.md)へ記録します。将来案と各段階の採用範囲は[ロードマップ](docs/roadmap.md)にあります。
 
+## v1.19.0開発候補 — 同意した入力から候補を作る
+
+最新の採用済み段階はv1.19.0ですが、公開版はv1.13.0です。B19-01では `ntk.input.prepare/1` を公式個別ZIPへ移し、既存候補台帳とMemoryへの明示採用を維持します。ZIP・Responses API設定・既存台帳の連携は実装とローカル検証中で、v1.19全体の受入・公開を完了した状態ではありません。[進捗](docs/implementation-progress.md)・[B19-01の判断](docs/adr/0075-v1.19-official-input-candidate-zip.md)・[検証](docs/validation/v1.19-input-candidate-zip.md)
+
 ## v1.18.0開発候補 — 出典を確認するMemory検索
 
 言い換えをグループで指定してMemoryの本文を検索し、原本IDと出典を確認できます。既存の検索対象を出典区分で絞り、元の記録を照会できます。[Memory検索の設定と利用](docs/memory.md#memory-search)

@@ -101,10 +101,10 @@ cognition_module_id = "cognition_main"
 
 Web取得とText学習を組み合わせる場合は、両ZIPで同じMemory IDを指定します。取得しただけでは学習せず、Textの `learn` を明示して実行します。[Textの導入と移行](interaction.md#text-interaction-zip)・[ADR 0071](adr/0071-v1.18-official-text-interaction-zip.md)・[検証](validation/v1.18-official-text-zip.md)
 
-公式Document・Web・Text Interaction ZIPと公開索引を、開発候補のソースからまとめて生成できます。
+公式Document・Web・Text Interaction・Input Candidate ZIPと公開索引を、開発候補のソースからまとめて生成できます。
 
 ```powershell
-python tools/build_adapter_zip.py document web text-interaction --out-dir dist/adapters --index
+python tools/build_adapter_zip.py document web text-interaction input-candidate --out-dir dist/adapters --index
 ```
 
 <a id="adapter-start"></a>
@@ -149,3 +149,8 @@ python -m nymph_toolkit.adapter_packages --root 'D:/ntk-config' prepare-updates
 ```
 
 選択中のZIPを同じRelease索引で照合し、現在のNTK版と上限版を満たす候補の契約、設定、依存、保存形式、SHA-256を確認します。最新Releaseが非対応なら過去Releaseも探索します。結果には準備済み、手動、固定、確認が必要、取得失敗を含めます。上限は索引64 KiB、Release一覧1 MiB、候補ZIP16 MiBで、超過応答は候補に保存しません。実行中の構成や成功ロックは変わりません。準備したZIPと構成指紋は `ntk.pending` に記録します。通常の次回起動はネットワークへ接続せず、同じ `ntk.toml` に対応する候補を再検査し、全アダプタの初期化が成功した場合だけ `ntk.lock` を更新します。構成を編集した場合は候補を適用しません。新規版で起動できないときは、`run --last-successful` で前回成功構成を明示起動できます。[ADR 0068](adr/0068-v1.18-adapter-release-index.md)・[ADR 0069](adr/0069-v1.18-apply-prepared-adapters.md)・[検証](validation/v1.18-adapter-update-application.md)
+
+
+## Input Candidateの個別ZIP
+
+開発候補の `ntk-input-candidate-1.19.0.zip` は `ntk.input.prepare/1` の実装を配布します。候補台帳・SQLite・Memoryは本体wheelに残ります。従来のwheel直登録から移行するときは、同じmodule ID、台帳DBパス、Memory接続を保ち、停止状態で構成を手動更新します。詳細は[Input Candidateの導入と移行](interaction.md#input-candidate-zip)・[ADR 0075](adr/0075-v1.19-official-input-candidate-zip.md)・[検証記録](validation/v1.19-input-candidate-zip.md)を参照してください。
