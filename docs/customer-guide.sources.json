@@ -4,7 +4,7 @@
   "status": "development",
   "published_version": "1.13.0",
   "reviewed_on": "2026-12-05",
-  "review_note": "18Xの手動更新・次回起動・前回の再現をB17-06と照合。別PCへの引渡しはntk.lockと実際のZIPだけで再現する。顧客本文と図に変更は要らず、検証記録に両環境とハッシュの確認方法を追加した。",
+  "review_note": "常駐操作の説明と画面・所有関係の図を再照合。Windowsの制御JSON読込でOSのエラー番号を保持する修正で、ガイドに記載した共有競合の有限待機、失敗報告、利用手順を維持する。",
   "sources": {
     "AGENTS.md": "1e3876c12059e0da1b3201bf0bcdb4fdd4887b92b521063333400722eae8e6f9",
     "CHANGELOG.md": "66b5b7ba9b9d380e1f63d23a2dc8be29ec44260d5a2423245c50d6b233635993",
@@ -263,7 +263,7 @@
     "src/nymph_toolkit/diagnostics/viewer.js": "60bdab0a72c43008335ff55843fe9f5ddc56239b28b0bbf5d2102addeec038a8",
     "src/nymph_toolkit/resident/__init__.py": "f7ad8eb8b2009b7540fd36787b60ff387597815a1266fbf341cae1cc58f84ed0",
     "src/nymph_toolkit/resident/__main__.py": "5f11b73a42ea5ad04f6dc028180c1e0f40a31f4e647ff2456ff817693b8d164b",
-    "src/nymph_toolkit/resident/_control.py": "72ba07432467ffa70ff4c3c42ddd3bfe422294ef69c7cffc5fdb76cf40290aec",
+    "src/nymph_toolkit/resident/_control.py": "5570caf4014930963c88d4e1e1b7cf487e1058f3dc09bc5cddf1ba3142a7dd3e",
     "src/nymph_toolkit/resident/_journal.py": "8833a16b0b9c16382b2f0f69e6574473e1f52813430b8b28d1f3628fe73383df",
     "src/nymph_toolkit/resident/_lease.py": "af55fddf4be493a038d75250a597d184e43b35d7bc7e3be391c099ad900e78f5",
     "src/nymph_toolkit/resident/_signin.py": "a92e68f45d8ab629f956a0b458ba6eb084db157cbebd025126dfb096908014fb",
