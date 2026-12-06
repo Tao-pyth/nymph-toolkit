@@ -15290,6 +15290,8 @@ py -3.12 -W error -m unittest tests.adapters.test_adapter_release_index tests.ad
 
 更新ブランチのPush CIはまだ確認していない。PR #265 run #708の完了、公開Release実データからの取得、B18統合受入は別途残る。候補の実適用はB18-05の対象である。
 
+更新コミット `c351b921ad374f01a211757d6cbd70a81445b11c` でclean Customer Docsを生成し、Markdown/PDF/HTMLと50ページ・37図の一致を`--require-clean`で確認した。全50ページを5枚のコンタクトシートで確認し、1・42・43・50ページを原寸表示した。文字切れ・重なり・図の判読問題はなく、最小本文フッター間隔は15 pxだった。
+
 ---
 
 <a id="section-150"></a>
