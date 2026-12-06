@@ -93,18 +93,18 @@ v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues
 
 ## v1.18 — 根拠参照・連続運転・候補更新
 
-親[#257](https://github.com/Tao-pyth/nymph-toolkit/issues/257)の子Issueはすべて未完了である。2026-12-06時点の実装・検証状況を示す。PRの合格CIは個別変更の証拠であり、統合・受入・公開の完了を意味しない。
+親[#257](https://github.com/Tao-pyth/nymph-toolkit/issues/257)の子Issueはすべて未完了である。2026-12-07時点の実装・検証状況を示す。PRの合格CIは個別変更の証拠であり、統合・受入・公開の完了を意味しない。
 
 | 対応 | 対象と現在の状態 |
 |---|---|
-| B18-01 [#258](https://github.com/Tao-pyth/nymph-toolkit/issues/258) | 固定評価データによる出典付きMemory検索とCalendar例の互換修正。PR #261 head `a7256be`へ#259のowner.jsonポーリング修正を取り込み、run #650（ID `47609536239`）を実行中。旧head `ccc2d4e`のrun #622は16成功・3任意skip。PR/IssueはDraft/openで統合受入が残る。[検証記録](validation/v1.18-memory-search.md) |
-| B18-02 [#269](https://github.com/Tao-pyth/nymph-toolkit/issues/269)・[#271](https://github.com/Tao-pyth/nymph-toolkit/issues/271) | Memory原本の明示置換・論理失効、参照照合。[PR #273](https://github.com/Tao-pyth/nymph-toolkit/pull/273) head `1c81675`のrun #646は16成功・3任意skip、push run #645も成功。#274/#275のrun #598/#600も旧baseで成功。#274の新base積み直しと、各PRの統合CI・受入が残る。 |
-| B18-03 [#260](https://github.com/Tao-pyth/nymph-toolkit/issues/260) | 24時間run `c8373f2d36aa4265812a0b940a81a1c4` は86,400秒・1,440/1,440サンプルで成功。先行PR #263 head `cf7ae7c`のrun #622は15成功・3 skip、Windows/Python 3.13の60分job上限で`check_dist.py`中に終了。更新head `4a537b5`のrun #652はCI待ち。統合受入・OSスリープ復帰・実サインインは未完了。[検証記録](validation/v1.18-resident-continuity.md) |
-| B18-04 [#262](https://github.com/Tao-pyth/nymph-toolkit/issues/262) | PR #265 head `5f5dd20`の旧base run #632は16成功・3任意skip。#263 head `4a537b5`へ更新中。境界値PR #276 head `93e4541`のrun #644はWindows/Python 3.14 sdistで706件中1件失敗し、owner.jsonの一時Permission deniedを状態ポーリングが即時失敗として扱った。再照会修正をPR #259 head `5e419fe`に追加、Windows/Python 3.12対象6件は成功しrun #648実行中。#265の新base CI後に#276を更新して再検証する。公開Release実取得・B18統合受入は未完了。[検証記録](validation/v1.18-adapter-release-index.md) |
-| B18-05 [#264](https://github.com/Tao-pyth/nymph-toolkit/issues/264) | 次回起動への更新適用と前回成功構成の回復。PR #267 head `8601cff`のrun #636は16成功・3任意skip。これは旧#265 head `5f5dd20`がbaseの結果で、新baseへの更新・CIと公開Release実取得が残る。 |
-| B18-06 [#266](https://github.com/Tao-pyth/nymph-toolkit/issues/266) | Document併用での公式Web個別ZIP。PR #270 head `13f9e1c`のrun #638は16成功・3任意skip。旧baseの結果のため、#267以降の更新後にCIと公開Release取得を再確認する。 |
-| B18-07 [#268](https://github.com/Tao-pyth/nymph-toolkit/issues/268) | Webに依存しない公式Text Interaction個別ZIP。PR #272 head `66bc64a`のrun #640は16成功・3任意skip。旧baseの結果のため、#270以降の更新後に再検証する。B18統合と公開Release添付は未完了。 |
-| B18-08 [#310](https://github.com/Tao-pyth/nymph-toolkit/issues/310) | Agency状態待ち回帰。PR #311 head `5dff2a7`のrun #634は16成功・3任意skip。#265更新前のbaseで、更新後に再検証する。過去の異なる障害が一般に解消した証拠とはしない。 |
+| B18-01 [#258](https://github.com/Tao-pyth/nymph-toolkit/issues/258) | 固定評価データによる出典付きMemory検索を[PR #261](https://github.com/Tao-pyth/nymph-toolkit/pull/261)で実装。最新のB17候補`efe1321`を取り込む更新をコミット`50d6b63`に記録し、サインイン制御とMemory検索・統合回帰15件が成功。Push CI #703成功、PR CI #704実行中。 [検証記録](validation/v1.18-memory-search.md) |
+| B18-02 [#269](https://github.com/Tao-pyth/nymph-toolkit/issues/269)・[#271](https://github.com/Tao-pyth/nymph-toolkit/issues/271) | 原本の改訂・論理忘却とCognition/Sleep派生根拠を分けて検証。PR #273・#274・#275は各必須28件成功・4件スキップの履歴があるが、#274は現在のbaseと分岐してmergeable=false。#261更新後に順次base更新・再検証する。 |
+| B18-03 [#260](https://github.com/Tao-pyth/nymph-toolkit/issues/260) | 24時間run `c8373f2d36aa4265812a0b940a81a1c4`は86,400.004秒・1,440/1,440サンプルで成功。PR #263 head `0e92d7d`のrun #706とPR #261のrun #704は確認時点で実行中、失敗なし。旧headの#698/#702は現行headのCI証拠として扱わない。#270 run #684の`database is locked`と#277 run #690の`already_owned`は異なる失敗経路で原因未特定。#246の実サインインとOSスリープ/復帰は未受入。資源上限・一般性能保証は定義していない。[検証PR #263](https://github.com/Tao-pyth/nymph-toolkit/pull/263) |
+| B18-04 [#262](https://github.com/Tao-pyth/nymph-toolkit/issues/262) | 公開Release索引・互換候補準備。PR #265 head `c930d75`とPR #263最新head `0e92d7d`をローカル統合中。更新後の#265 CIは未実行。#276 head `e6c1183`のrun #696は16成功・3任意skipだが、旧#265 baseの結果のため更新後に再検証する。公式公開Releaseからの実取得、B18統合受入は未完了。[検証記録](validation/v1.18-adapter-release-index.md) |
+| B18-05 [#264](https://github.com/Tao-pyth/nymph-toolkit/issues/264) | 次回起動への更新適用と前回成功構成の回復。[PR #267](https://github.com/Tao-pyth/nymph-toolkit/pull/267)はWindows/Python 3.13で既存Persona停止テストが`cleanup_confirmed=False`となり失敗。失敗ログは理由を記録しておらず、#264範囲外のCore停止経路として分離調査が必要。PR #277 run #690はsdistの常駐再起動が`already_owned`で失敗し、#260の別経路として原因未特定。 |
+| B18-06 [#266](https://github.com/Tao-pyth/nymph-toolkit/issues/266) | Document併用での公式Web個別ZIP。[PR #270](https://github.com/Tao-pyth/nymph-toolkit/pull/270) run #684でWindows/Python 3.15のresident sign-in最終statusが`database is locked`で失敗。#260に記録し、統合・配布受入は未完了。 |
+| B18-07 [#268](https://github.com/Tao-pyth/nymph-toolkit/issues/268) | Webに依存しない公式Text Interaction個別ZIP。[PR #272](https://github.com/Tao-pyth/nymph-toolkit/pull/272)の現head run #686は16成功・3任意skip。統合・配布受入が残る。 |
+| B18-08 [#310](https://github.com/Tao-pyth/nymph-toolkit/issues/310) | Agencyの状態待ちテストを決定的にする変更。[PR #311](https://github.com/Tao-pyth/nymph-toolkit/pull/311)の現head run #694は16成功・3任意skip。以前のWindows失敗を成功runで遡及的に消さず、統合後に対象の状態待ち受入を確認する。 |
 
 v1.18.0の公開・匿名取得照合は未実施であり、B18全体の受入とDocs/CI同期後に判断する。[B18-01の検索検証](validation/v1.18-memory-search.md)
 
@@ -112,4 +112,4 @@ v1.18.0の公開・匿名取得照合は未実施であり、B18全体の受入�
 
 親[#283](https://github.com/Tao-pyth/nymph-toolkit/issues/283)の設計判断を[ADR 0074](adr/0074-v1.19-voice-consent-and-candidate-retention.md)へ記録した。#284はopenのままであり、Issue本文への判断・確認結果の紐付けが残る。ADRでは音声観測・候補保存・Memory採用を別許可とし、候補IDをUUIDv4、期限切れ印を別表で台帳リセットまで保持、撤回照会を30日、仮名化scope/Memory ID対応表を撤回成功まで保持する。本文・生の参加者ID・セッションIDは保持しない。対応表は匿名化ではなく、撤回が完了するまで同一scopeを関連付ける。音声起点の学習・外部送信、派生履歴の遡及削除、物理消去は範囲外。
 
-B19-01 [#285](https://github.com/Tao-pyth/nymph-toolkit/issues/285)とB19-02 [#286](https://github.com/Tao-pyth/nymph-toolkit/issues/286)の個別ZIP候補はPush CI成功。B18の受入・統合は未完了で、#287には実装に必要なRPC・DB・失敗・受入詳細が不足している。仮名scopeの再解決方式も未決のため、#287の具体化と#285/#286の受入までB19-03のコード変更は開始しない。
+B19-01 [#285](https://github.com/Tao-pyth/nymph-toolkit/issues/285)とB19-02 [#286](https://github.com/Tao-pyth/nymph-toolkit/issues/286)の個別ZIP候補はPush CI成功。B18の受入・統合は未完了で、#287の現在の本文には実装に必要なRPC・DB・失敗・受入詳細が不足している。ユーザーが選択した対応表保持期間はADR 0074に記録済みだが、Issue更新ができるまでB19-03のコード変更は開始しない。
