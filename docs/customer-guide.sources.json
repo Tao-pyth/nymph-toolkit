@@ -3,7 +3,7 @@
   "version": "1.17.0",
   "status": "development",
   "published_version": "1.13.0",
-  "reviewed_on": "2026-12-05",
+  "reviewed_on": "2026-12-06",
   "review_note": "常駐操作の説明と画面・所有関係の図を再照合。Windowsの制御JSON読込でOSのエラー番号を保持する修正で、ガイドに記載した共有競合の有限待機、失敗報告、利用手順を維持する。",
   "sources": {
     "AGENTS.md": "1e3876c12059e0da1b3201bf0bcdb4fdd4887b92b521063333400722eae8e6f9",
@@ -88,7 +88,7 @@
     "docs/contracts-v1.json": "b29b9a7ecb827d3cd5afb9de7e5dac254c19fde88a289686ed2e60decbd3d0ba",
     "docs/core-api.md": "aef7b2b5948ea84ece4c79a8a73754fdf897291db4a0e9d7f3d4124c88ffaf11",
     "docs/customer-guide-authoring.md": "ea4c3a5d452f95f91f3691c5ee85204971c4595c80c0c5a3e000186399f4d5b9",
-    "docs/customer-guide.md": "4b7209f8d1ab81992a89665c215f303bdd2f3b9c45888a194d744331e52e3b47",
+    "docs/customer-guide.md": "8dadbb9603e42356401f162c2117e9d636a92bb789f1490eb4e75ee955f84880",
     "docs/development.md": "72cdf346a35e6f7001df756a506c1db5dc744db5c9bc6f19f0bc0e5af697a069",
     "docs/document.md": "570386e6c47579ad1bc89ae0a4ebfb81ed764339bbedc56fbc5a713345e2a126",
     "docs/event-alignment.md": "f2a0bd39ab5e20636965313fa6fca2fae1ded9723522791f0ccabab7720cf024",
