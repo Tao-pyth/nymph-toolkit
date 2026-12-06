@@ -113,8 +113,25 @@ Windows・Chromium 151.0.7922.34でMarkdownからHTML/PDFを生成し、`check_c
 PR #261の最新Docs commit e9a84beをPR #263のv1.18候補へ取り込み、実機計測とCIの途中結果を検証記録・進捗表へ反映した。2026-12-04の追加確認で24時間計測が1,303/1,440サンプル後に終端イベントなしで中断している事実も反映した。公開v1.12.0と開発候補v1.18.0を区別し、CIのWinError 5再発と未完了計測は開発候補の未解決事項として扱った。顧客ガイドの機能説明・契約・図は変更していない。
 
 Windows・Node.js 24・Chromium 151.0.7922.34で同一MarkdownからHTML/PDFを生成し、280入力レビュー、Markdown/PDF/HTML一致、50ページ・37図・配置検査が成功した。全ページをPNG化し、前回レビュー済み画像と照合したところ49ページは一致し、差分のあった42ページは全サイズで表示確認した。常駐所有情報・起動記録の節と図に欠け、重なり、判読不能はなかった。公開v1.12.0のRelease添付は変更しない。コミット `fb9c5ffc3111a9c09726a2837fffd88c1ee3b8f8` 後にclean再生成し、`--require-clean` が成功した。生成JSONは同コミットを参照し、`working_tree_dirty=false`、50ページ・37図を記録する。
+
+## 2026-12-05 v1.18候補B18-04資料レビュー
+
+Issue #262とADR 0068の範囲に合わせ、顧客ガイド18XとアダプタZIP利用ガイドへ、登録配布元から利用者が明示操作で互換候補を準備する流れ、64 KiB/1 MiB/16 MiBの上限、起動中の構成と成功ロックを変えないことを反映した。次回起動での適用はB18-05へ分け、最新#263の常駐検証状況は保持した。公開v1.13.0の契約・機能・添付は変更しない。
+
+Windows / Node.js 24.22.3 / Chromium 151.0.7922.34でローカルcommit `42e97e603e81abcb2eb38cac954dae864c95a7fb`からclean生成した。295入力の照合、Markdown/HTML/PDF一致、50ページ・37図、全ページの配置検査が成功した。`--require-clean`も成功し、manifestは`working_tree_dirty=false`と同commitの参照を記録する。ページPNG 50枚を目視確認し、18Xの43ページも拡大して文字・図・表の欠けや重なりがなく本文が収まることを確認した。配置の最小余白は15 px。公開v1.13.0のRelease添付は変更しない。
+
+## 2026-12-05 B18-04 HTTP応答切断の照合
+
+HTTPの途中切断を候補単位の失敗結果に変換する修正を確認した。顧客ガイド18Xと`docs/adapter-zip.md`は既に取得失敗の結果、上限、`ntk.toml`・成功ロックを変更しない契約を説明しているため、本文・図の変更は不要と判断し、顧客資料の入力SHA-256を更新した。公開v1.13.0と開発候補v1.18.0の表示は維持する。
+
+Windows / Python 3.12.10で16件のアダプタ関連試験が成功し、`check_customer_docs.py`と`check_docs.py`で入力ハッシュ・文書同期を確認した。顧客本文・PDFページ構成は変更していないため、以前の全50ページ表示確認を維持する。後続PR run #566ではCustomer Docsが成功し、Ubuntu/Python 3.13〜3.15で回帰fixtureの不一致が失敗した。詳細を下記に記録する。
+
 ## 2026-12-05 v1.18候補のB18-03進捗同期
 
 2026-12-05 05:17:46 JSTの読み取り専用snapshot（49/1,440、sequence 49、offset 2,880秒、`resident-0048`）を検証記録・進捗表へ同期した。24時間計測は未完了であるため、顧客ガイドの「受入未完了」表示を維持し、途中件数を利用者向け説明へ追加しない。`docs/implementation-progress.md`がCustomer Docsの入力であるため、291入力のSHA-256を更新し、review noteでこの照合理由を記録した。本文・図の契約変更はない。
 
 Windows・Node.js 24.22.3・Chromium 151.0.7922.34でコミット`b51ae6e9539bf7c83fa3ed94e6a4703974ad7aab`からclean再生成した。`check_customer_docs.py --artifacts output/pdf --render-dir output/pdf/pages-b51`と`--require-clean`が成功し、Markdown/HTML/PDF一致、50ページ・37図を確認した。全50ページを5枚のコンタクトシートで目視し、前回確認済みPNGとのSHA-256比較では49ページが一致、差分は常駐説明の42ページのみだった。同ページを拡大して並べ、追記がページ内に収まり、文字欠け・重なり・図の判読性に問題がないことを確認した。最小余白は15 px。生成JSONは同コミットを参照し、`working_tree_dirty=false`。公開v1.13.0の既存Release添付は変更しない。
+
+## 2026-12-05 B18-04 CI fixture follow-up
+
+PR run #566のCustomer Docs jobは成功した。Ubuntu/Python 3.13〜3.15で失敗した箇所は製品の更新動作ではなくIncompleteRead回帰fixtureのPython版不一致で、顧客向けの契約・動作説明は変わらない。fixture修正後のPR run #568ではCustomer Docs、PDFジョブ、Ubuntu/Python 3.12〜3.15が成功し、Windows matrixを再確認中。#263最新head bbbb9ceの取り込み後に新headのCIを照合する。顧客向け資料は変更不要とレビューし、既存ガイドの取得失敗・設定/成功ロック不変の説明を維持する。公開v1.13.0のRelease添付は変更しない。

@@ -3,12 +3,13 @@
 # SPDX-License-Identifier: Apache-2.0
 import argparse
 import asyncio
+from dataclasses import asdict
 from importlib import import_module
 import json
 from pathlib import Path
 
 from nymph_toolkit.contracts import RuntimeFailure
-from . import AdapterCatalog, start_configuration
+from . import AdapterCatalog, prepare_updates, start_configuration
 from ._manifest import _FACTORY
 
 
@@ -49,6 +50,7 @@ def main(argv=None):
     parser.add_argument("--root", required=True)
     sub = parser.add_subparsers(dest="operation", required=True)
     sub.add_parser("refresh")
+    sub.add_parser("prepare-updates")
     runner = sub.add_parser("run")
     runner.add_argument("--base-factory", required=True)
     runner.add_argument("--last-successful", action="store_true")
@@ -58,6 +60,10 @@ def main(argv=None):
         if args.operation == "run":
             asyncio.run(_run(catalog, args.base_factory, args.last_successful))
             return 0
+        if args.operation == "prepare-updates":
+            updates = prepare_updates(catalog)
+            print(json.dumps({"updates": [asdict(item) for item in updates]}, sort_keys=True))
+            return 2 if any(item.status == "failed" for item in updates) else 0
         installed, rejected = catalog.refresh()
     except KeyboardInterrupt:
         return 0
