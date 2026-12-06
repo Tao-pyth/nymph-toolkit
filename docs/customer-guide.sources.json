@@ -4,7 +4,7 @@
   "status": "development",
   "published_version": "1.13.0",
   "reviewed_on": "2026-12-07",
-  "review_note": "B18-01の最新B17基点更新とB18-03の24時間・CI結果を進捗へ同期した。顧客ガイドのMemory検索、Calendar互換、Windows常駐の有限待機・失敗報告を最新実装と照合し、開発候補v1.18.0の契約・利用・制約は正確で本文追加は不要と判断した。PR #261 clean buildで生成した50ページ・37図を確認済みで、統合後の同一本文は最終候補でも再生成・全ページ確認する。",
+  "review_note": "B18-01の最新B17基点更新とB18-03の24時間・CI証跡を進捗および検証記録へ同期した。顧客ガイド本文をMemory検索、Windows常駐の有限待機・失敗報告、Calendar互換と照合し、候補実装の利用説明に変更がないことを確認した。#263 base更新後に生成した50ページ・37図は既確認レンダリングと全PNGのSHA-256が一致している。",
   "sources": {
     "AGENTS.md": "1e3876c12059e0da1b3201bf0bcdb4fdd4887b92b521063333400722eae8e6f9",
     "CHANGELOG.md": "2124cd5995b9a3af76e44f3e51c15c1298afc1cc25bc1fce78612ebada1405fa",
@@ -97,7 +97,7 @@
     "docs/event-alignment.md": "f2a0bd39ab5e20636965313fa6fca2fae1ded9723522791f0ccabab7720cf024",
     "docs/getting-started.md": "a33c20c580b08c6930b7e10cb1ddc874c535f1b5e6e3129f24a80431327a018a",
     "docs/hybrid.md": "fae74a53f5c0ae1b9be69381484565f170c639bdea4a1034d27e273129e6001d",
-    "docs/implementation-progress.md": "ee3d887cff5ec808786b8d22704dfcd9f3ff20566c7f8a364b286eb543bc2ad3",
+    "docs/implementation-progress.md": "6d072952a00da895666b216503ed5dc8038d9d1495552bc3e1e9e715b7a5685f",
     "docs/interaction.md": "35b786759fd51cf79cbc85937a21b52ca77494afcc6c2c5ca9b6b8b9d081ff42",
     "docs/issue-workflow.md": "c7e736fc8964dce988c64a1e347342d392cee0999ece823a02b793709ee69e6d",
     "docs/japanese-review.md": "a64f0d41eb809c8845b8c465cd9e01b462335fa91ee79ef67407e43d4178ecb2",
