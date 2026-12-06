@@ -5700,7 +5700,7 @@ v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues
 | B18-03 [#260](https://github.com/Tao-pyth/nymph-toolkit/issues/260) | 24時間run `c8373f2d36aa4265812a0b940a81a1c4` は86,400秒・1,440/1,440サンプルで成功。更新head `4a537b5`のrun [#652](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47609559668)は16成功・3任意skip。統合受入・OSスリープ復帰・実サインインは未完了。検証記録（`docs/validation/v1.18-resident-continuity.md`） |
 | B18-04 [#262](https://github.com/Tao-pyth/nymph-toolkit/issues/262) | PR #265 head `addab9c`のrun [#654](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47610604785)は16成功・3任意skip。境界値PR #276 head `0c1836b`のrun [#656](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47611215880)は13成功・3任意skip、Windows/Python 3.13〜3.15が実行中。#259 run [#648](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47608264548)はWindows/Python 3.13のsdist全体回帰で失敗し、`diagnostics.json`のPermission deniedにより常駐子プロセスが終了した。これは`owner.json`状態ポーリングだけを再試行する`5e419fe`では扱えていない新しい観測で、WinErrorと継続時間はログに残らず原因未確定。公開Release実取得・B18統合受入は未完了。検証記録（`docs/validation/v1.18-adapter-release-index.md`） |
 | B18-05 [#264](https://github.com/Tao-pyth/nymph-toolkit/issues/264) | 次回起動への更新適用と前回成功構成の回復。PR #267 head `3d4c25f`を最新のPR #265 head `addab9c`へ更新済み。run [#660](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47612527549)は9成功・3任意skip、残る7 jobが実行中。境界値確認PR #277は新base head `d50b2dc`でrun #662がqueued。公開Release実取得が残る。 |
-| B18-06 [#266](https://github.com/Tao-pyth/nymph-toolkit/issues/266) | Document併用での公式Web個別ZIP。PR #270の旧head `13f9e1c`のrun #638は16成功・3任意skipだが旧base。#267最新head `3d4c25f`への取り込みをこのブランチで完了し、更新後CIをPushして確認する。実公開Release取得・他の公式ZIPとの統合受入も未完了。検証記録（`docs/validation/v1.18-official-web-zip.md`） |
+| B18-06 [#266](https://github.com/Tao-pyth/nymph-toolkit/issues/266) | Document併用での公式Web個別ZIP。PR #270旧head `13f9e1c`のrun #638は16成功・3任意skipだが旧base。最新の#267 head `3d4c25f`を取り込んだcommit `915a6cc`を作成し、Customer Docs 50ページ・37図のclean生成・検査・全ページ表示確認に成功。これをPush後の#270 CI、実公開Release取得、他の公式ZIPとの統合受入が残る。検証記録（`docs/validation/v1.18-official-web-zip.md`） |
 | B18-07 [#268](https://github.com/Tao-pyth/nymph-toolkit/issues/268) | Webに依存しない公式Text Interaction個別ZIP。PR #272旧head `66bc64a`のrun #640は16成功・3任意skip。baseとなる#270の更新後に再積みし、CIを再確認する。B18統合と公開Release添付は未完了。 |
 | B18-08 [#310](https://github.com/Tao-pyth/nymph-toolkit/issues/310) | Agency状態待ち回帰。PR #311 head `62f4fed`を最新のPR #265 head `addab9c`へ更新してPush済み。更新後run [#658](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47611689971)は実行中。旧head `5dff2a7`のrun #634は16成功・3任意skipだが旧baseの結果。過去の異なる障害が一般に解消した証拠とはしない。 |
 
@@ -15426,6 +15426,10 @@ PR #270の旧head `738931cd8d45c5ed94e89877502808976c1fb384` のrun #592（run I
 2026-12-06、PR #267の現在head `3d4c25fd4017d1f2eecd5dc751255e8e5702f3e3` を#270へ取り込み、競合を解決した。新headをPush後にCIを確認する。親側の最新CIではPR #265 run #654が16成功・3任意skip、PR #267 run #660が9成功・3任意skip・7実行中。サイズ上限PR #276 run #656は13成功・3任意skip・Windows/Python 3.13〜3.15が実行中である。これらは#270新head自身のCIを代替しない。
 
 実公開Releaseからの取得、他の公式ZIPとの統合受入も未完了である。
+
+### 新base取込後のDocs確認
+
+commit `915a6cc3d11438fb3ca5338bc7169eaccbf21629`で`py -3.12 tools/check_customer_docs.py --artifacts output/pdf --require-clean --render-dir output/pdf/pages`が成功した。顧客Markdown/PDF/HTMLは50ページ・37図で一致し、50ページ全てをコンタクトシートで表示確認した。本文欠落、文字切れ、重なり、図の表示不良は見つからなかった。PDF/HTML/Markdownの内容は親#267から引き継いでおり、このbase更新で顧客向け契約・利用・制約に変更はない。
 
 ---
 
