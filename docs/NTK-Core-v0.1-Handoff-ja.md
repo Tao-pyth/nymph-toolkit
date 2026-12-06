@@ -15245,6 +15245,14 @@ ADR 0024（`docs/adr/0024-v0.8-integration-validation.md`）が求めるWindows/
 
 これは初回journal初期化中の空状態照会や、`owner.json` のWindows共有拒否とは異なる観測である。Actions run #684のWindows/Python 3.14ジョブは確認時点で実行中のため、この1ジョブの失敗をrun全体の終了結果とは扱わない。同じ失敗ジョブは再実行していない。次の製品変更前に、#260でstatus失敗時の子プロセス状態・SQLite例外・ロック待ち時間を採取する受入を定める。観測で原因が区別できるまではtimeoutや再試行範囲を広げない。
 
+### PR #277のsdist回帰での常駐所有競合（2026-12-06）
+
+[PR #277のActions run #690](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47650562307) のWindows/Python 3.15ジョブでは、ソース回帰713件は834.103秒で成功したが、`tools/check_dist.py` が展開したsdistの回帰713件で1件失敗・2件skipとなった。失敗は同じ `test_isolated_registration_and_process_controls` の最終手動起動照会で、テストが起動した `run` プロセスは終了コード3と `{"status": "already_owned"}` を返した。run全体は15成功・1失敗・3任意skipで終了した。
+
+後の手動起動が既存ownerとして拒否された点は、PR #270 run #684で観測した `database is locked` と異なる。両方とも停止・登録解除後の最後の手動起動照会で起きたが、後者はstatusコマンドのDB読取エラー、こちらはlease取得時の `ResidentBusy` 応答であり、同じ根本原因とは確定できない。PR #270 run #684も後に完了し、Windows/Python 3.14を含む15成功・1失敗・3skipとなった。失敗はWindows/Python 3.15のstatus照会である。いずれの失敗jobも再実行していない。
+
+補助確認として、Windows/Python 3.12.10の現行候補 `c4f97d1` で、同じ合成プロファイルを使う `test_isolated_registration_and_process_controls` を個別に10回実行し、10回成功した。これはCPython 3.15でもsdist展開環境でもないため、CI失敗を解消した証拠にはしない。次の原因診断では、失敗時のstatus応答、owner世代/PID、ownerプロセス生存状態とlease取得拒否を同一の試行で記録する。原因が区別できるまでは二重起動拒否やSQLite timeout/再試行の契約を変更しない。
+
 ---
 
 <a id="section-150"></a>
