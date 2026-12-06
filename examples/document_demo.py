@@ -17,7 +17,7 @@ from nymph_toolkit.core import FileStore, HybridGroup
 
 async def main(archive):
     from document_requester import CONTROL_CONTRACT, CONTROL_KEY
-    from document_zip import prepare_document
+    from adapter_zip_setup import prepare_document
     with tempfile.TemporaryDirectory(prefix="ntk-document-demo-") as directory:
         root = Path(directory).resolve()
         (root / "note.md").write_bytes("# 観測メモ\r\n窓の外は雨。\n".encode("utf-8"))

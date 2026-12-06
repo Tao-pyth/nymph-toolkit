@@ -139,3 +139,9 @@ PR run #566のCustomer Docs jobは成功した。Ubuntu/Python 3.13〜3.15で失
 ## 2026-12-05 B18-05 parent refresh follow-up
 
 旧公開PR #267 head `1b1f35e` のCI run #47252263278（#470）は必須jobとCustomer Docsが成功した。#265最終head `0e2abbd4`上のcandidate `62e04f6`からclean worktreeでHTML/PDFを再生成し、`--require-clean`が成功した。Markdown/HTML/PDF一致、50ページ・37図、全ページ配置検査も成功した。旧clean候補`2fead843`との全50ページPNG SHA-256比較は全件一致。全ページの最小余白は15 px、ページ43は70 pxで、拡大表示に欠け・重なりはない。新PR #267 headのCIは別途確認する。公開v1.13.0のRelease添付は変更しない。
+
+## 2026-12-05 B18-06 公式Web個別ZIP資料レビュー
+
+ADR 0070、公式ZIP宣言、Web/Document併用の合成テストと照合し、顧客ガイドのWeb紹介とアダプタZIP構成・移行手順を同期した。公開v1.13.0とv1.18.0開発候補を区別し、既存Web契約のorigin・Memory制約を維持した。301入力のレビューhash、handoff、Docs/API/contracts/completionチェックが成功した。
+
+Windows・Node.js 24.22.3・ChromiumでCustomer Docsをpreview生成した。Markdown/HTML/PDF一致、50ページ・37図・全ページ配置検査（最小余白15 px）が成功し、PNG全50ページを2枚のコンタクトシートで目視、Web説明の21ページは拡大表示した。欠け・重なり・文字化けはなかった。公式Document/Web ZIPと索引を同じソースから生成し、38件の関連アダプタ回帰、公式Web/Document ZIP統合fixture各1件、Document PDFの2件が成功した。clean commit後の再生成とPR CIはこのローカルpreviewと別に確認する。公開v1.13.0のRelease添付は変更しない。

@@ -630,7 +630,7 @@ flowchart LR
 
 取消・期限切れは未保存保証ではありません。所有する取得worker・操作・窓口の後処理を待ち、結果不明はMemory ID等を明示照会します。連携エラーでは中断完了報告と対象のhealth確認を行い、元操作を再送しません。
 
-`python examples/web_demo.py`は所有するローカルHTTPサーバーで取得・出典・明示学習を確認し、後処理後にPASSで終了します。公開サイトの互換性試験とは区別します。[詳細契約・上限・エラー](interaction.md)
+開発候補の公式Webは個別ZIPから導入します。実行例はそのZIPを選び、ローカルHTTPサーバーで取得・出典・明示学習を確認します。[Web ZIPの導入と移行](interaction.md#web-adapter-zip)
 
 <!-- pagebreak -->
 
@@ -1259,7 +1259,7 @@ flowchart LR
 
 初期化に成功した構成を `ntk.lock` に記録します。[自作Calendarと公式Documentの実行例](adapter-zip.md#adapter-start)で、2つのZIPを選んで起動できます。
 
-公式Documentは `ntk-document-1.18.0.zip` を利用します。従来のモジュールID、Memoryの接続先とDB、入力先を移行後も使えます。
+公式DocumentとWebはそれぞれのZIPを同じ構成で選べます。従来のモジュールID、Memoryの接続先とDB、入力設定を移行後も使えます。
 
 登録したGitHub配布元のRelease索引から、選択済みアダプタと互換なZIPを確認して次回用に準備できます。利用者が`prepare-updates`を実行して候補を取得します。起動中の構成、`ntk.toml`、成功ロックは変更しません。索引は64 KiB、Release一覧は1 MiB、ZIPは16 MiBまでです。同じ設定での次回起動では、ネットワークへ接続せず候補を再検査します。初期化に成功した場合だけ成功ロックを更新します。新しい版で起動できない場合は、前回成功した構成を`run --last-successful`で明示起動できます。
 
