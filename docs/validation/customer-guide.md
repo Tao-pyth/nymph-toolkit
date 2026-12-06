@@ -139,3 +139,10 @@ PR run #566のCustomer Docs jobは成功した。Ubuntu/Python 3.13〜3.15で失
 ## 2026-12-05 B18-05 parent refresh follow-up
 
 旧公開PR #267 head `1b1f35e` のCI run #47252263278（#470）は必須jobとCustomer Docsが成功した。#265最終head `0e2abbd4`上のcandidate `62e04f6`からclean worktreeでHTML/PDFを再生成し、`--require-clean`が成功した。Markdown/HTML/PDF一致、50ページ・37図、全ページ配置検査も成功した。旧clean候補`2fead843`との全50ページPNG SHA-256比較は全件一致。全ページの最小余白は15 px、ページ43は70 pxで、拡大表示に欠け・重なりはない。新PR #267 headのCIは別途確認する。公開v1.13.0のRelease添付は変更しない。
+
+
+## 2026-12-07 v1.18 B18-05 current-base guide review
+
+PR #267を最新PR #265 head `d1511501325c84bd43702d4d8f9127d396198982`へ統合した候補で、顧客ガイドを再生成した。`check_customer_docs.py`はMarkdown/HTML/PDF一致、50ページ、37図、全ページの配置条件を確認した。統合候補は未コミットのため、この生成結果はpreviewであり、cleanな候補commitからの`--require-clean`再生成を後続で実施する。
+
+PDFページ画像を、cleanな#265 head `d151150`で確認済みの50ページPNGと比較したところ、49ページがSHA-256一致し、差分はB18-05の次回起動適用を説明する43ページのみだった。43ページは全体を拡大して確認し、図・表・本文・フッターに欠けや重なりはなく、文字を判読できた。他の49ページは確認済み画像と完全一致する。公開v1.13.0の既存添付は変更しない。
