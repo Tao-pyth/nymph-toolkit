@@ -104,7 +104,7 @@ v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues
 | B18-05 [#264](https://github.com/Tao-pyth/nymph-toolkit/issues/264) | 次回起動への更新適用と前回成功構成の回復。PR #267 head `8601cff`のrun #636は16成功・3任意skip。これは旧#265 head `5f5dd20`がbaseの結果で、新baseへの更新・CIと公開Release実取得が残る。 |
 | B18-06 [#266](https://github.com/Tao-pyth/nymph-toolkit/issues/266) | Document併用での公式Web個別ZIP。PR #270 head `13f9e1c`のrun #638は16成功・3任意skip。旧baseの結果のため、#267以降の更新後にCIと公開Release取得を再確認する。 |
 | B18-07 [#268](https://github.com/Tao-pyth/nymph-toolkit/issues/268) | Webに依存しない公式Text Interaction個別ZIP。PR #272 head `66bc64a`のrun #640は16成功・3任意skip。旧baseの結果のため、#270以降の更新後に再検証する。B18統合と公開Release添付は未完了。 |
-| B18-08 [#310](https://github.com/Tao-pyth/nymph-toolkit/issues/310) | Agency状態待ち回帰。PR #311 head `5dff2a7`のrun #634は16成功・3任意skip。#265更新前のbaseで、更新後に再検証する。過去の異なる障害が一般に解消した証拠とはしない。 |
+| B18-08 [#310](https://github.com/Tao-pyth/nymph-toolkit/issues/310) | Agency状態待ち回帰。PR #311 head `62f4fed`の[run #658](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47611689971)は16成功・3任意skip・失敗0。Windows/Python 3.12の全回帰・配布検査を含む必須確認が成功。PRはDraftで#265に積み上げ中のため、統合・B18全体の受入は未完了。過去の異なる障害が一般に解消した証拠とはしない。 |
 
 v1.18.0の公開・匿名取得照合は未実施であり、B18全体の受入とDocs/CI同期後に判断する。[B18-01の検索検証](validation/v1.18-memory-search.md)
 
