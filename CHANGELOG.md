@@ -4,6 +4,11 @@
 
 - v1.20のDesktop観測について、Windows 11 x64を初期候補とする設計案、個別ZIPでの実機受入、観測受入後のPC操作の採否をロードマップに記録した。[B20の計画](docs/roadmap.md#desktop-observation-roadmap)・[ADR 0078 提案](docs/adr/0078-desktop-observation-proposal.md)
 
+## v1.18.0（開発候補）
+
+- 既存Memory DBの原本IDと出典を返す任意の言い換え検索を追加。[ADR 0066](docs/adr/0066-v1.18-memory-search.md)
+- 公式Document ZIPのv1.18.0候補は、v1.17.0とv1.18.0に対応する。
+
 ## v1.17.0（開発候補）
 
 - 準備済み入力候補の期限・来歴、Memoryへの明示採用と結果照会を行う任意の台帳構成を追加。[ADR 0056](docs/adr/0056-v1.17-input-candidate-ledger.md)

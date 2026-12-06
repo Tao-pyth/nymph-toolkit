@@ -40,8 +40,8 @@ Docsを変更した場合は引継ぎ書を同期する。顧客資料の確認�
 .venv/Scripts/python.exe tools/check_contracts.py
 .venv/Scripts/python.exe tools/check_completion.py
 .venv/Scripts/python.exe tools/build_adapter_zip.py document --out-dir dist/adapters
-.venv/Scripts/python.exe examples/document_demo.py --adapter-zip dist/adapters/ntk-document-1.17.0.zip
-.venv/Scripts/python.exe examples/cognition_demo.py --adapter-zip dist/adapters/ntk-document-1.17.0.zip
+.venv/Scripts/python.exe examples/document_demo.py --adapter-zip dist/adapters/ntk-document-1.18.0.zip
+.venv/Scripts/python.exe examples/cognition_demo.py --adapter-zip dist/adapters/ntk-document-1.18.0.zip
 .venv/Scripts/python.exe -m pip install --no-deps ./packages/document
 .venv/Scripts/python.exe -W error -m unittest discover -s tests -t . -v
 .venv/Scripts/python.exe examples/runtime_demo.py

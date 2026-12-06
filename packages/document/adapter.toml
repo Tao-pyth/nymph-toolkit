@@ -1,11 +1,11 @@
 schema_version = 1
 package = "ntk.document"
-version = "1.17.0"
+version = "1.18.0"
 source = "official"
 factory = "nymph_toolkit_document:factory"
 
 [compatibility]
-ntk = ["1.17.0"]
+ntk = ["1.17.0", "1.18.0"]
 python = ["3.12", "3.13", "3.14", "3.15"]
 platforms = ["win32", "linux"]
 

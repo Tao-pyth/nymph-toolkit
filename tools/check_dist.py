@@ -67,7 +67,7 @@ def main() -> None:
         metadata_path = next(n for n in names if n.endswith(".dist-info/METADATA"))
         metadata = email.message_from_bytes(package.read(metadata_path))
         assert metadata["Name"] == "nymph-toolkit"
-        assert metadata["Version"] == "1.17.0"
+        assert metadata["Version"] == "1.18.0"
         assert metadata["Requires-Python"] == ">=3.12"
         assert metadata["License-Expression"] == "Apache-2.0"
         requirements = {tuple(part.strip().replace("'", '"') for part in entry.split(";"))
@@ -100,7 +100,7 @@ def main() -> None:
             "import nymph_toolkit.subsystems.sleep as sleep; from nymph_toolkit.contracts.sleep import SLEEP_CONTRACT; "
             "assert Path(sleep.__file__).resolve().is_relative_to(Path(sys.prefix).resolve()); "
             "from importlib.metadata import version; import sys; "
-            "assert version('nymph-toolkit') == '1.17.0'; "
+            "assert version('nymph-toolkit') == '1.18.0'; "
             "import importlib.util; assert importlib.util.find_spec('vosk') is None; "
             "assert importlib.util.find_spec('pypdf') is None; "
             "assert importlib.util.find_spec('nymph_toolkit.adapters.document') is None; "
