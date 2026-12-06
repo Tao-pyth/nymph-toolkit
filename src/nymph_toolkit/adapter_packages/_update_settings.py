@@ -13,6 +13,15 @@ def version_parts(value):
     return tuple(map(int, value.split(".")))
 
 
+def interface(manifest):
+    provided = {
+        row.contract.key: (row.when, frozenset(row.contract.operations))
+        for row in manifest.provides
+    }
+    return (manifest.factory, provided, dict(manifest.dependencies), dict(manifest.config),
+            frozenset(manifest.python_requirements))
+
+
 @dataclass(frozen=True)
 class UpdatePolicy:
     repository: str

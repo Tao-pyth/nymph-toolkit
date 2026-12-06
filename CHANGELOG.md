@@ -9,6 +9,7 @@
 - 既存Memory DBの原本IDと出典を返す任意の言い換え検索を追加。[ADR 0066](docs/adr/0066-v1.18-memory-search.md)
 - 登録したGitHub配布元のRelease索引から、契約・設定・依存が互換なアダプタZIPの次回候補を準備する任意の操作を追加。[ADR 0068](docs/adr/0068-v1.18-adapter-release-index.md)
 - 公開ReleaseとのHTTP通信中断を、候補ごとの失敗結果としてJSONで返す。
+- 準備済みの互換版を次回起動で選び、成功した版と取得元を記録する。[ADR 0069](docs/adr/0069-v1.18-apply-prepared-adapters.md)
 - 公式Document ZIPのv1.18.0候補は、v1.17.0とv1.18.0に対応する。
 
 ## v1.17.0（開発候補）
