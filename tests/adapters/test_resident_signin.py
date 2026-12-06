@@ -9,7 +9,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
-from unittest.mock import patch
+from unittest.mock import AsyncMock, call, patch
 from uuid import uuid4
 
 from nymph_toolkit.diagnostics import BrowserLauncher
@@ -28,6 +28,97 @@ def resident_fixture():
     group, _ = make_group(root / "runtime")
     return BrowserLauncher(group, owner_id="requester", reconnectable=True)
 
+
+def _is_owner_read_permission_error(reply, owner_path):
+    if reply.returncode != 2:
+        return False
+    try:
+        payload = json.loads(reply.stdout)
+    except (TypeError, UnicodeDecodeError, json.JSONDecodeError):
+        return False
+    if not isinstance(payload, dict) or payload.get("status") != "error":
+        return False
+    message = payload.get("message")
+    prefix = "[Errno 13] Permission denied: "
+    if not isinstance(message, str) or not message.startswith(prefix):
+        return False
+    reported_path = message[len(prefix):].strip().strip("'\"")
+    return os.path.normcase(os.path.abspath(reported_path)) == os.path.normcase(
+        os.path.abspath(os.fspath(owner_path))
+    )
+
+
+async def _poll_resident_status(
+    command, predicate, *, owner_path, process=None, timeout=12, interval=.05,
+):
+    last_read_error = None
+    try:
+        async with asyncio.timeout(timeout):
+            while True:
+                reply = await command("status")
+                if reply.returncode == 0:
+                    value = json.loads(reply.stdout)
+                    last_read_error = None
+                    if predicate(value):
+                        return value
+                elif _is_owner_read_permission_error(reply, owner_path):
+                    last_read_error = (reply.stdout, reply.stderr)
+                else:
+                    raise AssertionError(f"Resident status command failed: {reply.stdout!r}, {reply.stderr!r}")
+                if process is not None and process.poll() is not None:
+                    output, errors = process.communicate()
+                    raise AssertionError(
+                        f"The sign-in launch ended early: {process.returncode}, {output!r}, {errors!r}"
+                    )
+                await asyncio.sleep(interval)
+    except TimeoutError as error:
+        raise AssertionError(
+            f"Timed out waiting for resident status; last owner.json read error={last_read_error!r}"
+        ) from error
+
+
+class ResidentStatusPollTests(unittest.IsolatedAsyncioTestCase):
+    def _owner_read_error(self, owner_path):
+        return subprocess.CompletedProcess(
+            ["status"], 2,
+            stdout=json.dumps({
+                "status": "error",
+                "message": f"[Errno 13] Permission denied: '{owner_path}'",
+            }).encode("utf-8"),
+            stderr=b"",
+        )
+
+    async def test_poll_retries_transient_owner_read_error(self):
+        with TemporaryDirectory() as directory:
+            owner_path = Path(directory) / "profile" / "owner.json"
+            ready = subprocess.CompletedProcess(
+                ["status"], 0,
+                stdout=b'{"owned":true,"delivery":"stopped"}', stderr=b"",
+            )
+            command = AsyncMock(side_effect=[self._owner_read_error(owner_path), ready])
+
+            value = await _poll_resident_status(
+                command,
+                lambda status: status["owned"] and status["delivery"] == "stopped",
+                owner_path=owner_path,
+                interval=0,
+            )
+
+        self.assertTrue(value["owned"])
+        self.assertEqual(command.await_args_list, [call("status"), call("status")])
+
+    async def test_poll_fails_unknown_status_error_without_retry(self):
+        with TemporaryDirectory() as directory:
+            owner_path = Path(directory) / "profile" / "owner.json"
+            reply = self._owner_read_error(Path(directory) / "other.json")
+            command = AsyncMock(return_value=reply)
+
+            with self.assertRaisesRegex(AssertionError, "Resident status command failed"):
+                await _poll_resident_status(
+                    command, lambda _: False, owner_path=owner_path, interval=0,
+                )
+
+        command.assert_awaited_once_with("status")
 
 @unittest.skipUnless(sys.platform == "win32", "requires Windows resident profiles")
 class ResidentSigninTests(unittest.IsolatedAsyncioTestCase):
@@ -128,17 +219,11 @@ class ResidentSigninTests(unittest.IsolatedAsyncioTestCase):
                 ], env=env, capture_output=True, timeout=10, creationflags=flags)
 
             async def poll(predicate):
-                async with asyncio.timeout(12):
-                    while True:
-                        reply = await command("status")
-                        self.assertEqual(reply.returncode, 0, (reply.stdout, reply.stderr))
-                        value = json.loads(reply.stdout)
-                        if predicate(value):
-                            return value
-                        if process is not None and process.poll() is not None:
-                            output, errors = process.communicate()
-                            self.fail(f"The sign-in launch ended early: {process.returncode}, {output!r}, {errors!r}")
-                        await asyncio.sleep(.05)
+                return await _poll_resident_status(
+                    command, predicate,
+                    owner_path=root / "profile" / "owner.json",
+                    process=process,
+                )
 
             signin_argv = [str(launcher), "-c", _SIGNIN_SCRIPT, registry, "--profile", str(profile), "run", "--signin"]
             with winreg.CreateKey(winreg.HKEY_CURRENT_USER, registry) as key:
