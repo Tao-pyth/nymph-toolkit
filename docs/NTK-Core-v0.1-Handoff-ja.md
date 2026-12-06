@@ -858,7 +858,7 @@ v1.5は親#15・子#132〜#136を先行登録し、ADR 0032（`docs/adr/0032-v1.
 
 ## NTK 契約・利用ガイド
 
-**Nymph Toolkit / 対象 v1.18.0（開発候補） / 公開版 v1.13.0 / 2026-12-05**
+**Nymph Toolkit / 対象 v1.18.0（開発候補） / 公開版 v1.13.0 / 2026-12-06**
 
 ### この資料で分かること
 
@@ -2084,7 +2084,7 @@ flowchart LR
 
 常駐コマンドの起動・診断配信・協調停止をWindowsの別プロセスで確認しました。状態照会と競合するJSON読込・制御ファイル操作は、Windowsの共有拒否だけ短い上限付きで再試行します。上限後の読込拒否はエラーのまま返り、所有者不在や停止中へ読み替えません。実サインインは別途検証します。
 
-長時間計測（`docs/validation/v1.18-resident-continuity.md`）では、合成教材で活動の完了と保存を照合し、診断配信を止めてから同じ起動IDへ再接続します。24時間連続運転の受入はまだ未完了です。同一wheel/sdistを使う実機計測を開始し、規定の1440サンプル・活動/Memory照合・協調停止まで確認した後に結果を記録します。
+長時間計測（`docs/validation/v1.18-resident-continuity.md`）では、同一wheel/sdistによる24時間運転で1,440件の活動完了とMemory保存を照合し、診断配信の停止後に同じ起動IDへ再接続して協調停止・子プロセス回収まで確認しました。この受入はWindows 11/Python 3.15.2の1環境で完了しています。OSスリープ/復帰と実サインインの確認は別試験です。CPU・メモリ・履歴量は観測値として記録し、全環境共通の性能上限を保証するものではありません。
 
 常駐コマンドとサインイン設定（`docs/resident-runtime.md#resident-commands`）
 
@@ -5639,18 +5639,18 @@ v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues
 
 ### v1.18 — 根拠参照・連続運転・候補更新
 
-親[#257](https://github.com/Tao-pyth/nymph-toolkit/issues/257)の子Issueはすべて未完了である。2026-12-05時点の実装・検証状況を示す。PRの合格CIは個別変更の証拠であり、統合・受入・公開の完了を意味しない。
+親[#257](https://github.com/Tao-pyth/nymph-toolkit/issues/257)の子Issueはすべて未完了である。2026-12-06時点の実装・検証状況を示す。PRの合格CIは個別変更の証拠であり、統合・受入・公開の完了を意味しない。
 
 | 対応 | 対象と現在の状態 |
 |---|---|
 | B18-01 [#258](https://github.com/Tao-pyth/nymph-toolkit/issues/258) | 固定評価データによる出典付きMemory検索と、Calendarカスタム例の1.17/1.18互換修正をPR #261へ統合。head `ccc2d4e` のCI run #47385192451は必須16件成功・任意診断3件skip。PRはdraft、Issueはopenで統合受入が残る。検証記録（`docs/validation/v1.18-memory-search.md`） |
-| B18-02 [#269](https://github.com/Tao-pyth/nymph-toolkit/issues/269)・[#271](https://github.com/Tao-pyth/nymph-toolkit/issues/271) | 原本の改訂・論理忘却とCognition/Sleep派生根拠を分けて検証。[PR #273](https://github.com/Tao-pyth/nymph-toolkit/pull/273)、[#274](https://github.com/Tao-pyth/nymph-toolkit/pull/274)、[#275](https://github.com/Tao-pyth/nymph-toolkit/pull/275)は各必須28件成功・4件スキップ。積み上げ先への統合・受入が残る。 |
-| B18-03 [#260](https://github.com/Tao-pyth/nymph-toolkit/issues/260) | 修正版成果物CI run #47401121612（commit 70de9ab）は16成功・3任意skip。source 70de9ab、wheel/sdist SHA-256固定の24時間run c8373f2d36aa4265812a0b940a81a1c4は2026-12-05 04:29 JST開始、05:17:46 JST時点49/1,440・sequence 49・offset 2,880秒で継続中。最新sampleは`resident-0048`（2026-12-04T20:17:46.973Z / 05:17:46.973 JST）で、measurements.jsonlとmemory.dbの最終更新も同時刻。24時間受入は未完了（予定終了12月6日04:29 JST）。旧validator run 3cbdc8c66e304c94b2a53899b0a00defは04:44 JSTに1,228/1,440まで確認したが、配布物来歴を証明できないため合格には使わない。OSスリープ/復帰と実サインインは別受入。検証記録（`docs/validation/v1.18-resident-continuity.md`） |
-| B18-04 [#262](https://github.com/Tao-pyth/nymph-toolkit/issues/262) | 登録済みRelease索引・互換候補の準備。#265の最終親head 0e2abbdへPR #276を積み直し、Windows/Python 3.12.10で関連17テスト（3境界超過・IncompleteRead回帰を含む）が成功。親headのpush run #572は成功、PR run #573は確認時点で実行中。PR #276の更新head CIはpush後に照合し、旧run #568/#486は今回のheadの証拠にしない。公開Releaseからの実取得・統合受入・公開受入が残る。検証記録（`docs/validation/v1.18-adapter-release-index.md`） |
-| B18-05 [#264](https://github.com/Tao-pyth/nymph-toolkit/issues/264) | 次回起動への更新適用と前回成功構成の回復。[PR #267](https://github.com/Tao-pyth/nymph-toolkit/pull/267)はWindows/Python 3.13で既存Persona停止テストが`cleanup_confirmed=False`となり失敗。失敗ログは理由を記録しておらず、#264範囲外のCore停止経路として分離調査が必要。[SHA-256固定を追加したPR #277](https://github.com/Tao-pyth/nymph-toolkit/pull/277)は必須28件成功・4件スキップ。 |
-| B18-06 [#266](https://github.com/Tao-pyth/nymph-toolkit/issues/266) | Document併用での公式Web個別ZIP。[PR #270](https://github.com/Tao-pyth/nymph-toolkit/pull/270)は必須28件成功・4件スキップ。統合・配布受入が残る。 |
-| B18-07 [#268](https://github.com/Tao-pyth/nymph-toolkit/issues/268) | Webに依存しない公式Text Interaction個別ZIP。[PR #272](https://github.com/Tao-pyth/nymph-toolkit/pull/272)はWindows/Python 3.12で`owner.json`の一時共有拒否によりresident sign-in試験が失敗。#259最終候補には再試行修正があるため、基点更新後にCIを再確認する。 |
-| B18-08 [#310](https://github.com/Tao-pyth/nymph-toolkit/issues/310) | Agencyの状態待ちテストは対象OS/Pythonで成功。積上げPR #311のWindows CIは別のHTTP切断、Memory LOCAL→PROCESS結果不明、Cognition起動timeout、Hybrid停止timeoutで失敗。2 runで再発したMemory現象以外は症状が異なり共通原因は未確定。#310外を切り分け、別Issueの要否を確認中。 |
+| B18-02 [#269](https://github.com/Tao-pyth/nymph-toolkit/issues/269)・[#271](https://github.com/Tao-pyth/nymph-toolkit/issues/271) | #269のMemory原本置換・論理失効・命令照会を実装。[PR #273](https://github.com/Tao-pyth/nymph-toolkit/pull/273) head `30e773f` は#272 head `66bc64a`へ更新済み。旧baseのrun #596は16成功・3任意skip。新baseのPR run #642（ID `47596623236`）は8成功・3任意skipで、残る8 matrix jobが実行中。#274/#275は旧積上げのまま。新#273 CI後に順次更新する。前提PR #273のDocs/CI確認後に順次更新 |
+| B18-03 [#260](https://github.com/Tao-pyth/nymph-toolkit/issues/260) | 修正版成果物CI run #47401121612（commit 70de9ab）は16成功・3任意skip。同一wheel/sdistによる24時間run `c8373f2d36aa4265812a0b940a81a1c4` は2026-12-05 04:29:46 JST開始、12月6日04:29:51 JST終了。1,440/1,440サンプルとoffset連続、Memory記録・活動完了の全件照合、診断停止/同一run再接続、協調停止・子回収が成功。PR #263はDraftのままで、Docs/CI同期と積上げ先との統合が残る。OSスリープ/復帰・実サインインは別受入。CPU/メモリ/履歴量は今回の1環境で記録し、許容上限値や一般性能保証は定義していない。検証記録（`docs/validation/v1.18-resident-continuity.md`） |
+| B18-04 [#262](https://github.com/Tao-pyth/nymph-toolkit/issues/262) | 公開Release索引・互換候補の準備。[PR #265](https://github.com/Tao-pyth/nymph-toolkit/pull/265) head `5f5dd20` は#263 head `cf7ae7c`をbaseに更新し、新baseのrun #632（ID `47593076077`）は16成功・3任意skipで完了。境界値受入PR [#276](https://github.com/Tao-pyth/nymph-toolkit/pull/276)の旧head `6b0d115`・base `0e2abbd`のrun #577は16成功・3任意skip。#276を最新#265 head `5f5dd20`へ更新中で、新head CI待ち。公開Release実取得とB18統合受入は残る。検証記録（`docs/validation/v1.18-adapter-release-index.md`） |
+| B18-05 [#264](https://github.com/Tao-pyth/nymph-toolkit/issues/264) | 次回起動への更新適用と前回成功構成の回復。[PR #267](https://github.com/Tao-pyth/nymph-toolkit/pull/267) head `8601cff` は#265 head `5f5dd20`をbaseに更新。PR run #636（ID `47593796161`）は16成功・3任意skipで完了。Customer Docs、PDF両OS、8組合せのOS/Python matrixを確認。旧head run #575は16必須job成功・3任意skip、Windows/Python 3.12 focused 28件。新base CIと公開Release実取得・B18統合受入が残る。前提PR #267のDocs/CI確認後に検証記録を同期 |
+| B18-06 [#266](https://github.com/Tao-pyth/nymph-toolkit/issues/266) | Document併用での公式Web個別ZIP。[PR #270](https://github.com/Tao-pyth/nymph-toolkit/pull/270) head `13f9e1c` は#267 head `8601cff`をbaseに更新済み。新baseのPR run #638（ID `47594246198`）は15成功・3任意skipで、Windows/Python 3.14が実行中。Customer Docs、PDF両OS、ほか7組合せのOS/Python matrixが成功。旧base run #592は16成功・3任意skip。公開Release取得・B18統合受入は残る。前提PR #267のDocs/CI確認後に検証記録を同期 |
+| B18-07 [#268](https://github.com/Tao-pyth/nymph-toolkit/issues/268) | Webに依存しない公式Text Interaction個別ZIP。[PR #272](https://github.com/Tao-pyth/nymph-toolkit/pull/272) head `66bc64a` は#270 head `13f9e1c`をbaseに更新。Push run #639成功、PR run #640（ID `47595596442`）は12成功・3任意skip・失敗0件で、Windows/Python 3.12〜3.15が実行中。clean Customer Docs 50ページ・37図は合格。旧headの一時`owner.json` access deniedは再試行で再発しなかったが原因確定ではない。B18統合・公開添付は残る.前提PR #270のDocs/CI確認後に検証記録を同期 |
+| B18-08 [#310](https://github.com/Tao-pyth/nymph-toolkit/issues/310) | Agency状態待ち回帰。[PR #311](https://github.com/Tao-pyth/nymph-toolkit/pull/311) head `5dff2a7` の#265 base更新後run #634（ID `47593312332`）は16成功・3任意skip・失敗0件で完了した。過去headのHTTP切断、Memory LOCAL→PROCESS結果不明、Cognition起動timeout、Hybrid停止timeoutはこのrunでは再発しなかったが、別々の既知症状を一般に解消した証拠ではない。PR/Issueは統合受入待ち。 |
 
 v1.18.0の公開・匿名取得照合は未実施であり、B18全体の受入とDocs/CI同期後に判断する。B18-01の検索検証（`docs/validation/v1.18-memory-search.md`）
 
@@ -15221,8 +15221,7 @@ Windows / Python 3.12.10でRelease index、ZIP catalog、composition plan/start�
 
 Ubuntu/Python 3.13・3.14・3.15の全体テストでIncompleteRead回帰が失敗した。テストはCLIを通すため、CLIが実行環境のPython版で候補を再評価する一方、基準ZIPの互換宣言を3.12に固定しており、通信fixtureへ達する前に選択版不在で終了していた。製品コードの失敗ではなく回帰fixtureの環境不一致である。
 
-基準ZIPのPython minorを実行中のruntimeへ合わせるよう修正した。Windows/Python 3.12.10で関連16テストが成功し、Windows/Python 3.15.2でRelease indexの8テストが成功した。CI run #566ではCustomer DocsとUbuntu/Python 3.12は成功、Ubuntu/Python 3.13〜3.15の3 jobはこのfixtureで失敗した。修正後head a8fc5eaのPR run #568ではCustomer Docs、Linux/Python 3.12〜3.15、Document PDF、Voice依存、手動転送が成功し、Windows matrixが実行中で失敗はない（#263 baseはa217f98）。#263最新head bbbb9ceを取り込んだ更新後headでPR/push CIを再確認する。
-
+基準ZIPのPython minorを実行中のruntimeへ合わせるよう修正した。Windows/Python 3.12.10で関連16テストが成功し、Windows/Python 3.15.2でRelease indexの8テストが成功した。CI run #566ではCustomer DocsとUbuntu/Python 3.12は成功、Ubuntu/Python 3.13〜3.15の3 jobはこのfixtureで失敗した。修正後head a8fc5eaのPR run #568（run ID `47415731345`）ではCustomer Docs、Linux/Python 3.12〜3.15、Document PDF、Voice依存、手動転送が成功した。一方、Windows/Python 3.12〜3.15の4全体jobは取消で完了せず、別途のWindows focused試験はPython 3.12で16件、3.15で8件成功している。取消jobから製品不具合は確認されていないが、Windows全体CI合格とは扱わない。#263最新head `cf7ae7c4507f4ec5bad461b1a2de006b1f3b39b1`を取り込んだ新headでPR/push CIを再確認する。公開Release実取得、B18統合・公開受入は未完了である。
 
 ### PR #276の最終#265親への積み直し（2026-12-05）
 
@@ -15236,6 +15235,17 @@ py -3.12 -W error -m unittest tests.adapters.test_adapter_release_index tests.ad
 ```
 
 #265最終親headのpush run #572は成功し、PR run #573は確認時点で実行中だった。これは親headのCI結果であり、PR #276の更新headを検証するものではない。旧run #568と先行run #486も今回のheadの成功証拠に数えない。PR #276更新headのCIはpush後に別途確認する。公開Releaseの実データ取得・統合/公開受入は未完了で、候補適用はB18-05の対象である。
+
+
+### PR #276の最新base更新・顧客資料確認（2026-12-06）
+
+PR #276の旧head `6b0d115` は#265の古いhead `0e2abbd`をbaseにしており、PR run #577（16成功・3任意skip・失敗なし）は最新base上の証拠ではない。#265は現在head `5f5dd20`で、base更新後のrun #632は16成功・3任意skipで完了した。#276の作業ツリーに#265の最新headを統合し、サイズ境界受入とHTTP途中切断回帰を保持した。
+
+進捗表はGitHub上の現行CIを照合した。#267 run #636は16成功・3任意skipで完了、#270 run #638は15成功・3任意skipでWindows/Python 3.14の1 jobが実行中、#272 run #640は12成功・3任意skipでWindows/Python 3.12〜3.15の4 jobが実行中、#273 run #642は確認時点で実行中。まだこのbaseにない後続PRのvalidationファイルはリンクせず、先行PRでのDocs/CI確認後に同期する旨を記載した。
+
+最新base上のローカル確認は、`tools/check_docs.py`（165 Markdown・2,248ローカルリンク）、`check_api.py`（Core 15・Contracts 98）、`check_contracts.py`、`check_completion.py`（64判断・7基準群・300参照テスト）で成功した。Customer DocsのpreviewはNode.js 24.22.3・Chromium 151.0.7922.34で生成し、v1.18.0のMarkdown/PDF/HTML整合、50ページ・37図と配置検査が成功した。6枚の一覧画像で全50ページを目視し、表紙1、常駐説明42、アダプタZIP説明43ページを原寸確認した。文字欠け・重なり・図の判読問題はなく、配置検査の最小本文フッター間隔は15 pxだった。
+
+このpreviewは編集済み作業ツリーからの事前確認で、manifestは旧HEAD `6b0d115`を参照し`working_tree_dirty=true`。#276更新headのPush CIと、確定コミットを参照するclean Customer Docs artifactは未完了であり、旧run #577は代替証拠にしない。公開Releaseの実データ取得・B18統合/公開受入も未完了である。
 
 ---
 
@@ -15328,6 +15338,18 @@ validatorの初期版は、親プロセスがパッケージをimportした後�
 source commit `70de9ab2d60bbf87ef2caf31277af055c7f36845`、run ID `c8373f2d36aa4265812a0b940a81a1c4`、保存先 `.local/b18-day-run-70de9ab`。開始は2026-12-05 04:29:46 JST。2026-12-04T20:17:46.973Z（2026-12-05 05:17:46.973 JST）の読み取り専用snapshotで49/1,440 samples、sequence 49、offset 2,880秒、record `resident-0048`。`measurements.jsonl`と`memory.db`の最終更新も05:17:46 JST。24時間の照合・終端確認には至っていない。
 
 使用したwheel SHA-256は `D400F4E35C31053679587226E3184DEC244023BA1EBD2D6EFE1FE57F62547085`、sdist SHA-256は `4D3E84643D78CC3A192B02DF4F5309391DC6290DCF57054E24BC2ACC67F58BE1`。条件はWindows 11 Pro 10.0.26300、Python 3.15.2、Active Console、バッテリーなし、Balanced、ACスリープなし、Display Idle 0、Intentional Sleepなし。予定終了は2026-12-06 04:29:46 JST。sample、終端event、活動/Memory照合、診断停止/再接続、協調停止と子回収の確認まで合格とは扱わない。
+
+### 同一wheel/sdistによる24時間受入結果（2026-12-06）
+
+run `c8373f2d36aa4265812a0b940a81a1c4` は2026-12-05 04:29:46.948 JSTに開始し、2026-12-06 04:29:51.403 JSTに `completed` 終端イベントで終了した。観測時間は86,400.004396秒。`measurements.jsonl` は1,440サンプルを記録し、sequence 1〜1,440、offset 0〜86,340秒が60秒間隔で連続する。サンプル間の実時間は59.960〜61.104秒、予定offsetとの差の最大は約0.041秒で、時計の大きな空白はなかった。診断配信はoffset 28,800秒で停止し、57,600秒で同じrun IDへ再接続した。
+
+同一起動IDの所有PID 3680とMemory子PID 12440を使用した。終了イベントは保存済み活動1,440件、Memory記録1,440件、`child_cleanup_confirmed=true`を記録した。終了後に測定対象PIDが残っていないことも確認した。Memory DBは1,440件すべてについてrecord ID、順序、種類、出典、固定教材内容が予定値に一致した。Core履歴の完了活動1,440件も活動ID・Memory sequence・出典が予定順に一致する。
+
+実測中の所有側CPU累計は最大41.875秒、ワーキングセットは最大55,480,320 bytes。Memory子のCPU累計は最大0.0625秒、ワーキングセットは最大4,415,488 bytes。履歴JSONLのsample記録は4,802 bytesから6,112,124 bytesへ増加し、停止後にflushされた最終履歴は6,250,780 bytesだった。これらは今回のWindows 11/Python 3.15.2の1実機での観測値であり、他環境の性能上限を示さない。
+
+測定前に記録した配布物はwheel `nymph_toolkit-1.18.0-py3-none-any.whl`（SHA-256 `d400f4e35c31053679587226e3184dec244023ba1ebd2d6efe1fe57f62547085`）とsdist `nymph_toolkit-1.18.0.tar.gz`（SHA-256 `4d3e84643d78cc3a192b02df4f5309391dc6290dcf57054e24bc2acc67f58be1`）。validatorは同じwheel/sdistのパッケージ内容と実行中モジュールの一致を検証した。ソースコミット `70de9ab2d60bbf87ef2caf31277af055c7f36845` は実行者申告値であり、配布物との暗号学的な結び付きではない。
+
+B18-03の24時間連続運転・固定活動・Memory照合・診断再接続・協調停止と子回収は合格。OSスリープ/復帰と実サインインは別試験のままで、この実測では確認していない。受入条件はCPU・メモリ・履歴量の記録を求めるが資源使用量の上限値を定めていないため、本結果だけから許容性能や他構成への適合を結論しない。
 
 ### 初回journal読取で区別できない空DB状態（2026-12-05）
 
