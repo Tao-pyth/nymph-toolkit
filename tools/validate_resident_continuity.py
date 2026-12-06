@@ -391,6 +391,11 @@ def _clock(loop, origin, previous, scheduled, tolerance):
     return wall, elapsed
 
 
+async def _wait_until_monotonic(loop, deadline, *, sleep=asyncio.sleep):
+    while (remaining := deadline - loop.time()) > 0:
+        await sleep(remaining)
+
+
 async def run(args, log):
     store = _store(args.root)
     group = _make_group(args.root, store)
@@ -432,7 +437,7 @@ async def run(args, log):
                              and group.process("memory").pid == memory_pid, "Resident identity changed")
                     log("sample", offset=target, elapsed=round(elapsed, 6), observed_at=previous.isoformat(), **saved,
                         owner=metrics.sample(owner), memory=metrics.sample(memory), history_bytes=_history_bytes(args.root))
-                await asyncio.sleep(max(0, origin + args.duration - loop.time()))
+                await _wait_until_monotonic(loop, origin + args.duration)
                 _, elapsed = _clock(loop, origin, previous, args.duration, tolerance)
                 _require(elapsed >= args.duration, "The continuous observation interval was incomplete")
             await _stored_records(client, expected)
