@@ -44,7 +44,7 @@ def _adapter_management(group):
 class BrowserLauncher:
     """Own at most one running HybridGroup and expose scoped local controls."""
 
-    def __init__(self, group, *, owner_id, slots=None, queries=None, restart_factory=None):
+    def __init__(self, group, *, owner_id, slots=None, queries=None, restart_factory=None, reconnectable=False):
         self._owner = owner_id
         self._validate_group(group)
         if restart_factory is not None and not callable(restart_factory):
@@ -54,8 +54,11 @@ class BrowserLauncher:
         self._management = _adapter_management(group)
         self._job = self._error = None
         self._closing = False
+        self._resident_owner = None
         self.runtime = Runtime(group)
-        self.diagnostics = DiagnosticSession(group, self.runtime, slots=slots, queries=queries)
+        self.diagnostics = DiagnosticSession(
+            group, self.runtime, slots=slots, queries=queries, reconnectable=reconnectable,
+        )
         self.diagnostics._launcher = self
 
     def _validate_group(self, group):
@@ -67,16 +70,33 @@ class BrowserLauncher:
         """Serve on loopback before Runtime start. Zero requests an available port."""
         return await self.diagnostics.start(port=port)
 
+    async def stop_delivery(self):
+        """Release the diagnostic child without changing the owned Runtime."""
+        await self.diagnostics.stop_delivery()
+
     def _busy(self):
         return self._job is not None and not self._job.done()
 
     def _lifecycle_status(self):
         return {"busy": self._busy(), "restart": self._factory is not None, "error": self._error}
 
+    async def _start_owned_runtime(self):
+        if self._resident_owner is None:
+            await self.runtime.start()
+        else:
+            await self._resident_owner._start_runtime(self.runtime, self.diagnostics.run_id)
+
+    async def _stop_owned_runtime(self):
+        try:
+            await self.runtime.stop()
+        finally:
+            if self._resident_owner is not None:
+                await self._resident_owner._wait_runtime(self.runtime)
+
     async def _transition(self, operation):
         try:
             if operation != "start_runtime":
-                await self.runtime.stop()
+                await self._stop_owned_runtime()
             if operation == "stop_runtime" or self._closing:
                 return
             if operation == "restart_runtime":
@@ -92,7 +112,7 @@ class BrowserLauncher:
                     self._error = "restart_setup"
                     return
                 self.runtime, self._manager, self._management = runtime, group.activities, management
-            await self.runtime.start()
+            await self._start_owned_runtime()
         except (RuntimeFailure, RuntimeStateError):
             self._error = "runtime_failure"
 
@@ -153,7 +173,7 @@ class BrowserLauncher:
         self._closing = True
         try:
             if self._job is not None or self.runtime.state != RuntimeState.NEW:
-                await self.runtime.stop()
+                await self._stop_owned_runtime()
         finally:
             try:
                 if self._job is not None:

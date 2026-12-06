@@ -294,7 +294,6 @@ nymph-toolkit/
 │  └─ nymph_toolkit/
 │     ├─ core/
 │     ├─ contracts/                  # Core共通型とMemory/Cognition/Agency/Persona/Sleep/Adapter業務契約
-│     ├─ adapters/document/          # ローカル文書入力とMemory連携
 │     ├─ adapters/text_interaction/  # 観測・教師入力・訂正・照会
 │     ├─ adapters/discord_voice/     # Python受信管理・bridge.mjs・モデルhash・node/lock
 │     ├─ adapters/web/               # 許可originのHTTP文章取得
@@ -357,9 +356,9 @@ v1.0の共通Contract公開範囲・互換性はADR 0026、Memory/Document/Cogni
 
 ## R33：DocumentとMemoryの境界
 
-`src/nymph_toolkit/adapters/document/`へ同梱し、`contracts/document.py`に宣言を置く。ModuleKind.ADAPTERでMemoryへの依存を宣言し、公開Contractsだけを参照する。ローカル文書読込と出典/hash作成をAdapter、commitと保存/取得をMemory、接続許可/実行管理をCoreが担当する。区分・ID・時刻・活動の選択は要求側に残す。
+`contracts/document.py`に公開宣言を置く。v1.17開発候補の実装は `packages/document/src/nymph_toolkit_document/` で管理し、[個別ZIP](adapter-zip.md)として導入する。ModuleKind.ADAPTERでMemoryへの依存を宣言し、公開Contractsだけを参照する。ローカル文書読込と出典/hash作成をAdapter、commitと保存/取得をMemory、接続許可/実行管理をCoreが担当する。区分・ID・時刻・活動の選択は要求側に残す。
 
-`docs/document.md`・ADR 0028・`docs/validation/v1.2.md`・`examples/document_demo.py`・`tests/adapters/`で仕様と証拠を追跡する。v1.2の単一パッケージへの追加であり、将来の独立配布を確定しない。
+`docs/document.md`・ADR 0028・`docs/validation/v1.2.md`・`examples/document_demo.py`・`tests/adapters/`で仕様と初期受入を追跡する。v1.2の単一パッケージから個別配布への移行は[ADR 0064](adr/0064-v1.17-official-document-zip.md)に記録する。
 
 ## R35：CognitionとMemoryの境界
 

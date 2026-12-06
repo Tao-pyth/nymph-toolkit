@@ -68,3 +68,25 @@ v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues
 [#232](https://github.com/Tao-pyth/nymph-toolkit/issues/232)で候補の出典付き登録、教師の承認と却下、承認と教材の原子的な更新を実装した。候補・教材の容量と状態を独立に確認する。比較評価・配布受入は [親 #231](https://github.com/Tao-pyth/nymph-toolkit/issues/231) で追跡する。[候補と容量の検証](validation/v1.16-japanese-review.md)
 
 [#234](https://github.com/Tao-pyth/nymph-toolkit/issues/234)で固定評価版1を実行した。訂正の効果を、訂正対象と学習外の類似例でそれぞれ観測した。既習と却下対照の結果は変わらず、再起動後も評価と候補を照合できた。[評価の条件と結果](validation/v1.16-review-evaluation.md)
+
+## v1.17の入力候補台帳
+
+[#238](https://github.com/Tao-pyth/nymph-toolkit/issues/238)で文書・対話入力の候補期限、明示採用、出典とモデルの来歴、結果不明時の読取照会を実装した。文書形式の追加や常駐・個別配布は各対応単位で進める。[受入](validation/v1.17-candidate-ledger.md)・[親 #237](https://github.com/Tao-pyth/nymph-toolkit/issues/237)
+
+[#239](https://github.com/Tao-pyth/nymph-toolkit/issues/239)でPDFのテキスト層をページ単位で読み、ページ番号とファイル指紋を含む出典を返す。候補台帳への受け渡しと明示Memory保存を照合する。[PDFの受入](validation/v1.17-document-pdf.md)
+
+[#242](https://github.com/Tao-pyth/nymph-toolkit/issues/242)で、診断配信の独立停止と再接続を追加した。配信停止中の活動状態と報告を保持し、新しいHTTP子で同じ起動IDから読む。[再接続の検証](validation/v1.17-diagnostic-reconnect.md)
+
+[#243](https://github.com/Tao-pyth/nymph-toolkit/issues/243)でWindowsの常駐所有と起動記録を追加した。正常停止、確認できたRuntime障害、所有側の異常終了による停止未確認を区別する。サインイン設定と実サインインの検証は別に進める。[所有側の検証](validation/v1.17-resident-owner.md)
+
+[#246](https://github.com/Tao-pyth/nymph-toolkit/issues/246)でWindowsサインイン起動の登録・解除と、プロファイルを指定する常駐コマンドを追加した。隔離したレジストリキーとWindowsの別プロセスで登録の有無と配信・停止を確認した。実サインインの受入を追跡する。[コマンドの検証](validation/v1.17-resident-signin.md)
+
+[#247](https://github.com/Tao-pyth/nymph-toolkit/issues/247)でアダプタZIPの規格初版と、コードを実行する前の宣言検査・対応環境照合・保管を追加した。ユーザー構成への適用とDocumentの独立配布は次の対応単位。[ZIPの検証](validation/v1.17-adapter-zip-catalog.md)
+
+[#249](https://github.com/Tao-pyth/nymph-toolkit/issues/249)で利用者の `ntk.toml` からアダプタを選び、依存契約・設定・配置と差分を確認する計画を追加した。実際の起動と成功ロックへの保存は後続で照合する。[計画の検証](validation/v1.17-adapter-composition-plan.md)
+
+[#251](https://github.com/Tao-pyth/nymph-toolkit/issues/251)で選択構成での起動と、初期化成功後の固定ロックを追加した。別プロセスのDocument形式と同一プロセスのCalendar形式を起動し、前回成功したハッシュから再現した。[起動の検証](validation/v1.17-adapter-composition-start.md)
+
+[#253](https://github.com/Tao-pyth/nymph-toolkit/issues/253)で公式Documentを個別ZIPへ移した。通常wheelで公開契約を使い、ZIPを選んだ配置で既存Memoryの記録と新規取込を照合する。[配布・移行の検証](validation/v1.17-official-document-zip.md)
+
+[#255](https://github.com/Tao-pyth/nymph-toolkit/issues/255)でWindowsの状態照会と常駐制御ファイル更新の競合を再現した。CIの全体回帰2本で`owner.json`読込時のアクセス拒否が再発したため、状態誤認を避ける有限再試行と一時/持続エラーの回帰を追加した。修正後のWindows全体回帰を確認中。[制御ファイルの共有](adr/0065-v1.17-resident-control-sharing.md)・[検証記録](validation/v1.17-resident-control-sharing.md)

@@ -1,6 +1,7 @@
 """A requester prepares Web, document and conversation candidates and saves explicitly."""
 
 # SPDX-License-Identifier: Apache-2.0
+import argparse
 import asyncio
 from datetime import timedelta
 from pathlib import Path
@@ -11,7 +12,9 @@ from nymph_toolkit.contracts import (
     ContractKey, ContractSpec, HybridSettings, ModuleAdvertisement, ModuleKind,
     ModuleSpec, OperatingState, OperationFailure, OperationMode, OperationSpec, Placement, Usage,
 )
-from nymph_toolkit.contracts.input_candidate import INPUT_CANDIDATE_CONTRACT, INPUT_CANDIDATE_KEY
+from nymph_toolkit.contracts.input_candidate import (
+    INPUT_CANDIDATE_CONTRACT, INPUT_CANDIDATE_KEY, INPUT_LEDGER_CONTRACT, INPUT_LEDGER_KEY,
+)
 from nymph_toolkit.contracts.memory import MEMORY_CONTRACT, MEMORY_KEY
 from nymph_toolkit.core import FileStore, HybridGroup, Runtime
 
@@ -109,6 +112,49 @@ async def exercise(root, method, requester=Placement.LOCAL, provider=Placement.L
         await runtime.stop()
 
 
+def ledger_group(root, placement, keep_original):
+    """Create a fresh unstarted group for offline preparation, adoption and receipt lookup."""
+    group = HybridGroup(HybridSettings(10, 3, 30, 65536, 32, 4), FileStore(
+        root / "core", root / "archive", retention=timedelta(days=1), batch_size=16, flush_interval=.05,
+    ))
+    # The ledger advertises its own contract. The preparation and Memory IDs
+    # must name the same modules in its config and declared startup dependencies.
+    ledger = {"path": str(root / "candidate.db"), "preparation_module_id": "prepare",
+              "memory_module_id": "memory", "ttl_seconds": 300, "retain_original": keep_original}
+    modules = (
+        ("memory", ModuleKind.SUBSYSTEM, (MEMORY_CONTRACT,), "nymph_toolkit.subsystems.memory:factory",
+         {"path": str(root / "memory.db")}, (), placement),
+        ("prepare", ModuleKind.ADAPTER, (INPUT_CANDIDATE_CONTRACT,), "nymph_toolkit.adapters.input_candidate:factory",
+         settings("mock_ai"), (), placement),
+        ("ledger", ModuleKind.ADAPTER, (INPUT_LEDGER_CONTRACT,), "nymph_toolkit.adapters.input_candidate:ledger_factory",
+         ledger, ("prepare", "memory"), placement),
+        ("requester", ModuleKind.SUBSYSTEM, (), "examples.interaction_setup:requester_factory",
+         {}, ("ledger", "memory", "prepare"), Placement.LOCAL),
+    )
+    for name, kind, contracts, factory, config, dependencies, location in modules:
+        group.register_module(ModuleSpec(name, kind, dependencies), ModuleAdvertisement(name, "1.17.0", contracts),
+                              factory, config, location)
+    return group
+
+
+async def ledger_example(root):
+    """Stage synthetic input, explicitly adopt it, and read the committed origin receipt."""
+    group = ledger_group(root, Placement.LOCAL, True)
+    runtime = Runtime(group)
+    await runtime.start()
+    try:
+        client = group.client("requester")
+        await client.bind(INPUT_LEDGER_KEY, "ledger", timeout=5)
+        staged = await client.invoke(INPUT_LEDGER_KEY, "stage", "example", request("document"), timeout=10)
+        assert staged["status"] == "staged", staged
+        receipt = await client.invoke(INPUT_LEDGER_KEY, "adopt", "example", timeout=10)
+        assert receipt["status"] == "adopted" and receipt["memory"]["record_id"] == "sample-document", receipt
+        assert await client.invoke(INPUT_LEDGER_KEY, "get_candidate", "example", timeout=5) == receipt
+    finally:
+        await runtime.stop()
+    print("PASS: candidate provenance, explicit adoption and receipt lookup")
+
+
 async def main():
     for method in ("defaults", "mock_ai"):
         with TemporaryDirectory() as work:
@@ -116,5 +162,12 @@ async def main():
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--ledger", action="store_true", help="Stage, adopt and look up one synthetic candidate")
+    args = parser.parse_args()
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-    asyncio.run(main())
+    if args.ledger:
+        with TemporaryDirectory() as directory:
+            asyncio.run(ledger_example(Path(directory).resolve()))
+    else:
+        asyncio.run(main())

@@ -33,6 +33,26 @@ Nymph Toolkit（NTK）は、人間との継続的な交流や外部環境での�
 
 Agencyの初期決定・保存・照会に加え、v1.6段階で活動登録・変更・中断再開・結果を使う継続判断を実装しています。Personaの保持・参照・外部修正をv1.7段階で追加しました。v1.8ではPersonaの特性をAgencyの選択へ反映します。睡眠活動の循環とDiscord Voiceはv1.10で追加しました。Desktop Adapterは後続です。v1.5の実装受入は[B05記録](docs/validation/v1.5.md)、各版の検証状況は[進捗](docs/implementation-progress.md)へ記録します。将来案と各段階の採用範囲は[ロードマップ](docs/roadmap.md)にあります。
 
+## v1.17.0開発候補 — 入力候補の期限と来歴
+
+入力候補台帳は、文書や会話から作った候補の期限・出典・設定版を記録します。明示採用した候補をMemoryに保存し、採用の結果、元の本文を保持する設定、派生記録との関係を照会できます。[入力候補台帳](docs/candidate-ledger.md)・[親Issue #237](https://github.com/Tao-pyth/nymph-toolkit/issues/237)
+
+PDF対応を有効にすると、テキスト層のあるPDFからページを選び、出典付きの入力候補に使うか、明示取込でMemoryに保存できます。[Document PDF](docs/document.md#pdf)
+
+再接続を有効にした診断画面では、Runtimeと活動を続けながら診断配信を停止し、同じ起動IDの状態を再表示できます。[診断の再接続](docs/adr/0058-v1.17-diagnostic-reconnect.md)
+
+Windowsの常駐所有側は、同じプロファイルの二重起動を防ぎ、前回の正常停止・異常終了・停止未確認を起動IDで照会できます。[Windows常駐所有](docs/resident-runtime.md)
+
+常駐コマンドでは利用者がサインイン起動を設定し、Runtimeの開始・協調停止と、診断配信の開始・停止を操作できます。[Windows常駐コマンド](docs/resident-runtime.md#resident-commands)
+
+アダプタZIPのリフレッシュで、導入済みの配布物、対応環境、提供契約、設定と依存先の宣言を確認できます。[ZIP導入規格](docs/adapter-zip.md)
+
+`ntk.toml` で選んだアダプタは、依存先や配置を起動前に確認し、前回の構成との差分を照会できます。[利用者構成](docs/adapter-zip.md#adapter-configuration)
+
+起動できた選択は `ntk.lock` に保存され、同じZIPとSHA-256で前回の構成を指定して起動できます。[構成の起動と再現](docs/adapter-zip.md#adapter-start)
+
+公式Documentは個別ZIPで導入できます。本体はDocument/PDFの公開契約を提供します。これまで使っていたDocumentのID、接続先のMemoryとDB、入力rootを引き継げます。[導入と移行](docs/document.md)
+
 ## v1.16.0開発候補 — 教師が確認する日本語教材候補
 
 原文IDと注釈から教材候補を提出し、教師が承認した場合に教示または訂正を反映します。候補の出典、想定した注釈版、判断結果を再起動後に照会できます。[教材候補の利用ガイド](docs/japanese-review.md)・[親Issue #231](https://github.com/Tao-pyth/nymph-toolkit/issues/231)

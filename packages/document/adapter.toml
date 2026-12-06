@@ -1,0 +1,37 @@
+schema_version = 1
+package = "ntk.document"
+version = "1.17.0"
+source = "official"
+factory = "nymph_toolkit_document:factory"
+
+[compatibility]
+ntk = ["1.17.0"]
+python = ["3.12", "3.13", "3.14", "3.15"]
+platforms = ["win32", "linux"]
+
+[[provides]]
+id = "ntk.document.import"
+version = "1"
+operations = { ingest = "async" }
+
+[[provides]]
+id = "ntk.document.pdf"
+version = "1"
+operations = { read_page = "async", ingest_page = "async" }
+when = "enable_pdf"
+
+[dependencies.memory_module_id]
+id = "ntk.memory.records"
+version = "1"
+
+[config.root]
+type = "text"
+
+[config.enable_pdf]
+type = "boolean"
+required = false
+
+[[python_requirements]]
+name = "pypdf"
+version = "7.2.0"
+when = "enable_pdf"

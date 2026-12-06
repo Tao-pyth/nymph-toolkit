@@ -29,9 +29,9 @@ def inputs(root):
     paths += [p for p in (root / "docs").rglob("*.md")
               if "validation" not in p.relative_to(root / "docs").parts
               and p.name != "NTK-Core-v0.1-Handoff-ja.md"]
-    for folder in ("src", "examples"):
+    for folder in ("src", "examples", "packages"):
         paths += [p for p in (root / folder).rglob("*")
-                  if p.is_file() and p.suffix in {".py", ".mjs", ".json", ".yaml", ".css", ".html", ".js"}
+                  if p.is_file() and p.suffix in {".py", ".mjs", ".json", ".yaml", ".css", ".html", ".js", ".toml", ".md"}
                   and "node_modules" not in p.relative_to(root / folder).parts]
     paths += [root / "docs/contracts-v1.json"]
     return {p.relative_to(root).as_posix(): digest(p) for p in sorted(set(paths))}
