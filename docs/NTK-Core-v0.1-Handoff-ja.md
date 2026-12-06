@@ -5648,7 +5648,7 @@ v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues
 | B18-02 [#269](https://github.com/Tao-pyth/nymph-toolkit/issues/269)・[#271](https://github.com/Tao-pyth/nymph-toolkit/issues/271) | 原本の改訂・論理忘却とCognition/Sleep派生根拠を分けて検証。PR #273・#274・#275は各必須28件成功・4件スキップの履歴があるが、#274は現在のbaseと分岐してmergeable=false。#261更新後に順次base更新・再検証する。 |
 | B18-03 [#260](https://github.com/Tao-pyth/nymph-toolkit/issues/260) | 24時間run `c8373f2d36aa4265812a0b940a81a1c4`は86,400.004秒・1,440/1,440サンプルで成功。PR #261 run #704は15成功・3任意skip・1実行中、PR #263 head `0e92d7d`のrun #706は12成功・3任意skip・4実行中で、確認時点の失敗なし。旧headの#698/#702は現行headのCI証拠として扱わない。#270 run #684の`database is locked`と#277 run #690の`already_owned`は異なる失敗経路で原因未特定。#246の実サインインとOSスリープ/復帰は未受入。資源上限・一般性能保証は定義していない。[検証PR #263](https://github.com/Tao-pyth/nymph-toolkit/pull/263) |
 | B18-04 [#262](https://github.com/Tao-pyth/nymph-toolkit/issues/262) | 公開Release索引・互換候補準備。PR #265のローカル更新候補`2c1aec2`は#263 head `0e92d7d`を統合し、Windows/Python 3.12の関連24テストとAPI/Contracts/Docs検査が成功。clean Customer Docs buildは50ページ・37図で全ページ確認済み。更新headのPR CIは未実行。#276 head `e6c1183`のrun #696は旧#265 baseの結果のため更新後に再検証する。公式公開Releaseからの実取得、B18統合受入は未完了。検証記録（`docs/validation/v1.18-adapter-release-index.md`） |
-| B18-05 [#264](https://github.com/Tao-pyth/nymph-toolkit/issues/264) | PR #267のWindows/Python 3.13停止試験は以前`cleanup_confirmed=False`で失敗したが、理由は記録されず、#264範囲外のCore停止経路として分離調査が必要。PR #277 run #690のsdist `already_owned`も別経路。PR #267更新前head `eb43d98`のrun #682は16成功・3任意skip・失敗0で、前の失敗を再現しなかった。最新#265 head `d151150`を取り込んだ候補で関連28テストがWindows/Python 3.12.10で成功。handoff、Docs、API、Contracts、完了条件、Customer Docs previewの検査も成功。clean commitからの`--require-clean`生成と新head CIは残る。検証記録（`docs/validation/v1.18-adapter-update-application.md`） |
+| B18-05 [#264](https://github.com/Tao-pyth/nymph-toolkit/issues/264) | PR #267のWindows/Python 3.13停止試験は以前`cleanup_confirmed=False`で失敗したが、理由は記録されず、#264範囲外のCore停止経路として分離調査が必要。PR #277 run #690のsdist `already_owned`も別経路。更新前head `eb43d98`のrun #682は16成功・3任意skip・失敗0で、前の停止試験失敗を再現しなかった。#265 head `d151150`を取り込んだmerge commit `3228260`で関連28テストがWindows/Python 3.12.10で成功し、Docs検査と50ページ・37図のCustomer Docs `--require-clean`生成も成功。#265 run #708完了後に#267の更新headをPushしてCIを確認する。検証記録（`docs/validation/v1.18-adapter-update-application.md`） |
 | B18-06 [#266](https://github.com/Tao-pyth/nymph-toolkit/issues/266) | Document併用での公式Web個別ZIP。[PR #270](https://github.com/Tao-pyth/nymph-toolkit/pull/270) run #684でWindows/Python 3.15のresident sign-in最終statusが`database is locked`で失敗。#260に記録し、統合・配布受入は未完了。 |
 | B18-07 [#268](https://github.com/Tao-pyth/nymph-toolkit/issues/268) | Webに依存しない公式Text Interaction個別ZIP。[PR #272](https://github.com/Tao-pyth/nymph-toolkit/pull/272)の現head run #686は16成功・3任意skip。統合・配布受入が残る。 |
 | B18-08 [#310](https://github.com/Tao-pyth/nymph-toolkit/issues/310) | Agencyの状態待ちテストを決定的にする変更。[PR #311](https://github.com/Tao-pyth/nymph-toolkit/pull/311)の現head run #694は16成功・3任意skip。以前のWindows失敗を成功runで遡及的に消さず、統合後に対象の状態待ち受入を確認する。 |
@@ -13666,7 +13666,7 @@ PR run #566のCustomer Docs jobは成功した。Ubuntu/Python 3.13〜3.15で失
 
 ### 2026-12-07 v1.18 B18-05 current-base guide review
 
-PR #267を最新PR #265 head `d1511501325c84bd43702d4d8f9127d396198982`へ統合した候補で、顧客ガイドを再生成した。`check_customer_docs.py`はMarkdown/HTML/PDF一致、50ページ、37図、全ページの配置条件を確認した。統合候補は未コミットのため、この生成結果はpreviewであり、cleanな候補commitからの`--require-clean`再生成を後続で実施する。
+PR #267を最新PR #265 head `d1511501325c84bd43702d4d8f9127d396198982`へ統合したclean commit `32282600b03c87461f7c31d2dc5b54f091c527fc`から、Windows / Node.js 24.22.3 / Chromium 151.0.7922.34で顧客資料を生成した。297入力、Markdown/HTML/PDF一致、50ページ、37図、全ページの配置検査が成功し、`--require-clean`も通過した。生成JSONは同commitを参照し、`working_tree_dirty=false`を記録する。
 
 PDFページ画像を、cleanな#265 head `d151150`で確認済みの50ページPNGと比較したところ、49ページがSHA-256一致し、差分はB18-05の次回起動適用を説明する43ページのみだった。43ページは全体を拡大して確認し、図・表・本文・フッターに欠けや重なりはなく、文字を判読できた。他の49ページは確認済み画像と完全一致する。公開v1.13.0の既存添付は変更しない。
 
@@ -15328,7 +15328,7 @@ $env:PYTHONPATH = (Resolve-Path 'src').Path
 py -3.12 -W error -m unittest tests.adapters.test_adapter_state_files tests.adapters.test_adapter_update_application tests.adapters.test_adapter_composition_start tests.adapters.test_adapter_composition_plan tests.adapters.test_adapter_release_index tests.adapters.test_adapter_zip_catalog tests.adapters.test_resident_signin -v
 ```
 
-検証対象は状態JSONのimportと原子的置換、置換失敗時の旧状態保持、明示選択した次回更新、欠損ZIP/初期化失敗後の成功構成保持、固定ZIPの移植可能な起動、Release index/ZIP catalog/構成起動とWindows常駐制御である。更新前のPR #267 headに対するActions run #682は16成功・3任意skip・失敗0だったが、これは今回の統合候補CIを代替しない。今回の候補headはPush後のCIで確認する。公開Release実データ取得、B18統合受入、実サインインとOSスリープ/復帰の別ゲートは未完了である。
+検証対象は状態JSONのimportと原子的置換、置換失敗時の旧状態保持、明示選択した次回更新、欠損ZIP/初期化失敗後の成功構成保持、固定ZIPの移植可能な起動、Release index/ZIP catalog/構成起動とWindows常駐制御である。更新前のPR #267 headに対するActions run #682は16成功・3任意skip・失敗0だったが、これは今回の統合候補CIを代替しない。clean merge commit `32282600b03c87461f7c31d2dc5b54f091c527fc`からのCustomer Docs生成は`--require-clean`を含め成功し、50ページ・37図、49ページPNG一致、43ページ全体表示を確認した。PR #265の現行CI run #708がまだ実行中のため、#267更新headはその完了後にPushして新しいPR CIを確認する。公開Release実データ取得、B18統合受入、実サインインとOSスリープ/復帰の別ゲートは未完了である。
 
 ---
 

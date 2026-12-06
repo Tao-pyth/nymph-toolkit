@@ -4,7 +4,7 @@
   "status": "development",
   "published_version": "1.13.0",
   "reviewed_on": "2026-12-07",
-  "review_note": "2026-12-07: B18-03/04の最新資料と、B18-05の既存ガイド追加を現行契約・操作・制約に照合した。18Xの43ページはADR 0069とアダプタZIP利用Docsに沿って次回起動適用と前回成功構成への復旧を説明し、全文を拡大表示して確認した。その他49ページは確認済みのclean #265資料のページPNGと一致した。実測値とCI履歴は検証記録に分け、未公開状態を維持する。",
+  "review_note": "2026-12-07: B18-03/04の最新資料と、B18-05の既存ガイド追加を現行契約・操作・制約に照合した。18Xの43ページはADR 0069とアダプタZIP利用Docsに沿って次回起動適用と前回成功構成への復旧を説明し、clean merge commitから生成して`--require-clean`を確認した。その他49ページは確認済みのclean #265資料のページPNGと一致した。実測値とCI履歴は検証記録に分け、未公開状態を維持する。",
   "sources": {
     "AGENTS.md": "1e3876c12059e0da1b3201bf0bcdb4fdd4887b92b521063333400722eae8e6f9",
     "CHANGELOG.md": "ce8369358773dc9409428f90a80e58b6886dc9845985b919e7ed5a788e9c7ad2",
@@ -99,7 +99,7 @@
     "docs/event-alignment.md": "f2a0bd39ab5e20636965313fa6fca2fae1ded9723522791f0ccabab7720cf024",
     "docs/getting-started.md": "a33c20c580b08c6930b7e10cb1ddc874c535f1b5e6e3129f24a80431327a018a",
     "docs/hybrid.md": "fae74a53f5c0ae1b9be69381484565f170c639bdea4a1034d27e273129e6001d",
-    "docs/implementation-progress.md": "ea71bb84665e20b7416b2227999bcbc360cd4fb663b7d407b3ec81aa9f11ccfc",
+    "docs/implementation-progress.md": "5be1c9993f1ac0e0fdb2c135d89e82098006740fcae20ba1fe9435bae19c292b",
     "docs/interaction.md": "35b786759fd51cf79cbc85937a21b52ca77494afcc6c2c5ca9b6b8b9d081ff42",
     "docs/issue-workflow.md": "c7e736fc8964dce988c64a1e347342d392cee0999ece823a02b793709ee69e6d",
     "docs/japanese-review.md": "a64f0d41eb809c8845b8c465cd9e01b462335fa91ee79ef67407e43d4178ecb2",
