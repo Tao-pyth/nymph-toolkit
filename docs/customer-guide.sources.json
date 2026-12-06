@@ -4,7 +4,7 @@
   "status": "development",
   "published_version": "1.13.0",
   "reviewed_on": "2026-12-07",
-  "review_note": "B18-04の公開索引・互換候補・応答上限の説明をADR 0068と検証記録に照合し、B18-01/03のMemory・Windows常駐制御の説明も最新契約と一致することを確認した。長時間試験の数値とCI履歴は検証記録で追い、顧客ガイドでは操作と制約を説明する。",
+  "review_note": "B18-04の公開索引・互換候補・応答上限をADR 0068と検証記録に照合し、B18-01/03のMemory・Windows常駐制御の説明も最新契約と一致することを確認した。長時間試験の数値・CI履歴は検証記録で管理し、顧客ガイドは操作と制約を説明する。統合候補commit 2c1aec2でclean buildした50ページ・37図の全ページを確認し、1・42・43・50ページを拡大表示した。",
   "sources": {
     "AGENTS.md": "1e3876c12059e0da1b3201bf0bcdb4fdd4887b92b521063333400722eae8e6f9",
     "CHANGELOG.md": "626afe3f8d83fbfb7294e87b350ea2a9b43a8559ec12bf23949dd82f58d69212",
@@ -98,7 +98,7 @@
     "docs/event-alignment.md": "f2a0bd39ab5e20636965313fa6fca2fae1ded9723522791f0ccabab7720cf024",
     "docs/getting-started.md": "a33c20c580b08c6930b7e10cb1ddc874c535f1b5e6e3129f24a80431327a018a",
     "docs/hybrid.md": "fae74a53f5c0ae1b9be69381484565f170c639bdea4a1034d27e273129e6001d",
-    "docs/implementation-progress.md": "402086c5bfc91cb5e71138c85d4827180ec33fa54bb21128a9ba62fc6047012d",
+    "docs/implementation-progress.md": "cf88a304df785407f2d03fb6cdcf8f8c23ee78525e246cdfed5d397f995d4700",
     "docs/interaction.md": "35b786759fd51cf79cbc85937a21b52ca77494afcc6c2c5ca9b6b8b9d081ff42",
     "docs/issue-workflow.md": "c7e736fc8964dce988c64a1e347342d392cee0999ece823a02b793709ee69e6d",
     "docs/japanese-review.md": "a64f0d41eb809c8845b8c465cd9e01b462335fa91ee79ef67407e43d4178ecb2",
