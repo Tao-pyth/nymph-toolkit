@@ -149,3 +149,18 @@ Windows・Node.js 24.22.3・ChromiumでCustomer Docsをpreview生成した。Mar
 ## 2026-12-05 B18-07 Text Interaction個別ZIPの資料レビュー
 
 ADR 0071、Text Interactionのパッケージ宣言、Web/Text実行例、受入条件を照合し、顧客ガイド・interaction.md・adapter-zip.mdへ個別ZIPの選択、従来ID/DBの継続、Cognitionの学習/訂正契約、Web取得後の明示学習を同期した。公開v1.13.0と開発候補v1.18.0を区別し、Webを使わないText単独構成を説明した。Customer DocsのローカルPDF再生成・全ページ視覚比較は24時間runへの負荷を避けるため実行せず、更新後のPR Customer Docs CIで生成・表示検査を確認する。公開済みv1.13.0の添付は変更しない。
+
+## 2026-12-05 B18-02 Memory原本ライフサイクルの資料レビュー
+
+ADR 0072、Memory lifecycle公開契約・保存形式、検索と従来取得の有効状態、顧客ガイドの操作・移行説明を照合した。顧客ガイドでは改訂先に新規IDを使い、論理失効と保持中の照会を示し、派生学習/Sleep記録の自動削除とは扱わない。Text ZIPの導入説明を含む統合後PDFはローカル生成せず、PR Customer Docs CIでページ数・HTML/PDF一致・配置検査を確認する。全ページの視覚比較は常駐計測負荷がなくなった後に行う。
+
+
+## 2026-12-06 B18-02 / B18-07 integrated candidate preview
+
+The Text Interaction ZIP stack and B18-02 Memory lifecycle guide were reviewed together. The source review covers 307 inputs; the customer guide still marks v1.18.0 as a development candidate and v1.13.0 as the published release. Docs, API, contracts, completion, and Markdown/PDF/HTML consistency checks pass.
+
+The earlier preview referenced old HEAD `1c816750fb314982d185e2549e5f3c3e501a0992` with `working_tree_dirty=true` and was not distributable. After the local merge refresh, exact commit `a9c986a` was clean-generated on Windows with Node.js 24.22.3 and Chromium 151.0.7922.34. `tools/check_customer_docs.py --artifacts output/pdf --require-clean --render-dir output/pdf/pages` passed for 50 pages and 37 diagrams. All 50 page images were reviewed in 13 contact sheets; pages 15–16 were checked full size. No clipping, overlap, missing diagrams, or unreadable text was found. PR #272 run #666 separately completed successfully with 16 successful jobs, 3 optional skips, and 0 failures.
+
+## 2026-12-06 Memory lifecycle schema review
+
+The customer guide already states that unknown or corrupt Memory databases are not overwritten and documents lifecycle operations, so the stricter format-2 constraint validation adds no new user workflow or contract. The ADR and Memory developer guide describe the validation detail. Keep the existing customer text and diagram; refresh the reviewed-input hashes and review note after the source change. Existing full-page visual evidence remains relevant because no customer-guide content or page layout changed.
