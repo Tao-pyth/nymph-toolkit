@@ -108,4 +108,4 @@ before = "1.19.0"
 python -m nymph_toolkit.adapter_packages --root 'D:/ntk-config' prepare-updates
 ```
 
-選択中のZIPを同じRelease索引で照合し、現在のNTK版と上限版を満たす候補の契約、設定、依存、保存形式、SHA-256を確認します。最新Releaseが非対応なら過去Releaseも探索します。結果には準備済み、手動、固定、確認が必要、取得失敗を含めます。上限は索引64 KiB、Release一覧1 MiB、候補ZIP16 MiBで、超過応答は候補に保存しません。実行中の構成や成功ロックは変わりません。準備候補の次回起動への適用はB18-05の対象です。[ADR 0068](adr/0068-v1.18-adapter-release-index.md)・[検証](validation/v1.18-adapter-release-index.md)
+選択中のZIPを同じRelease索引で照合し、現在のNTK版と上限版を満たす候補の契約、設定、依存、保存形式、SHA-256を確認します。最新Releaseが非対応なら過去Releaseも探索します。結果には準備済み、手動、固定、確認が必要、取得失敗を含めます。上限は索引64 KiB、Release一覧1 MiB、候補ZIP16 MiBで、超過応答は候補に保存しません。実行中の構成や成功ロックは変わりません。準備したZIPと構成指紋は `ntk.pending` に記録します。通常の次回起動はネットワークへ接続せず、同じ `ntk.toml` に対応する候補を再検査し、全アダプタの初期化が成功した場合だけ `ntk.lock` を更新します。構成を編集した場合は候補を適用しません。新規版で起動できないときは、`run --last-successful` で前回成功構成を明示起動できます。[ADR 0068](adr/0068-v1.18-adapter-release-index.md)・[ADR 0069](adr/0069-v1.18-apply-prepared-adapters.md)・[検証](validation/v1.18-adapter-update-application.md)

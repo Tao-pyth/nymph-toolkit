@@ -1236,12 +1236,13 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    Z["公式・自作・第三者のZIP"] --> V["宣言と整合性を確認"]
-    V --> A["導入済み一覧"]
-    V --> E["拒否理由"]
+    P["互換候補を保存"] --> S["同じ設定で次回起動"]
+    S --> I{"初期化成功?"}
+    I -->|はい| L["成功ロック更新"]
+    I -->|いいえ| R["旧ロック保持・明示回復"]
 ```
 
-図37では、同じ手順で複数の配布元のZIPを検査します。
+図37では、Releaseの互換確認から次回適用、失敗時の明示回復までを示します。
 
 | 照会項目 | 確認できる内容 |
 |---|---|
@@ -1258,9 +1259,9 @@ flowchart LR
 
 公式Documentは `ntk-document-1.18.0.zip` を利用します。従来のモジュールID、Memoryの接続先とDB、入力先を移行後も使えます。
 
-登録したGitHub配布元のRelease索引から、選択済みアダプタと互換なZIPを確認して次回用に準備できます。利用者が`prepare-updates`を実行して候補を取得します。起動中の構成、`ntk.toml`、成功ロックは変更しません。索引は64 KiB、Release一覧は1 MiB、ZIPは16 MiBまでです。次回起動での適用は別の工程です。
+登録したGitHub配布元のRelease索引から、選択済みアダプタと互換なZIPを確認して次回用に準備できます。利用者が`prepare-updates`を実行して候補を取得します。起動中の構成、`ntk.toml`、成功ロックは変更しません。索引は64 KiB、Release一覧は1 MiB、ZIPは16 MiBまでです。同じ設定での次回起動では、ネットワークへ接続せず候補を再検査します。初期化に成功した場合だけ成功ロックを更新します。新しい版で起動できない場合は、前回成功した構成を`run --last-successful`で明示起動できます。
 
-[導入と構成](adapter-zip.md)・[起動と再現](adapter-zip.md#adapter-start)・[Documentの移行](document.md)
+[導入と構成](adapter-zip.md)・[起動と再現](adapter-zip.md#adapter-start)・[互換更新の準備と回復](adapter-zip.md)・[Documentの移行](document.md)
 
 <!-- pagebreak -->
 
