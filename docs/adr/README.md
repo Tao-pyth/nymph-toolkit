@@ -116,3 +116,7 @@ Memory原本とCognition学習の削除、睡眠活動の循環、人格の自�
 ## v1.20のDesktop観測案
 
 [ADR 0078](0078-desktop-observation-proposal.md)は、Windows 11での観測・許可撤回・常駐時の再接続を [#290](https://github.com/Tao-pyth/nymph-toolkit/issues/290) で判断するための未採用の提案。
+
+## 認知資産・処理計測・睡眠計画
+
+[ADR 0079](0079-metacognition-foundation-proposal.md)は、MC-01〜16の設計提案、既存契約、移行と実装前の判断を整理する。
