@@ -4,7 +4,7 @@
   "status": "development",
   "published_version": "1.13.0",
   "reviewed_on": "2026-12-04",
-  "review_note": "MC-01〜16の計画をガイド最終章・ロードマップ・ADR 0079と照合。教師付き学習、Coreの実行管理、公開版の図は現行契約を説明し、メタ認知は将来の提案として記載。",
+  "review_note": "MC-01〜16の計画をガイド18G・ロードマップ・ADR 0079と照合。現行のSleepの本文と図に続けて将来の睡眠計画を明記した。",
   "sources": {
     "AGENTS.md": "1e3876c12059e0da1b3201bf0bcdb4fdd4887b92b521063333400722eae8e6f9",
     "CHANGELOG.md": "60bda4a12ff8de2a714a476555c17f1a0bc6ce57789f70b88b0761d19d14f263",
@@ -77,7 +77,7 @@
     "docs/contracts-v1.json": "b29b9a7ecb827d3cd5afb9de7e5dac254c19fde88a289686ed2e60decbd3d0ba",
     "docs/core-api.md": "aef7b2b5948ea84ece4c79a8a73754fdf897291db4a0e9d7f3d4124c88ffaf11",
     "docs/customer-guide-authoring.md": "ea4c3a5d452f95f91f3691c5ee85204971c4595c80c0c5a3e000186399f4d5b9",
-    "docs/customer-guide.md": "63d9e0ec71e23c64cba3b873ce771d154b5feec73cf5b3b5e347ff841f295950",
+    "docs/customer-guide.md": "a4cc29e43d658e606859cebbf0c7a62df9a403bd424e636d2f870a00091f4819",
     "docs/development.md": "7552895b27e7cb460bca305330262687b8cd48e7b603733c0fa537f4e9fa1abd",
     "docs/document.md": "95f0a12797e6c058a25719ac34d0d4fbb7b7d8cb94eafa6cde12c95d5c431c19",
     "docs/event-alignment.md": "f2a0bd39ab5e20636965313fa6fca2fae1ded9723522791f0ccabab7720cf024",
