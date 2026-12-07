@@ -1226,6 +1226,8 @@ flowchart LR
 
 常駐コマンドの起動・診断配信・協調停止をWindowsの別プロセスで確認しました。状態照会と競合するJSON読込・制御ファイル操作は、Windowsの共有拒否だけ短い上限付きで再試行します。上限後の読込拒否はエラーのまま返り、所有者不在や停止中へ読み替えません。実サインインは別途検証します。
 
+[#260](https://github.com/Tao-pyth/nymph-toolkit/issues/260)の実機runでは、同一wheel/sdistで86,400.004秒・1,440/1,440サンプルを完了し、活動履歴とMemory記録の全件照合、診断配信停止後の同一runへの再接続、協調停止と子プロセス回収を確認しました。OSスリープ/復帰と実サインインは別の受入ゲートです。CPU・メモリ・履歴サイズは記録していますが、一般的な性能上限は定めていません。[詳細](validation/v1.18-resident-continuity.md)
+
 [常駐コマンドとサインイン設定](resident-runtime.md#resident-commands)
 
 <!-- pagebreak -->
