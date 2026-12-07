@@ -122,6 +122,31 @@ class ResidentStatusPollTests(unittest.IsolatedAsyncioTestCase):
 
 @unittest.skipUnless(sys.platform == "win32", "requires Windows resident profiles")
 class ResidentSigninTests(unittest.IsolatedAsyncioTestCase):
+    def test_diagnostics_command_waits_for_a_windows_handle_that_denies_reading(self):
+        import _winapi
+        from contextlib import ExitStack
+
+        with TemporaryDirectory() as directory, ExitStack() as locked:
+            root = Path(directory)
+            control = _control.Control(root)
+            request = {"generation": "current", "request_id": "resume-viewer", "enabled": True}
+            path = root / "diagnostics.json"
+            path.write_text(json.dumps(request), encoding="utf-8")
+            handle = _winapi.CreateFile(str(path), _winapi.GENERIC_READ, 0, 0,
+                                        _winapi.OPEN_EXISTING, 0, 0)
+            locked.callback(_winapi.CloseHandle, handle)
+
+            with patch.object(_control, "sleep") as wait:
+                with self.assertRaises(PermissionError) as denied:
+                    control.command("diagnostics", "current")
+                self.assertEqual(denied.exception.winerror, 32)
+                self.assertEqual(denied.exception.filename, str(path))
+                self.assertEqual(wait.call_args_list, [call(delay) for delay in _control._SHARING_DELAYS])
+
+            with patch.object(_control, "sleep", side_effect=lambda _: locked.close()) as wait:
+                self.assertEqual(control.command("diagnostics", "current"), request)
+                wait.assert_called_once_with(_control._SHARING_DELAYS[0])
+
     def test_control_replaces_and_withdraws_after_readers_release_the_file(self):
         with TemporaryDirectory() as directory:
             root = Path(directory)
@@ -152,20 +177,20 @@ class ResidentSigninTests(unittest.IsolatedAsyncioTestCase):
             control = _control.Control(root)
             control.announce("current", {"delivery": "available", "url": "http://127.0.0.1:1234"})
             owner = root / "owner.json"
-            original_open = Path.open
+            original_open = _control._open_control_fd
             attempts = 0
 
-            def deny_once(path, *args, **kwargs):
+            def deny_once(path, flags):
                 nonlocal attempts
-                if path == owner and attempts == 0:
+                if path == str(owner) and attempts == 0:
                     attempts += 1
                     error = PermissionError(13, "Permission denied", str(path))
                     error.winerror = 5
                     raise error
-                return original_open(path, *args, **kwargs)
+                return original_open(path, flags)
 
             with patch.object(control, "_owned", return_value=True), \
-                    patch.object(Path, "open", new=deny_once), patch.object(_control, "sleep") as wait:
+                    patch.object(_control, "_open_control_fd", deny_once), patch.object(_control, "sleep") as wait:
                 owned, value = control._owner()
 
             self.assertTrue(owned)
@@ -180,20 +205,33 @@ class ResidentSigninTests(unittest.IsolatedAsyncioTestCase):
             control.announce("current", {"delivery": "available", "url": "http://127.0.0.1:1234"})
             owner = root / "owner.json"
 
-            def deny_read(path, *args, **kwargs):
-                if path == owner:
-                    error = PermissionError(13, "Permission denied", str(path))
-                    error.winerror = 32
-                    raise error
-                return Path.open(path, *args, **kwargs)
+            def deny_read(path, flags):
+                self.assertEqual(path, str(owner))
+                error = PermissionError(13, "Permission denied", path)
+                error.winerror = 32
+                raise error
 
             with patch.object(control, "_owned", return_value=True), \
-                    patch.object(Path, "open", new=deny_read), patch.object(_control, "sleep") as wait:
+                    patch.object(_control, "_open_control_fd", deny_read), patch.object(_control, "sleep") as wait:
                 with self.assertRaises(PermissionError) as failure:
                     control.status()
 
             self.assertEqual(failure.exception.winerror, 32)
             self.assertEqual(wait.call_count, len(_control._SHARING_DELAYS))
+
+    def test_control_read_does_not_retry_unclassified_permission_errors(self):
+        with TemporaryDirectory() as directory:
+            control = _control.Control(Path(directory))
+            for winerror in (None, 33):
+                with self.subTest(winerror=winerror):
+                    denied = PermissionError(13, "Permission denied", "diagnostics.json")
+                    denied.winerror = winerror
+                    with patch.object(_control, "_open_control_fd", side_effect=denied), \
+                            patch.object(_control, "sleep") as wait:
+                        with self.assertRaises(PermissionError) as caught:
+                            control.command("diagnostics", "current")
+                    self.assertIs(caught.exception, denied)
+                    wait.assert_not_called()
 
     async def test_isolated_registration_and_process_controls(self):
         import winreg
