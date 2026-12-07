@@ -140,15 +140,29 @@ PR run #566のCustomer Docs jobは成功した。Ubuntu/Python 3.13〜3.15で失
 
 旧公開PR #267 head `1b1f35e` のCI run #47252263278（#470）は必須jobとCustomer Docsが成功した。#265最終head `0e2abbd4`上のcandidate `62e04f6`からclean worktreeでHTML/PDFを再生成し、`--require-clean`が成功した。Markdown/HTML/PDF一致、50ページ・37図、全ページ配置検査も成功した。旧clean候補`2fead843`との全50ページPNG SHA-256比較は全件一致。全ページの最小余白は15 px、ページ43は70 pxで、拡大表示に欠け・重なりはない。新PR #267 headのCIは別途確認する。公開v1.13.0のRelease添付は変更しない。
 
-## 2026-12-05 B18-06 公式Web個別ZIP資料レビュー
 
-ADR 0070、公式ZIP宣言、Web/Document併用の合成テストと照合し、顧客ガイドのWeb紹介とアダプタZIP構成・移行手順を同期した。公開v1.13.0とv1.18.0開発候補を区別し、既存Web契約のorigin・Memory制約を維持した。301入力のレビューhash、handoff、Docs/API/contracts/completionチェックが成功した。
+## 2026-12-07 v1.18 B18-05 current-base guide review
 
-Windows・Node.js 24.22.3・ChromiumでCustomer Docsをpreview生成した。Markdown/HTML/PDF一致、50ページ・37図・全ページ配置検査（最小余白15 px）が成功し、PNG全50ページを2枚のコンタクトシートで目視、Web説明の21ページは拡大表示した。欠け・重なり・文字化けはなかった。公式Document/Web ZIPと索引を同じソースから生成し、38件の関連アダプタ回帰、公式Web/Document ZIP統合fixture各1件、Document PDFの2件が成功した。clean commit後の再生成とPR CIはこのローカルpreviewと別に確認する。公開v1.13.0のRelease添付は変更しない。
+PR #267を最新PR #265 head `d1511501325c84bd43702d4d8f9127d396198982`へ統合したclean commit `32282600b03c87461f7c31d2dc5b54f091c527fc`から、Windows / Node.js 24.22.3 / Chromium 151.0.7922.34で顧客資料を生成した。297入力、Markdown/HTML/PDF一致、50ページ、37図、全ページの配置検査が成功し、`--require-clean`も通過した。生成JSONは同commitを参照し、`working_tree_dirty=false`を記録する。
 
-## 2026-12-05 B18-07 Text Interaction個別ZIPの資料レビュー
+PDFページ画像を、cleanな#265 head `d151150`で確認済みの50ページPNGと比較したところ、49ページがSHA-256一致し、差分はB18-05の次回起動適用を説明する43ページのみだった。43ページは全体を拡大して確認し、図・表・本文・フッターに欠けや重なりはなく、文字を判読できた。他の49ページは確認済み画像と完全一致する。公開v1.13.0の既存添付は変更しない。
+## 2026-12-07 B18-03受入状況の顧客ガイド同期
 
-ADR 0071、Text Interactionのパッケージ宣言、Web/Text実行例、受入条件を照合し、顧客ガイド・interaction.md・adapter-zip.mdへ個別ZIPの選択、従来ID/DBの継続、Cognitionの学習/訂正契約、Web取得後の明示学習を同期した。公開v1.13.0と開発候補v1.18.0を区別し、Webを使わないText単独構成を説明した。Customer DocsのローカルPDF再生成・全ページ視覚比較は24時間runへの負荷を避けるため実行せず、更新後のPR Customer Docs CIで生成・表示検査を確認する。公開済みv1.13.0の添付は変更しない。
+Issue #260と`validation/v1.18-resident-continuity.md`の同一wheel/sdistによる24時間runを照合し、`docs/customer-guide.md`の18Wへ86,400.004秒・1,440/1,440サンプル、活動履歴/Memory記録の全件照合、診断停止・再接続、協調停止、子プロセス回収の結果を反映した。OSスリープ/復帰と実サインインは別の受入ゲートとして維持し、一般的な性能保証は追加していない。
+
+最新#267 baseの顧客ガイドに完了段落がなかった。merge `2c1aec2`では第1親にあった18Wの合格段落がmerge結果に含まれていない。別の候補系列のcommit `9736b6f`にも同じ受入結果が記録されている。Customer Docs生成、`check_docs.py`、`check_customer_docs.py`は入力ハッシュ・リンク・Markdown/HTML/PDFの同期を検証するが、ガイドの受入説明と別の実機検証記録の意味的な照合はしないため、この不一致は検出されなかった。段落・review note・入力ハッシュを同期した。Windows 11 / Node.js 24.22.3 / Playwright Chromiumで、clean detached commit `38c6d9903662b3001809a9a6194b109ed5c7940b`からPDF/HTMLを生成し、`check_customer_docs.py --artifacts output/pdf --render-dir output/pdf/pages --require-clean`が成功した。301入力、Markdown/HTML/PDF一致、50ページ・37図、配置検査が合格し、manifestは同commit参照・`working_tree_dirty=false`。生成した50枚を10枚のコンタクトシートで全ページ表示確認し、18Wの42ページを拡大して追記の収まりも確認した。欠け・重なり・判読不能な図は見つからず、配置の最小余白は15 pxだった。
+
+## 2026-12-07 current Text ZIP base preview
+
+PR #272の作業ブランチへPR #270 head `3591d0a`を取り込み、24時間runの結果を18Wへ同期した顧客ガイドを含めた。305入力の照合、Markdown/HTML/PDF一致、50ページ・37図と全ページ配置検査が成功した。50ページすべてを7枚のコンタクトシートで目視確認し、表紙・42ページ・50ページを拡大した。追記の42ページは本文・図・表・フッター内に収まり、欠け・重なり・判読不能な図は見つからなかった。最小配置余白は15 px。これは未コミットpreviewであり、Push後の同一コミットをclean worktreeから再生成・`--require-clean`照合し、CI artifactと差し替わっていないことを確認する。
+
+## Exact-head clean artifact for b0d9c48 (2026-12-07)
+
+After the branch commit and push, the exact head `b0d9c48c24ba3f3a81951a2501ed7fa642990120` was rebuilt from a clean worktree. `check_customer_docs.py --artifacts output/pdf --require-clean --render-dir output/pdf/pages` passed: 305 reviewed inputs, Markdown/PDF/HTML synchronization, 50 pages, 37 diagrams, 15 px minimum layout gap, and `working_tree_dirty=false`. All 50 page images were checked in seven contact sheets; pages 1, 42, and 50 were enlarged. No clipping, overlap, missing diagram, or unreadable text was found. The PDF SHA-256 is `5516c6aeddf90ad35b9d73f5ae89093e0efee5bf1be2e02144a89614f3b89f1e`. This evidence is exact for b0d9c48; a later Docs commit requires a fresh clean build.
+
+## 2026-12-07 Memory lifecycle on the refreshed Text stack
+
+Reviewed the merged customer guide against ADR 0072, the Memory lifecycle API, and the storage migration behavior. The guide continues to describe explicit replacement with a new source ID, logical expiration with result lookup, retained history, and the separate scope for Cognition/Sleep derived references; it does not imply physical deletion or automatic downstream rewriting. The current Text Interaction stack also restores the B18-03 24-hour acceptance summary while retaining OS sleep/resume and real sign-in as separate gates. The release labels remain v1.13.0 published and v1.18.0 development candidate. Exact-commit build and full-page review results are recorded in the PR validation summary; earlier previews remain historical evidence.
 
 ## 2026-12-05 B18-02 Memory原本ライフサイクルの資料レビュー
 
@@ -161,3 +175,7 @@ ADR 0073、Cognitionの学習履歴とMemory現在状態の照合、Sleep周期�
 ## 2026-12-05 B18-03 計測状況とCustomer Docs作業の重複記録
 
 進捗表とB18-03検証記録を06:34 JSTの読み取り専用snapshotへ更新した。旧validatorも同一マシンで稼働していたこと、#270のローカル作業と#285のCustomer Docs clean build/PNG reviewが測定中に重なったことを記録し、影響を除外できない旨を明示した。顧客ガイドの機能・契約・利用説明には変更がなく、24時間受入未完了の扱いを維持する。ローカルPDF生成・PNG表示確認は追加せず、このDocs変更後のCustomer Docs CIで生成と表示検査を確認し、全ページの視覚レビューは測定後に行う。
+
+## 2026-12-07 B18-02 Cognition/Sleep derived evidence review
+
+Reviewed the guide against ADR 0073 and the Memory/Cognition/Sleep contracts. It distinguishes the immutable saved learning and Sleep history from Memory's current `references` state, describes rejection of new work for inactive sources, and requires explicit teaching for a replacement ID before new learning or a Sleep cycle. It does not imply physical deletion, automatic transfer, or history rewriting. Exact-head Customer Docs build and visual-review evidence will be recorded with PR #274 after the final clean build.

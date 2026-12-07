@@ -131,3 +131,21 @@ class MemoryLifecycleTests(unittest.IsolatedAsyncioTestCase):
                         self.assertEqual((await store.execute("get", "kept"))["record_id"], "kept")
             finally:
                 await store.stop()
+
+    async def test_rejects_lifecycle_schema_missing_constraints_without_mutation(self):
+        with TemporaryDirectory() as directory:
+            database = Path(directory).resolve() / "memory.db"
+            await self._legacy(database)
+            with closing(sqlite3.connect(database)) as connection:
+                connection.execute("""CREATE TABLE record_changes (
+                    command_id TEXT, record_id TEXT, status TEXT,
+                    replacement_id TEXT, request_sha256 TEXT, changed_at TEXT
+                )""")
+                connection.execute("PRAGMA user_version = 2")
+                connection.commit()
+            original = database.read_bytes()
+
+            store = Store(str(database), enable_lifecycle=True)
+            with self.assertRaisesRegex(ValueError, "Invalid Memory lifecycle schema"):
+                await store.start()
+            self.assertEqual(database.read_bytes(), original)
