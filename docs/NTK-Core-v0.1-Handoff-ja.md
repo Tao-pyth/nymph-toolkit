@@ -5744,9 +5744,9 @@ v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues
 | B18-02 [#269](https://github.com/Tao-pyth/nymph-toolkit/issues/269)・[#271](https://github.com/Tao-pyth/nymph-toolkit/issues/271) | 原本の改訂・論理忘却とCognition/Sleep派生根拠を分けて検証。PR #273・#274・#275は過去headで必須28件成功・4件skipの履歴があるが、#274は現在のbaseと分岐してmergeable=false。#261更新後に順次base更新・再検証する。 |
 | B18-03 [#260](https://github.com/Tao-pyth/nymph-toolkit/issues/260) | 24時間run `c8373f2d36aa4265812a0b940a81a1c4`は86,400.004秒・1,440/1,440サンプルで成功。PR #263 head `0e92d7d`のrun #706は成功。旧headの#698/#702は現行headのCI証拠として扱わない。古いPR #270 run #684の`database is locked`と#277 run #690の`already_owned`は異なる失敗経路で原因未特定。#246の実サインインとOSスリープ/復帰は未受入。資源上限・一般性能保証は定義していない。[検証PR #263](https://github.com/Tao-pyth/nymph-toolkit/pull/263) |
 | B18-04 [#262](https://github.com/Tao-pyth/nymph-toolkit/issues/262) | 公開Release索引・互換候補準備。PR #265 head `d151150` のrun #708と、PR #276 head `b1d1d4e` のrun #712は成功したが、どちらも現在の後続baseを含まない。#270へ統合した資料はclean Customer Docs build（50ページ・37図）と全ページ確認済み。公式公開Releaseからの実取得、現在baseの配布受入、B18統合受入は未完了。検証記録（`docs/validation/v1.18-adapter-release-index.md`） |
-| B18-05 [#264](https://github.com/Tao-pyth/nymph-toolkit/issues/264) | 以前のWindows停止試験`cleanup_confirmed=False`とsdistの`already_owned`は別経路で原因未特定。#265を取り込んだPR #267 head `6489019`のrun #714 attempt 1はWindows/Python 3.15配布物テストでMemory scenario `OutcomeUnknown`となり失敗、同jobのattempt 2を再実行中。派生PR #277 head `fb3c936`のrun #717は全8構成成功。Windows/Python 3.15のsource/sdistも成功し、#690の`already_owned`と#714のMemory `OutcomeUnknown`は再現しなかったが、根本原因の修正を示す証拠ではない。検証記録（`docs/validation/v1.18-adapter-update-application.md`） |
-| B18-06 [#266](https://github.com/Tao-pyth/nymph-toolkit/issues/266) | Document併用の公式Web ZIP。PR #270 head `3591d0a`を最新の#267 head `6489019`へ積み直した。Windows/Python 3.12で関連31件、clean wheelのDocument/Web ZIP fixtureとWeb例が成功。旧run #684の`database is locked`は別headの失敗で未解決。現行PR run #721はUbuntu全4構成、Customer Docs、PDFが成功。Windows/Python 3.13〜3.15は配布物checkを実行中、3.12は全体テスト中で、確認時点の失敗なし。実公開Release取得、B18統合受入は未完了。
-| B18-07 [#268](https://github.com/Tao-pyth/nymph-toolkit/issues/268) | Webに依存しない公式Text Interaction個別ZIP。PR #272を最新#270 head `3591d0a`へ積み直し中。旧head run #686は成功しているが、更新headのCIは未実行。統合・配布受入が残る。 |
+| B18-05 [#264](https://github.com/Tao-pyth/nymph-toolkit/issues/264) | 以前のWindows停止試験`cleanup_confirmed=False`とsdistの`already_owned`は別経路で原因未特定。PR #267 head `6489019`のrun #714 attempt 1はWindows/Python 3.15配布物テストでMemory scenario `OutcomeUnknown`となったが、attempt 2は成功。派生PR #277 head `fb3c936`のrun #717も全8構成成功。Windows/Python 3.15のsource/sdistを含め#690の`already_owned`と#714のMemory `OutcomeUnknown`は再現しなかったが、根本原因の修正を示す証拠ではない。検証記録（`docs/validation/v1.18-adapter-update-application.md`） |
+| B18-06 [#266](https://github.com/Tao-pyth/nymph-toolkit/issues/266) | Document併用の公式Web ZIP。PR #270 head `3591d0a`を最新の#267 head `6489019`へ積み直した。Windows/Python 3.12で関連31件、clean wheelのDocument/Web ZIP fixtureとWeb例が成功。旧run #684の`database is locked`は別headの失敗で未解決。現行PR run #721はUbuntu全4構成、Customer Docs、PDF、Windows/Python 3.13・3.14・3.15が成功。Windows/Python 3.12の配布物checkのみ進行中。実公開Release取得、B18統合受入は未完了。
+| B18-07 [#268](https://github.com/Tao-pyth/nymph-toolkit/issues/268) | Webに依存しない公式Text Interaction個別ZIP。PR #272を最新#270 head `3591d0a`へ統合しhead `b0d9c48`をPush。Windows/Python 3.12の30関連テスト、3 ZIPと索引の生成、Text-only/combined Web+Text例が成功。clean Customer Docs exact-head buildは50ページ・37図で全ページ確認済み。run #723はUbuntu全4構成、Docs/PDF等が成功し、Windows全4構成のunit suiteが進行中、確認時点で失敗なし。統合・配布受入が残る。 |
 | B18-08 [#310](https://github.com/Tao-pyth/nymph-toolkit/issues/310) | Agencyの状態待ちテストを決定的にする変更。PR #311のhead `1b2c411` run #710は成功したが、#265 baseのため現行スタックへの更新と再検証が残る。以前のWindows失敗は成功runで遡及的に消さず、統合後に対象の状態待ち受入を確認する。 |
 
 v1.18.0の公開・匿名取得照合は未実施であり、B18全体の受入とDocs/CI同期後に判断する。B18-01の検索検証（`docs/validation/v1.18-memory-search.md`）
@@ -13826,6 +13826,10 @@ Issue #260と`validation/v1.18-resident-continuity.md`の同一wheel/sdistによ
 
 PR #272の作業ブランチへPR #270 head `3591d0a`を取り込み、24時間runの結果を18Wへ同期した顧客ガイドを含めた。305入力の照合、Markdown/HTML/PDF一致、50ページ・37図と全ページ配置検査が成功した。50ページすべてを7枚のコンタクトシートで目視確認し、表紙・42ページ・50ページを拡大した。追記の42ページは本文・図・表・フッター内に収まり、欠け・重なり・判読不能な図は見つからなかった。最小配置余白は15 px。これは未コミットpreviewであり、Push後の同一コミットをclean worktreeから再生成・`--require-clean`照合し、CI artifactと差し替わっていないことを確認する。
 
+### Exact-head clean artifact for b0d9c48 (2026-12-07)
+
+After the branch commit and push, the exact head `b0d9c48c24ba3f3a81951a2501ed7fa642990120` was rebuilt from a clean worktree. `check_customer_docs.py --artifacts output/pdf --require-clean --render-dir output/pdf/pages` passed: 305 reviewed inputs, Markdown/PDF/HTML synchronization, 50 pages, 37 diagrams, 15 px minimum layout gap, and `working_tree_dirty=false`. All 50 page images were checked in seven contact sheets; pages 1, 42, and 50 were enlarged. No clipping, overlap, missing diagram, or unreadable text was found. The PDF SHA-256 is `5516c6aeddf90ad35b9d73f5ae89093e0efee5bf1be2e02144a89614f3b89f1e`. This evidence is exact for b0d9c48; a later Docs commit requires a fresh clean build.
+
 ---
 
 <a id="section-118"></a>
@@ -15436,7 +15440,7 @@ py -3.12 -W error -m unittest tests.adapters.test_adapter_release_index tests.ad
 
 handoff生成、Docs（165 Markdown・2,246リンク）、顧客資料入力295件、API、Contracts、完了条件、差分空白検査が成功した。clean Customer Docs buildは統合候補commit `2c1aec20fbc3dd046c839396cdf1cd470e8ee4df`で50ページ・37図を生成して`--require-clean`を通過し、全50ページの表示を確認した。
 
-PR #265の更新head `d151150` のrun #708は成功し、PR #276 head `b1d1d4e` のrun #712も成功したが、両方とも後続変更を含む現行baseではない。PR #267 head `6489019` のrun #714ではWindows/Python 3.15の配布物テストでMemory scenario testが`OutcomeUnknown`となり、同じ失敗jobの再実行は進行中である。PR #270 head `3591d0a` のrun #721も進行中で、確認時点の失敗はない。古いheadのWindows/Python 3.15では`database is locked`が記録されているが、現行headでの再発有無はCI結果待ちである。公開Release実データ取得、B18統合受入とv1.18公開は未完了である。
+PR #265の更新head `d151150` のrun #708は成功し、PR #276 head `b1d1d4e` のrun #712も成功したが、両方とも後続変更を含む現行baseではない。PR #267 head `6489019` のrun #714はattempt 1でWindows/Python 3.15の配布物テストがMemory scenario `OutcomeUnknown`となったが、attempt 2は成功した。この非再現は根本原因や恒久修正を示さない。PR #277 head `fb3c936`のrun #717も全8構成成功で、`already_owned`と`OutcomeUnknown`は再現しなかった。PR #270 head `3591d0a`のrun #721ではUbuntu全4構成、Docs/PDF、Windows/Python 3.13・3.14・3.15が成功し、Windows/Python 3.12の配布物checkのみ進行中。古いheadのWindows/Python 3.15では`database is locked`が記録されており、現行headは3.15で再現しなかった。公開Release実データ取得、B18統合受入とv1.18公開は未完了である。
 
 ---
 
@@ -15486,7 +15490,7 @@ $env:PYTHONPATH = (Resolve-Path 'src').Path
 py -3.12 -W error -m unittest tests.adapters.test_adapter_state_files tests.adapters.test_adapter_update_application tests.adapters.test_adapter_composition_start tests.adapters.test_adapter_composition_plan tests.adapters.test_adapter_release_index tests.adapters.test_adapter_zip_catalog tests.adapters.test_resident_signin -v
 ```
 
-検証対象は状態JSONのimportと原子的置換、置換失敗時の旧状態保持、明示選択した次回更新、欠損ZIP/初期化失敗後の成功構成保持、固定ZIPの移植可能な起動、Release index/ZIP catalog/構成起動とWindows常駐制御である。更新前のPR #267 headに対するActions run #682は16成功・3任意skip・失敗0だったが、これは今回の統合候補CIを代替しない。clean merge commit `32282600b03c87461f7c31d2dc5b54f091c527fc`からのCustomer Docs生成は`--require-clean`を含め成功し、50ページ・37図、49ページPNG一致、43ページ全体表示を確認した。PR #265の現行CI run #708がまだ実行中のため、#267更新headはその完了後にPushして新しいPR CIを確認する。公開Release実データ取得、B18統合受入、実サインインとOSスリープ/復帰の別ゲートは未完了である。
+検証対象は状態JSONのimportと原子的置換、置換失敗時の旧状態保持、明示選択した次回更新、欠損ZIP/初期化失敗後の成功構成保持、固定ZIPの移植可能な起動、Release index/ZIP catalog/構成起動とWindows常駐制御である。更新前のPR #267 headに対するActions run #682は16成功・3任意skip・失敗0だったが、これは今回の統合候補CIを代替しない。clean merge commit `32282600b03c87461f7c31d2dc5b54f091c527fc`からのCustomer Docs生成は`--require-clean`を含め成功し、50ページ・37図、49ページPNG一致、43ページ全体表示を確認した。PR #265 run #708は16必須成功・3任意skipで完了。PR #267 head `6489019` run #714はWindows/Python 3.15配布物suiteでattempt 1がMemory scenario `OutcomeUnknown`により失敗したが、コード変更なしのattempt 2は全必須job成功・3任意skipで完了した。PR #277 head `fb3c936` run #717も全8構成成功し、#690の`already_owned`と#714の`OutcomeUnknown`は再現していない。これらは間欠失敗の根本原因や恒久修正を確定しない。公開Release実データ取得、B18統合受入、実サインインとOSスリープ/復帰の別ゲートは未完了である。
 
 ---
 
@@ -15548,6 +15552,8 @@ PR #272 now tracks the updated PR #270 branch. The latest Web ZIP head `7df871e0
 
 Merged current PR #270 head `3591d0a` into the Text ZIP branch. Before push, Windows / Python 3.12 passed 30 focused tests across Text Interaction, ZIP catalog, Release index, composition planning/start, and resident sign-in. The builder produced Document, Web, and Text Interaction ZIPs plus the matching index; `text_interaction_demo.py` and the combined Web/Text demo both passed using the generated archives. `check_docs.py` passed (171 Markdown / 2,300 local links), and API, Contracts, and completion checks passed. Customer Docs preview matched 305 reviewed inputs and rendered 50 pages / 37 diagrams; the dirty preview is not the clean artifact. At the time of this record, push, current-head CI, and a clean same-commit Customer Docs rebuild remained pending. Public Release retrieval remains out of scope for this local check.
 
+The pushed head `b0d9c48c24ba3f3a81951a2501ed7fa642990120` then passed a clean exact-head Customer Docs build: 50 pages / 37 diagrams, 15 px minimum layout gap, 305 reviewed inputs, and `working_tree_dirty=false`; all pages were visually checked. PR run #723 passed Customer Docs, both PDF jobs, supporting jobs, and all Ubuntu/Python 3.12–3.15 jobs. At the latest check, all four Windows full unit suites were still running with no failures reported. This CI status is a dated snapshot; the separate B18 integrated acceptance and public Release retrieval remain pending.
+
 ---
 
 <a id="section-156"></a>
@@ -15578,7 +15584,7 @@ commit `915a6cc3d11438fb3ca5338bc7169eaccbf21629`で`py -3.12 tools/check_custom
 
 ### 2026-12-07 refresh onto the current B18-05 base
 
-PR #270 now includes the pushed PR #267 head `6489019f59100899b48d71f9e285f4eb394b67e7`, based on PR #265 head `d1511501325c84bd43702d4d8f9127d396198982`. The latest-base merge keeps B18-06's Web ZIP scope and uses the current B18 status records. PR #265 run #708 completed with 16 successful checks, 3 optional skips, and no failures. PR #267 run #714 for head `6489019` failed in the Windows / Python 3.15 `check_dist.py` sdist suite: `test_scenario_budget_covers_multiple_individually_timely_writes(timeout=30)` returned `OutcomeUnknown` in a Memory PROCESS/LOCAL hybrid scenario, while the source suite passed. This base is not green; its failure is being investigated separately. PR #270 current-head CI must still run after this refresh is pushed.
+PR #270 now includes the pushed PR #267 head `6489019f59100899b48d71f9e285f4eb394b67e7`, based on PR #265 head `d1511501325c84bd43702d4d8f9127d396198982`. The latest-base merge keeps B18-06's Web ZIP scope and uses the current B18 status records. PR #265 run #708 completed with 16 successful checks, 3 optional skips, and no failures. PR #267 run #714 for head `6489019` failed on attempt 1 in the Windows / Python 3.15 `check_dist.py` sdist suite: `test_scenario_budget_covers_multiple_individually_timely_writes(timeout=30)` returned `OutcomeUnknown` in a Memory PROCESS/LOCAL hybrid scenario, while the source suite passed. Attempt 2 succeeded without a code change; this shows non-reproduction, not the root cause or a permanent fix. PR #270 run #721 has passed Ubuntu/Python 3.12–3.15, Customer Docs/PDF, and Windows/Python 3.13/3.14/3.15 including Windows/Python 3.15 `check_dist.py`. The older Windows/Python 3.15 `database is locked` did not recur on this head. Windows/Python 3.12 `check_dist.py` remains in progress; no current failure is reported.
 
 Windows / Python 3.12.10 focused regression run: 31 tests passed across Web, Web lifecycle, Text Interaction, adapter composition start, adapter Release index, and resident sign-in. Source-generated Document/Web ZIPs and the public index were installed into a temporary, clean venv as a core-wheel-only acceptance setup; the official Web ZIP fixture passed (1 test) across the declared placements and next-start Web-only update, and `examples/web_demo.py` passed.
 
