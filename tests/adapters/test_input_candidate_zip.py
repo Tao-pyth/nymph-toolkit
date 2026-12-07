@@ -93,6 +93,30 @@ class InputCandidateZipTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(ready["record"]["content"], "要約済み")
             self.assertEqual(ready["provenance"]["content"], "ai")
 
+    async def test_defaults_object_is_conditionally_required_and_may_be_empty(self):
+        with TemporaryDirectory() as directory:
+            _, package = self._catalog(directory)
+            try:
+                with self.assertRaisesRegex(ValueError, "defaults requires per-input-type labels"):
+                    await self._service(package, {
+                        "method": "defaults", "configuration_version": 1, "enable_ai": False,
+                    })
+            finally:
+                remove_modules(_TOP, package.source_directory)
+
+            service, _ = await self._service(package, {
+                "method": "defaults", "configuration_version": 1, "enable_ai": False,
+                "defaults": {},
+            })
+            supplied = request("conversation")
+            prepared = await service.prepare(supplied)
+            self.assertEqual(prepared["status"], "ready")
+            self.assertEqual(prepared["record"]["kind"], supplied["fields"]["kind"])
+            self.assertEqual(prepared["record"]["source_kind"], supplied["fields"]["source_kind"])
+            self.assertEqual(prepared["record"]["occurred_at"], supplied["fields"]["occurred_at"])
+            self.assertEqual(prepared["provenance"]["kind"], "explicit")
+            self.assertEqual(prepared["provenance"]["source_kind"], "explicit")
+
     async def test_responses_requires_permission_and_uses_only_local_fixture(self):
         with TemporaryDirectory() as directory:
             _, package = self._catalog(directory)

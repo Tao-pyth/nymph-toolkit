@@ -146,6 +146,8 @@ enable_ai = false
 defaults = { document = { kind = "knowledge", source_kind = "reported" }, web = { kind = "knowledge", source_kind = "reported" }, conversation = { kind = "experience", source_kind = "observed" } }
 ```
 
+マニフェスト上の `defaults` は `mock_ai` / `ai` でも選択できるよう省略可能ですが、`method = "defaults"` の実設定にはJSON objectの `defaults` が必要です。`defaults = {}` も有効で、その場合は各要求の `kind`・`source_kind` と必須の `occurred_at` を明示します。ラベルが不足すると `needs_input` が返ります。`mock_ai` / `ai` では `defaults` を設定せず、それぞれの方式固有項目を使います。
+
 `method` は `defaults`、`mock_ai`、`ai` から選びます。実AI方式はResponses APIに固定します。AI方式では、NTKを起動するPython環境へ `httpx==0.28.1` を事前に導入してください。ZIP導入機能は依存を自動インストールせず、起動時に不足または版違いを検出して停止します。
 
 ```powershell

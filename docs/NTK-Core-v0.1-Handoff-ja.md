@@ -5193,6 +5193,8 @@ enable_ai = false
 defaults = { document = { kind = "knowledge", source_kind = "reported" }, web = { kind = "knowledge", source_kind = "reported" }, conversation = { kind = "experience", source_kind = "observed" } }
 ```
 
+マニフェスト上の `defaults` は `mock_ai` / `ai` でも選択できるよう省略可能ですが、`method = "defaults"` の実設定にはJSON objectの `defaults` が必要です。`defaults = {}` も有効で、その場合は各要求の `kind`・`source_kind` と必須の `occurred_at` を明示します。ラベルが不足すると `needs_input` が返ります。`mock_ai` / `ai` では `defaults` を設定せず、それぞれの方式固有項目を使います。
+
 `method` は `defaults`、`mock_ai`、`ai` から選びます。実AI方式はResponses APIに固定します。AI方式では、NTKを起動するPython環境へ `httpx==0.28.1` を事前に導入してください。ZIP導入機能は依存を自動インストールせず、起動時に不足または版違いを検出して停止します。
 
 ```powershell
@@ -12578,7 +12580,7 @@ ADR 0038（`docs/adr/0038-v1.10-sleep-cycle-and-voice.md`） のVoice Adapterは
 - 公式実装はZIP内に含め、wheel内の既存実装は互換経路として維持する。ZIP実装は公開Contractsと既存の `nymph_toolkit.adapter_support` のライフサイクル部品を使い、`nymph_toolkit.adapters.*` と `contracts._memory_record` の内部実装へ依存しない。Memoryレコードの入力検証は同じ列挙値・時刻・4096 JSON bytes上限を適用する。
 - マニフェストv1に、入れ子の設定を宣言する `json` 型を追加する。JSON互換のobject/array/string/finite number/boolean/nullだけを許し、深さはrootを1として16以下、object・array・scalarの合計ノード数は4096以下、キー順ソート・空白なし・非ASCIIをUTF-8にする正規JSONは32768 bytes以下とする。非文字列key、NaN/Infinity、循環参照、過大値、過深値は構成適用前に拒否する。既存の設定型とv1マニフェストは変更なく有効。`credential_ref` 型には任意の80文字以下の `label` を宣言できる。labelを付けた設定名はCredentialFieldの管理ID規則に従い、参照先も既定credentials.confで扱える資格情報キー名に限定する。他の設定型で `label` は拒否する。
 - `[config.api_key_ref]` は `type="credential_ref"`、`required=false`、`label="OpenAI API key"` とする。参照（例 `credential:OPENAI_API_KEY`）だけを `ntk.toml` / `ntk.lock` に保持し、実値を保存しない。AI方式ではこの参照を必須にする。`adapter_packages._loader.management_fields(config)` は選択済みmanifestの参照とlabelから既存の `CredentialField` を返し、パッケージコードを管理項目の取得目的でロードしない。アダプタは参照先の環境変数を優先し、未設定なら既定credentials.confから取得する。
-- ZIP設定は `method` (`defaults`/`mock_ai`/`ai`)、正の `configuration_version`、必須boolの `enable_ai`、任意の既定値 `defaults`、模擬応答 `response`、AIモデル・操作・期限を表す。`enable_ai` は `method == "ai"` と一致させる。`httpx==0.28.1` は `enable_ai=true` の場合のみ必要とし、起動構成の依存照合で不足・版違いを拒否する。ZIP導入機能はPython依存を自動インストールしないため、AI方式の利用者はNTKを起動するPython環境に明示導入する。AI方式はResponses APIに固定する。
+- ZIP設定は `method` (`defaults`/`mock_ai`/`ai`)、正の `configuration_version`、必須boolの `enable_ai`、既定値 `defaults`、模擬応答 `response`、AIモデル・操作・期限を表す。マニフェストの `[config.defaults]` は方式共通の項目表で省略可能とする。選択方式が `defaults` の場合は実設定にJSON objectの `defaults` を必須とし、空object `{}` も有効である。空objectを選ぶ場合、要求側は `kind`、`source_kind`、必須の `occurred_at` を明示する。ラベルが不足すれば通常どおり `needs_input` を返す。`mock_ai`/`ai` では方式固有項目を設定し、`defaults` は含めない。`enable_ai` は `method == "ai"` と一致させる。`httpx==0.28.1` は `enable_ai=true` の場合のみ必要とし、起動構成の依存照合で不足・版違いを拒否する。ZIP導入機能はPython依存を自動インストールしないため、AI方式の利用者はNTKを起動するPython環境に明示導入する。AI方式はResponses APIに固定する。
 - 公式ZIPは `nymph_toolkit.adapter_support` の `InputAdapter`、JSON snapshot、Memory record schema/正規化、credential reference helperのみを使う。`nymph_toolkit.adapters.*`、`contracts._memory_record`、内部候補台帳はimportしない。これにより既存Contractsとv1.18/1.19間のMemory入力制約を維持する。既存 `nymph_toolkit.adapters.input_candidate` wheel実装は互換経路として残す。
 - 個別wheel `nymph-toolkit-input-candidate` とZIPは同じfactory import名を使う。既存Python importを上書きしないため、同じPython環境へ同時に置いたままZIPを選択する構成は拒否する。両配布形態は代替の実行形態として扱い、個別wheelからZIPへ切り替える場合はそのPython環境から個別wheelをアンインストールする。本体wheel内の `nymph_toolkit.adapters.input_candidate` 互換実装と候補台帳SQLiteはアンインストール対象にしない。
 - 外部送信は既存契約どおり、各 `prepare` 要求の `permission={"destination":"responses","fields":["content"]}` が完全一致した場合だけ行う。明示値・出典・保存ID・時刻は外へ送らない。期限、サイズ、不正応答、取消、構造化出力の扱いはADR 0033とv1.12 Responses API実装を維持する。受入は合成データ、模擬HTTP応答、ローカルHTTP fixtureで行い、Responses APIへの実送信を含めない。
@@ -16162,6 +16164,14 @@ PR #313に含まれるcommit `9736b6fddd039bea3b27d97d001671c1337df83d` で、24
 PR #313の旧head 5ceed8cはPR #274 head ae99fb9をbaseとしており、そのPR CI run #630成功は新base上の証拠ではない。ローカル更新候補へPR #274の確認済みhead a3b69e7をmergeし、B19-01固有コミットを保持した。新base側のPR CI run #730は成功し、積上げPR #275 run #732も16成功・3任意skip・失敗0件で完了した。
 
 新baseを含むfresh wheel/sdistのdirty診断snapshotでは、Resident control 4ケースとMemory lifecycle 1ケースをclean venvで再実行し、5件すべて成功した。sdist SHA-256は667592cb9603c820d29e3205ba6b6769617ac1465b290b670216d51078f0297a。先に使った2026-12-06付artifactによる732件回帰の失敗は、最新baseの候補検証には流用しない。clean commitからの最終wheel/sdist全回帰、Customer Docs clean build/全ページ確認、PR #313の新head CIは別途記録する。
+
+#### defaults方式の条件付き必須性（2026-12-07）
+
+ADR 0075と移行ガイドを照合し、マニフェストの `defaults` 項目は方式共通表で省略可能、`method=defaults` の実設定ではJSON objectを必須とすることを明記した。空object `{}` は有効であり、要求側が `kind`・`source_kind`・必須の `occurred_at` を明示する場合に使える。製品コード・方式選択・既存のAI送信許可は変更していない。
+
+current-base由来wheelを導入した隔離venvで `tests.adapters.test_input_candidate_zip` を実行し、12件成功・失敗0件を確認した。追加回帰は `defaults` 不在時の拒否と、空 `defaults` に対する明示値・由来の保持を検証する。source manifest、handoff、Docs checksは更新済み。clean local commitからのCustomer Docs全50ページ確認とfresh sdist `check_dist.py` は未完了で、次に記録する。
+
+この時点のGitHub上のPR #313 head `27dcfd0` はDraftで、最新base `a3b69e7` を含む。push run #47784669295は成功、PR run #47784681119は進行中であり、どちらも今回の未push clarification commitのCIではない。次のCIはPR run完了後、clarificationを含むheadをpushしてから取得する。PR本文・Issue #285はまだ更新していない。
 
 ---
 
