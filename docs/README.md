@@ -55,6 +55,8 @@ v1.2のDocument Adapterは[利用ガイド](document.md)・[ADR 0028](adr/0028-v
 | [validation/v1.18-official-web-zip.md](validation/v1.18-official-web-zip.md) | B18-06公式Web個別ZIP・origin制限・Document併用の検証 |
 | [validation/v1.18-official-text-zip.md](validation/v1.18-official-text-zip.md) | B18-07公式Text Interaction個別ZIP・明示学習/訂正・Web併用の検証 |
 | [validation/v1.18-resident-continuity.md](validation/v1.18-resident-continuity.md) | B18-03 Windows常駐の24時間連続計測条件・実行記録・受入範囲 |
+| [validation/v1.19-input-candidate-zip.md](validation/v1.19-input-candidate-zip.md) | B19-01公式Input Candidate ZIP、互換性、既存台帳・Memory連携のローカル確認 |
+| [validation/v1.19-discord-voice-zip.md](validation/v1.19-discord-voice-zip.md) | B19-02公式Discord Voice ZIP、外部依存、bridge/ASR・除外・配布回帰のローカル確認 |
 | [validation/v1.14.md](validation/v1.14.md) | B14-01〜03の統合候補・配布・CI・顧客資料の確認状況 |
 | [validation/v1.17-resident-control-sharing.md](validation/v1.17-resident-control-sharing.md) | Windows常駐JSONの共有拒否、有限再試行、CI再発の検証記録 |
 | [validation/v1.9.md](validation/v1.9.md) | B09の確認状況 |
@@ -298,3 +300,7 @@ v1.5は親#15・子#132〜#136を先行登録し、[ADR 0032](adr/0032-v1.5-agen
 ## v1.11以降の標準化
 
 2026年11月28日の指示を根拠に、[ロードマップ](roadmap.md)にv1.11の入力候補とv1.12のRuntime診断報告を配分した。設計と標準化は[ADR 0033](adr/0033-input-candidate-contract.md)・[ADR 0039](adr/0039-runtime-live-diagnostics-adapter-contract.md)および親#174/#175で追跡する。旧未確定事項の照合結果と版未割当の依存関係はロードマップに収録する。
+
+## v1.19 B19-02 Discord Voice公式ZIP
+
+マイルストーン[#29 v1.19.0](https://github.com/Tao-pyth/nymph-toolkit/milestone/29)、親[#283](https://github.com/Tao-pyth/nymph-toolkit/issues/283)、子[#286](https://github.com/Tao-pyth/nymph-toolkit/issues/286)の実親子関係と同じマイルストーン所属を確認して着手した。既存の `ntk.voice.observation/1` を個別ZIPでも提供し、旧wheel経路を維持する。Node/Vosk/モデル・資格情報はZIP外で明示準備し、候補台帳・Memory連携は#287へ分離する。互換metadataのplatformはOS名のみのため、現候補の動作検証範囲はWindows x64/Linux x64と記載し、Windows ARM64はVosk公式wheelがないこと、Linux ARM64は未検証であることを明示する。[ADR 0077](adr/0077-v1.19-discord-voice-zip.md)・[検証記録](validation/v1.19-discord-voice-zip.md)を引継ぎ書へ収録する。

@@ -2,8 +2,14 @@
 // These are bridge behavior tests with a controlled SDK, not a live Discord test.
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
+import path from 'node:path';
 import test from 'node:test';
-import { configuration, participants, receive } from '../../src/nymph_toolkit/adapters/discord_voice/bridge.mjs';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const adapter = process.env.NTK_TEST_VOICE_ADAPTER_DIR
+  ? path.resolve(process.env.NTK_TEST_VOICE_ADAPTER_DIR)
+  : fileURLToPath(new URL('../../src/nymph_toolkit/adapters/discord_voice/', import.meta.url));
+const { configuration, participants, receive } = await import(pathToFileURL(path.join(adapter, 'bridge.mjs')).href);
 
 const config = () => ({ type: 'start', node_modules_path: process.cwd(), guild_id: '100', voice_channel_id: '200', participants: ['300'] });
 function fixture(blockAt = null) {

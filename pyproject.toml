@@ -38,3 +38,4 @@ include = [
     "/pyproject.toml", "/requirements-dev.txt", "/README.md",
     "/CONTRIBUTING.md", "/AGENTS.md", "/CHANGELOG.md", "/LICENSE", "/credentials.conf.example",
 ]
+exclude = ["**/node_modules/**"]

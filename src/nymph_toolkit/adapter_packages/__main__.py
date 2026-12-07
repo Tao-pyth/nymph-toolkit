@@ -30,7 +30,9 @@ def _package(root, item):
             for provided in manifest.provides
         ],
         "dependencies": dependencies,
-        "config": {name: {"type": field.kind, "required": field.required} for name, field in manifest.config},
+        "config": {name: {"type": field.kind, "required": field.required,
+                          **({"label": field.label} if field.label is not None else {})}
+                   for name, field in manifest.config},
         "python_requirements": [{"name": row.name, "version": row.version, "when": row.when}
                                 for row in manifest.python_requirements],
     }

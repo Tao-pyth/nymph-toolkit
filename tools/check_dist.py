@@ -35,6 +35,8 @@ def main() -> None:
         for adapter in ("document", "web", "text_interaction"):
             assert not any(name.startswith((f"nymph_toolkit/adapters/{adapter}/", f"nymph_toolkit_{adapter}/"))
                            for name in names)
+        assert "nymph_toolkit/adapters/discord_voice/__init__.py" in names
+        assert not any(name.startswith("nymph_toolkit_discord_voice/") for name in names)
         for path in ("core/connections.py", "core/storage.py", "core/_storage_io.py", "contracts/connections.py",
                      "core/task_manager.py", "core/_activity_history.py", "contracts/activities.py",
                      "core/_activity_commands.py", "core/_activity_slots.py", "core/hybrid.py",
@@ -148,16 +150,20 @@ def main() -> None:
         source_root = directories[0]
         assert (source_root / "LICENSE").read_bytes() == (root / "LICENSE").read_bytes()
         assert not (source_root / "src/nymph_toolkit/adapters/input_candidate/_codex.py").exists()
+        assert (source_root / "packages/discord-voice/adapter.toml").is_file()
+        assert (source_root / "packages/discord-voice/src/nymph_toolkit_discord_voice/__init__.py").is_file()
         zip_directory = work / "adapters"
-        official = ("document", "web", "text-interaction")
+        official = ("document", "web", "text-interaction", "input-candidate", "discord-voice")
         for build_root, output in ((root, work / "reference-adapters"), (source_root, zip_directory)):
             subprocess.run([str(python), "-I", str(build_root / "tools/build_adapter_zip.py"),
                             *official, "--index", "--out-dir", str(output)], cwd=work, env=env, check=True)
         document_zip, = zip_directory.glob("ntk-document-*.zip")
         web_zip, = zip_directory.glob("ntk-web-*.zip")
         text_zip, = zip_directory.glob("ntk-text-interaction-*.zip")
+        input_candidate_zip, = zip_directory.glob("ntk-input-candidate-*.zip")
+        discord_voice_zip, = zip_directory.glob("ntk-discord-voice-*.zip")
         index = zip_directory / "ntk-adapter-index.json"
-        for asset in (document_zip, web_zip, text_zip, index):
+        for asset in (document_zip, web_zip, text_zip, input_candidate_zip, discord_voice_zip, index):
             assert asset.read_bytes() == (work / "reference-adapters" / asset.name).read_bytes()
         (work / "docs").mkdir()
         shutil.copyfile(root / "docs/api-reference.md", work / "docs/api-reference.md")
@@ -175,19 +181,30 @@ def main() -> None:
                            cwd=work, env=env, check=True)
         subprocess.run([str(python), "-I", str(source_root / "examples/custom_adapter_demo.py"),
                         "--adapter-zip", str(document_zip)], cwd=work, env=env, check=True)
-        adapter_env = dict(env, NTK_TEST_DOCUMENT_ZIP=str(document_zip), NTK_TEST_WEB_ZIP=str(web_zip),
+        adapter_env = dict(env, NTK_TEST_INPUT_CANDIDATE_ZIP=str(input_candidate_zip),
+                           NTK_TEST_DISCORD_VOICE_ZIP=str(discord_voice_zip),
+                           NTK_TEST_DISCORD_VOICE_PACKAGE=str(source_root / "packages" / "discord-voice"),
+                           NTK_TEST_DOCUMENT_ZIP=str(document_zip), NTK_TEST_WEB_ZIP=str(web_zip),
                            NTK_TEST_TEXT_ZIP=str(text_zip), NTK_TEST_ADAPTER_INDEX=str(index))
-        for fixture in ("official_document_zip.py", "official_web_zip.py", "official_text_zip.py"):
+        for fixture in ("official_document_zip.py", "official_web_zip.py", "official_text_zip.py",
+                        "test_input_candidate_zip.py", "test_discord_voice_zip.py",
+                        "test_adapter_zip_voice_exclusions.py"):
             subprocess.run([str(python), "-I", "-W", "error", "-m", "unittest", "discover",
                             "-s", str(work / "tests"), "-t", str(work), "-p", fixture, "-v"],
                            cwd=work, env=adapter_env, check=True)
-        for name in official:
+        wheel_packages = ("document", "web", "text-interaction", "input-candidate")
+        for name in wheel_packages:
             subprocess.run([sys.executable, "-m", "build", "--wheel", "--outdir", str(zip_directory),
                             str(directories[0] / "packages" / name)], cwd=work, env=env, check=True)
         adapter_wheels = sorted(zip_directory.glob("*.whl"))
-        assert len(adapter_wheels) == len(official)
+        assert len(adapter_wheels) == len(wheel_packages)
         subprocess.run([str(python), "-m", "pip", "install", "--no-deps", "--no-index", *map(str, adapter_wheels)],
                        cwd=work, env=env, check=True)
+        subprocess.run(
+            [str(python), "-I", "-c", "import nymph_toolkit_document, nymph_toolkit_web, "
+             "nymph_toolkit_text_interaction, nymph_toolkit_input_candidate"],
+            cwd=work, env=env, check=True,
+        )
         subprocess.run([str(python), "-I", str(work / "examples/teacher_input_demo.py")], cwd=work, env=env, check=True)
         subprocess.run([str(python), "-I", str(work / "examples/teacher_input_demo.py"), "--event-alignment"],
                        cwd=work, env=env, check=True)
@@ -210,9 +227,13 @@ def main() -> None:
         subprocess.run([str(python), "-I", str(work / "examples/voice_capture.py"), "--help"], cwd=work, env=env, check=True)
         subprocess.run([str(python), "-I", str(work / "tools/validate_voice_live.py"), "--help"], cwd=work, env=env, check=True)
         subprocess.run(
+            [str(python), "-m", "pip", "uninstall", "--yes", "nymph-toolkit-input-candidate"],
+            cwd=work, env=env, check=True,
+        )
+        subprocess.run(
             [str(python), "-I", "-W", "error", "-m", "unittest", "discover",
              "-s", str(work / "tests"), "-t", str(work), "-v"],
-            cwd=work, env=env, check=True,
+            cwd=work, env=adapter_env, check=True,
         )
         subprocess.run([str(python), "-I", "-W", "error", str(work / "tools/validate_hybrid_load.py"),
                         "--duration", "1", "--requests", "8", "--chunks", "4", "--cycle-requests", "4",

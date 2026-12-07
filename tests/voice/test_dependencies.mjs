@@ -8,7 +8,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 
-const adapter = fileURLToPath(new URL('../../src/nymph_toolkit/adapters/discord_voice/', import.meta.url));
+const adapter = process.env.NTK_TEST_VOICE_ADAPTER_DIR
+  ? path.resolve(process.env.NTK_TEST_VOICE_ADAPTER_DIR)
+  : fileURLToPath(new URL('../../src/nymph_toolkit/adapters/discord_voice/', import.meta.url));
 const require = createRequire(path.join(adapter, 'node/package.json'));
 
 test('locked dependencies load DAVE and round-trip Opus PCM', () => {
