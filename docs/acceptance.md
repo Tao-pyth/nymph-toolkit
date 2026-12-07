@@ -618,7 +618,7 @@ Documentと自作Calendarを指定して、接続先の契約、依存順、設�
 | 受入単位 | 検証 |
 |---|---|
 | B18-01 | 既存DBから検索し、実装前に固定した順位・該当なし・原本出典を照合する。[検索](validation/v1.18-memory-search.md) |
-| B18-02 | 原本の改訂・論理忘却と、検索・学習・Sleepに使う参照の扱いを照合する。[原本の課題 #269](https://github.com/Tao-pyth/nymph-toolkit/issues/269) |
+| B18-02 | 原本の改訂・論理忘却と、検索・学習・Sleepに使う参照の扱いを照合する。[原本 #269](https://github.com/Tao-pyth/nymph-toolkit/issues/269)・[派生根拠 #271](https://github.com/Tao-pyth/nymph-toolkit/issues/271) |
 | B18-03 | Windowsで同じRuntimeを24時間計測し、予定した保存・活動完了と再接続・終了を照合する。実サインインとスリープ復帰は別試験。[常駐計測](validation/v1.18-resident-continuity.md) |
 | B18-04・05 | 登録済みReleaseと索引の互換性、準備と次回の適用、失敗時の前回成功構成を照合する。[索引](validation/v1.18-adapter-release-index.md)・[適用](validation/v1.18-adapter-update-application.md) |
 | B18-06・07 | 本体wheelと公式アダプタを独立に導入し、Web＋DocumentとText単独の既存契約・出典・DBを照合する。[Web](validation/v1.18-official-web-zip.md)・[Text](validation/v1.18-official-text-zip.md) |

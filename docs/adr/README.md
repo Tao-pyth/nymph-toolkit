@@ -48,6 +48,7 @@ ADRは設計判断の根拠と履歴を保存する。初稿の記録日は2026�
 | [0070 v1.18 公式Webの個別ZIP](0070-v1.18-official-web-zip.md) | B18-06で公式Web実装を個別ZIPへ移し、Documentと同じ構成・更新を利用 | 親#257・Issue #266・ADR 0031・0064・0069 |
 | [0071 v1.18 公式Text Interactionの個別ZIP](0071-v1.18-official-text-interaction-zip.md) | B18-07でText Interactionを個別ZIPへ移し、Memory/Cognitionへの接続とWebからの明示学習を維持 | 親#257・Issue #268・ADR 0031・0070 |
 | [0072 v1.18 Memory原本の明示改訂と論理忘却](0072-v1.18-memory-record-lifecycle.md) | 新規IDへの置換・論理失効・冪等な命令照会を追加し、取得と検索は有効原本を扱う | 親#257・Issue #269・ADR 0027・0066 |
+| [0073 v1.18 Cognition/Sleepの保存済み根拠状態](0073-v1.18-derived-evidence-validity.md) | Memoryの原本状態を参照側で照会し、失効済み根拠による新規学習・Sleep周期を拒否。既存履歴は保持 | 親#257・Issue #271・ADR 0066・0072 |
 
 ## 記録方法
 
@@ -145,3 +146,7 @@ Memory原本とCognition学習の削除、睡眠活動の循環、人格の自�
 ## v1.20のDesktop観測案
 
 [ADR 0078](0078-desktop-observation-proposal.md)は、Windows 11での観測・許可撤回・常駐時の再接続を [#290](https://github.com/Tao-pyth/nymph-toolkit/issues/290) で判断するための未採用の提案。
+
+## v1.18のMemory根拠と配布
+
+[ADR 0066](0066-v1.18-memory-search.md)は出典付き検索と固定評価、[ADR 0067](0067-v1.18-resident-continuity-validation.md)はWindows常駐の計測、[ADR 0068](0068-v1.18-adapter-release-index.md)・[ADR 0069](0069-v1.18-apply-prepared-adapters.md)は公開索引と互換更新、[ADR 0070](0070-v1.18-official-web-zip.md)・[ADR 0071](0071-v1.18-official-text-interaction-zip.md)は公式アダプタZIP、[ADR 0072](0072-v1.18-memory-record-lifecycle.md)はMemory原本の置換・論理忘却、[ADR 0073](0073-v1.18-derived-evidence-validity.md)はCognition/Sleepの保存済み根拠状態をそれぞれ記録する。
