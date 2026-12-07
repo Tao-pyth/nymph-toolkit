@@ -37,7 +37,7 @@ Agencyの初期決定・保存・照会に加え、v1.6段階で活動登録・�
 
 言い換えをグループで指定してMemoryの本文を検索し、原本IDと出典を確認できます。既存の検索対象を出典区分で絞り、元の記録を照会できます。[Memory検索の設定と利用](docs/memory.md#memory-search)
 
-公式Webを個別ZIPから導入し、Documentと同じ構成で利用できます。[Web ZIPの設定と移行](docs/interaction.md#web-adapter-zip)
+公式Document・Web・Text Interactionを個別ZIPから導入できます。Webの取得とTextでの学習は必要に応じて組み合わせます。[Webの移行](docs/interaction.md#web-adapter-zip)・[Textの移行](docs/interaction.md#text-interaction-zip)
 
 ## v1.17.0開発候補 — 入力候補の期限と来歴
 

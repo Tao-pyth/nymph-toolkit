@@ -50,7 +50,7 @@ class OfficialWebZipTests(unittest.IsolatedAsyncioTestCase):
         index = json.loads(Path(os.environ["NTK_TEST_ADAPTER_INDEX"]).read_text(encoding="utf-8"))
         self.assertEqual(index["schema_version"], 1)
         release = {entry["package"]: entry for entry in index["packages"]}
-        self.assertEqual(set(release), {"ntk.document", "ntk.web"})
+        self.assertTrue({"ntk.document", "ntk.web"} <= set(release))
         for package, archive in (("ntk.document", document_zip), ("ntk.web", web_zip)):
             row = release[package]
             self.assertEqual(row["asset"], archive.name)
