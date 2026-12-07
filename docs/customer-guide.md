@@ -763,6 +763,8 @@ persona設定を省略すると従来動作・DB形式1を維持します。有�
 
 v1.9候補では、Memoryの原記録とCognitionの教師注釈を読み、Sleep自身の統合根拠を整理します。Coreは接続・実行を管理し、経験の価値を判断しません。
 
+学習にかかる時間を見積もり、探索や睡眠を計画するメタ認知は設計提案の段階です。[開発ロードマップ](roadmap.md#metacognition-roadmap)
+
 ```mermaid
 flowchart LR
     E["Memory原記録<br/>Cognition注釈"] -->|"読出し・照合"| S["Sleep<br/>統合・減衰・夢・修正案"]
