@@ -16169,7 +16169,11 @@ PR #313の旧head 5ceed8cはPR #274 head ae99fb9をbaseとしており、そのP
 
 ADR 0075と移行ガイドを照合し、マニフェストの `defaults` 項目は方式共通表で省略可能、`method=defaults` の実設定ではJSON objectを必須とすることを明記した。空object `{}` は有効であり、要求側が `kind`・`source_kind`・必須の `occurred_at` を明示する場合に使える。製品コード・方式選択・既存のAI送信許可は変更していない。
 
-current-base由来wheelを導入した隔離venvで `tests.adapters.test_input_candidate_zip` を実行し、12件成功・失敗0件を確認した。追加回帰は `defaults` 不在時の拒否と、空 `defaults` に対する明示値・由来の保持を検証する。source manifest、handoff、Docs checksは更新済み。clean local commitからのCustomer Docs全50ページ確認とfresh sdist `check_dist.py` は未完了で、次に記録する。
+current-base由来wheelを導入した隔離venvで `tests.adapters.test_input_candidate_zip` を実行し、12件成功・失敗0件を確認した。追加回帰は `defaults` 不在時の拒否と、空 `defaults` に対する明示値・由来の保持を検証する。
+
+ローカルcommit `21455771361b3e2cf5694f0b7055d62372a6d445` のclean checkoutからCustomer Docsを生成し、315入力、Markdown/PDF/HTML一致、50ページ・37図、配置検査、`working_tree_dirty=false` を確認した。PDF SHA-256は `6223f9d4df8e0c467931d7b491b1463092175d2dd5711e1d49bddfc4beaff5f0`。50ページPNGは、全ページを視覚確認済みの直前clean artifactと各ページSHA-256が一致し、差分0ページだった。既確認の9 contact sheetsと30・42・50ページ拡大確認を再利用でき、欠け・重なり・判読困難はない。source manifest/handoffとDocs/API/contracts/completion checksも成功した。
+
+commit `2145577` のfresh sdist全回帰は実行前である。フル `check_dist.py` 終端結果、最終ローカルhead、追加文書反映後の検査結果は後続の完了記録に分ける。
 
 この時点のGitHub上のPR #313 head `27dcfd0` はDraftで、最新base `a3b69e7` を含む。push run #47784669295は成功、PR run #47784681119は進行中であり、どちらも今回の未push clarification commitのCIではない。次のCIはPR run完了後、clarificationを含むheadをpushしてから取得する。PR本文・Issue #285はまだ更新していない。
 
