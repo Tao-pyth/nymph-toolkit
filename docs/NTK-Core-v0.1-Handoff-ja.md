@@ -5824,7 +5824,7 @@ v1.18.0の公開・匿名取得照合は未実施であり、B18全体の受入�
 
 親[#283](https://github.com/Tao-pyth/nymph-toolkit/issues/283)の設計判断をADR 0074（`docs/adr/0074-v1.19-voice-consent-and-candidate-retention.md`）へ記録した。#284はopenのままであり、Issue本文への判断・確認結果の紐付けが残る。ADRでは音声観測・候補保存・Memory採用を別許可とし、候補IDをUUIDv4、期限切れ印を別表で台帳リセットまで保持、撤回照会を30日、仮名化scope/Memory ID対応表を撤回成功まで保持する。本文・生の参加者ID・セッションIDは保持しない。対応表は匿名化ではなく、撤回が完了するまで同一scopeを関連付ける。音声起点の学習・外部送信、派生履歴の遡及削除、物理消去は範囲外。
 
-B19-01 [#285](https://github.com/Tao-pyth/nymph-toolkit/issues/285)のPR #313 head 5ceed8cはrun #630で成功（必須16件成功・任意3件skip・失敗0件）したが、PR #274 head ae99fb9をbaseとする旧候補の結果である。最新のPR #274 head a3b69e7はrun #730で成功し、#313にはこのbaseを取り込んだローカル候補を作成中。更新候補のCIは未実施であり、旧runを新headの合格証拠にしない。旧候補のclean wheel/sdist受入は検証記録に残し、更新候補で再確認する。B19-02 [#286](https://github.com/Tao-pyth/nymph-toolkit/issues/286)は個別ZIP候補のPush CI成功。B18全体の受入・統合は未完了。#287のRPC・DB・失敗・受入詳細が整うまでB19-03のコード変更は開始しない。
+B19-01 [#285](https://github.com/Tao-pyth/nymph-toolkit/issues/285)のPR #313はbase `a3b69e7`・head `9c9baed`。Actions run #736 attempt 2は16 job成功・任意3 job skip・失敗0件で、Windows/Linux CPython 3.12〜3.15、fresh sdist全回帰、Customer Docs、Document PDF両OSを確認した。attempt 1ではWindows/Python 3.12のsdist回帰中に既存Calendarブラウザーのinvalid-Origin応答でWinError 10053が一度発生したが、同じhead・コード変更なしのattempt 2では733件すべて成功した。認証拒否時にHTTP本文を読まず応答する既存Calendar例にタイミング競合の可能性があるため、#285の修正済み事項とはせず、必要なら専用Issueに分離する。PRはDraft、Issueはopenであり、機能受入・統合・公開完了とは区別する。B19-02 [#286](https://github.com/Tao-pyth/nymph-toolkit/issues/286)は個別ZIP候補のPush CI成功。B18全体の受入・統合は未完了。#287のRPC・DB・失敗・受入詳細が整うまでB19-03のコード変更は開始しない。
 
 ---
 
@@ -16175,7 +16175,15 @@ current-base由来wheelを導入した隔離venvで `tests.adapters.test_input_c
 
 commit `7a0b80f`からWindows 11 / CPython 3.12でfresh wheel/sdistを作成し、`py -3.12 -W error tools/check_dist.py --dist-dir .local/b19-final-7a0b80f-dist` はexit code 0で完了した。`tests.adapters.test_input_candidate_zip` は12件成功。sdist全回帰は733件成功・任意PDF依存2件skip・失敗0件（740.942秒）だった。4配置Hybrid負荷確認は1.109秒、Calendar demoとsdist収録資産、wheel metadata/ LICENSE、隔離インストール、sdistからのwheel再構築も成功した。wheelは293,127 bytes、SHA-256 `9D39571A2620E8ED7C124D7CABCA9A6A840D635C62812530A99F7BBDC8BA047E`。artifact参照先は `.local/b19-final-7a0b80f-dist`。sdistの自己SHA-256はこの文書に記載せず、外部PR/Issue証跡へ記録する。
 
-この検証記録と生成handoffを反映する後続コミットは文書のみで、製品コード・テストは変更しない。後続clean headからCustomer Docsとソース検査を再実行し、wheel/sdistを新規生成してartifact識別値を採り直す。現時点のPR #313はDraftで、remote head `27dcfd0`、base `a3b69e7`。Push run #47784669295は成功、PR run #47784681119は進行中であり、いずれもlocal commit `7a0b80f`のCIではない。clarificationを含む最終headのCIはpush後に別途確認する。
+#### 最終headのActions検証（2026-12-07）
+
+PR #313の最終候補はbase `a3b69e7ed3102e143e3e819cb4ca7f1e57f12097`、head `9c9baede665472f8b39609257fadfc2111738d4a`。Push run #47790309676 (#735) は成功した。
+
+PR run #47790321888 (#736) のattempt 1では、8つのOS/Python構成のうち7つが成功し、Windows CPython 3.12の `tools/check_dist.py` だけが失敗した。sdist内の733件回帰で、既存 `tests.subsystems.test_calendar_browser.CalendarBrowserTests.test_http_form_registration_timezone_and_reopen` が、invalid-Origin POSTの応答を読む際に `ConnectionAbortedError: [WinError 10053]` を1件返した（任意PDF依存2件skip）。同じjobのsource-tree 733件回帰は成功していた。
+
+失敗jobだけを同じhead・コード変更なしでattempt 2として再実行した結果、run #736は成功した。Windows CPython 3.12のsource-tree回帰は733件成功・2件skip、sdist回帰は733件成功・2件skipで、先のCalendar試験も成功した。4配置Hybrid負荷確認は1.043秒で成功し、Linux/Windows CPython 3.12〜3.15の全8 matrix job、Customer Docs、Document PDF両OS、AI offline、Voice dependencies、adapter transferも成功した。合計16 job成功・任意3 job skip・失敗0件。
+
+attempt 1の切断は、#313が変更していないCalendar例で一度発生し、同一headの再実行では再現しなかった。ソース上は認証拒否時にbounded JSON本文を読む前に403を返しており、Windowsでのソケットclose競合の可能性が残る。これは#285の変更・修正ではなく、attempt 2の成功を根本原因解消とは扱わない。追跡が必要なら専用Issueへ分離する。PR #313はDraft、Issue #285はopenのままであり、PR統合・親B19受入・v1.19公開・公開後照合は未完了である。
 
 ---
 
