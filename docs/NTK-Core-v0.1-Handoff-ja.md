@@ -16171,11 +16171,11 @@ ADR 0075と移行ガイドを照合し、マニフェストの `defaults` 項目
 
 current-base由来wheelを導入した隔離venvで `tests.adapters.test_input_candidate_zip` を実行し、12件成功・失敗0件を確認した。追加回帰は `defaults` 不在時の拒否と、空 `defaults` に対する明示値・由来の保持を検証する。
 
-ローカルcommit `21455771361b3e2cf5694f0b7055d62372a6d445` のclean checkoutからCustomer Docsを生成し、315入力、Markdown/PDF/HTML一致、50ページ・37図、配置検査、`working_tree_dirty=false` を確認した。PDF SHA-256は `6223f9d4df8e0c467931d7b491b1463092175d2dd5711e1d49bddfc4beaff5f0`。50ページPNGは、全ページを視覚確認済みの直前clean artifactと各ページSHA-256が一致し、差分0ページだった。既確認の9 contact sheetsと30・42・50ページ拡大確認を再利用でき、欠け・重なり・判読困難はない。source manifest/handoffとDocs/API/contracts/completion checksも成功した。
+ローカルcommit `7a0b80f36b5062ee963517ae9d870aef697db696` のclean checkoutからCustomer Docsを再生成した。manifestは参照commit `7a0b80f`、`working_tree_dirty=false`、原稿SHA-256 `8b0449c5925729d9b6e183dbfedd5c50d9c5ef6b981a5aa942e127ae9e55dc20`、review SHA-256 `7ba10e80ee66f7fab0755d5aa48f9654958fd83365f431ec4afb7adbcdad505e`、PDF SHA-256 `7ef7a33ff62ed390e309da3952978bbcd6dd2f708468be67341f40296b477d5a`、HTML SHA-256 `693e634f66987acb2f10ccfb7f6c39eb3e0517128ae254affc84ea2e638cfb5d`、50ページ、37図を記録する。Markdown/PDF/HTML一致、配置の範囲外0件、最小gap 15 pxを確認した。全50ページPNGは直前の視覚確認済みclean artifactと個別SHA-256がすべて一致し、差分0ページだった。9 contact sheetsと30・42・50ページの拡大表示で全ページを確認し、欠け・重なり・判読困難はない。`--require-clean`も成功した。
 
-commit `2145577` のfresh sdist全回帰は実行前である。フル `check_dist.py` 終端結果、最終ローカルhead、追加文書反映後の検査結果は後続の完了記録に分ける。
+commit `7a0b80f`からWindows 11 / CPython 3.12でfresh wheel/sdistを作成し、`py -3.12 -W error tools/check_dist.py --dist-dir .local/b19-final-7a0b80f-dist` はexit code 0で完了した。`tests.adapters.test_input_candidate_zip` は12件成功。sdist全回帰は733件成功・任意PDF依存2件skip・失敗0件（740.942秒）だった。4配置Hybrid負荷確認は1.109秒、Calendar demoとsdist収録資産、wheel metadata/ LICENSE、隔離インストール、sdistからのwheel再構築も成功した。wheelは293,127 bytes、SHA-256 `9D39571A2620E8ED7C124D7CABCA9A6A840D635C62812530A99F7BBDC8BA047E`。artifact参照先は `.local/b19-final-7a0b80f-dist`。sdistの自己SHA-256はこの文書に記載せず、外部PR/Issue証跡へ記録する。
 
-この時点のGitHub上のPR #313 head `27dcfd0` はDraftで、最新base `a3b69e7` を含む。push run #47784669295は成功、PR run #47784681119は進行中であり、どちらも今回の未push clarification commitのCIではない。次のCIはPR run完了後、clarificationを含むheadをpushしてから取得する。PR本文・Issue #285はまだ更新していない。
+この検証記録と生成handoffを反映する後続コミットは文書のみで、製品コード・テストは変更しない。後続clean headからCustomer Docsとソース検査を再実行し、wheel/sdistを新規生成してartifact識別値を採り直す。現時点のPR #313はDraftで、remote head `27dcfd0`、base `a3b69e7`。Push run #47784669295は成功、PR run #47784681119は進行中であり、いずれもlocal commit `7a0b80f`のCIではない。clarificationを含む最終headのCIはpush後に別途確認する。
 
 ---
 
