@@ -14086,6 +14086,10 @@ ADR 0073とMemory/Cognition/Sleep契約に照らして、保存済み学習・Sl
 
 PR #274 head a3b69e7のclean Customer Docs buildは50ページ・37図、最小配置間隔15 px、working_tree_dirty=falseで成功し、Markdown/PDF/HTMLを照合した。全50ページを9枚のコンタクトシートで視覚確認し、ページ16・20・42・50を拡大確認した。欠け・重なり・判読困難はない。PDF SHA-256は21a6970695e06ccd659a4b42c6c5546cfe7abae0af54391ff59fc9655925c734。PR #274のrun #730は成功。
 
+### 2026-12-07 exact-head Docs-only review for 197be07
+
+The implementation-progress and Input Candidate validation records were updated after PR #313 run #736 attempt 2 passed; the customer guide contract, release description, Markdown, and diagrams did not change. The source manifest was refreshed with an explicit review note. A clean Windows build at `197be072b084743082383f7ec8f1eeb8b10531cc` passed: `working_tree_dirty=false`, 315 reviewed inputs, 50 pages, 37 diagrams, HTML/PDF/Markdown synchronized, 15 px minimum gap, and no out-of-page content. Source SHA-256 remains `8b0449c5925729d9b6e183dbfedd5c50d9c5ef6b981a5aa942e127ae9e55dc20`; review SHA-256 is `1a5d39660b751e772f4bcaa39aa38cc2d06dc568736aca9bf2bf5e33723552a4`, PDF SHA-256 `21f3b92f864e512e68891998b7321157b6e1c0da22e9b6d20d63f7238464a864`, HTML SHA-256 `2fc37db4953183e7a09992cbdf60cc6a5734266cf9f0a810096bac2ca83cf7db`. All 50 newly rendered page PNGs have the same per-file SHA-256 as the exact-head 9c9baed reviewed artifact, so all previously inspected pages remain byte-identical; the PDF bytes changed with the new build reference while rendered pages did not. No customer-guide text or diagram edit was needed.
+
 ---
 
 <a id="section-121"></a>
