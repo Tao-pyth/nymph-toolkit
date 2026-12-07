@@ -15652,7 +15652,7 @@ py -3.12 -W error -m unittest tests.adapters.test_adapter_state_files tests.adap
 
 ### 結果
 
-tests.subsystems.test_memory_lifecycle_evidence を実行し、4配置すべてで成功した。Memoryの有効状態、原本置換・論理忘却後の照会、Cognitionの既存revision維持、失効IDを使う学習・訂正とSleep周期の拒否、置換先への明示学習後の新周期、Memory検索からの除外、再起動後の履歴と拒否を確認した。
+tests.subsystems.test_memory_lifecycle_evidence を実行し、4配置すべてで成功した。Memoryの有効状態、原本置換・論理忘却後の照会、Cognitionの既存revision維持を確認した。失効IDを使う学習は拒否され、公開 inspect の件数・既知状態・根拠が変わらない。失効IDへの訂正も拒否され、revisionとSQLite corrections命令履歴に部分保存がない。失効原本を使うSleep周期の拒否、置換先への明示学習後の新周期、Memory検索からの除外、再起動後の履歴と拒否も照合した。
 
 ~~~powershell
 python -W error -m unittest tests.subsystems.test_memory_lifecycle_evidence -v
@@ -15669,6 +15669,16 @@ py -3.12 -W error -m unittest tests.subsystems.test_memory_lifecycle_evidence te
 ~~~
 
 The complete PR run and exact-head Customer Docs build/visual review are recorded in PR #274 after push. This local focused run does not replace the current-head CI matrix or the separate B18 integration, real sign-in, and OS sleep/resume gates.
+
+### 2026-12-07 atomicity supplement on the refreshed base
+
+PR #275 was refreshed onto PR #274 candidate `a3b69e7ed3102e143e3e819cb4ca7f1e57f12097`. On Windows/Python 3.12.10, `tests.subsystems.test_memory_lifecycle_evidence` passed across all four LOCAL/PROCESS placements. For an inactive source, the rejected `learn` left public Cognition `inspect` unchanged; the rejected `correct` left the revision unchanged and created no `corrections` receipt for command ID `late-fix`. The existing Sleep rejection, missing-cycle lookup, state preservation, and prior history checks remain in the same scenario. The evidence uses synthetic SQLite databases and adds test assertions only; the PR delta relative to #274 contains no production-code changes.
+
+~~~powershell
+py -3.12 -W error -m unittest tests.subsystems.test_memory_lifecycle_evidence -v
+~~~
+
+The current candidate's customer-guide sources are unchanged from #274. Exact-head Customer Docs clean-build evidence is recorded in PR #275 after the refreshed merge commit is built and checked.
 
 ---
 
