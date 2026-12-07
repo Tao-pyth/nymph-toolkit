@@ -47,6 +47,7 @@ v1.2のDocument Adapterは[利用ガイド](document.md)・[ADR 0028](adr/0028-v
 | [voice.md](voice.md) | 音声導入・同意・契約・保持/削除 |
 | [validation/v1.10.md](validation/v1.10.md) | B10の試験と未検証範囲 |
 | [validation/v1.18-memory-search.md](validation/v1.18-memory-search.md) | B18-01固定評価データ・出典付き検索・PR/push CI結果と未完了範囲 |
+| [validation/v1.18-memory-lifecycle.md](validation/v1.18-memory-lifecycle.md) | B18-02 Memory原本の明示改訂・論理忘却・照会の検証 |
 | [validation/v1.18-adapter-release-index.md](validation/v1.18-adapter-release-index.md) | B18-04公開Release索引・互換候補・サイズ境界の検証 |
 | [validation/v1.18-adapter-update-application.md](validation/v1.18-adapter-update-application.md) | B18-05次回起動への更新適用・成功ロック・明示回復の検証 |
 | [validation/v1.18-official-web-zip.md](validation/v1.18-official-web-zip.md) | B18-06公式Web個別ZIP・origin制限・Document併用の検証 |
