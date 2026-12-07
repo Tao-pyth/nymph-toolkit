@@ -77,6 +77,10 @@ def _register(group, plan, directory):
             ModuleAdvertisement(item.module_id, selected.manifest.version, item.contracts),
             "nymph_toolkit.adapter_packages._loader:factory",
             {"source_directory": str(source), "factory": selected.manifest.factory,
+             "manifest_config": {
+                 name: {"type": field.kind, **({"label": field.label} if field.label is not None else {})}
+                 for name, field in selected.manifest.config
+             },
              "settings": item.factory_config()},
             item.placement,
         )

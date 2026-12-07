@@ -1,6 +1,6 @@
 # Text Interaction・Web入力と学習訂正
 
-R37・[ADR 0031](adr/0031-v1.4-text-web-and-correction.md)でText/Web入力と注釈訂正を実装し、v1.8.0へ同梱した。v1.18開発候補では[Text Interaction](#text-interaction-zip)と[Web](#web-adapter-zip)を個別ZIPで導入する。初期の検証範囲は[B04記録](validation/v1.4.md)、後続の進捗は[実装記録](implementation-progress.md)を参照する。
+R37・[ADR 0031](adr/0031-v1.4-text-web-and-correction.md)でText/Web入力と注釈訂正を実装し、v1.8.0へ同梱した。v1.18開発候補では[Text Interaction](#text-interaction-zip)と[Web](#web-adapter-zip)、v1.19開発候補では[Input Candidate](#input-candidate-zip)を個別ZIPで導入する。初期の検証範囲は[B04記録](validation/v1.4.md)、後続の進捗は[実装記録](implementation-progress.md)を参照する。
 
 ## 観測から訂正まで
 
@@ -115,6 +115,46 @@ allowed_origins = ["https://example.org", "http://127.0.0.1:8080"]
 ```
 
 Documentと同じ `ntk.toml` に選択できます。許可originは1〜32個の非空文字列です。各originは従来どおりscheme、host、portで照合します。[個別配布の判断](adr/0070-v1.18-official-web-zip.md)・[検証](validation/v1.18-official-web-zip.md)
+
+<a id="input-candidate-zip"></a>
+
+### Input Candidateの個別ZIPと従来設定の移行
+
+v1.19開発候補の公式 `ntk-input-candidate-1.19.0.zip` は、既存の `ntk.input.prepare/1` だけを提供します。既存の候補台帳AdapterとSQLiteは本体wheel側に残します。従来の準備アダプタ設定を同じモジュールIDの `[adapters.<module_id>.config]` へ写し、台帳側の `preparation_module_id` にそのIDを指定すると、保存済み候補と台帳DBを引き続き利用できます。自動設定移行はしません。
+
+移行時はNTKを停止し、`ntk.toml`・存在する場合は `ntk.lock`・候補台帳SQLiteをバックアップします。CoreのGroup factoryから、従来の `nymph_toolkit.adapters.input_candidate:factory` による準備Adapter登録だけを外します。台帳・Memoryと、そのモジュールID、台帳DBの `path`、保持設定は維持します。ZIP選択テーブルの名前には、台帳の `preparation_module_id` と同じ既存の準備用モジュールIDを使います（例 `prepare`）。従来のmethod・既定値・モデル・操作・期限を新しい `[adapters.prepare.config]` へ手動で写します。AI方式では旧設定の `provider = "responses"` を削除し、`enable_ai = true` を追加します。新ZIPはResponses APIに固定です。旧設定が `provider = "codex"` の場合は公式ZIPへ移行できません。公式wheelもResponses API専用であり、Codex CLI経路は後続課題 [#207](https://github.com/Tao-pyth/nymph-toolkit/issues/207) に残っています。独自のCodex実装を使う場合は、その実装側の登録・移行手順を維持してください。公式wheelの直接登録でCodexを継続できるとは案内していません。資格情報は実値を写さず `api_key_ref = "credential:OPENAI_API_KEY"` のような参照へ置き換えます。台帳の `preparation_module_id` は変更しません。
+
+別配布物の `nymph-toolkit-input-candidate` wheelとZIPは、同じPython import名を使うため同じ環境に同時インストールした状態ではZIPを選べません。wheelを使っていた場合は、NTKを起動するPython環境でZIPへ切り替える前に個別wheelを外します。本体wheelに含まれる旧 `nymph_toolkit.adapters.input_candidate` 実装や候補台帳SQLiteは削除しません。
+
+```powershell
+python -m pip uninstall nymph-toolkit-input-candidate
+```
+
+起動後は `ntk.lock` の選択ZIPとSHA-256を確認し、台帳の `get_candidate` で移行前の候補IDが同じ本文・出典で取得できることを照合します。Memoryには自動保存されません。必要な候補だけ、従来どおり明示的に `adopt` します。SQLiteの形式変更やレコード再作成はありません。
+
+```toml
+[adapters.prepare]
+package = "ntk.input_candidate"
+source = "official"
+version = "1.19.0"
+placement = "process"
+
+[adapters.prepare.config]
+method = "defaults"
+configuration_version = 1
+enable_ai = false
+defaults = { document = { kind = "knowledge", source_kind = "reported" }, web = { kind = "knowledge", source_kind = "reported" }, conversation = { kind = "experience", source_kind = "observed" } }
+```
+
+マニフェスト上の `defaults` は `mock_ai` / `ai` でも選択できるよう省略可能ですが、`method = "defaults"` の実設定にはJSON objectの `defaults` が必要です。`defaults = {}` も有効で、その場合は各要求の `kind`・`source_kind` と必須の `occurred_at` を明示します。ラベルが不足すると `needs_input` が返ります。`mock_ai` / `ai` では `defaults` を設定せず、それぞれの方式固有項目を使います。
+
+`method` は `defaults`、`mock_ai`、`ai` から選びます。実AI方式はResponses APIに固定します。AI方式では、NTKを起動するPython環境へ `httpx==0.28.1` を事前に導入してください。ZIP導入機能は依存を自動インストールせず、起動時に不足または版違いを検出して停止します。
+
+```powershell
+python -m pip install httpx==0.28.1
+```
+
+起動時に `model_id`・`operation`・`timeout` と `api_key_ref = "credential:OPENAI_API_KEY"` を設定します。設定・ロックにAPIキーそのものは保存しません。各要求で `permission = {"destination":"responses","fields":["content"]}` が完全一致した場合だけ本文を送ります。明示値・出典・記録ID・時刻は送信しません。候補をMemoryへ保存するかは、既存台帳への採用操作で要求側が明示します。[判断](adr/0075-v1.19-official-input-candidate-zip.md)・[検証](validation/v1.19-input-candidate-zip.md)
 
 ## 取消・終了・連携エラー
 
