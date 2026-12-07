@@ -4,7 +4,7 @@
   "status": "development",
   "published_version": "1.13.0",
   "reviewed_on": "2026-12-07",
-  "review_note": "2026-12-07: Updated implementation progress and validation after exact-head CI run #736 attempt 2 passed on the same code head. Reviewed the customer guide against the changed development-status text and confirmed no user-facing contract, behavior, or release-state description changes; no Markdown/PDF/HTML content change required.",
+  "review_note": "2026-12-07: Reviewed the exact-head CI and validation-only changes recorded after run #738 on docs-only head 9a672ea. They clarify development and validation status without changing customer-facing contracts, behavior, release guidance, Markdown, or diagrams.",
   "sources": {
     "AGENTS.md": "1e3876c12059e0da1b3201bf0bcdb4fdd4887b92b521063333400722eae8e6f9",
     "CHANGELOG.md": "17b096514ec3067ad17c9666b5d72ddb8a7d44e4b0a31c825993045f0456b1f5",
@@ -104,7 +104,7 @@
     "docs/event-alignment.md": "f2a0bd39ab5e20636965313fa6fca2fae1ded9723522791f0ccabab7720cf024",
     "docs/getting-started.md": "a33c20c580b08c6930b7e10cb1ddc874c535f1b5e6e3129f24a80431327a018a",
     "docs/hybrid.md": "fae74a53f5c0ae1b9be69381484565f170c639bdea4a1034d27e273129e6001d",
-    "docs/implementation-progress.md": "bd76d5ab7eb07d0cfb98ff92617e6dd37e6fcadead77d9be46e070d90b2883fc",
+    "docs/implementation-progress.md": "7c332fcefa570488180b995999f5c18562622ffe8725e2077f42fb615b45be3e",
     "docs/interaction.md": "21df677c3941ae2974f8762573e7626ed1e516e4f798f4e6b6e06e6821d19293",
     "docs/issue-workflow.md": "7749ba0c9ee7ceab85b8b48c45e65cf6802e77daf3c9977a93eb5d2e2da242c8",
     "docs/japanese-review.md": "a64f0d41eb809c8845b8c465cd9e01b462335fa91ee79ef67407e43d4178ecb2",

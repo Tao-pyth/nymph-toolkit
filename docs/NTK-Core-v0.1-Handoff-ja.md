@@ -5824,7 +5824,7 @@ v1.18.0の公開・匿名取得照合は未実施であり、B18全体の受入�
 
 親[#283](https://github.com/Tao-pyth/nymph-toolkit/issues/283)の設計判断をADR 0074（`docs/adr/0074-v1.19-voice-consent-and-candidate-retention.md`）へ記録した。#284はopenのままであり、Issue本文への判断・確認結果の紐付けが残る。ADRでは音声観測・候補保存・Memory採用を別許可とし、候補IDをUUIDv4、期限切れ印を別表で台帳リセットまで保持、撤回照会を30日、仮名化scope/Memory ID対応表を撤回成功まで保持する。本文・生の参加者ID・セッションIDは保持しない。対応表は匿名化ではなく、撤回が完了するまで同一scopeを関連付ける。音声起点の学習・外部送信、派生履歴の遡及削除、物理消去は範囲外。
 
-B19-01 [#285](https://github.com/Tao-pyth/nymph-toolkit/issues/285)のPR #313はbase `a3b69e7`・head `9c9baed`。Actions run #736 attempt 2は16 job成功・任意3 job skip・失敗0件で、Windows/Linux CPython 3.12〜3.15、fresh sdist全回帰、Customer Docs、Document PDF両OSを確認した。attempt 1ではWindows/Python 3.12のsdist回帰中に既存Calendarブラウザーのinvalid-Origin応答でWinError 10053が一度発生したが、同じhead・コード変更なしのattempt 2では733件すべて成功した。認証拒否時にHTTP本文を読まず応答する既存Calendar例にタイミング競合の可能性があるため、#285の修正済み事項とはせず、必要なら専用Issueに分離する。PRはDraft、Issueはopenであり、機能受入・統合・公開完了とは区別する。B19-02 [#286](https://github.com/Tao-pyth/nymph-toolkit/issues/286)は個別ZIP候補のPush CI成功。B18全体の受入・統合は未完了。#287のRPC・DB・失敗・受入詳細が整うまでB19-03のコード変更は開始しない。
+B19-01 [#285](https://github.com/Tao-pyth/nymph-toolkit/issues/285)の製品コード候補はcommit `9c9baed`（base `a3b69e7`）。PR Actions run #736 attempt 2で8/8 OS/Python構成が成功した。attempt 1ではWindows/Python 3.12のsdist回帰中に既存Calendarブラウザーのinvalid-Origin応答でWinError 10053が一度発生したが、同じコードhead・変更なしのattempt 2では733件すべて成功した。文書のみの追補commit `197be07`・`9a672ea`を含むrun #738も16 job成功・任意3 job skip・失敗0件で、全8構成のsource/sdist回帰、Customer Docs、Document PDF両OSが成功した。既存Calendar例は認証拒否時にHTTP本文を読まず応答するため、タイミング競合の可能性を#285の修正済み事項とはせず、必要なら専用Issueへ分離する。PRはDraft、Issueはopenであり、機能受入・統合・公開完了とは区別する。B19-02 [#286](https://github.com/Tao-pyth/nymph-toolkit/issues/286)は個別ZIP候補のPush CI成功。B18全体の受入・統合は未完了。#287のRPC・DB・失敗・受入詳細が整うまでB19-03のコード変更は開始しない。
 
 ---
 
@@ -14090,6 +14090,10 @@ PR #274 head a3b69e7のclean Customer Docs buildは50ページ・37図、最小�
 
 The implementation-progress and Input Candidate validation records were updated after PR #313 run #736 attempt 2 passed; the customer guide contract, release description, Markdown, and diagrams did not change. The source manifest was refreshed with an explicit review note. A clean Windows build at `197be072b084743082383f7ec8f1eeb8b10531cc` passed: `working_tree_dirty=false`, 315 reviewed inputs, 50 pages, 37 diagrams, HTML/PDF/Markdown synchronized, 15 px minimum gap, and no out-of-page content. Source SHA-256 remains `8b0449c5925729d9b6e183dbfedd5c50d9c5ef6b981a5aa942e127ae9e55dc20`; review SHA-256 is `1a5d39660b751e772f4bcaa39aa38cc2d06dc568736aca9bf2bf5e33723552a4`, PDF SHA-256 `21f3b92f864e512e68891998b7321157b6e1c0da22e9b6d20d63f7238464a864`, HTML SHA-256 `2fc37db4953183e7a09992cbdf60cc6a5734266cf9f0a810096bac2ca83cf7db`. All 50 newly rendered page PNGs have the same per-file SHA-256 as the exact-head 9c9baed reviewed artifact, so all previously inspected pages remain byte-identical; the PDF bytes changed with the new build reference while rendered pages did not. No customer-guide text or diagram edit was needed.
 
+### 2026-12-07 exact-head build for 9a672ea
+
+After the validation entry and single handoff were committed, the exact clean head `9a672ea113a4cd4eb134cf4853b0d4a2ec150a6a` was rebuilt. It passed with 315 reviewed inputs, 50 pages, 37 diagrams, 15 px minimum gap, no out-of-page content, and `working_tree_dirty=false`. All 50 page PNGs are byte-identical to the prior 197be07 build, which in turn matched the fully reviewed 9c9baed pages. The new PDF SHA-256 is `6cfe857d06c3337c1e24499a21f3fdca1b4d66572d898d0d490cc0bb6028311b`; HTML SHA-256 is `b040446e4c14f93438b59a4c47c6e306e1949550cfffdf9d5caf6363eec8c28f`. These clean pages are also the artifacts validated by Customer Docs CI in run #738. The only source change since 197be07 was the validation/handoff record; customer-facing content and diagrams remain unchanged.
+
 ---
 
 <a id="section-121"></a>
@@ -16188,6 +16192,12 @@ PR run #47790321888 (#736) のattempt 1では、8つのOS/Python構成のうち7
 失敗jobだけを同じhead・コード変更なしでattempt 2として再実行した結果、run #736は成功した。Windows CPython 3.12のsource-tree回帰は733件成功・2件skip、sdist回帰は733件成功・2件skipで、先のCalendar試験も成功した。4配置Hybrid負荷確認は1.043秒で成功し、Linux/Windows CPython 3.12〜3.15の全8 matrix job、Customer Docs、Document PDF両OS、AI offline、Voice dependencies、adapter transferも成功した。合計16 job成功・任意3 job skip・失敗0件。
 
 attempt 1の切断は、#313が変更していないCalendar例で一度発生し、同一headの再実行では再現しなかった。ソース上は認証拒否時にbounded JSON本文を読む前に403を返しており、Windowsでのソケットclose競合の可能性が残る。これは#285の変更・修正ではなく、attempt 2の成功を根本原因解消とは扱わない。追跡が必要なら専用Issueへ分離する。PR #313はDraft、Issue #285はopenのままであり、PR統合・親B19受入・v1.19公開・公開後照合は未完了である。
+
+#### 文書のみの追補head（2026-12-07）
+
+検証状況・進捗表・handoffを同期したDocs-only head `9a672ea113a4cd4eb134cf4853b0d4a2ec150a6a` は、PR run #47802256774 (#738) のattempt 1で成功した。8/8 Windows/Linux CPython 3.12〜3.15 matrixでsource回帰とclean sdist回帰が成功し、合計16 job成功・任意3 job skip・失敗0件。Customer Docs、Document PDF両OS、AI offline、Voice dependencies、adapter transferも成功した。Windows/Python 3.14のsourceとsdist回帰はそれぞれ733件成功・2件skip、既知のCalendar HTTPケースも成功し、Hybrid負荷確認は1.078秒だった。
+
+同じheadからCustomer Docsをclean再生成し、reference `9a672ea113a4cd4eb134cf4853b0d4a2ec150a6a`、dirty=false、315入力、50ページ、37図、最小gap 15 px、範囲外0件、Markdown/PDF/HTML同期を確認した。source SHA-256 `8b0449c5925729d9b6e183dbfedd5c50d9c5ef6b981a5aa942e127ae9e55dc20`、review SHA-256 `1a5d39660b751e772f4bcaa39aa38cc2d06dc568736aca9bf2bf5e33723552a4`。全50ページPNGは197be07 artifactとSHA-256がすべて一致し、直前の9c9baed visual reviewからも50件すべて一致した。顧客向けMarkdown/PDF/HTMLの本文・図は変更していない。
 
 ---
 
