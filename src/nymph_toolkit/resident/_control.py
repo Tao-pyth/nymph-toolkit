@@ -14,6 +14,42 @@ from ._lease import ResidentBusy, acquire_lease
 _LIMIT = 32768
 _SHARING_DELAYS = (.005, .010, .020, .040, .080)
 
+if os.name == "nt":
+    import ctypes
+    from ctypes import wintypes
+    import msvcrt
+
+    _GENERIC_READ = 0x80000000
+    _FILE_SHARE_READ_WRITE = 0x1 | 0x2
+    _OPEN_EXISTING = 3
+    _FILE_ATTRIBUTE_NORMAL = 0x80
+    _kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    _kernel32.CreateFileW.argtypes = (
+        wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD,
+        wintypes.LPVOID, wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE,
+    )
+    _kernel32.CreateFileW.restype = wintypes.HANDLE
+    _kernel32.CloseHandle.argtypes = (wintypes.HANDLE,)
+    _kernel32.CloseHandle.restype = wintypes.BOOL
+
+    def _open_control_fd(path, flags):
+        # The CRT maps a sharing violation to EACCES and drops its WinError.
+        # Preserve the OS code while retaining the CRT's read/write sharing mode.
+        handle = _kernel32.CreateFileW(path, _GENERIC_READ, _FILE_SHARE_READ_WRITE,
+                                       None, _OPEN_EXISTING, _FILE_ATTRIBUTE_NORMAL, None)
+        if handle == wintypes.HANDLE(-1).value:
+            error = ctypes.WinError(ctypes.get_last_error())
+            error.filename = path
+            raise error
+        try:
+            return msvcrt.open_osfhandle(handle, flags)
+        except BaseException:
+            # Ownership transfers to the file descriptor only on success.
+            _kernel32.CloseHandle(handle)
+            raise
+else:
+    _open_control_fd = None
+
 
 def _active_process(pid):
     import ctypes
@@ -37,7 +73,7 @@ def _active_process(pid):
 def _read(path):
     def read_json():
         try:
-            with path.open("rb") as source:
+            with open(path, "rb", opener=_open_control_fd) as source:
                 encoded = source.read(_LIMIT + 1)
             if len(encoded) > _LIMIT:
                 return None
