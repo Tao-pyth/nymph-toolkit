@@ -630,7 +630,7 @@ flowchart LR
 
 取消・期限切れは未保存保証ではありません。所有する取得worker・操作・窓口の後処理を待ち、結果不明はMemory ID等を明示照会します。連携エラーでは中断完了報告と対象のhealth確認を行い、元操作を再送しません。
 
-`python examples/web_demo.py`は所有するローカルHTTPサーバーで取得・出典・明示学習を確認し、後処理後にPASSで終了します。公開サイトの互換性試験とは区別します。[詳細契約・上限・エラー](interaction.md)
+開発候補の公式Webは個別ZIPから導入します。実行例はそのZIPを選び、ローカルHTTPサーバーで取得・出典・明示学習を確認します。[Web ZIPの導入と移行](interaction.md#web-adapter-zip)
 
 <!-- pagebreak -->
 
@@ -1226,6 +1226,8 @@ flowchart LR
 
 常駐コマンドの起動・診断配信・協調停止をWindowsの別プロセスで確認しました。状態照会と競合するJSON読込・制御ファイル操作は、Windowsの共有拒否だけ短い上限付きで再試行します。上限後の読込拒否はエラーのまま返り、所有者不在や停止中へ読み替えません。実サインインは別途検証します。
 
+[#260](https://github.com/Tao-pyth/nymph-toolkit/issues/260)の実機runでは、同一wheel/sdistで86,400.004秒・1,440/1,440サンプルを完了し、活動履歴とMemory記録の全件照合、診断配信停止後の同一runへの再接続、協調停止と子プロセス回収を確認しました。OSスリープ/復帰と実サインインは別の受入ゲートです。CPU・メモリ・履歴サイズは記録していますが、一般的な性能上限は定めていません。[詳細](validation/v1.18-resident-continuity.md)
+
 [常駐コマンドとサインイン設定](resident-runtime.md#resident-commands)
 
 <!-- pagebreak -->
@@ -1257,7 +1259,7 @@ flowchart LR
 
 初期化に成功した構成を `ntk.lock` に記録します。[自作Calendarと公式Documentの実行例](adapter-zip.md#adapter-start)で、2つのZIPを選んで起動できます。
 
-公式Documentは `ntk-document-1.18.0.zip` を利用します。従来のモジュールID、Memoryの接続先とDB、入力先を移行後も使えます。
+公式DocumentとWebはそれぞれのZIPを同じ構成で選べます。従来のモジュールID、Memoryの接続先とDB、入力設定を移行後も使えます。
 
 登録したGitHub配布元のRelease索引から、選択済みアダプタと互換なZIPを確認して次回用に準備できます。利用者が`prepare-updates`を実行して候補を取得します。起動中の構成、`ntk.toml`、成功ロックは変更しません。索引は64 KiB、Release一覧は1 MiB、ZIPは16 MiBまでです。同じ設定での次回起動では、ネットワークへ接続せず候補を再検査します。初期化に成功した場合だけ成功ロックを更新します。新しい版で起動できない場合は、前回成功した構成を`run --last-successful`で明示起動できます。
 

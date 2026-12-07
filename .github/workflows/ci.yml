@@ -74,10 +74,11 @@ jobs:
       - run: python tools/check_docs.py
       - run: python -m pip install -r requirements-dev.txt
       - run: python -m pip install -e .
-      - run: python tools/build_adapter_zip.py document --out-dir dist/adapters
+      - run: python tools/build_adapter_zip.py document web --out-dir dist/adapters --index
       - run: python examples/document_demo.py --adapter-zip dist/adapters/ntk-document-1.18.0.zip
       - run: python examples/cognition_demo.py --adapter-zip dist/adapters/ntk-document-1.18.0.zip
-      - run: python -m pip install --no-deps ./packages/document
+      - run: python examples/web_demo.py --adapter-zip dist/adapters/ntk-web-1.18.0.zip
+      - run: python -m pip install --no-deps ./packages/document ./packages/web
       - run: python -W error -m unittest discover -s tests -t . -v
       - run: python examples/runtime_demo.py
       - run: python examples/registry_demo.py
@@ -91,7 +92,6 @@ jobs:
       - run: python examples/teacher_input_demo.py
       - run: python examples/teacher_input_demo.py --event-alignment
       - run: python examples/calendar_demo.py
-      - run: python examples/web_demo.py
       - run: python examples/agency_demo.py
       - run: python examples/agency_execution_demo.py
       - run: python examples/persona_demo.py
