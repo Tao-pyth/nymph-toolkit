@@ -41,6 +41,16 @@ Node依存は`@discordjs/voice@0.19.2`、`discord.js@14.28.1`、`opusscript@0.1.
 
 明示取得ツール`python tools/prepare_voice_model.py --destination .local/voice-model`も利用できる。取得したzipのサイズ/hashを照合してから展開し、展開されたモデルディレクトリを`model_path`に指定する。Adapter起動時も同梱`model-files.json`の16ファイルと内容を照合する。別モデル・追加/欠落/変更ファイルは拒否する。第三者ライブラリ・モデルの権利表示は各配布元の条件に従う。NTKのwheelにモデルや第三者のNode依存本体は同梱しない。
 
+<a id="voice-zip"></a>
+
+## 個別ZIP（v1.19.0開発候補）
+
+`ntk.discord_voice` は既存の `ntk.voice.observation/1` を提供する別配布物です。既存wheelの `nymph_toolkit.adapters.discord_voice` と `[voice]` extra は互換経路として残り、自動移行しません。ZIPを採用する場合は、Runtime環境へ `vosk==0.3.45` を明示導入し、ZIP内の `src/nymph_toolkit_discord_voice/node/package.json` と `pnpm-lock.yaml` を外部の依存ディレクトリへコピーして、Node.js 24.17以上・pnpm 11.25.0で `pnpm install --frozen-lockfile` を実行します。設定の `node_modules_path` にはその外部ディレクトリを指定します。RuntimeはNode依存とモデルを取得しません。
+
+ZIPを展開し、展開先の `src` を `PYTHONPATH` に加えて `python -m nymph_toolkit_discord_voice.prepare_model --destination MODEL_PATH` を明示実行すると、配布元・サイズ・SHA-256・展開後のファイルmanifestを照合して日本語モデルを準備できます。Voice ZIPの設定は `bot_token_ref = "credential:NTK_DISCORD_BOT_TOKEN"` のような資格情報参照を使い、Discord Bot tokenの実値はNTK既定資格情報ファイルまたは対応する環境変数に登録します。旧wheelの `token_env` と `credentials_file` 設定から自動コピーはしません。
+
+この候補の動作検証範囲はWindows x64とLinux x64です。ZIP metadataはOS種別しか表せません。PyPIの `vosk==0.3.45` はWindows ARM64 wheelを配布しておらず、Linux ARM64はwheelがあるものの本候補では未検証です。これらを受入済みの対応範囲とは扱いません。[配布契約と判断理由](adr/0077-v1.19-discord-voice-zip.md)
+
 ## 設定と同意
 
 factoryは`nymph_toolkit.adapters.discord_voice:factory`、宣言は`contracts.voice.VOICE_CONTRACT`。Coreの`max_frame_bytes`は65536以上。Node/Voskの初期化・停止を含むため、起動/終了の枠は利用環境の実測で設定する。実行例では60秒/30秒を指定する。任意のnative処理の強制終了完了を保証する値ではない。

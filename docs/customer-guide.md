@@ -852,6 +852,8 @@ flowchart LR
 
 文字起こしは推定です。区間長・音量の指標・ゼロ交差率から、感情や人格を断定しません。[導入・同意・現時点の制約](voice.md)
 
+v1.19.0開発候補では、同じ音声契約を使う公式個別ZIPを準備しています。旧wheel経路は残り、ZIPはNode依存・Vosk・モデルを外部へ利用者が明示導入します。現候補の検証対象はWindows x64/Linux x64です。Windows ARM64はVosk公式wheelがなく、Linux ARM64は未検証です。[Voice ZIPの導入条件](voice.md#voice-zip)
+
 ケース別ツールは将来必要な際の任意の診断用です。v1.10の追加確認は不要で、利用者へ再試験を求めません。新たな実受信には、その操作への告知・同意が必要です。[診断手順](voice.md#voice-live-acceptance)
 
 <!-- pagebreak -->

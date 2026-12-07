@@ -154,3 +154,5 @@ Memory原本とCognition学習の削除、睡眠活動の循環、人格の自�
 ## v1.19のInput Candidate個別ZIP
 
 [ADR 0075](0075-v1.19-official-input-candidate-zip.md)は、既存の `ntk.input.prepare/1` を公式ZIPで個別配布し、既存候補台帳と接続する契約を[#285](https://github.com/Tao-pyth/nymph-toolkit/issues/285)で具体化した。音声固有の同意・保持契約と候補連携の詳細はこのADRの前提にせず、それぞれの対応Issueで扱う。
+
+[ADR 0077](0077-v1.19-discord-voice-zip.md)は、既存 `ntk.voice.observation/1` を保つDiscord Voice公式ZIPの境界、依存、モデル、資格情報、ZIP除外、受入条件を[#286](https://github.com/Tao-pyth/nymph-toolkit/issues/286)で具体化した。音声候補とMemoryの連携は[#287](https://github.com/Tao-pyth/nymph-toolkit/issues/287)に分ける。

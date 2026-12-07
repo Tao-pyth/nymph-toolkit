@@ -1,0 +1,38 @@
+schema_version = 1
+package = "ntk.discord_voice"
+version = "1.19.0"
+source = "official"
+factory = "nymph_toolkit_discord_voice:factory"
+
+[compatibility]
+ntk = ["1.18.0", "1.19.0"]
+python = ["3.12", "3.13", "3.14", "3.15"]
+platforms = ["win32", "linux"]
+
+[[provides]]
+id = "ntk.voice.observation"
+version = "1"
+operations = { start_session = "async", stop_session = "async", status = "async", read = "async", revoke = "async" }
+
+[config.node_executable]
+type = "text"
+
+[config.node_modules_path]
+type = "text"
+
+[config.model_path]
+type = "text"
+
+[config.guild_id]
+type = "text"
+
+[config.voice_channel_id]
+type = "text"
+
+[config.bot_token_ref]
+type = "credential_ref"
+label = "Discord Bot token"
+
+[[python_requirements]]
+name = "vosk"
+version = "0.3.45"

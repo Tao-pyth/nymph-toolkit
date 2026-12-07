@@ -34,7 +34,8 @@ class OfficialTextZipTests(unittest.TestCase):
         text_zip = Path(os.environ["NTK_TEST_TEXT_ZIP"])
         index = json.loads(Path(os.environ["NTK_TEST_ADAPTER_INDEX"]).read_text(encoding="utf-8"))
         rows = {entry["package"]: entry for entry in index["packages"]}
-        self.assertEqual(set(rows), {"ntk.document", "ntk.web", "ntk.text_interaction", "ntk.input_candidate"})
+        self.assertEqual(set(rows), {"ntk.document", "ntk.web", "ntk.text_interaction", "ntk.input_candidate",
+                                     "ntk.discord_voice"})
         self.assertEqual(rows["ntk.text_interaction"]["sha256"], sha256(text_zip.read_bytes()).hexdigest())
         with TemporaryDirectory() as temporary:
             root = Path(temporary).resolve()

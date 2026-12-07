@@ -74,7 +74,7 @@ jobs:
       - run: python tools/check_docs.py
       - run: python -m pip install -r requirements-dev.txt
       - run: python -m pip install -e .
-      - run: python tools/build_adapter_zip.py document web text-interaction --out-dir dist/adapters --index
+      - run: python tools/build_adapter_zip.py document web text-interaction discord-voice --out-dir dist/adapters --index
       - run: python examples/document_demo.py --adapter-zip dist/adapters/ntk-document-1.18.0.zip
       - run: python examples/cognition_demo.py --adapter-zip dist/adapters/ntk-document-1.18.0.zip
       - run: python examples/text_interaction_demo.py --adapter-zip dist/adapters/ntk-text-interaction-1.18.0.zip
@@ -192,12 +192,22 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: "24"
+      - run: python tools/build_adapter_zip.py discord-voice --out-dir dist/adapters
+      - run: python -c "from zipfile import ZipFile; ZipFile('dist/adapters/ntk-discord-voice-1.19.0.zip').extractall('.local/discord-voice')"
       - run: python -m pip install ".[voice]"
       - run: npm install --global pnpm@11.25.0
       - run: pnpm --dir src/nymph_toolkit/adapters/discord_voice/node install --frozen-lockfile
+      - run: pnpm --dir .local/discord-voice/src/nymph_toolkit_discord_voice/node install --frozen-lockfile
       - run: node --test tests/voice/test_bridge.mjs tests/voice/test_dependencies.mjs
+      - run: node --test tests/voice/test_bridge.mjs tests/voice/test_dependencies.mjs
+        env:
+          NTK_TEST_VOICE_ADAPTER_DIR: .local/discord-voice/src/nymph_toolkit_discord_voice
       - run: python tools/prepare_voice_model.py --destination .local/voice-model
       - run: python -W error tools/validate_voice_asr.py --model .local/voice-model
+      - run: python -m nymph_toolkit_discord_voice.prepare_model --destination .local/voice-model
+        env:
+          PYTHONPATH: .local/discord-voice/src
+      - run: python -W error tools/validate_voice_asr.py --model .local/voice-model --adapter-zip dist/adapters/ntk-discord-voice-1.19.0.zip
   ai-transport:
     name: AI transport (offline)
     if: *full-checks
