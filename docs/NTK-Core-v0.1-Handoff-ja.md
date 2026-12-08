@@ -166,58 +166,59 @@ R37でv1.10まで実装・検証を反復する目標が指示された。v1.4�
 104. [ADR 0064 v1.17 公式Documentの個別配布](#section-104)
 105. [ADR 0065 Windows常駐制御ファイルの共有競合](#section-105)
 106. [ADR 0078 Desktop Adapterの初期観測契約（提案）](#section-106)
-107. [NTK開発ロードマップ](#section-107)
-108. [受入基準・検討案と検証記録](#section-108)
-109. [Core採用事項と検証証拠の対応](#section-109)
-110. [顧客向け契約・利用ガイドの検証記録](#section-110)
-111. [v1.3候補までの実装機能と資料の整合点検](#section-111)
-112. [v0.9.0利用者向けDocsの検証記録](#section-112)
-113. [v0.2 Runtime受入記録](#section-113)
-114. [v0.3受入記録](#section-114)
-115. [v0.4の受入記録](#section-115)
-116. [v0.5の受入確認と検証経過](#section-116)
-117. [v0.6の受入確認と検証経過](#section-117)
-118. [v0.7の受入確認と検証経過](#section-118)
-119. [v0.8 統合・障害・負荷検証記録](#section-119)
-120. [v0.9 Core機能完成の検証記録](#section-120)
-121. [v1.0 Core接続契約の検証](#section-121)
-122. [v1.1 Memoryの受入記録](#section-122)
-123. [v1.10 睡眠活動・音声観測の検証記録](#section-123)
-124. [B13-01 固定教材の基準結果](#section-124)
-125. [B13-01 日本語分節の検証](#section-125)
-126. [B13-02 教師入力の検証](#section-126)
-127. [B14-03 予定表の入力画面と活動選択の検証](#section-127)
-128. [B14-03 予定表の保存・照会の検証](#section-128)
-129. [B14-02 短文と出典付き観測の照合](#section-129)
-130. [B14-01 短文の役割・時制・否定の検証](#section-130)
-131. [v1.14 統合受入記録（開発候補）](#section-131)
-132. [B15-01 短い日本語対話の検証](#section-132)
-133. [B16-01・02 教師による候補判断と容量の検証](#section-133)
-134. [B16-01・02 固定評価版1の結果](#section-134)
-135. [B17-05・06 アダプタ構成の事前検証](#section-135)
-136. [B17-05・06 アダプタ構成の起動と再現](#section-136)
-137. [B17-05 アダプタZIP導入前検証](#section-137)
-138. [B17-01 入力候補台帳の検証](#section-138)
-139. [B17-03 診断配信の停止と再接続](#section-139)
-140. [B17-02 PDFのページ出典と明示取込](#section-140)
-141. [v1.17候補 — 公式Document ZIP](#section-141)
-142. [B17 Windows常駐制御JSONの共有競合検証](#section-142)
-143. [B17-03・04 Windows常駐所有の検証](#section-143)
-144. [B17-03・04 Windowsサインイン設定と常駐コマンドの検証](#section-144)
-145. [v1.2 Document Adapterの受入・検証記録](#section-145)
-146. [v1.3 Cognitionの受入・検証記録](#section-146)
-147. [v1.4 B04実装・検証記録](#section-147)
-148. [v1.5 Agencyの検証記録](#section-148)
-149. [v1.6 Agency活動循環の検証記録](#section-149)
-150. [v1.7 Personaの検証記録](#section-150)
-151. [v1.8 Persona連携の検証記録](#section-151)
-152. [v1.9 Sleep初期機能の検証記録](#section-152)
-153. [WindowsのTCP終了処理の修正・検証（#94）](#section-153)
-154. [開発準備とGit運用](#section-154)
-155. [マイルストーンと親子Issueの運用](#section-155)
-156. [公開準備とリリース手順](#section-156)
-157. [変更履歴](#section-157)
-158. [Apache License 2.0（原文）](#section-158)
+107. [ADR 0079 認知資産・処理計測・睡眠計画を結ぶメタ認知基盤（提案）](#section-107)
+108. [NTK開発ロードマップ](#section-108)
+109. [受入基準・検討案と検証記録](#section-109)
+110. [Core採用事項と検証証拠の対応](#section-110)
+111. [顧客向け契約・利用ガイドの検証記録](#section-111)
+112. [v1.3候補までの実装機能と資料の整合点検](#section-112)
+113. [v0.9.0利用者向けDocsの検証記録](#section-113)
+114. [v0.2 Runtime受入記録](#section-114)
+115. [v0.3受入記録](#section-115)
+116. [v0.4の受入記録](#section-116)
+117. [v0.5の受入確認と検証経過](#section-117)
+118. [v0.6の受入確認と検証経過](#section-118)
+119. [v0.7の受入確認と検証経過](#section-119)
+120. [v0.8 統合・障害・負荷検証記録](#section-120)
+121. [v0.9 Core機能完成の検証記録](#section-121)
+122. [v1.0 Core接続契約の検証](#section-122)
+123. [v1.1 Memoryの受入記録](#section-123)
+124. [v1.10 睡眠活動・音声観測の検証記録](#section-124)
+125. [B13-01 固定教材の基準結果](#section-125)
+126. [B13-01 日本語分節の検証](#section-126)
+127. [B13-02 教師入力の検証](#section-127)
+128. [B14-03 予定表の入力画面と活動選択の検証](#section-128)
+129. [B14-03 予定表の保存・照会の検証](#section-129)
+130. [B14-02 短文と出典付き観測の照合](#section-130)
+131. [B14-01 短文の役割・時制・否定の検証](#section-131)
+132. [v1.14 統合受入記録（開発候補）](#section-132)
+133. [B15-01 短い日本語対話の検証](#section-133)
+134. [B16-01・02 教師による候補判断と容量の検証](#section-134)
+135. [B16-01・02 固定評価版1の結果](#section-135)
+136. [B17-05・06 アダプタ構成の事前検証](#section-136)
+137. [B17-05・06 アダプタ構成の起動と再現](#section-137)
+138. [B17-05 アダプタZIP導入前検証](#section-138)
+139. [B17-01 入力候補台帳の検証](#section-139)
+140. [B17-03 診断配信の停止と再接続](#section-140)
+141. [B17-02 PDFのページ出典と明示取込](#section-141)
+142. [v1.17候補 — 公式Document ZIP](#section-142)
+143. [B17 Windows常駐制御JSONの共有競合検証](#section-143)
+144. [B17-03・04 Windows常駐所有の検証](#section-144)
+145. [B17-03・04 Windowsサインイン設定と常駐コマンドの検証](#section-145)
+146. [v1.2 Document Adapterの受入・検証記録](#section-146)
+147. [v1.3 Cognitionの受入・検証記録](#section-147)
+148. [v1.4 B04実装・検証記録](#section-148)
+149. [v1.5 Agencyの検証記録](#section-149)
+150. [v1.6 Agency活動循環の検証記録](#section-150)
+151. [v1.7 Personaの検証記録](#section-151)
+152. [v1.8 Persona連携の検証記録](#section-152)
+153. [v1.9 Sleep初期機能の検証記録](#section-153)
+154. [WindowsのTCP終了処理の修正・検証（#94）](#section-154)
+155. [開発準備とGit運用](#section-155)
+156. [マイルストーンと親子Issueの運用](#section-156)
+157. [公開準備とリリース手順](#section-157)
+158. [変更履歴](#section-158)
+159. [Apache License 2.0（原文）](#section-159)
 
 ---
 
@@ -844,7 +845,7 @@ v1.5は親#15・子#132〜#136を先行登録し、ADR 0032（`docs/adr/0032-v1.
 
 ## NTK 契約・利用ガイド
 
-**Nymph Toolkit / 対象 v1.17.0（開発候補） / 公開版 v1.13.0 / 2026-12-06**
+**Nymph Toolkit / 対象 v1.17.0（開発候補） / 公開版 v1.13.0 / 2026-12-08**
 
 ### この資料で分かること
 
@@ -1607,6 +1608,8 @@ persona設定を省略すると従来動作・DB形式1を維持します。有�
 
 v1.9候補では、Memoryの原記録とCognitionの教師注釈を読み、Sleep自身の統合根拠を整理します。Coreは接続・実行を管理し、経験の価値を判断しません。
 
+学習にかかる時間を見積もり、探索や睡眠を計画するメタ認知は設計提案の段階です。開発ロードマップ（`docs/roadmap.md#metacognition-roadmap`）
+
 ```mermaid
 flowchart LR
     E["Memory原記録<br/>Cognition注釈"] -->|"読出し・照合"| S["Sleep<br/>統合・減衰・夢・修正案"]
@@ -2066,7 +2069,7 @@ flowchart LR
 
 異常時と停止未確認時は前回の起動IDを指定します。サインイン起動は利用者が `autostart enable` で設定し、 `autostart disable` で解除します。
 
-常駐コマンドの起動・診断配信・協調停止をWindowsの別プロセスで確認しました。状態照会と競合するJSON読込・制御ファイル操作は、Windowsの共有拒否だけ短い上限付きで再試行します。上限後の読込拒否はエラーのまま返り、所有者不在や停止中へ読み替えません。実サインインは別途検証します。
+常駐コマンドの起動・診断配信・協調停止をWindowsの別プロセスで確認しました。状態照会と競合するJSON読込・制御ファイル操作は、Windowsの共有拒否だけ短い上限付きで再試行します。上限後の読込拒否はエラーのまま返り、所有者不在や停止中へ読み替えません。実サインインでも異常終了・停止未確認の両方で自動起動が保留され、前回IDを指定すると回復できました。実機記録（`docs/validation/v1.17-resident-signin.md`）
 
 常駐コマンドとサインイン設定（`docs/resident-runtime.md#resident-commands`）
 
@@ -7939,6 +7942,10 @@ ADR 0065（`docs/adr/0065-v1.17-resident-control-sharing.md`）は、Windows常�
 
 ADR 0078（`docs/adr/0078-desktop-observation-proposal.md`）は、Windows 11での観測・許可撤回・常駐時の再接続を [#290](https://github.com/Tao-pyth/nymph-toolkit/issues/290) で判断するための未採用の提案。
 
+### 認知資産・処理計測・睡眠計画
+
+ADR 0079（`docs/adr/0079-metacognition-foundation-proposal.md`）は、MC-01〜16の設計提案、既存契約、移行と実装前の判断を整理する。
+
 ---
 
 <a id="section-41"></a>
@@ -12046,6 +12053,114 @@ v1.17開発候補に採用。 [#255](https://github.com/Tao-pyth/nymph-toolkit/i
 
 <a id="section-107"></a>
 
+収録元 `docs/adr/0079-metacognition-foundation-proposal.md`
+
+## ADR 0079 認知資産・処理計測・睡眠計画を結ぶメタ認知基盤（提案）
+
+2026年12月7日。**状態は設計提案。** MC-01〜16を開発計画に登録する。スキーマの破壊的変更は検討可能である。移行方式、配置、Contract、係数、実装・配布版の確定には各子Issueでの判断が必要になる。段階と担当Issue（`docs/roadmap.md#metacognition-roadmap`）・受入方法（`docs/acceptance.md#metacognition-acceptance`）
+
+### 何を自己観測するか
+
+メタ認知とは、Nymphが自身の認知状態・能力・処理過程を観測し、その有効性と必要資源を評価・予測して認知活動を調整する能力である。世界を学ぶ循環では、観測から有用な特徴・概念を獲得し、独立した経験で予測を確かめる。学び方を学ぶ循環では、その獲得方法・費用・改善量を内部経験として記録し、次に何を調べ、何を整理し、どれだけ時間を割くかを選ぶ。睡眠前の予測と睡眠後の実績を結ぶことで、二つの循環を同じ条件で比較できる。
+
+### 現行の境界と配置候補
+
+照合基点はmainの `aa4746489709084f5b53d991faf5a64087f7d1fd`。教師の区切り・ラベルと出典の扱いはADR 0029（`docs/adr/0029-v1.3-cognition-learning.md`）、訂正はADR 0031（`docs/adr/0031-v1.4-text-web-and-correction.md`）、Sleepの保持強度・夢・人格修正案はADR 0037（`docs/adr/0037-v1.9-sleep.md`）に従う。Agencyの `_model.py` はrestの基礎得点を `max(sleep_pressure, cognitive_load)` としており、Personaや実行結果の扱いはADR 0036（`docs/adr/0036-v1.8-persona-agency.md`）とADR 0034（`docs/adr/0034-v1.6-agency-execution.md`）で確認する。後続開発の照合先は[原本失効と派生履歴 #271](https://github.com/Tao-pyth/nymph-toolkit/issues/271)と[観測・欠損を扱うSelf-Model案 #296](https://github.com/Tao-pyth/nymph-toolkit/issues/296)。これらの受入状態は各Issueで追跡する。
+
+| 所有者 | 担当する値・操作 |
+|---|---|
+| Core | 接続の許可・固定、活動の受付、ライフサイクルと結果。通信はCore経由またはCoreが管理・許可した直接接続を利用する。ADR 0015（`docs/adr/0015-core-authorized-direct-communication.md`） |
+| Memory / Cognition | Memoryは原本・現在の有効性・出典、Cognitionは体験範囲・特徴・概念・形成履歴と内部探索を所有する。 |
+| Metacognition（候補） | 観測・評価・予測、認知方針と睡眠計画の提案。所有機能に公開契約で要求する。 |
+| Self-Model / Persona | Self-Modelが出典付きの自己状態を統合参照し、Personaが長期特性を所有する。 |
+| Sleep / Agency | Sleepが予算内の整理と夢を実行し結果を報告する。Agencyが活動・入眠・覚醒と変更を判断し、Coreへの要求と結果を記録する。 |
+
+初期の計測をCognition内部に置くと処理位置と件数を結び付けやすい。Self-Model内の配置は参照を集めやすい反面、状態の表現と方針決定が混在する。独立Subsystemは睡眠・活動を横断しやすいが、通信と欠損処理が増える。後者を最終候補とし、MC-12で実測費用、任意構成時の挙動、配布と契約版を比較して判断する。ディレクトリ・ファイル名は実装時に既存のcontracts、subsystems、factoryと照合する。
+
+### MC-01・02　型、原本、移行
+
+L0 Observation → L1 Experience → L2 Feature → L3 Concept → L4 Cognitive Unit → L5 Cognitive Structure → L6 Meta-Cognitive Model。階層は資産の意味を示す。獲得済み概念を特徴として参照する再帰的学習には版付き依存を使う。
+
+| 型の候補 | 保持内容 |
+|---|---|
+| ObservationRecord / ExperienceSpan | 原本のID、fingerprint、出典、観測条件、位置または時刻の範囲 |
+| FeatureDefinition / FeatureOccurrence / FeatureEvaluation | 型付き演算式と依存、出現位置・値、独立評価での有用性・計算費用 |
+| ConceptDefinition / ConceptEvaluation | 特徴分布と識別・予測モデル、評価例に対する誤差 |
+| CognitiveUnit / CognitiveStructure / CognitiveRevision | 文脈付き関係、複数関係の構造、形成・統合・分離・置換の履歴 |
+| CognitiveWorkItem / CognitiveMetrics / ComputeProfile | 登録課題と残作業、時間窓ごとの計測、処理別・環境別の性能履歴 |
+| MetaCognitiveModel / CognitivePolicy | 自身の能力についての根拠、評価済みの手法と選択可能な予算・パラメータ |
+| SleepPlan / ConsolidationReport | 目的・見積り・期限・終了方針、実績・残務・能力とコストの前後差 |
+
+型ごとに必須項目と参照先を制約し、共通のID、revision、出典、依存版を定める。旧学習例は原本参照と特徴出現へ分解可能かを評価する。tokensは旧言語特徴、conceptsは教師由来のラベル候補として識別する。頻度・後続語確率は特徴統計・事象遷移の特殊例として試す。過去revision、Sleep周期、Agency判断、Memory原本とfingerprintを保存し、変換不能な例を理由付きで旧形式のまま読める方法を比較する。Sleep保持強度から有用性や維持コストを推定で埋めない。原本の失効後は派生履歴を当時の根拠として照会し、新しい学習に使う原本を現在の所有者で確認する。
+
+MC-01の着手判断には、旧新Contractの共存・廃止表、実データを変更しない移行試行、件数・ID・来歴の突合、途中停止時の復旧方法を含める。採用する破壊的変更ごとに利用者の操作、理由と移行経路を記録する。
+
+### MC-03〜07　体験範囲から知識へ
+
+同じ原本で特徴ごとに重なり合う範囲を持つ。MFPE候補は、同一出現・順序・観測条件を保ち、距離 `d(f(X[a:b]), f(X)) ≤ ε_f` を満たす最短の閉区間（長さ `b−a+1`）。固定長・時間・イベント境界から直接演算の参照位置を追い、両端を縮小する。尺度と探索予算を記録し、近似と最短確認済みを区別する。睡眠時は有効な原本を獲得済み特徴で再分節できる。
+
+頻度・平均・分散・変化量・間隔・反復は直接算出する。探索する場合には型付きFeature DSLで比較、統計、時系列、記号列、論理、版付き特徴参照を組み合わせる。例は `count`、`interval`、`repeat`、`feature_ref`。演算子の許可リスト、深度、回数、依存と予算により式を評価する。正規化とハッシュ、型・出現範囲索引、依存グラフを候補生成に使う。生成前に除外した件数と実際に評価した件数を分ける。
+
+未教示の特徴群から暫定概念を作り、識別能力・予測誤差を測る。一般化・統合・分離、概念間の関係仮説、支持・反証を履歴へ残し、手法ごとの改善と処理量を独立データで比較する。
+
+### MC-08〜10・12　有限資源の観測と選択
+
+| 量 | 提案する計算と解釈 |
+|---|---|
+| 潜在探索空間 | 型と範囲から生成可能な候補数またはその対数。 |
+| 認知処理量 | 種類別件数と重みの積和 `W = Σ nᵢwᵢ`（CWU）。将来の課題は入力長、式深度、依存数による補正を比較する。 |
+| 認知負荷 | 同じ時間窓の要求量と予算から `L = 1000 min(1, W_required/B)`。予算ゼロ・欠測時の表現を決める。 |
+| 認知負債 | 登録した未完了課題の残CWUの和。特徴形成、概念形成、矛盾解消、原本再評価、最適化、体験分節を区別する。 |
+| 実計算負荷 | CPU時間、経過時間、メモリなどを処理環境と組にして計測する。 |
+
+注意の候補式は `A(q) = (w_g G + w_i I + w_n N + w_u U)/(1 + λ Ĉ)`。目標関連性、情報獲得、新規性、緊急性、正規化コストを用いる。低頻度・高コストの自由探索に枠を設ける。覚醒中の予算配分40/25/15/10/10（活動・特徴・学習・再評価・自由探索）とCWU重みは実験用。Cognitionが内部予算を割り当て、外部活動を選ぶAgencyに観測を提供する。
+
+ComputeProfileは処理種別の `r = W/T` を計測し、指数移動平均 `r̂ ← (1−α)r̂ + αr` を試す。標本数・環境・手法版・予算・不確かさを添え、未校正は `uncalibrated` とする。実行環境やアルゴリズムの変更時に再校正する。学習・探索効率、独立例の予測、圧縮、矛盾解決、時間予測、最適化効果にはそれぞれ分母と観測期間を持たせる。
+
+### MC-11・13・14　睡眠計画、整理、夢
+
+睡眠圧P（0〜1000）、登録済み残債Z（CWU）、今回選んだ作業W（CWU）、見積時間T（秒）を個別に渡す。直列モデルは `T_work = T₀ + Σ Ŵₖ/r̂ₖ`。休息と処理を同時に行える仮定では `T_sleep = max(T_rest, T_work) + margin` を試す。圧の低下と処理の重なりは検証対象。並列化する場合は依存・競合を含む別モデルが必要になる。
+
+1. メタ認知が処理種類別の件数・速度と未処理課題を照合し、必須・最適化・探索の別予算、余裕、期限、終了条件の組合せを含むSleepPlanを提案する。
+2. Agencyが活動予定と必要性を評価して入眠を決定し、Coreへ活動を要求する。Sleepは必須課題、特徴整理、概念・知識の再編、夢による探索を実行する。残CWUと現在速度から残時間を更新する。
+3. 整理は完全重複、論理簡約、再計算可能キャッシュ、統計的冗長、認知能力への影響、依存先を含む新revisionの順で試す。誤差E、計算費C、保持費Mの目的関数 `J = αE + βC + γM` と、整理費用を1日当たり削減量で割った回収日数を比較する。状態はactive/dormant/archived/supersededを候補とし、原本の物理削除は所有側の契約に従う。
+4. 夢は組合せ、矛盾解消、境界探索、予測検証、再構成を試せる。独立予算に収め、結果を内部仮説として記録する。現実の支持は別の有効な観測に求める。既存の夢の失効・Persona修正根拠の条件を照合する。
+5. Sleepが整理前後の処理コスト・特徴数・予測精度・残債、予定/実績/誤差、終了理由・繰越をConsolidationReportへ記録する。Agencyが覚醒・次の活動を判断する。期限到達は既存の通知・安全な区切り・後処理の契約に従う。報告を次回の内部経験として照会する。
+
+### MC-15・16　自己状態と活動予定
+
+| 観測期間 | Self-Modelから参照する候補 |
+|---|---|
+| 短期 | 認知負荷、睡眠圧、実行中課題、利用可能予算、注意対象、終了予測 |
+| 中期 | 負債、推定睡眠時間、冗長性、予測誤差、未解決の矛盾、学習効率 |
+| 長期 | 認知能力、性能履歴、概念形成の精度、最適化能力、時間推定精度、認知方針 |
+
+項目ごとに元の所有者・観測時刻・出典・revision・欠損理由を付けて参照する。複数機能の取得時刻の差を残す。Agencyは次の活動時刻から余裕込みの睡眠時間を引いた最遅入眠時刻、現在の活動価値、睡眠圧・負債・改善見込みを比較する。たとえば次の活動まで180分、見積り90分（余裕込み）なら入眠までの余裕は90分。見積りがない場合や予定枠に収まらない場合の選択をMC-16で決める。
+
+### Contract候補とメタ認知自体の費用
+
+照会・登録・適用の候補は `ntk.cognition.metrics`、`ntk.cognition.work`、`ntk.cognition.optimization`、評価・予測・方針は `ntk.metacognition.monitoring`、`ntk.metacognition.estimation`、`ntk.metacognition.policy`、睡眠側は `ntk.sleep.planning`、`ntk.sleep.reporting`、統合参照は `ntk.self_model.cognition`。提供者・要求者、版、出典、観測時刻、推定法、欠損、予算、失敗・再照会を対応する子Issueで判断する。Metacognitionによる他機能のDB直接更新を許さない。
+
+自己観測は集計・増分評価・版付き推定の再利用を候補とし、メタ評価の階層・予算・探索終了条件を制約する。回避できたCWUから自己観測・評価のCWUを引く。長期で赤字のときは詳細時間観測の頻度や評価手法を調整し、その後の予測誤差も測る。定義済み認知演算の全件計数は維持する（2026-12-08追補）。初期の方針学習は既定の手法の統計的選択と許可された範囲の調整に限る。任意コード実行、契約や安全制約の自己改変、Coreの定期評価を導入しない。
+
+### 2026-12-08 追補：CWU計測原則の採用と残る実装判断
+
+ユーザーの2026年12月8日の反映指示に基づき、以下の計測原則を採用する。ADR全体の他の方式・係数・公開契約は引き続き提案であり、実装・受入完了を意味しない。設計・検証は [MC-09a #336](https://github.com/Tao-pyth/nymph-toolkit/issues/336)、実装は MC-09 #319 と後続課題で追跡する。
+
+- 定義済み認知演算の実行量は全件計数する。CPU命令の逐次計数や個別イベントの永続化は要求しない。既存変数・集計結果と境界一括計数を優先し、正常完了・中断・例外・取消時の実行済み量を区別する。再試行や集計で二重計上しない。計測有無で認知処理の論理結果を変えない。
+- 生件数、入力規模、計数定義版、CWU重み版、アルゴリズム版、時間窓、出典を保持する。CWUは版付きの重み積和とし、環境固有の速度はComputeProfileに分離する。定義済み計数の実測ゼロ・未観測・欠測・部分計測・未校正を区別する。未定義の処理は完全計数済みと称さない。
+- 演算分類は入力・検索・特徴・概念・推論・整合性・最適化・記憶・夢・メタ認知を候補に、各機能の実装に合わせ拡張する。基本走査、追加走査、一致集計、概念集計、根拠構築、ソート規模を区別する。近似計算量を実際の演算回数と混同しない。
+- CPU時間・経過時間は処理種類・規模別に標本化できる。未校正、新規手法、低頻度高負荷、異常時は優先計測し、予測誤差と予算から頻度を調整する。標本率は固定せず、標本化で全件CWU計数を置換しない。計測区間・標本数・選択法・不確かさを記録する。CPU時間と実効経過時間を区別し、環境・手法・資源割当変更時に再校正する。
+- 計測CPU費用は同一条件で (計測ありCPU時間 − 計測なしCPU時間) / 計測なしCPU時間 として評価し、5%以内を努力目標とする。ゼロ分母は別掲。計数・時計・集計・永続化・通信の費用を分けて総費用も評価する。既存のメタ認知予算比率10%以下は別指標の暫定目標。費用超過時は計数の完全性を損なわず、詳細時間観測頻度等を調整し、理由を残す。自己観測の費用と長期的な回避CWUを比較する。
+- SleepPlanは睡眠圧、全残債、選択した予定CWU、実効速度、休息・待機・余裕を分ける。開始時見積り・途中更新・実績CWUと時間をConsolidationReportに保持し、自己観測費用も予算に含める。予測誤差20%以下の既存暫定目標を維持する。休息との重なりや余裕率は未決。
+- 12月8日の照会処理の合成実験では重み付きCWUの模擬睡眠時間MAPE 8.15%、詳細計測全体を5%標本化した場合のCPU増加率2.69%が報告された。全件計数維持時の5%達成、実Sleep、Windows実機、メモリ・IPC・永続化を含む総費用は未検証。これらの数値、重み、時間窓、標本率、EMA係数、余裕率を正式仕様に固定しない。
+
+撤回する方式は、全件CWUの標本置換、入力規模や単純走査数のみをCWUとする方式、CPU時間とCWUの同一視、睡眠圧からの直接時間換算、5%費用を絶対合格条件とする方式。比較実験の対照としては残してよい。MC-09aで計数契約と固定例を、MC-12で性能校正・頻度・配置を、MC-13/14で実睡眠の予測・実績を検証する。
+
+---
+
+<a id="section-108"></a>
+
 収録元 `docs/roadmap.md`
 
 ## NTK開発ロードマップ
@@ -12504,9 +12619,56 @@ v1.18では単一Runtimeの24時間連続運転と、スリープ復帰・協調
 
 計画の検討は先行する製品の受入と並行できる。実装へ進む段階で、対象範囲・先行条件・公開契約・検証方法を関連ADRと子Issueに記録する。必要なマイルストーン・親Issue・子IssueはIssue運用（`docs/issue-workflow.md`）に従う。配分を変える場合は、その理由、後続への依存、受入への影響をロードマップへ反映する。
 
+<a id="metacognition-roadmap"></a>
+
+### メタ認知基盤の開発計画（2026年12月7日）
+
+Nymphが自身の認知処理を観測し、特徴や学習方法の有用性と費用を見積もって、次に調べる対象と整理に使う時間を選ぶ。そのためのMC-01〜16を七段階で扱う。v1.24〜v1.27は開発段階の候補番号で、実際の配布版は配布物ごとの採番（`docs/release.md#distribution-versioning`）に従う。方式・閾値・公開日は未確定。設計提案と現行契約の照合（`docs/adr/0079-metacognition-foundation-proposal.md`）・受入方法と実験目標（`docs/acceptance.md#metacognition-acceptance`）
+
+#### 未完了段階から引き継ぐ条件
+
+| 既存段階 | 参照する課題 | 後続での用途 |
+|---|---|---|
+| [v1.18](https://github.com/Tao-pyth/nymph-toolkit/milestone/28) | [#271](https://github.com/Tao-pyth/nymph-toolkit/issues/271) → MC-01・02 | 原本の置換・忘却後にも派生履歴を追跡できる固定例を、認知資産の移行検証で再利用する。 |
+| [v1.19](https://github.com/Tao-pyth/nymph-toolkit/milestone/29) | [#284](https://github.com/Tao-pyth/nymph-toolkit/issues/284) → MC-02 | 音声を観測元に選ぶ場合の同意・撤回・保持可能範囲を引き継ぐ。合成原本で開始でき、音声収集を前提にしない。 |
+| [v1.20](https://github.com/Tao-pyth/nymph-toolkit/milestone/30) | [#290](https://github.com/Tao-pyth/nymph-toolkit/issues/290) → MC-02 | Desktop観測を利用する場合は項目別許可と撤回時の扱いを引き継ぐ。初期検証は固定観測列で行える。 |
+| [v1.21](https://github.com/Tao-pyth/nymph-toolkit/milestone/31) | [#296](https://github.com/Tao-pyth/nymph-toolkit/issues/296) → MC-15・16 | 値の所有者、出典・版・時刻、未観測と実測ゼロの固定例を、後続の短中長期の観測と活動判断に引き渡す。 |
+| [v1.22](https://github.com/Tao-pyth/nymph-toolkit/milestone/32) | [#300](https://github.com/Tao-pyth/nymph-toolkit/issues/300) → MC-01・12 | 旧学習例、原本参照、revision、周期・判断履歴の復元を移行前の比較対象とする。環境依存の性能値には別の再校正判定を置く。 |
+| [v1.23](https://github.com/Tao-pyth/nymph-toolkit/milestone/33) | [#304](https://github.com/Tao-pyth/nymph-toolkit/issues/304) → MC-05・07・11 | 独立の評価会話と既習課題を区別し、言語特徴を再構成した際の識別・予測の回帰比較に利用する。 |
+
+既存課題はそれぞれの受入条件で進める。v1.3〜v1.7・v1.14〜v1.17で定めた教師付き学習、活動、人格、言語・入力の契約は互換性の照合元とする。新しい機能の受入は次表の子Issueが担当する。
+
+#### 新規段階と着手順
+
+| Phase | 開発段階・親Issue | 目的 | 子Issue（着手順の目安） |
+|---|---|---|---|
+| 0 | [v1.24](https://github.com/Tao-pyth/nymph-toolkit/milestone/34)・[#314](https://github.com/Tao-pyth/nymph-toolkit/issues/314) | 認知資産と観測原本の契約 | [MC-01 型付き認知資産と旧データの移行境界](https://github.com/Tao-pyth/nymph-toolkit/issues/315) → [MC-02 観測原本と有効性の参照](https://github.com/Tao-pyth/nymph-toolkit/issues/316) |
+| 1 | [v1.24](https://github.com/Tao-pyth/nymph-toolkit/milestone/34)・[#314](https://github.com/Tao-pyth/nymph-toolkit/issues/314) | 直接特徴・体験範囲・処理量の計測 | [MC-09a 計測契約の設計・検証](https://github.com/Tao-pyth/nymph-toolkit/issues/336) → [MC-09 最初の特徴処理からの処理量計測](https://github.com/Tao-pyth/nymph-toolkit/issues/319) → [MC-04 原本位置を返す直接特徴](https://github.com/Tao-pyth/nymph-toolkit/issues/318) → [MC-03 特徴を保持する最短体験範囲（MFPE）](https://github.com/Tao-pyth/nymph-toolkit/issues/317) |
+| 2 | [v1.25](https://github.com/Tao-pyth/nymph-toolkit/milestone/35)・[#320](https://github.com/Tao-pyth/nymph-toolkit/issues/320) | 自律的な特徴・概念形成 | [MC-06 候補を生成する前の枝刈り](https://github.com/Tao-pyth/nymph-toolkit/issues/322) → [MC-05 制約付き特徴式による自律的特徴獲得](https://github.com/Tao-pyth/nymph-toolkit/issues/321) → [MC-07 概念・関係仮説・知識の形成](https://github.com/Tao-pyth/nymph-toolkit/issues/323) |
+| 3 | [v1.25](https://github.com/Tao-pyth/nymph-toolkit/milestone/35)・[#320](https://github.com/Tao-pyth/nymph-toolkit/issues/320) | 注意・負荷・負債による資源配分 | [MC-10 認知負荷と登録済み課題の負債](https://github.com/Tao-pyth/nymph-toolkit/issues/325) → [MC-08 注意と自由探索への予算配分](https://github.com/Tao-pyth/nymph-toolkit/issues/324) |
+| 4 | [v1.26](https://github.com/Tao-pyth/nymph-toolkit/milestone/36)・[#326](https://github.com/Tao-pyth/nymph-toolkit/issues/326) | 処理性能と睡眠時間の推定 | [MC-12 処理種類別の性能学習](https://github.com/Tao-pyth/nymph-toolkit/issues/328) → [MC-13 睡眠処理量・時間とSleepPlan](https://github.com/Tao-pyth/nymph-toolkit/issues/329) |
+| 5 | [v1.26](https://github.com/Tao-pyth/nymph-toolkit/milestone/36)・[#326](https://github.com/Tao-pyth/nymph-toolkit/issues/326) | 睡眠による整理と独立評価 | [MC-11 冗長特徴の整理と依存履歴](https://github.com/Tao-pyth/nymph-toolkit/issues/327) → [MC-14 睡眠・夢の予算付き実行と結果報告](https://github.com/Tao-pyth/nymph-toolkit/issues/330) |
+| 6 | [v1.27](https://github.com/Tao-pyth/nymph-toolkit/milestone/37)・[#331](https://github.com/Tao-pyth/nymph-toolkit/issues/331) | 自己状態を反映した活動選択 | [MC-15 Self-Modelの短中長期の認知観測](https://github.com/Tao-pyth/nymph-toolkit/issues/332) → [MC-16 Agencyによる認知活動と入眠・覚醒の判断](https://github.com/Tao-pyth/nymph-toolkit/issues/333) |
+
+Phase 0で移行の可否と公開契約差分を確認する。Phase 1では計測形式を最初に決め、直接特徴の出現位置を使ってMFPEを評価する。Phase 2は生成前の枝刈りを先に整え、Phase 3は登録課題の量を基に注意予算を割り当てる。Phase 4の実測性能と予測をPhase 5の睡眠前後で比較し、Phase 6で予定、判断、実行結果までをたどる。各子Issueには先行課題・採否を決める項目・検証方法を記載した。技術選択を採用する際に判断者・適用範囲・移行方法をADRと当該Issueに記録する。
+
+#### 2026-12-08 CWU計測方針の追補
+
+Phase 1では [MC-09a CWU全件計数・計測費用と性能標本化の設計・検証 #336](https://github.com/Tao-pyth/nymph-toolkit/issues/336) を MC-01 後、MC-09実装前の設計・検証補助課題とする（親 #314、v1.24）。七段階と既存MC-01〜16の実装範囲は維持する。
+
+| 段階 | 追加する判断・引継ぎ |
+|---|---|
+| Phase 0・1 / v1.24 | MC-01の計測型、MC-09aの全件計数契約・版・欠測・費用比較をMC-09へ引き渡し、MC-04/03で再利用する。 |
+| Phase 3 / v1.25 | MC-10で部分実行・重複・取消・繰越を区別し、残債に標本推定を混入させない。 |
+| Phase 4 / v1.26 | MC-12でCPU時間と経過時間の標本化・実効速度・再校正・不確かさを評価し、MC-13で予定CWUと睡眠時間を分離する。 |
+| Phase 5 / v1.26 | MC-11/14で自己観測費用を含む最適化の効果、実績CWU、開始時/途中予測と残債を検証する。 |
+| Phase 6 / v1.27 | MC-15/16で実測・推定・欠測と予算内の判断を区別する。 |
+
+全件計数を維持し、時間計測のみ標本化を許容する。計測CPU費用5%以内は努力目標であり、既存のメタ認知予算比率10%以下・睡眠時間予測誤差20%以下とは別の指標である。係数・標本率・時間窓・配置は各Issueで実験後に決定する。ADR 0079追補（`docs/adr/0079-metacognition-foundation-proposal.md`）・受入案（`docs/acceptance.md#metacognition-acceptance`）。
+
 ---
 
-<a id="section-108"></a>
+<a id="section-109"></a>
 
 収録元 `docs/acceptance.md`
 
@@ -13125,9 +13287,64 @@ Documentと自作Calendarを指定して、接続先の契約、依存順、設�
 
 選択したZIPのLOCALとPROCESSのアダプタを起動し、既存契約で照合する。初期化失敗後のロック保持、別ディレクトリでの前回の再現、ZIP不足とハッシュの食い違いを試す。起動と復元の検証（`docs/validation/v1.17-adapter-composition-start.md`）
 
+<a id="metacognition-acceptance"></a>
+
+### メタ認知基盤 B24〜B27 の受入案
+
+段階・担当Issue（`docs/roadmap.md#metacognition-roadmap`）と設計提案（`docs/adr/0079-metacognition-foundation-proposal.md`）に対応する。以下は今後行う検証である。入力・初期保存状態、設定と乱数種、評価用の独立データ、コード・手法版、機材、時間窓、予算を実行前に固定する。論理結果の再現と処理時間の測定分布を別々に記録する。
+
+| 段階 | 子Issue | 固定例で確認する完了条件 |
+|---|---|---|
+| B24 | [MC-01 型付き認知資産と旧データの移行境界](https://github.com/Tao-pyth/nymph-toolkit/issues/315) | 旧DBの複製で移行前後の件数・fingerprint・revision・教師由来を突合する。途中失敗と再試行後も原本・判断・周期履歴を追跡できる。 |
+| B24 | [MC-02 観測原本と有効性の参照](https://github.com/Tao-pyth/nymph-toolkit/issues/316) | active・置換・忘却・欠損の合成原本で新規評価の可否と過去の派生履歴を照合する。 |
+| B24 | [MC-09 最初の特徴処理からの処理量計測](https://github.com/Tao-pyth/nymph-toolkit/issues/319) | 手計算可能な列で件数・CWUの再現性を確認し、壁時計実測は環境と反復の分布で記録する。 |
+| B24 | [MC-04 原本位置を返す直接特徴](https://github.com/Tao-pyth/nymph-toolkit/issues/318) | 固定系列の手計算と値・位置を比較し、組合せ候補生成数ゼロと計測記録を確認する。 |
+| B24 | [MC-03 特徴を保持する最短体験範囲（MFPE）](https://github.com/Tao-pyth/nymph-toolkit/issues/317) | 小さな固定列で全区間を列挙した解と比較し、保持率・縮小コスト・最短確認済みと予算内近似を照合する。 |
+| B25 | [MC-06 候補を生成する前の枝刈り](https://github.com/Tao-pyth/nymph-toolkit/issues/322) | 小さな全列挙対照で生成・評価数、有用候補の回収、上限到達を同時測定する。 |
+| B25 | [MC-05 制約付き特徴式による自律的特徴獲得](https://github.com/Tao-pyth/nymph-toolkit/issues/321) | 事前ラベルを外した規則列と対照列を分離し、未知の規則性の発見と無効な式・深度・回数上限を検証する。 |
+| B25 | [MC-07 概念・関係仮説・知識の形成](https://github.com/Tao-pyth/nymph-toolkit/issues/323) | 未学習の経験で識別・予測を評価し、矛盾例の追加前後で根拠・変更履歴・費用をたどる。 |
+| B25 | [MC-10 認知負荷と登録済み課題の負債](https://github.com/Tao-pyth/nymph-toolkit/issues/325) | 未登録候補、重複登録、一部実行、完了、予算ゼロのケースで負荷と残債を独立に突合する。 |
+| B25 | [MC-08 注意と自由探索への予算配分](https://github.com/Tao-pyth/nymph-toolkit/issues/324) | 同一課題列で再現可能な優先順・予算上限・高コスト低頻度課題の探索機会を確認する。 |
+| B26 | [MC-12 処理種類別の性能学習](https://github.com/Tao-pyth/nymph-toolkit/issues/328) | 既知の時系列で更新値を照合し、未校正・環境変更・データ不足時の扱いと予測誤差を確認する。 |
+| B26 | [MC-13 睡眠処理量・時間とSleepPlan](https://github.com/Tao-pyth/nymph-toolkit/issues/329) | 種類別の固定速度から直列予定時間を手計算し、未校正、休息と処理の重なり、短い活動枠で結果を比較する。 |
+| B26 | [MC-11 冗長特徴の整理と依存履歴](https://github.com/Tao-pyth/nymph-toolkit/issues/327) | 固定の独立評価を整理前後で比較し、失効原本と過去の依存履歴を保存したまま将来コストが減る条件を確認する。 |
+| B26 | [MC-14 睡眠・夢の予算付き実行と結果報告](https://github.com/Tao-pyth/nymph-toolkit/issues/330) | 期限・予算枯渇・中断を注入し安全な区切りと繰越を確認する。夢の追加で現実の根拠数が増えず、実績と推定差が追跡できる。 |
+| B27 | [MC-15 Self-Modelの短中長期の認知観測](https://github.com/Tao-pyth/nymph-toolkit/issues/332) | 未観測・欠損理由・実測ゼロと逐次取得の時刻差を照合し、失効根拠と教示例数を能力値へ転用しないことを検証する。 |
+| B27 | [MC-16 Agencyによる認知活動と入眠・覚醒の判断](https://github.com/Tao-pyth/nymph-toolkit/issues/333) | 固定予定で継続・入眠・推定不足・残枠不足・中断を比較し、余裕の二重計上と期限到達による自動終了を防ぐ。 |
+
+#### 暫定の定量目標
+
+| 指標 | 比較方法 | 実験目標 |
+|---|---|---|
+| 組合せ候補削減率 | 小規模の全列挙に対する生成件数の減少率。有用な規則性の回収率を併記 | 90%以上 |
+| 冗長特徴削減率 | 整理前後の有効特徴集合を同じ識別基準で数える | 20%以上 |
+| 体験特徴保持率 | 同じ出現・順序・条件で許容誤差内に残る割合。近似と最短確認済みを分ける | 99%以上 |
+| 睡眠時間予測誤差 | 余裕・休息条件を記録し予測と実時間の絶対差を実時間で割る。未校正・実時間ゼロは別掲 | 20%以下 |
+| メタ認知費用 | 同じ時間窓の自己観測・予測・評価のCWUを利用可能な認知予算で割る | 10%以下 |
+| 予測精度の低下 | 隔離した同一評価集合で整理前後の正答率をポイント差で比較する | 1ポイント以下 |
+
+目標はデータセットと集計法を決めてから採否を判断する。B25では候補削減と発見能力、B26では整理費・将来の削減費と独立評価の精度を対で報告する。B27では評価階層・自己観測予算・頻度・打切りを固定し、同じ状態を再評価したときの費用、推定再利用、回避CWUから自己評価CWUを引いた効果を確認する。上限に達した場合の縮退と判断根拠を残す。
+
+#### CWU計測の追加受入条件（2026-12-08）
+
+[MC-09a #336](https://github.com/Tao-pyth/nymph-toolkit/issues/336) の設計検証をMC-09実装前に行う。以下は採用した計測原則に基づく今後の検証であり、完了実績ではない。
+
+| ID | 対象 | 受入・評価方法 |
+|---|---|---|
+| CWU-01 | B24 MC-09a/09 | 定義済み演算の固定例で全件計数保持率100%、手計算・逐次計数・一括計数の一致、計測有無の論理結果差0件。 |
+| CWU-02 | B24 MC-09a/09 | 中断・例外・取消・再試行・欠測で部分量と実測ゼロを区別し、二重計上を防ぐ。生件数と重み/計数定義版から過去値を再現する。 |
+| CWU-03 | B24 MC-09a/09 | 最大256件×32トークンの基本・追加走査、集計と直接特徴を含め、計測なし/逐次/全件境界/全件境界＋時間標本を同一条件で比較。CPU・経過時間・メモリ、計数・時計・集計・保存・通信費用の分布を記録する。 |
+| CWU-04 | B24 MC-09a/09 | 計測CPU増加率=(計測あり−なし)/なし。ゼロ分母別掲。5%以内は努力目標で、超過理由・改善案を記録し全件計数を削らない。 |
+| CWU-05 | B25 MC-10 | 登録済み残債、実行量、残作業推定、重複・繰越を独立照合する。 |
+| CWU-06 | B26 MC-12 | 全件時間計測対照と標本計測の予測誤差、処理種類・規模別標本数、不確かさ、環境・手法・資源割当変更時の再校正を確認する。標本率・EMA係数は実験で決める。 |
+| CWU-07 | B26 MC-13/14 | 開始時予測・途中更新・実績CWUと時間、待機・休息・余裕・残債を区別し、実睡眠処理の予測誤差を既存20%目標で評価する。 |
+| CWU-08 | B26/27 MC-11/14/15/16 | メタ認知費用の既存10%目標を別指標として維持し、回避CWUから自己観測・評価CWUを引いた効果、費用超過時の縮退と判断を検証する。 |
+
+合成照会実験の8.15%（模擬睡眠MAPE）と2.69%（詳細計測5%標本時のCPU増加率）は参考値のみ。全件CWU計数での5%達成や実睡眠の受入完了とは扱わない。
+
 ---
 
-<a id="section-109"></a>
+<a id="section-110"></a>
 
 収録元 `docs/validation/core-coverage.md`
 
@@ -13222,7 +13439,7 @@ v1.xの案、本番Subsystem/Adapter、分散実行や複製・移植・伝播�
 
 ---
 
-<a id="section-110"></a>
+<a id="section-111"></a>
 
 収録元 `docs/validation/customer-guide.md`
 
@@ -13332,7 +13549,7 @@ Agencyの初期判断・根拠・決定保存・実行との境界を18C節/図1
 
 ---
 
-<a id="section-111"></a>
+<a id="section-112"></a>
 
 収録元 `docs/validation/docs-current.md`
 
@@ -13389,7 +13606,7 @@ v1.3.0のレビュー・マージ・公開後確認は未完了。Cognitionの�
 
 ---
 
-<a id="section-112"></a>
+<a id="section-113"></a>
 
 収録元 `docs/validation/docs-onboarding.md`
 
@@ -13468,7 +13685,7 @@ git diff --check
 
 ---
 
-<a id="section-113"></a>
+<a id="section-114"></a>
 
 収録元 `docs/validation/v0.2.md`
 
@@ -13538,7 +13755,7 @@ Windows・Linuxの上記Python版以外、macOS、別Python実装、別プロセ
 
 ---
 
-<a id="section-114"></a>
+<a id="section-115"></a>
 
 収録元 `docs/validation/v0.3.md`
 
@@ -13609,7 +13826,7 @@ CIではWindows/Linux × CPython 3.12・3.13・3.14・3.15で同じ確認を行�
 
 ---
 
-<a id="section-115"></a>
+<a id="section-116"></a>
 
 収録元 `docs/validation/v0.4.md`
 
@@ -13688,7 +13905,7 @@ Windows 11（10.0.26200）・CPython 3.15.2、同一プロセスのechoダミー
 
 ---
 
-<a id="section-116"></a>
+<a id="section-117"></a>
 
 収録元 `docs/validation/v0.5.md`
 
@@ -13740,7 +13957,7 @@ Windows 11（10.0.26200）・CPython 3.15.2、同一プロセスのechoダミー
 
 ---
 
-<a id="section-117"></a>
+<a id="section-118"></a>
 
 収録元 `docs/validation/v0.6.md`
 
@@ -13801,7 +14018,7 @@ IPC、本番Subsystem/Adapter、稼働中の実体着脱、プロセスを越え
 
 ---
 
-<a id="section-118"></a>
+<a id="section-119"></a>
 
 収録元 `docs/validation/v0.7.md`
 
@@ -13862,7 +14079,7 @@ v0.8のA08（網羅的な障害の組合せ、性能・メモリ測定、長時�
 
 ---
 
-<a id="section-119"></a>
+<a id="section-120"></a>
 
 収録元 `docs/validation/v0.8.md`
 
@@ -13991,7 +14208,7 @@ R22時点ではv0.8.0タグ・Releaseを作成していなかった。後続R23�
 
 ---
 
-<a id="section-120"></a>
+<a id="section-121"></a>
 
 収録元 `docs/validation/v0.9.md`
 
@@ -14079,7 +14296,7 @@ Windows/Linux × CPython 3.12〜3.15の全8環境で、ソース・通常wheel�
 
 ---
 
-<a id="section-121"></a>
+<a id="section-122"></a>
 
 収録元 `docs/validation/v1.0.md`
 
@@ -14150,7 +14367,7 @@ PR #103のhead cc445daをレビューし、契約型と実体、検証の副作�
 
 ---
 
-<a id="section-122"></a>
+<a id="section-123"></a>
 
 収録元 `docs/validation/v1.1.md`
 
@@ -14222,7 +14439,7 @@ R32の公開指示により、[#110](https://github.com/Tao-pyth/nymph-toolkit/i
 
 ---
 
-<a id="section-123"></a>
+<a id="section-124"></a>
 
 収録元 `docs/validation/v1.10.md`
 
@@ -14413,7 +14630,7 @@ v1.9のCI 45414242583はWindows3.13のCognition終了確認で1件失敗。子#1
 
 ---
 
-<a id="section-124"></a>
+<a id="section-125"></a>
 
 収録元 `docs/validation/v1.13-curriculum.md`
 
@@ -14445,7 +14662,7 @@ python -W error -m unittest tests.subsystems.test_japanese_curriculum -v
 
 ---
 
-<a id="section-125"></a>
+<a id="section-126"></a>
 
 収録元 `docs/validation/v1.13-segmentation.md`
 
@@ -14469,7 +14686,7 @@ python -W error -m unittest tests.subsystems.test_japanese_curriculum tests.subs
 
 ---
 
-<a id="section-126"></a>
+<a id="section-127"></a>
 
 収録元 `docs/validation/v1.13-teacher-input.md`
 
@@ -14491,7 +14708,7 @@ python examples/teacher_input_demo.py
 
 ---
 
-<a id="section-127"></a>
+<a id="section-128"></a>
 
 収録元 `docs/validation/v1.14-calendar-input.md`
 
@@ -14513,7 +14730,7 @@ python examples/calendar_demo.py
 
 ---
 
-<a id="section-128"></a>
+<a id="section-129"></a>
 
 収録元 `docs/validation/v1.14-calendar.md`
 
@@ -14537,7 +14754,7 @@ python -W error -m unittest tests.subsystems.test_calendar -v
 
 ---
 
-<a id="section-129"></a>
+<a id="section-130"></a>
 
 収録元 `docs/validation/v1.14-event-alignment.md`
 
@@ -14558,7 +14775,7 @@ python -W error -m unittest tests.adapters.test_event_alignment tests.subsystems
 
 ---
 
-<a id="section-130"></a>
+<a id="section-131"></a>
 
 収録元 `docs/validation/v1.14-japanese-structure.md`
 
@@ -14578,7 +14795,7 @@ python -W error -m unittest tests.subsystems.test_japanese_structure tests.subsy
 
 ---
 
-<a id="section-131"></a>
+<a id="section-132"></a>
 
 収録元 `docs/validation/v1.14.md`
 
@@ -14632,7 +14849,7 @@ py -3.12 tools/check_customer_docs.py --artifacts output/pdf --require-clean --r
 
 ---
 
-<a id="section-132"></a>
+<a id="section-133"></a>
 
 収録元 `docs/validation/v1.15-text-dialogue.md`
 
@@ -14651,7 +14868,7 @@ py -3.12 tools/check_customer_docs.py --artifacts output/pdf --require-clean --r
 
 ---
 
-<a id="section-133"></a>
+<a id="section-134"></a>
 
 収録元 `docs/validation/v1.16-japanese-review.md`
 
@@ -14667,7 +14884,7 @@ py -3.12 tools/check_customer_docs.py --artifacts output/pdf --require-clean --r
 
 ---
 
-<a id="section-134"></a>
+<a id="section-135"></a>
 
 収録元 `docs/validation/v1.16-review-evaluation.md`
 
@@ -14688,7 +14905,7 @@ py -3.12 tools/check_customer_docs.py --artifacts output/pdf --require-clean --r
 
 ---
 
-<a id="section-135"></a>
+<a id="section-136"></a>
 
 収録元 `docs/validation/v1.17-adapter-composition-plan.md`
 
@@ -14702,7 +14919,7 @@ py -3.12 tools/check_customer_docs.py --artifacts output/pdf --require-clean --r
 
 ---
 
-<a id="section-136"></a>
+<a id="section-137"></a>
 
 収録元 `docs/validation/v1.17-adapter-composition-start.md`
 
@@ -14723,7 +14940,7 @@ py -3.12 tools/check_customer_docs.py --artifacts output/pdf --require-clean --r
 
 ---
 
-<a id="section-137"></a>
+<a id="section-138"></a>
 
 収録元 `docs/validation/v1.17-adapter-zip-catalog.md`
 
@@ -14738,7 +14955,7 @@ py -3.12 tools/check_customer_docs.py --artifacts output/pdf --require-clean --r
 
 ---
 
-<a id="section-138"></a>
+<a id="section-139"></a>
 
 収録元 `docs/validation/v1.17-candidate-ledger.md`
 
@@ -14754,7 +14971,7 @@ ADR 0056（`docs/adr/0056-v1.17-input-candidate-ledger.md`） の条件を 台�
 
 ---
 
-<a id="section-139"></a>
+<a id="section-140"></a>
 
 収録元 `docs/validation/v1.17-diagnostic-reconnect.md`
 
@@ -14769,7 +14986,7 @@ ADR 0056（`docs/adr/0056-v1.17-input-candidate-ledger.md`） の条件を 台�
 
 ---
 
-<a id="section-140"></a>
+<a id="section-141"></a>
 
 収録元 `docs/validation/v1.17-document-pdf.md`
 
@@ -14784,7 +15001,7 @@ ADR 0056（`docs/adr/0056-v1.17-input-candidate-ledger.md`） の条件を 台�
 
 ---
 
-<a id="section-141"></a>
+<a id="section-142"></a>
 
 収録元 `docs/validation/v1.17-official-document-zip.md`
 
@@ -14805,7 +15022,7 @@ ADR 0056（`docs/adr/0056-v1.17-input-candidate-ledger.md`） の条件を 台�
 
 ---
 
-<a id="section-142"></a>
+<a id="section-143"></a>
 
 収録元 `docs/validation/v1.17-resident-control-sharing.md`
 
@@ -14837,7 +15054,7 @@ Windows / CPython 3.13.17 では、実際のハンドルで `diagnostics.json` �
 
 ---
 
-<a id="section-143"></a>
+<a id="section-144"></a>
 
 収録元 `docs/validation/v1.17-resident-owner.md`
 
@@ -14852,7 +15069,7 @@ Windows / CPython 3.13.17 では、実際のハンドルで `diagnostics.json` �
 
 ---
 
-<a id="section-144"></a>
+<a id="section-145"></a>
 
 収録元 `docs/validation/v1.17-resident-signin.md`
 
@@ -14863,23 +15080,42 @@ Windows / CPython 3.13.17 では、実際のハンドルで `diagnostics.json` �
 - Windowsの独立レジストリキーで無効・有効・解除と、同じプロファイルの冪等性、別プロファイルとの競合、無関係な値の保持を照合する。
 - `pythonw.exe` の別プロセスからサインイン経路の呼出しを模擬する。登録が有効なら起動し、無効なら起動しないことを確認する。実行中は二重起動を拒否する。
 - `diagnostics off/on` でRuntimeの起動IDとPIDを保ったまま配信を閉じて開く。 `stop` で正常停止を記録し、所有を解放する。
-- Windowsの実サインインは別途行う。有効化後のサインイン、自動起動時の状態・起動ID、解除後のサインイン、異常／停止未確認時にサインインから起動しないことを記録する。
+- 固定試験に加えてWindowsの実サインインを行う。有効化後のサインイン、自動起動時の状態・起動ID、解除後のサインイン、異常／停止未確認時にサインインから起動しないことを記録する。
 - 初回の記録作成と `status` を並行させる。未確定の初期スキーマでは「以前の運転記録なし」を返し、確定後は同じDBを照会できる。未知スキーマと破損はエラーになる。journalの回帰（`tests/adapters/test_resident_journal.py`）
 
 ### 実サインインの記録
 
-B17-03・04の実機受入は未完了です。計測中のNYMPHから独立したWindowsの試験利用者で、同じプロファイルを使います。常駐コマンド（`docs/resident-runtime.md#resident-commands`）と受入条件（`docs/acceptance.md#resident-runtime-acceptance`）に従い、対象SHA・配布物のSHA-256、OS・Python、構成、電源状態、各操作の時刻と結果を [#246](https://github.com/Tao-pyth/nymph-toolkit/issues/246) に記録します。
+2026年12月6〜8日、NYMPHのWindows 11 Pro（ビルド26300、AC電源）で4条件を確認した。通常のWindowsアカウント内で試験プロファイルとPython環境を分離した。候補は `efe1321fc46a521ea10276f76cf429a850b16573`、CPython 3.12.16。wheelのSHA-256は `dd263523d154a68a6b149d7f099e931e8f8953a8afefb7cd88dfbc1558d6b21a`。インストール済みの製品129ファイルをwheel・Gitと照合した。時刻は日本時間。
 
-| 試験条件 | 実サインイン後に採る証拠 |
+| 条件 | 実測結果 |
 |---|---|
-| 初回・正常停止後に登録を有効化 | OSから同じ試験利用者でサインアウト・サインインする。常駐の所有状態・起動IDが一つで、同プロファイルの二重起動を拒否する。 |
-| 活動中に画面を閉じ、診断配信を停止・再開 | 停止前後の起動IDと活動の進捗を照合し、再接続した画面から協調停止して正常終了を記録する。 |
-| 登録を解除した後のサインイン | 所有がなく新しい起動記録が増えていないこと、利用者の明示起動で新たな起動IDになることを確認する。 |
-| 異常終了・前回停止未確認 | 合成の試験構成でそれぞれを再現し、登録有効でサインインする。以前の記録が維持されて新規起動を保留し、確認した起動IDで手動再起動できることを記録する。 |
+| 登録有効時の単一起動 | 12月6日、旧候補 `5e419fe` でOS起動1件、所有PID一致、二重起動を終了3で拒否、履歴1件。現候補と登録・起動判定・所有ロックの実装が一致するため、この条件に採用した。 |
+| 診断の切断・再接続 | 現候補で診断停止中も同じ活動の連番が3から5へ進んだ。再接続後に起動ID・所有PID・活動ID・開始時刻が一致し、画面から正常停止した。 |
+| 登録解除後のサインイン | 12月7日22:42の新ログオンで試験用の登録・自動起動・新規履歴は0件。翌日の明示起動1件で新しいIDを取得し、終了0で所有を解放した。 |
+| 異常終了・停止未確認 | 12月8日、各状態につき別の実ログオンでOS起動要求1件を観測した。両方ともCLIが前回IDと `acknowledgment_required` を返し、プロセスは終了4。新規の運転履歴は増えず、IDを付けない手動起動も拒否された。 |
+
+#### 異常終了・停止未確認の明示回復
+
+| 前回の結果 | OS起動時刻 | 保持した起動ID | 終了時刻 | 明示回復後の新しい起動ID |
+|---|---|---|---|---|
+| `failed` | 22:25:55 | `52e8d5d5e2bf4290a5733075d90fbd04` | 保持 | `58216595ccf740cbba4696e8e1cc8405` |
+| `unconfirmed` | 23:04:01 | `4768fd42b746410e8772f8e6d9422259` | 空のまま | `ed3c5b9fcb9648999d35e39d328567b2` |
+
+両方とも前回IDを指定した起動だけが新しい運転履歴を1件追加し、終了0で正常停止した。2回目と同じログオンでRun登録・StartupApproved・登録ロックを試験前と照合した。試験プロセス0件、所有解放、診断配信停止を確認した。
+
+| 保存した試験証跡 | SHA-256 |
+|---|---|
+| `failed-observed.json` | `22f7c08a067b5c53db5ceda1e62b808db299400ee3ccc60c111072c7ca99c7db` |
+| `failed-accepted.json` | `f5cc3dc558eb7535d0382dd6f974091e3a8454d745d7811ba8ec5cff40fb76aa` |
+| `unconfirmed-observed.json` | `0a6fa06b5861b4987bfc60f1bf4a7f4c80303a0308e9cfc9c9a3e85ea6959c0d` |
+| `unconfirmed-accepted.json` | `6e85c87d4ceb03ab1eba2973e31acab2e513ed3b65c32b05ff5f0cbc6e75d643` |
+| `registration.jsonl` | `a2955e8d3443ad623f18a55bd1f5acf5db2cc84407865656c969995e3235a204` |
+
+[条件1〜3の証跡と採用根拠](https://github.com/Tao-pyth/nymph-toolkit/issues/246#issuecomment-7502732230)・[統合PR](https://github.com/Tao-pyth/nymph-toolkit/pull/259)
 
 ---
 
-<a id="section-145"></a>
+<a id="section-146"></a>
 
 収録元 `docs/validation/v1.2.md`
 
@@ -14952,7 +15188,7 @@ B02-01〜06の初期実装受入は合格。今回の実装判断、公開Core/M
 
 ---
 
-<a id="section-146"></a>
+<a id="section-147"></a>
 
 収録元 `docs/validation/v1.3.md`
 
@@ -15017,7 +15253,7 @@ B03-01〜06の初期実装受入は合格。今回の実装判断と未採用範
 
 ---
 
-<a id="section-147"></a>
+<a id="section-148"></a>
 
 収録元 `docs/validation/v1.4.md`
 
@@ -15072,7 +15308,7 @@ artifact 14914438438を取得し、clean対象SHA・132入力・Markdown/PDF/HTM
 
 ---
 
-<a id="section-148"></a>
+<a id="section-149"></a>
 
 収録元 `docs/validation/v1.5.md`
 
@@ -15131,7 +15367,7 @@ python tools/check_docs.py
 
 ---
 
-<a id="section-149"></a>
+<a id="section-150"></a>
 
 収録元 `docs/validation/v1.6.md`
 
@@ -15188,7 +15424,7 @@ PR #143 / d0f22ebe642b2601b98f2b1376640d404f7dba1eでB06-01〜06の採用範囲�
 
 ---
 
-<a id="section-150"></a>
+<a id="section-151"></a>
 
 収録元 `docs/validation/v1.7.md`
 
@@ -15250,7 +15486,7 @@ python tools/check_dist.py --dist-dir .git/v17-dist
 
 ---
 
-<a id="section-151"></a>
+<a id="section-152"></a>
 
 収録元 `docs/validation/v1.8.md`
 
@@ -15305,7 +15541,7 @@ PR [#156](https://github.com/Tao-pyth/nymph-toolkit/pull/156)、9d690ea001df6a1d
 
 ---
 
-<a id="section-152"></a>
+<a id="section-153"></a>
 
 収録元 `docs/validation/v1.9.md`
 
@@ -15393,7 +15629,7 @@ v1.9ブランチ限定のWindows/Python3.13診断ジョブで実行し、成否�
 
 ---
 
-<a id="section-153"></a>
+<a id="section-154"></a>
 
 収録元 `docs/validation/windows-shutdown.md`
 
@@ -15468,7 +15704,7 @@ PR初回pushで結果追記後の引継ぎ書生成が一時的なファイル�
 
 ---
 
-<a id="section-154"></a>
+<a id="section-155"></a>
 
 収録元 `docs/development.md`
 
@@ -15731,7 +15967,7 @@ v1.7時点の手順では`python -m pip install -e .`後に配布版1.7.0を確�
 
 ---
 
-<a id="section-155"></a>
+<a id="section-156"></a>
 
 収録元 `docs/issue-workflow.md`
 
@@ -16076,7 +16312,7 @@ Runtime停止・再起動は同じ親とマイルストーンの[#188](https://g
 
 ---
 
-<a id="section-156"></a>
+<a id="section-157"></a>
 
 収録元 `docs/release.md`
 
@@ -16406,13 +16642,15 @@ v1.4 PR #131へ積み重ねたAgencyの開発候補。親#15・子#132〜#136・
 
 ---
 
-<a id="section-157"></a>
+<a id="section-158"></a>
 
 収録元 `CHANGELOG.md`
 
 ## 変更履歴
 
 ### 未リリースの計画
+
+- メタ認知基盤のMC-01〜16をv1.18〜v1.23の先行課題とv1.24〜v1.27の開発計画へ対応付け、旧データの移行前確認・定量評価案・実装前の判断を記録した。ロードマップ（`docs/roadmap.md#metacognition-roadmap`）・ADR 0079（`docs/adr/0079-metacognition-foundation-proposal.md`）
 
 - v1.20のDesktop観測について、Windows 11 x64を初期候補とする設計案、個別ZIPでの実機受入、観測受入後のPC操作の採否をロードマップに記録した。B20の計画（`docs/roadmap.md#desktop-observation-roadmap`）・ADR 0078 提案（`docs/adr/0078-desktop-observation-proposal.md`）
 
@@ -16691,7 +16929,7 @@ v1.4 PR #131へ積み重ねたAgencyの開発候補。親#15・子#132〜#136・
 
 ---
 
-<a id="section-158"></a>
+<a id="section-159"></a>
 
 収録元 `LICENSE`
 

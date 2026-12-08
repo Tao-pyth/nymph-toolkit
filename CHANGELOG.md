@@ -2,6 +2,8 @@
 
 ## 未リリースの計画
 
+- メタ認知基盤のMC-01〜16をv1.18〜v1.23の先行課題とv1.24〜v1.27の開発計画へ対応付け、旧データの移行前確認・定量評価案・実装前の判断を記録した。[ロードマップ](docs/roadmap.md#metacognition-roadmap)・[ADR 0079](docs/adr/0079-metacognition-foundation-proposal.md)
+
 - v1.20のDesktop観測について、Windows 11 x64を初期候補とする設計案、個別ZIPでの実機受入、観測受入後のPC操作の採否をロードマップに記録した。[B20の計画](docs/roadmap.md#desktop-observation-roadmap)・[ADR 0078 提案](docs/adr/0078-desktop-observation-proposal.md)
 
 ## v1.17.0（開発候補）

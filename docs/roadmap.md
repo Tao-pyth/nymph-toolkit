@@ -453,3 +453,50 @@ v1.18では単一Runtimeの24時間連続運転と、スリープ復帰・協調
 同じ候補版に複数の対象がある場合も、先行する対象の切り替え受入を終えてから次に進む。v1.17以降に新設するアダプタは、最初の正式配布から個別ZIPで提供する。切り替えの完了は、公開予定のNTK本体と対象のZIPだけで導入・動作が再現でき、利用者向けアダプタの実装が本体の通常wheelから外れていることで判定する。対象ごとに配布名、依存関係、Core・Contractsの対応範囲、旧構成の移行手順を具体化する。
 
 計画の検討は先行する製品の受入と並行できる。実装へ進む段階で、対象範囲・先行条件・公開契約・検証方法を関連ADRと子Issueに記録する。必要なマイルストーン・親Issue・子Issueは[Issue運用](issue-workflow.md)に従う。配分を変える場合は、その理由、後続への依存、受入への影響をロードマップへ反映する。
+
+<a id="metacognition-roadmap"></a>
+
+## メタ認知基盤の開発計画（2026年12月7日）
+
+Nymphが自身の認知処理を観測し、特徴や学習方法の有用性と費用を見積もって、次に調べる対象と整理に使う時間を選ぶ。そのためのMC-01〜16を七段階で扱う。v1.24〜v1.27は開発段階の候補番号で、実際の配布版は[配布物ごとの採番](release.md#distribution-versioning)に従う。方式・閾値・公開日は未確定。[設計提案と現行契約の照合](adr/0079-metacognition-foundation-proposal.md)・[受入方法と実験目標](acceptance.md#metacognition-acceptance)
+
+### 未完了段階から引き継ぐ条件
+
+| 既存段階 | 参照する課題 | 後続での用途 |
+|---|---|---|
+| [v1.18](https://github.com/Tao-pyth/nymph-toolkit/milestone/28) | [#271](https://github.com/Tao-pyth/nymph-toolkit/issues/271) → MC-01・02 | 原本の置換・忘却後にも派生履歴を追跡できる固定例を、認知資産の移行検証で再利用する。 |
+| [v1.19](https://github.com/Tao-pyth/nymph-toolkit/milestone/29) | [#284](https://github.com/Tao-pyth/nymph-toolkit/issues/284) → MC-02 | 音声を観測元に選ぶ場合の同意・撤回・保持可能範囲を引き継ぐ。合成原本で開始でき、音声収集を前提にしない。 |
+| [v1.20](https://github.com/Tao-pyth/nymph-toolkit/milestone/30) | [#290](https://github.com/Tao-pyth/nymph-toolkit/issues/290) → MC-02 | Desktop観測を利用する場合は項目別許可と撤回時の扱いを引き継ぐ。初期検証は固定観測列で行える。 |
+| [v1.21](https://github.com/Tao-pyth/nymph-toolkit/milestone/31) | [#296](https://github.com/Tao-pyth/nymph-toolkit/issues/296) → MC-15・16 | 値の所有者、出典・版・時刻、未観測と実測ゼロの固定例を、後続の短中長期の観測と活動判断に引き渡す。 |
+| [v1.22](https://github.com/Tao-pyth/nymph-toolkit/milestone/32) | [#300](https://github.com/Tao-pyth/nymph-toolkit/issues/300) → MC-01・12 | 旧学習例、原本参照、revision、周期・判断履歴の復元を移行前の比較対象とする。環境依存の性能値には別の再校正判定を置く。 |
+| [v1.23](https://github.com/Tao-pyth/nymph-toolkit/milestone/33) | [#304](https://github.com/Tao-pyth/nymph-toolkit/issues/304) → MC-05・07・11 | 独立の評価会話と既習課題を区別し、言語特徴を再構成した際の識別・予測の回帰比較に利用する。 |
+
+既存課題はそれぞれの受入条件で進める。v1.3〜v1.7・v1.14〜v1.17で定めた教師付き学習、活動、人格、言語・入力の契約は互換性の照合元とする。新しい機能の受入は次表の子Issueが担当する。
+
+### 新規段階と着手順
+
+| Phase | 開発段階・親Issue | 目的 | 子Issue（着手順の目安） |
+|---|---|---|---|
+| 0 | [v1.24](https://github.com/Tao-pyth/nymph-toolkit/milestone/34)・[#314](https://github.com/Tao-pyth/nymph-toolkit/issues/314) | 認知資産と観測原本の契約 | [MC-01 型付き認知資産と旧データの移行境界](https://github.com/Tao-pyth/nymph-toolkit/issues/315) → [MC-02 観測原本と有効性の参照](https://github.com/Tao-pyth/nymph-toolkit/issues/316) |
+| 1 | [v1.24](https://github.com/Tao-pyth/nymph-toolkit/milestone/34)・[#314](https://github.com/Tao-pyth/nymph-toolkit/issues/314) | 直接特徴・体験範囲・処理量の計測 | [MC-09a 計測契約の設計・検証](https://github.com/Tao-pyth/nymph-toolkit/issues/336) → [MC-09 最初の特徴処理からの処理量計測](https://github.com/Tao-pyth/nymph-toolkit/issues/319) → [MC-04 原本位置を返す直接特徴](https://github.com/Tao-pyth/nymph-toolkit/issues/318) → [MC-03 特徴を保持する最短体験範囲（MFPE）](https://github.com/Tao-pyth/nymph-toolkit/issues/317) |
+| 2 | [v1.25](https://github.com/Tao-pyth/nymph-toolkit/milestone/35)・[#320](https://github.com/Tao-pyth/nymph-toolkit/issues/320) | 自律的な特徴・概念形成 | [MC-06 候補を生成する前の枝刈り](https://github.com/Tao-pyth/nymph-toolkit/issues/322) → [MC-05 制約付き特徴式による自律的特徴獲得](https://github.com/Tao-pyth/nymph-toolkit/issues/321) → [MC-07 概念・関係仮説・知識の形成](https://github.com/Tao-pyth/nymph-toolkit/issues/323) |
+| 3 | [v1.25](https://github.com/Tao-pyth/nymph-toolkit/milestone/35)・[#320](https://github.com/Tao-pyth/nymph-toolkit/issues/320) | 注意・負荷・負債による資源配分 | [MC-10 認知負荷と登録済み課題の負債](https://github.com/Tao-pyth/nymph-toolkit/issues/325) → [MC-08 注意と自由探索への予算配分](https://github.com/Tao-pyth/nymph-toolkit/issues/324) |
+| 4 | [v1.26](https://github.com/Tao-pyth/nymph-toolkit/milestone/36)・[#326](https://github.com/Tao-pyth/nymph-toolkit/issues/326) | 処理性能と睡眠時間の推定 | [MC-12 処理種類別の性能学習](https://github.com/Tao-pyth/nymph-toolkit/issues/328) → [MC-13 睡眠処理量・時間とSleepPlan](https://github.com/Tao-pyth/nymph-toolkit/issues/329) |
+| 5 | [v1.26](https://github.com/Tao-pyth/nymph-toolkit/milestone/36)・[#326](https://github.com/Tao-pyth/nymph-toolkit/issues/326) | 睡眠による整理と独立評価 | [MC-11 冗長特徴の整理と依存履歴](https://github.com/Tao-pyth/nymph-toolkit/issues/327) → [MC-14 睡眠・夢の予算付き実行と結果報告](https://github.com/Tao-pyth/nymph-toolkit/issues/330) |
+| 6 | [v1.27](https://github.com/Tao-pyth/nymph-toolkit/milestone/37)・[#331](https://github.com/Tao-pyth/nymph-toolkit/issues/331) | 自己状態を反映した活動選択 | [MC-15 Self-Modelの短中長期の認知観測](https://github.com/Tao-pyth/nymph-toolkit/issues/332) → [MC-16 Agencyによる認知活動と入眠・覚醒の判断](https://github.com/Tao-pyth/nymph-toolkit/issues/333) |
+
+Phase 0で移行の可否と公開契約差分を確認する。Phase 1では計測形式を最初に決め、直接特徴の出現位置を使ってMFPEを評価する。Phase 2は生成前の枝刈りを先に整え、Phase 3は登録課題の量を基に注意予算を割り当てる。Phase 4の実測性能と予測をPhase 5の睡眠前後で比較し、Phase 6で予定、判断、実行結果までをたどる。各子Issueには先行課題・採否を決める項目・検証方法を記載した。技術選択を採用する際に判断者・適用範囲・移行方法をADRと当該Issueに記録する。
+
+### 2026-12-08 CWU計測方針の追補
+
+Phase 1では [MC-09a CWU全件計数・計測費用と性能標本化の設計・検証 #336](https://github.com/Tao-pyth/nymph-toolkit/issues/336) を MC-01 後、MC-09実装前の設計・検証補助課題とする（親 #314、v1.24）。七段階と既存MC-01〜16の実装範囲は維持する。
+
+| 段階 | 追加する判断・引継ぎ |
+|---|---|
+| Phase 0・1 / v1.24 | MC-01の計測型、MC-09aの全件計数契約・版・欠測・費用比較をMC-09へ引き渡し、MC-04/03で再利用する。 |
+| Phase 3 / v1.25 | MC-10で部分実行・重複・取消・繰越を区別し、残債に標本推定を混入させない。 |
+| Phase 4 / v1.26 | MC-12でCPU時間と経過時間の標本化・実効速度・再校正・不確かさを評価し、MC-13で予定CWUと睡眠時間を分離する。 |
+| Phase 5 / v1.26 | MC-11/14で自己観測費用を含む最適化の効果、実績CWU、開始時/途中予測と残債を検証する。 |
+| Phase 6 / v1.27 | MC-15/16で実測・推定・欠測と予算内の判断を区別する。 |
+
+全件計数を維持し、時間計測のみ標本化を許容する。計測CPU費用5%以内は努力目標であり、既存のメタ認知予算比率10%以下・睡眠時間予測誤差20%以下とは別の指標である。係数・標本率・時間窓・配置は各Issueで実験後に決定する。[ADR 0079追補](adr/0079-metacognition-foundation-proposal.md)・[受入案](acceptance.md#metacognition-acceptance)。
