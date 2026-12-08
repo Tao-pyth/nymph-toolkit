@@ -113,6 +113,26 @@ Memory原本とCognition学習の削除、睡眠活動の循環、人格の自�
 
 [ADR 0055](0055-v1.16-review-evaluation.md)は、教材の訂正対象、学習外、既習、却下を分けて比較する評価を [#234](https://github.com/Tao-pyth/nymph-toolkit/issues/234) で固定した。
 
+## v1.17の入力候補の来歴
+
+[ADR 0056](0056-v1.17-input-candidate-ledger.md)は、既存の準備契約を使う台帳で期限・明示採用・来歴を [#238](https://github.com/Tao-pyth/nymph-toolkit/issues/238) で具体化した。
+
+[ADR 0057](0057-v1.17-document-pdf.md)は、テキストPDFのページ出典、抽出、明示取込を [#239](https://github.com/Tao-pyth/nymph-toolkit/issues/239) で具体化した。
+
+[ADR 0058](0058-v1.17-diagnostic-reconnect.md)は、常駐運転に向けた診断配信の独立停止、途絶、再接続を [#242](https://github.com/Tao-pyth/nymph-toolkit/issues/242) で具体化した。
+
+[ADR 0059](0059-v1.17-resident-owner.md)は、Windowsでの一台制御、起動記録、異常後の開始条件を [#243](https://github.com/Tao-pyth/nymph-toolkit/issues/243) で具体化した。
+
+[ADR 0060](0060-v1.17-resident-signin.md)は、Windowsユーザーのサインイン設定と所有世代に結び付く操作コマンドを [#246](https://github.com/Tao-pyth/nymph-toolkit/issues/246) で具体化した。
+
+[ADR 0061](0061-v1.17-adapter-zip-catalog.md)は、アダプタZIPの導入規格とマニフェスト、先行検証を [#247](https://github.com/Tao-pyth/nymph-toolkit/issues/247) で具体化した。
+
+[ADR 0062](0062-v1.17-adapter-composition-plan.md)は、ユーザーの設定・依存先選択、起動前の構成と差分を [#249](https://github.com/Tao-pyth/nymph-toolkit/issues/249) で具体化した。
+
+[ADR 0063](0063-v1.17-adapter-composition-start.md)は、選択構成での起動、成功ロック、固定構成の再現を [#251](https://github.com/Tao-pyth/nymph-toolkit/issues/251) で具体化した。
+
+[ADR 0065](0065-v1.17-resident-control-sharing.md)は、Windows常駐JSONの共有拒否に対する有限再試行と、持続拒否時の状態・エラー境界を [#255](https://github.com/Tao-pyth/nymph-toolkit/issues/255) で具体化した。
+
 ## v1.20のDesktop観測案
 
 [ADR 0078](0078-desktop-observation-proposal.md)は、Windows 11での観測・許可撤回・常駐時の再接続を [#290](https://github.com/Tao-pyth/nymph-toolkit/issues/290) で判断するための未採用の提案。

@@ -6,6 +6,19 @@
 
 - v1.20のDesktop観測について、Windows 11 x64を初期候補とする設計案、個別ZIPでの実機受入、観測受入後のPC操作の採否をロードマップに記録した。[B20の計画](docs/roadmap.md#desktop-observation-roadmap)・[ADR 0078 提案](docs/adr/0078-desktop-observation-proposal.md)
 
+## v1.17.0（開発候補）
+
+- 準備済み入力候補の期限・来歴、Memoryへの明示採用と結果照会を行う任意の台帳構成を追加。[ADR 0056](docs/adr/0056-v1.17-input-candidate-ledger.md)
+- DocumentにテキストPDFのページ別取得と、ページ番号を含む出典付きの取込を追加。[ADR 0057](docs/adr/0057-v1.17-document-pdf.md)
+- 公式Document実装を個別ZIPへ移し、既存の契約・Memory登録と記録を引き続き利用できる。[ADR 0064](docs/adr/0064-v1.17-official-document-zip.md)
+- 診断配信の明示停止と再接続を、動作中のRuntimeを継続したまま行う任意設定を追加。[ADR 0058](docs/adr/0058-v1.17-diagnostic-reconnect.md)
+- Windowsでプロファイルごとの常駐所有、起動・停止結果の記録、異常や未確認の起動に対する明示照合を追加。[ADR 0059](docs/adr/0059-v1.17-resident-owner.md)
+- Windowsユーザーのサインイン起動を明示設定し、状態・停止・診断配信を操作する常駐コマンドを追加。[ADR 0060](docs/adr/0060-v1.17-resident-signin.md)
+- Windows常駐の所有者・制御JSON読込時に共有拒否を有限再試行し、持続するアクセス拒否を状態不在と混同しない。[ADR 0065](docs/adr/0065-v1.17-resident-control-sharing.md)
+- アダプタZIPのマニフェスト検査、対応環境の確認、検証済みZIPと展開データの保存を追加。[ADR 0061](docs/adr/0061-v1.17-adapter-zip-catalog.md)
+- `ntk.toml` によるアダプタ選択、起動前の依存先・設定照合と前回の構成との差分を追加。[ADR 0062](docs/adr/0062-v1.17-adapter-composition-plan.md)
+- 検証済みのアダプタを選択してRuntimeを起動し、成功後の `ntk.lock` から同じZIPを再現する入口を追加。[ADR 0063](docs/adr/0063-v1.17-adapter-composition-start.md)
+
 ## v1.16.0（開発候補）
 
 - 教材候補の出典・注釈・期待版を保持し、教師の承認による教示と訂正を判断と同時に保存する契約を追加。[ADR 0054](docs/adr/0054-v1.16-japanese-review.md)

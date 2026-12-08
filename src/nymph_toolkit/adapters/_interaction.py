@@ -150,13 +150,13 @@ class InputAdapter:
                 await self.context.core.acknowledge_interruption(interruption_id, timeout=5)
             await self.context.core.health_check(module_ids=(self.providers[key],), timeout=5)
 
-    async def forward(self, contract, operation, args, kwargs):
+    async def forward(self, contract, operation, args, kwargs, *, timeout=5):
         key = contract.key
         try:
             unavailable = await self._connect(contract)
             if unavailable is not None:
                 return unavailable
-            result = await self.links[key].acall(operation, *args, **kwargs, timeout=5)
+            result = await self.links[key].acall(operation, *args, **kwargs, timeout=timeout)
             if isinstance(result, LinkFailure):
                 await self._recover(key, result.interruption_id)
             return result

@@ -1,6 +1,6 @@
-# Document Adapter — v1.2の文書入力とMemory連携
+# Document Adapter — 文書入力とMemory連携
 
-R33・[ADR 0028](adr/0028-v1.2-document-adapter.md)で具体化し、v1.2.0に同梱したAdapter。[通常導入](getting-started.md)で使用できる。ローカルの小さなUTF-8テキスト/Markdownを明示指定で取り込み、出典付き記録として[Memory](memory.md)へ保存する。内容の理解・真偽判定・自動分類・学習は行わない。
+v1.2.0から公開している文書アダプタです。ローカルの小さなUTF-8テキスト/Markdownを明示指定で取り込み、出典付き記録として[Memory](memory.md)へ保存します。v1.17開発候補では、公式Documentを[個別ZIP](adapter-zip.md#adapter-configuration)で導入します。[公開版の導入](getting-started.md)・[配布判断](adr/0064-v1.17-official-document-zip.md)
 
 ## 接続と責務
 
@@ -19,26 +19,23 @@ Coreは選定や内容の判断を代行しない。取込元、record_id、kind
 
 ## 設定・登録
 
-factoryは`nymph_toolkit.adapters.document:factory`。設定は次の2項目のみ。
+v1.17開発候補では `ntk-document-1.17.0.zip` を構成ルートの `adapters/inbox/` に置き、リフレッシュします。配布物ID `ntk.document`、配布元 `official`、選択する版、配置を `ntk.toml` に記録します。開発ソースからZIPを生成する場合は次のコマンドを使います。
+
+```powershell
+python tools/build_adapter_zip.py document --out-dir dist/adapters
+```
 
 | 項目 | 条件 |
 |---|---|
 | root | 存在する絶対ディレクトリ。初期化時に解決する |
 | memory_module_id | 利用者が選んだMemory提供先のID。契約は`ntk.memory.records/1` |
+| enable_pdf | 省略時はfalse。trueでPDFの依存と提供契約を追加 |
 
-`ModuleKind.ADAPTER`として登録し、`ModuleSpec.requires`に同じMemory IDを指定する。依存順の起動・逆順停止を使う。`ModuleAdvertisement`には`nymph_toolkit.contracts.document.DOCUMENT_CONTRACT`を宣言する。Hybridのフレーム上限は65536 bytes以上。LOCAL/PROCESSは同じ公開契約を使う。
+起動が依存先のMemory IDと提供契約を検査し、既存の登録手順へ渡します。Hybridのフレーム上限は65536 bytes以上です。LOCAL/PROCESSは同じ公開契約を使います。
 
-```python
-group.register_module(
-    ModuleSpec("document", ModuleKind.ADAPTER, ("memory",)),
-    ModuleAdvertisement("document", "1.2.0", (DOCUMENT_CONTRACT,)),
-    "nymph_toolkit.adapters.document:factory",
-    {"root": str(document_directory), "memory_module_id": "memory"},
-    Placement.PROCESS,
-)
-```
+旧 `nymph_toolkit.adapters.document:factory` の手動登録を移行する場合は、既存のDocumentモジュールIDを `[adapters.<ID>]` に、同じMemory provider IDを `dependencies.memory_module_id` に、同じ入力rootを `config.root` に設定します。Memoryの既存登録とDBパスを維持し、Documentの旧手動登録を外して[構成を起動](adapter-zip.md#adapter-start)します。従来の呼出し側は同じ提供契約とモジュールIDを使えます。
 
-上の変数・import・Memory登録を含む実行可能な例は[document_demo.py](../examples/document_demo.py)。利用者が用意したroot内のファイルだけを読む。root制限は敵対的なファイル交換を防ぐセキュリティ境界ではない。
+独立の開発用パッケージで直接登録を確認する場合のファクトリは `nymph_toolkit_document:factory` です。ZIPを選ぶPython環境では同名パッケージを別途導入せず、ZIPのファクトリを使います。[移行・配布の検証](validation/v1.17-official-document-zip.md)
 
 ## 取込契約
 
@@ -94,6 +91,21 @@ contentは読んだ本文、sourceは`file:///.../note.md#sha256=<元bytesのハ
 
 ## 実行・検証と次の範囲
 
-[9つの実行例ガイド](tutorials.md)の通常wheelと同版sdistを使う。開発checkoutではeditable導入後に`python examples/document_demo.py`を実行できる。9番目の例は一時ディレクトリに自作ダミー文書とMemory DBを作り、直接/Core経由取込、同じIDの再取込、未取得/競合、Core/Memory再起動後の取得、終了を確認して一時ファイルを削除する。外部文書や実データは使用しない。
+開発候補は本体wheel・同版のソース配布・公式ZIPを使い、`python examples/document_demo.py --adapter-zip dist/adapters/ntk-document-1.17.0.zip` で確認できます。例は一時ディレクトリにダミー文書とMemory DBを作り、直接/Core経由取込、同じIDの再取込、未取得/競合、前回成功したZIPでの再起動後の取得を確認します。[実行例ソース](../examples/document_demo.py)・[公開版の実行例](tutorials.md)
 
-[B02検証記録](validation/v1.2.md)に条件と結果を記載する。PDF/Office/HTML/URL・OCR、分割/再帰/監視取込、意味抽出/分類/学習、訂正/削除/忘却、複製/移植/伝播は未採用。v1.1の公開物を後から置換しない。
+[B02検証記録](validation/v1.2.md)に初期の条件と結果を記載する。v1.2での対象外は、PDF/Office/HTML/URL・OCR、分割/再帰/監視取込、意味抽出/分類/学習、訂正/削除/忘却、複製/移植/伝播。v1.1の公開スナップショットは当時の配布内容を保持する。PDFの追加範囲は次節で扱う。
+
+<a id="pdf"></a>
+
+## v1.17開発候補のPDFページ取得
+
+本体の `pdf` extraで `pypdf==7.2.0` を導入し、Document ZIPを選んだ `ntk.toml` に `enable_pdf = true` を指定します。起動時に `ntk.document.pdf/1` の提供を登録します。
+
+| 操作 | 入力と結果 |
+|---|---|
+| `read_page` | `path, *, page`。1始まりのページ番号を指定し、本文・URI・取得方式を含む `input`、ページ数、ファイル指紋を取得する |
+| `ingest_page` | `path, page, record_id, kind, source_kind, occurred_at` のオブジェクト。指定したページを既存Memoryに保存する |
+
+URIには `#page=N&sha256=...` が付く。 `read_page` の `input` は [入力候補台帳](candidate-ledger.md) へ渡せる。保存には台帳の明示採用、または `ingest_page` を使う。複数ページの場合は使うページを個別に指定する。
+
+対象は1 MiB以内、32ページ以内のテキスト層付きPDF。抽出本文は8192 UTF-8バイトまで。保存時にはMemoryの4096 JSONバイト上限も適用される。破損、暗号化、空の文字層、範囲外、容量超過はエラーを返す。[ADR 0057](adr/0057-v1.17-document-pdf.md)・[検証](validation/v1.17-document-pdf.md)
