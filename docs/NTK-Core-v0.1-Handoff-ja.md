@@ -801,7 +801,7 @@ v1.5は親#15・子#132〜#136を先行登録し、ADR 0032（`docs/adr/0032-v1.
 
 ## NTK 契約・利用ガイド
 
-**Nymph Toolkit / 対象 v1.16.0（開発候補） / 公開版 v1.13.0 / 2026-12-04**
+**Nymph Toolkit / 対象 v1.16.0（開発候補） / 公開版 v1.13.0 / 2026-12-08**
 
 ### この資料で分かること
 
@@ -11466,7 +11466,21 @@ ComputeProfileは処理種別の `r = W/T` を計測し、指数移動平均 `r�
 
 照会・登録・適用の候補は `ntk.cognition.metrics`、`ntk.cognition.work`、`ntk.cognition.optimization`、評価・予測・方針は `ntk.metacognition.monitoring`、`ntk.metacognition.estimation`、`ntk.metacognition.policy`、睡眠側は `ntk.sleep.planning`、`ntk.sleep.reporting`、統合参照は `ntk.self_model.cognition`。提供者・要求者、版、出典、観測時刻、推定法、欠損、予算、失敗・再照会を対応する子Issueで判断する。Metacognitionによる他機能のDB直接更新を許さない。
 
-自己観測は集計・増分評価・版付き推定の再利用を候補とし、メタ評価の階層・予算・探索終了条件を制約する。回避できたCWUから自己観測・評価のCWUを引く。長期で赤字のときは計測頻度や手法を下げ、その後の予測誤差も測る。初期の方針学習は既定の手法の統計的選択と許可された範囲の調整に限る。任意コード実行、契約や安全制約の自己改変、Coreの定期評価を導入しない。
+自己観測は集計・増分評価・版付き推定の再利用を候補とし、メタ評価の階層・予算・探索終了条件を制約する。回避できたCWUから自己観測・評価のCWUを引く。長期で赤字のときは詳細時間観測の頻度や評価手法を調整し、その後の予測誤差も測る。定義済み認知演算の全件計数は維持する（2026-12-08追補）。初期の方針学習は既定の手法の統計的選択と許可された範囲の調整に限る。任意コード実行、契約や安全制約の自己改変、Coreの定期評価を導入しない。
+
+### 2026-12-08 追補：CWU計測原則の採用と残る実装判断
+
+ユーザーの2026年12月8日の反映指示に基づき、以下の計測原則を採用する。ADR全体の他の方式・係数・公開契約は引き続き提案であり、実装・受入完了を意味しない。設計・検証は [MC-09a #336](https://github.com/Tao-pyth/nymph-toolkit/issues/336)、実装は MC-09 #319 と後続課題で追跡する。
+
+- 定義済み認知演算の実行量は全件計数する。CPU命令の逐次計数や個別イベントの永続化は要求しない。既存変数・集計結果と境界一括計数を優先し、正常完了・中断・例外・取消時の実行済み量を区別する。再試行や集計で二重計上しない。計測有無で認知処理の論理結果を変えない。
+- 生件数、入力規模、計数定義版、CWU重み版、アルゴリズム版、時間窓、出典を保持する。CWUは版付きの重み積和とし、環境固有の速度はComputeProfileに分離する。定義済み計数の実測ゼロ・未観測・欠測・部分計測・未校正を区別する。未定義の処理は完全計数済みと称さない。
+- 演算分類は入力・検索・特徴・概念・推論・整合性・最適化・記憶・夢・メタ認知を候補に、各機能の実装に合わせ拡張する。基本走査、追加走査、一致集計、概念集計、根拠構築、ソート規模を区別する。近似計算量を実際の演算回数と混同しない。
+- CPU時間・経過時間は処理種類・規模別に標本化できる。未校正、新規手法、低頻度高負荷、異常時は優先計測し、予測誤差と予算から頻度を調整する。標本率は固定せず、標本化で全件CWU計数を置換しない。計測区間・標本数・選択法・不確かさを記録する。CPU時間と実効経過時間を区別し、環境・手法・資源割当変更時に再校正する。
+- 計測CPU費用は同一条件で (計測ありCPU時間 − 計測なしCPU時間) / 計測なしCPU時間 として評価し、5%以内を努力目標とする。ゼロ分母は別掲。計数・時計・集計・永続化・通信の費用を分けて総費用も評価する。既存のメタ認知予算比率10%以下は別指標の暫定目標。費用超過時は計数の完全性を損なわず、詳細時間観測頻度等を調整し、理由を残す。自己観測の費用と長期的な回避CWUを比較する。
+- SleepPlanは睡眠圧、全残債、選択した予定CWU、実効速度、休息・待機・余裕を分ける。開始時見積り・途中更新・実績CWUと時間をConsolidationReportに保持し、自己観測費用も予算に含める。予測誤差20%以下の既存暫定目標を維持する。休息との重なりや余裕率は未決。
+- 12月8日の照会処理の合成実験では重み付きCWUの模擬睡眠時間MAPE 8.15%、詳細計測全体を5%標本化した場合のCPU増加率2.69%が報告された。全件計数維持時の5%達成、実Sleep、Windows実機、メモリ・IPC・永続化を含む総費用は未検証。これらの数値、重み、時間窓、標本率、EMA係数、余裕率を正式仕様に固定しない。
+
+撤回する方式は、全件CWUの標本置換、入力規模や単純走査数のみをCWUとする方式、CPU時間とCWUの同一視、睡眠圧からの直接時間換算、5%費用を絶対合格条件とする方式。比較実験の対照としては残してよい。MC-09aで計数契約と固定例を、MC-12で性能校正・頻度・配置を、MC-13/14で実睡眠の予測・実績を検証する。
 
 ---
 
@@ -11954,7 +11968,7 @@ Nymphが自身の認知処理を観測し、特徴や学習方法の有用性と
 | Phase | 開発段階・親Issue | 目的 | 子Issue（着手順の目安） |
 |---|---|---|---|
 | 0 | [v1.24](https://github.com/Tao-pyth/nymph-toolkit/milestone/34)・[#314](https://github.com/Tao-pyth/nymph-toolkit/issues/314) | 認知資産と観測原本の契約 | [MC-01 型付き認知資産と旧データの移行境界](https://github.com/Tao-pyth/nymph-toolkit/issues/315) → [MC-02 観測原本と有効性の参照](https://github.com/Tao-pyth/nymph-toolkit/issues/316) |
-| 1 | [v1.24](https://github.com/Tao-pyth/nymph-toolkit/milestone/34)・[#314](https://github.com/Tao-pyth/nymph-toolkit/issues/314) | 直接特徴・体験範囲・処理量の計測 | [MC-09 最初の特徴処理からの処理量計測](https://github.com/Tao-pyth/nymph-toolkit/issues/319) → [MC-04 原本位置を返す直接特徴](https://github.com/Tao-pyth/nymph-toolkit/issues/318) → [MC-03 特徴を保持する最短体験範囲（MFPE）](https://github.com/Tao-pyth/nymph-toolkit/issues/317) |
+| 1 | [v1.24](https://github.com/Tao-pyth/nymph-toolkit/milestone/34)・[#314](https://github.com/Tao-pyth/nymph-toolkit/issues/314) | 直接特徴・体験範囲・処理量の計測 | [MC-09a 計測契約の設計・検証](https://github.com/Tao-pyth/nymph-toolkit/issues/336) → [MC-09 最初の特徴処理からの処理量計測](https://github.com/Tao-pyth/nymph-toolkit/issues/319) → [MC-04 原本位置を返す直接特徴](https://github.com/Tao-pyth/nymph-toolkit/issues/318) → [MC-03 特徴を保持する最短体験範囲（MFPE）](https://github.com/Tao-pyth/nymph-toolkit/issues/317) |
 | 2 | [v1.25](https://github.com/Tao-pyth/nymph-toolkit/milestone/35)・[#320](https://github.com/Tao-pyth/nymph-toolkit/issues/320) | 自律的な特徴・概念形成 | [MC-06 候補を生成する前の枝刈り](https://github.com/Tao-pyth/nymph-toolkit/issues/322) → [MC-05 制約付き特徴式による自律的特徴獲得](https://github.com/Tao-pyth/nymph-toolkit/issues/321) → [MC-07 概念・関係仮説・知識の形成](https://github.com/Tao-pyth/nymph-toolkit/issues/323) |
 | 3 | [v1.25](https://github.com/Tao-pyth/nymph-toolkit/milestone/35)・[#320](https://github.com/Tao-pyth/nymph-toolkit/issues/320) | 注意・負荷・負債による資源配分 | [MC-10 認知負荷と登録済み課題の負債](https://github.com/Tao-pyth/nymph-toolkit/issues/325) → [MC-08 注意と自由探索への予算配分](https://github.com/Tao-pyth/nymph-toolkit/issues/324) |
 | 4 | [v1.26](https://github.com/Tao-pyth/nymph-toolkit/milestone/36)・[#326](https://github.com/Tao-pyth/nymph-toolkit/issues/326) | 処理性能と睡眠時間の推定 | [MC-12 処理種類別の性能学習](https://github.com/Tao-pyth/nymph-toolkit/issues/328) → [MC-13 睡眠処理量・時間とSleepPlan](https://github.com/Tao-pyth/nymph-toolkit/issues/329) |
@@ -11962,6 +11976,20 @@ Nymphが自身の認知処理を観測し、特徴や学習方法の有用性と
 | 6 | [v1.27](https://github.com/Tao-pyth/nymph-toolkit/milestone/37)・[#331](https://github.com/Tao-pyth/nymph-toolkit/issues/331) | 自己状態を反映した活動選択 | [MC-15 Self-Modelの短中長期の認知観測](https://github.com/Tao-pyth/nymph-toolkit/issues/332) → [MC-16 Agencyによる認知活動と入眠・覚醒の判断](https://github.com/Tao-pyth/nymph-toolkit/issues/333) |
 
 Phase 0で移行の可否と公開契約差分を確認する。Phase 1では計測形式を最初に決め、直接特徴の出現位置を使ってMFPEを評価する。Phase 2は生成前の枝刈りを先に整え、Phase 3は登録課題の量を基に注意予算を割り当てる。Phase 4の実測性能と予測をPhase 5の睡眠前後で比較し、Phase 6で予定、判断、実行結果までをたどる。各子Issueには先行課題・採否を決める項目・検証方法を記載した。技術選択を採用する際に判断者・適用範囲・移行方法をADRと当該Issueに記録する。
+
+#### 2026-12-08 CWU計測方針の追補
+
+Phase 1では [MC-09a CWU全件計数・計測費用と性能標本化の設計・検証 #336](https://github.com/Tao-pyth/nymph-toolkit/issues/336) を MC-01 後、MC-09実装前の設計・検証補助課題とする（親 #314、v1.24）。七段階と既存MC-01〜16の実装範囲は維持する。
+
+| 段階 | 追加する判断・引継ぎ |
+|---|---|
+| Phase 0・1 / v1.24 | MC-01の計測型、MC-09aの全件計数契約・版・欠測・費用比較をMC-09へ引き渡し、MC-04/03で再利用する。 |
+| Phase 3 / v1.25 | MC-10で部分実行・重複・取消・繰越を区別し、残債に標本推定を混入させない。 |
+| Phase 4 / v1.26 | MC-12でCPU時間と経過時間の標本化・実効速度・再校正・不確かさを評価し、MC-13で予定CWUと睡眠時間を分離する。 |
+| Phase 5 / v1.26 | MC-11/14で自己観測費用を含む最適化の効果、実績CWU、開始時/途中予測と残債を検証する。 |
+| Phase 6 / v1.27 | MC-15/16で実測・推定・欠測と予算内の判断を区別する。 |
+
+全件計数を維持し、時間計測のみ標本化を許容する。計測CPU費用5%以内は努力目標であり、既存のメタ認知予算比率10%以下・睡眠時間予測誤差20%以下とは別の指標である。係数・標本率・時間窓・配置は各Issueで実験後に決定する。ADR 0079追補（`docs/adr/0079-metacognition-foundation-proposal.md`）・受入案（`docs/acceptance.md#metacognition-acceptance`）。
 
 ---
 
@@ -12593,6 +12621,23 @@ B19-01〜02では、各開発ガイドに従って資格情報と追加資産を
 | 予測精度の低下 | 隔離した同一評価集合で整理前後の正答率をポイント差で比較する | 1ポイント以下 |
 
 目標はデータセットと集計法を決めてから採否を判断する。B25では候補削減と発見能力、B26では整理費・将来の削減費と独立評価の精度を対で報告する。B27では評価階層・自己観測予算・頻度・打切りを固定し、同じ状態を再評価したときの費用、推定再利用、回避CWUから自己評価CWUを引いた効果を確認する。上限に達した場合の縮退と判断根拠を残す。
+
+#### CWU計測の追加受入条件（2026-12-08）
+
+[MC-09a #336](https://github.com/Tao-pyth/nymph-toolkit/issues/336) の設計検証をMC-09実装前に行う。以下は採用した計測原則に基づく今後の検証であり、完了実績ではない。
+
+| ID | 対象 | 受入・評価方法 |
+|---|---|---|
+| CWU-01 | B24 MC-09a/09 | 定義済み演算の固定例で全件計数保持率100%、手計算・逐次計数・一括計数の一致、計測有無の論理結果差0件。 |
+| CWU-02 | B24 MC-09a/09 | 中断・例外・取消・再試行・欠測で部分量と実測ゼロを区別し、二重計上を防ぐ。生件数と重み/計数定義版から過去値を再現する。 |
+| CWU-03 | B24 MC-09a/09 | 最大256件×32トークンの基本・追加走査、集計と直接特徴を含め、計測なし/逐次/全件境界/全件境界＋時間標本を同一条件で比較。CPU・経過時間・メモリ、計数・時計・集計・保存・通信費用の分布を記録する。 |
+| CWU-04 | B24 MC-09a/09 | 計測CPU増加率=(計測あり−なし)/なし。ゼロ分母別掲。5%以内は努力目標で、超過理由・改善案を記録し全件計数を削らない。 |
+| CWU-05 | B25 MC-10 | 登録済み残債、実行量、残作業推定、重複・繰越を独立照合する。 |
+| CWU-06 | B26 MC-12 | 全件時間計測対照と標本計測の予測誤差、処理種類・規模別標本数、不確かさ、環境・手法・資源割当変更時の再校正を確認する。標本率・EMA係数は実験で決める。 |
+| CWU-07 | B26 MC-13/14 | 開始時予測・途中更新・実績CWUと時間、待機・休息・余裕・残債を区別し、実睡眠処理の予測誤差を既存20%目標で評価する。 |
+| CWU-08 | B26/27 MC-11/14/15/16 | メタ認知費用の既存10%目標を別指標として維持し、回避CWUから自己観測・評価CWUを引いた効果、費用超過時の縮退と判断を検証する。 |
+
+合成照会実験の8.15%（模擬睡眠MAPE）と2.69%（詳細計測5%標本時のCPU増加率）は参考値のみ。全件CWU計数での5%達成や実睡眠の受入完了とは扱わない。
 
 ---
 
