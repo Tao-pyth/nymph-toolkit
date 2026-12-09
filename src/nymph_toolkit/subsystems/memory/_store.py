@@ -9,9 +9,12 @@ from pathlib import Path
 import sqlite3
 
 from nymph_toolkit.contracts import OperationFailure, TemporaryUnavailable
+from . import _lifecycle
 from ._records import canonical, filters, identifier
+from ._search import match_record
 
 APPLICATION_ID = 0x4E544B4D
+_SEARCH_ROW_LIMIT = 4096
 SCHEMA = """CREATE TABLE records (
     sequence INTEGER PRIMARY KEY AUTOINCREMENT,
     record_id TEXT NOT NULL UNIQUE,
@@ -40,11 +43,29 @@ async def settled(future):
     return future.result()
 
 
+def _validate_original_keys(connection):
+    # Check the constraints on which lifecycle references depend before upgrading
+    # legacy records. Inspect their semantics so equivalent index names are valid.
+    columns = connection.execute("PRAGMA table_info(records)").fetchall()
+    if columns[0][5] != 1 or any(not row[3] or row[5] for row in columns[1:]):
+        raise ValueError("Invalid Memory record constraints")
+    unique_indexes = connection.execute(
+        """SELECT name FROM pragma_index_list('records') WHERE "unique" = 1 AND partial = 0"""
+    ).fetchall()
+    for (index,) in unique_indexes:
+        fields = connection.execute("SELECT name FROM pragma_index_info(?) ORDER BY seqno", (index,)).fetchall()
+        if fields == [("record_id",)]:
+            return
+    raise ValueError("Memory lifecycle requires unique record IDs")
+
+
 class Store:
-    def __init__(self, path, changed=None):
+    def __init__(self, path, changed=None, *, enable_lifecycle=False):
         if type(path) is not str or not path or not Path(path).is_absolute():
             raise ValueError("Memory path must be an absolute file path")
         self.path, self.changed = path, changed
+        self.enable_lifecycle = enable_lifecycle
+        self.lifecycle = None
         self.pool = self.connection = None
         self.ready = self.busy = self.closing = False
         self.lock = asyncio.Lock()
@@ -68,6 +89,7 @@ class Store:
     def _open(self):
         connection = sqlite3.connect(self.path, timeout=1.0, isolation_level=None)
         try:
+            connection.execute("PRAGMA foreign_keys = ON")
             app_id = connection.execute("PRAGMA application_id").fetchone()[0]
             version = connection.execute("PRAGMA user_version").fetchone()[0]
             tables = connection.execute("SELECT name FROM sqlite_master WHERE name NOT LIKE 'sqlite_%'").fetchall()
@@ -77,13 +99,27 @@ class Store:
                 connection.execute(f"PRAGMA application_id = {APPLICATION_ID}")
                 connection.execute("PRAGMA user_version = 1")
                 connection.commit()
-            elif app_id != APPLICATION_ID or version != 1:
+                version = 1
+            elif app_id != APPLICATION_ID or version not in (1, 2):
                 raise ValueError("Unsupported Memory database identity/version; file left intact")
             expected = [("sequence", "INTEGER"), ("record_id", "TEXT"), ("kind", "TEXT"),
                         ("source_kind", "TEXT"), ("payload", "TEXT"), ("stored_at", "TEXT")]
             actual = [(r[1], r[2]) for r in connection.execute("PRAGMA table_info(records)")]
             if actual != expected or connection.execute("PRAGMA quick_check").fetchall() != [("ok",)]:
                 raise ValueError("Invalid Memory schema or damaged database")
+            if version == 1 and ("record_changes",) in tables:
+                raise ValueError("Invalid Memory lifecycle version")
+            if version == 1 and self.enable_lifecycle:
+                with _lifecycle.transaction(connection):
+                    _validate_original_keys(connection)
+                    connection.execute(_lifecycle.SCHEMA)
+                    # Keep the old database usable if any check on the new table fails.
+                    _lifecycle.validate(connection)
+                    connection.execute("PRAGMA user_version = 2")
+            elif version == 2:
+                _lifecycle.validate(connection)
+            if version == 2 or self.enable_lifecycle:
+                self.lifecycle = _lifecycle.Lifecycle(connection)
         except BaseException:
             connection.close()
             raise
@@ -96,6 +132,10 @@ class Store:
             # Accepted fields are strings: a shallow copy snapshots all valid inputs
             # before any await lets the caller mutate its dictionary.
             args = (dict(args[0]),)
+        elif operation == "supersede" and type(args[2]) is dict:
+            args = (*args[:2], dict(args[2]))
+        elif operation == "references" and type(args[0]) is list:
+            args = (tuple(args[0]),)
         self.busy = True
         try:
             async with self.lock:
@@ -136,38 +176,69 @@ class Store:
     def _put(self, record):
         value, payload = canonical(record)
         connection = self.connection
-        connection.execute("BEGIN IMMEDIATE")
-        try:
+        with _lifecycle.transaction(connection):
+            if self.lifecycle is not None and self.lifecycle.inactive(value["record_id"]):
+                return OperationFailure("memory.inactive", "The requested record is no longer active")
             row = connection.execute("SELECT * FROM records WHERE record_id = ?", (value["record_id"],)).fetchone()
             if row is not None:
                 result = self._record(row)
                 if any(result[k] != v for k, v in value.items()):
                     result = OperationFailure("memory.conflict", "record_id already contains different content")
             else:
-                connection.execute("INSERT INTO records(record_id,kind,source_kind,payload,stored_at) VALUES(?,?,?,?,?)",
-                                   (value["record_id"], value["kind"], value["source_kind"], payload,
-                                    datetime.now(timezone.utc).isoformat()))
-                row = connection.execute("SELECT * FROM records WHERE record_id = ?", (value["record_id"],)).fetchone()
+                row = self._insert_record(value, payload)
                 result = self._record(row)
-            connection.commit()
             return result
-        except BaseException:
-            connection.rollback()
-            raise
+
+    def _insert_record(self, value, payload):
+        cursor = self.connection.execute("INSERT INTO records(record_id,kind,source_kind,payload,stored_at) VALUES(?,?,?,?,?)",
+                                         (value["record_id"], value["kind"], value["source_kind"], payload,
+                                          datetime.now(timezone.utc).isoformat()))
+        return self.connection.execute("SELECT * FROM records WHERE sequence = ?", (cursor.lastrowid,)).fetchone()
 
     def _get(self, record_id):
         identifier(record_id)
+        if self.lifecycle is not None and self.lifecycle.inactive(record_id):
+            return OperationFailure("memory.inactive", "The requested record is no longer active")
         row = self.connection.execute("SELECT * FROM records WHERE record_id = ?", (record_id,)).fetchone()
         return self._record(row) if row is not None else OperationFailure("memory.not_found", "Unknown record_id")
 
     def _query(self, kind, source_kind, after, limit):
         filters(kind, source_kind, after, limit)
-        rows = self.connection.execute("""SELECT * FROM records WHERE sequence > ?
+        active = _lifecycle.ACTIVE if self.lifecycle is not None else ""
+        rows = self.connection.execute(f"""SELECT * FROM records WHERE sequence > ?
             AND (? IS NULL OR kind = ?) AND (? IS NULL OR source_kind = ?)
-            ORDER BY sequence LIMIT ?""", (after, kind, kind, source_kind, source_kind, limit + 1)).fetchall()
+            {active} ORDER BY sequence LIMIT ?""", (after, kind, kind, source_kind, source_kind, limit + 1)).fetchall()
         records = [self._record(row) for row in rows[:limit]]
         return {"records": records, "after": records[-1]["sequence"] if records else after,
                 "has_more": len(rows) > limit}
+
+    def _search(self, concepts, kind, source_kind, limit):
+        filters(kind, source_kind, 0, limit)
+        active = _lifecycle.ACTIVE if self.lifecycle is not None else ""
+        rows = self.connection.execute(f"""SELECT * FROM records
+            WHERE (? IS NULL OR kind = ?) AND (? IS NULL OR source_kind = ?)
+            {active} ORDER BY sequence LIMIT ?""", (kind, kind, source_kind, source_kind, _SEARCH_ROW_LIMIT + 1)).fetchall()
+        if len(rows) > _SEARCH_ROW_LIMIT:
+            return OperationFailure("memory.search_capacity", "Search exceeds 4096 eligible records")
+        matches = []
+        for row in rows:
+            result = match_record(self._record(row), concepts)
+            if result is not None:
+                matches.append(result)
+        matches.sort(key=lambda item: (-item["primary_matches"], item["sequence"]))
+        return {"matches": matches[:limit]}
+
+    def _supersede(self, command_id, record_id, replacement):
+        return self.lifecycle.supersede(command_id, record_id, replacement, self._insert_record)
+
+    def _forget(self, command_id, record_id):
+        return self.lifecycle.forget(command_id, record_id)
+
+    def _get_change(self, command_id):
+        return self.lifecycle.get_change(command_id)
+
+    def _references(self, record_ids):
+        return self.lifecycle.references(record_ids)
 
     async def stop(self):
         self.ready = False

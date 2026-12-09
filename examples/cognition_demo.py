@@ -18,7 +18,7 @@ from nymph_toolkit.core import FileStore, HybridGroup
 
 async def main(archive):
     from cognition_requester import CONTROL_CONTRACT, CONTROL_KEY
-    from document_zip import prepare_document
+    from adapter_zip_setup import prepare_document
     with tempfile.TemporaryDirectory(prefix="ntk-cognition-demo-") as directory:
         root = Path(directory).resolve()
         (root/"note.md").write_text("猫 は 眠る", encoding="utf-8")

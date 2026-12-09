@@ -177,7 +177,7 @@ class ExecutionIntegrationTests(unittest.IsolatedAsyncioTestCase):
             finally:await runtime.stop()
 
     async def test_pending_start_changed_only_before_execution_and_observation_conflict(self):
-        templates=[dict(t,min_seconds=10,max_seconds=20,delay_seconds=6) for t in catalog() if t["template_id"]=="rest"]
+        templates=[dict(t,min_seconds=10,max_seconds=20,delay_seconds=60) for t in catalog() if t["template_id"]=="rest"]
         value=dict(state=dict(sleep_pressure=500,cognitive_load=0,social_need=0),goals=[],available=["rest"])
         with tempfile.TemporaryDirectory() as directory:
             group=group_at(Path(directory).resolve(),templates=templates);runtime=Runtime(group)
@@ -188,9 +188,14 @@ class ExecutionIntegrationTests(unittest.IsolatedAsyncioTestCase):
                 pending=await until(core,lambda s:bool(s["activities"]))
                 self.assertEqual(pending["activities"][0]["state"],"pending")
                 self.assertEqual(pending["activities"][0]["duration_us"],15000000)
+                activity_id=pending["activities"][0]["activity_id"]
                 value["state"]["sleep_pressure"]=1000
                 await core.invoke(CONTROL,"observe","schedule",0,value,timeout=5)
-                running=await until(core,lambda s:bool(s["activities"]) and s["activities"][0]["state"]=="running")
+                updated=await until(core,lambda s:bool(s["activities"]) and s["activities"][0]["activity_id"]==activity_id and s["activities"][0]["state"] in ("pending","running") and s["activities"][0]["duration_us"]==20000000 and s["activities"][0]["priority"]==1000 and s["activities"][0]["planned_start_at"]<pending["activities"][0]["planned_start_at"])
+                if updated["activities"][0]["state"]=="pending":
+                    running=await until(core,lambda s:bool(s["activities"]) and s["activities"][0]["activity_id"]==activity_id and s["activities"][0]["state"]=="running" and s["activities"][0]["duration_us"]==20000000 and s["activities"][0]["priority"]==1000 and s["activities"][0]["planned_start_at"]==updated["activities"][0]["planned_start_at"])
+                else:
+                    running=updated
                 self.assertEqual(running["activities"][0]["duration_us"],20000000)
                 self.assertEqual(running["activities"][0]["priority"],1000)
                 self.assertLess(running["activities"][0]["planned_start_at"],pending["activities"][0]["planned_start_at"])
@@ -204,7 +209,9 @@ class ExecutionIntegrationTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(changed["activities"][0]["duration_us"],18000000)
                 self.assertEqual(changed["activities"][0]["planned_start_at"],running["activities"][0]["planned_start_at"])
                 await core.invoke(CONTROL,"halt","schedule",timeout=5)
-                await until(core,lambda s:s["state"]=="stopped")
+                stopped=await until(core,lambda s:s["state"]=="stopped" and any(a["activity_id"]==activity_id for a in s["activities"]))
+                stopped_activity=next(a for a in stopped["activities"] if a["activity_id"]==activity_id)
+                self.assertTrue(stopped_activity["cleanup_confirmed"] and stopped_activity["timing_confirmed"])
             finally:await runtime.stop()
 
     async def test_completed_work_not_repeated_and_runtime_stop_cleans_active_work(self):

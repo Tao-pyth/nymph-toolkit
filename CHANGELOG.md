@@ -6,6 +6,18 @@
 
 - v1.20のDesktop観測について、Windows 11 x64を初期候補とする設計案、個別ZIPでの実機受入、観測受入後のPC操作の採否をロードマップに記録した。[B20の計画](docs/roadmap.md#desktop-observation-roadmap)・[ADR 0078 提案](docs/adr/0078-desktop-observation-proposal.md)
 
+## v1.18.0（開発候補）
+
+- 既存Memory DBの原本IDと出典を返す任意の言い換え検索を追加。[ADR 0066](docs/adr/0066-v1.18-memory-search.md)
+- Memory原本を新規IDで置き換える明示改訂、論理忘却、命令と参照の照会を追加。[ADR 0072](docs/adr/0072-v1.18-memory-record-lifecycle.md)
+- 登録したGitHub配布元のRelease索引から、契約・設定・依存が互換なアダプタZIPの次回候補を準備する任意の操作を追加。[ADR 0068](docs/adr/0068-v1.18-adapter-release-index.md)
+- 公開ReleaseとのHTTP通信中断を、候補ごとの失敗結果としてJSONで返す。
+- Memory状態とCognition/Sleepの保存済み履歴を分け、失効後の新規処理と明示的な置換利用を確認。[ADR 0073](docs/adr/0073-v1.18-derived-evidence-validity.md)
+- 公式Document ZIPのv1.18.0候補は、v1.17.0とv1.18.0に対応する。
+- 準備済みの互換版を次回起動で選び、成功した版と取得元を記録する。[ADR 0069](docs/adr/0069-v1.18-apply-prepared-adapters.md)
+- 公式Web実装を個別ZIPへ移し、Documentと同じ構成・公開索引・互換更新で利用できるようにする。[ADR 0070](docs/adr/0070-v1.18-official-web-zip.md)
+- Text Interaction実装を個別ZIPへ移し、Cognitionの学習と訂正契約を同じ接続先で確認する。[ADR 0071](docs/adr/0071-v1.18-official-text-interaction-zip.md)
+
 ## v1.17.0（開発候補）
 
 - 準備済み入力候補の期限・来歴、Memoryへの明示採用と結果照会を行う任意の台帳構成を追加。[ADR 0056](docs/adr/0056-v1.17-input-candidate-ledger.md)

@@ -1,4 +1,4 @@
-"""Lifecycle and outbound calls owned by the v1.4 input adapters."""
+"""Shared lifecycle and outbound calls for input adapters."""
 
 # SPDX-License-Identifier: Apache-2.0
 import asyncio
@@ -51,6 +51,12 @@ async def settled(future):
 
 
 class InputAdapter:
+    """Register the supplied handlers during construction and accept one call at a time.
+
+    A subclass chooses its public contract and maps outgoing contracts to the
+    configured provider IDs. Core calls start before requests can be admitted.
+    """
+
     _wait_for_admitted = staticmethod(settled)
 
     def __init__(self, context, contract, handlers, providers, *, worker=False):
@@ -77,6 +83,7 @@ class InputAdapter:
             self.ready = True
             await self.usage(0)
         except BaseException:
+            # start may already own the worker when publishing initial usage fails.
             await self.stop()
             raise
 
@@ -142,6 +149,8 @@ class InputAdapter:
         return None
 
     async def _recover(self, key, interruption_id=None):
+        # Drop only the failed link. The binding keeps the same provider for a
+        # later request. Replaying the original call could repeat a committed write.
         link = self.links.pop(key, None)
         if link is not None:
             await link.close()
@@ -168,6 +177,11 @@ class InputAdapter:
             raise
 
     async def stop(self):
+        """Close admission, drain the accepted call, then release links and the worker.
+
+        A caller may have cancelled its wait while a write was still in progress.
+        Concurrent stop requests share the same cleanup task.
+        """
         self.ready = False
         self.closing = True
         if self.stop_task is None:
