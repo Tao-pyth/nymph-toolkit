@@ -6,7 +6,7 @@ from nymph_toolkit.contracts.cognition import COGNITION_CONTRACT
 from nymph_toolkit.contracts.cognition_revision import COGNITION_REVISION_CONTRACT
 from nymph_toolkit.contracts.memory import MEMORY_CONTRACT
 from nymph_toolkit.contracts.text_interaction import TEXT_INTERACTION_CONTRACT
-from .._interaction import InputAdapter, provider_id, snapshot
+from nymph_toolkit.adapter_support import InputAdapter, provider_id, snapshot
 
 __all__ = ["factory"]
 
@@ -29,6 +29,7 @@ class _TextInteraction(InputAdapter):
         return await self.submit(self.forward, contract, operation, args, kwargs)
 
     async def observe(self, record):
+        # The caller can teach a saved record later by issuing learn with its ID.
         return await self._request(MEMORY_CONTRACT, "put", record)
 
     async def learn(self, record_id, *, tokens, concepts):
@@ -46,4 +47,10 @@ class _TextInteraction(InputAdapter):
 
 
 def factory(context: ModuleContextProtocol, config: object) -> RuntimeService[object]:
+    """Register ntk.text.interaction/1 during initialization and return its service.
+
+    memory_module_id selects the observation store. cognition_module_id selects
+    the provider for learning and revision. Invalid configuration raises ValueError
+    before registration. Each outgoing contract binds on demand.
+    """
     return _TextInteraction(context, config)

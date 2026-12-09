@@ -14,18 +14,21 @@ from nymph_toolkit.contracts import (
     BindingKey, HybridSettings, LinkFailure, ModuleAdvertisement, ModuleKind, ModuleSpec,
     OutcomeUnknown, Placement, RuntimeFailure, TemporaryUnavailable,
 )
-from nymph_toolkit.contracts.memory import MEMORY_CONTRACT, MEMORY_KEY
+from nymph_toolkit.contracts.memory import MEMORY_CONTRACT, MEMORY_KEY, MEMORY_LIFECYCLE_CONTRACT, MEMORY_SEARCH_CONTRACT
 from nymph_toolkit.core import FileStore, HybridGroup, Runtime
 from nymph_toolkit.subsystems import memory
 from examples.memory_requester import CONTROL_CONTRACT, CONTROL_KEY
 
 
-def group_at(root, requester, provider, config=None, *, scenario_timeout=30):
+def group_at(root, requester, provider, config=None, *, scenario_timeout=30, search=False, lifecycle=False):
     store = FileStore(root / "core", root / "archive", retention=timedelta(days=1), batch_size=16, flush_interval=.05)
     # The host's exercise RPC includes many individual Memory RPCs (each 5s).
     group = HybridGroup(HybridSettings(10, 3, scenario_timeout, 65536, 32, 4), store)
+    contracts = (MEMORY_CONTRACT, MEMORY_SEARCH_CONTRACT) if search else (MEMORY_CONTRACT,)
+    if lifecycle:
+        contracts += (MEMORY_LIFECYCLE_CONTRACT,)
     group.register_module(ModuleSpec("memory", ModuleKind.SUBSYSTEM),
-                          ModuleAdvertisement("memory", "1.1.0", (MEMORY_CONTRACT,)),
+                          ModuleAdvertisement("memory", "1.1.0", contracts),
                           "nymph_toolkit.subsystems.memory:factory",
                           {"path": str(root / "memory.db")} if config is None else config, provider)
     group.register_module(ModuleSpec("nymph", ModuleKind.SUBSYSTEM, ("memory",)),

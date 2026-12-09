@@ -84,14 +84,14 @@ R37でv1.10まで実装・検証を反復する目標が指示された。v1.4�
 22. [Persona：人格特性の参照と外部修正（v1.7候補）](#section-22)
 23. [Agencyの活動実行と継続判断（v1.6候補）](#section-23)
 24. [Agency：根拠と内部状態から活動を決める](#section-24)
-25. [Text Interaction・Web入力と学習訂正（v1.8.0）](#section-25)
+25. [Text Interaction・Web入力と学習訂正](#section-25)
 26. [出典付き観測と短文の照合（v1.14開発候補）](#section-26)
 27. [文脈付きの短い日本語対話](#section-27)
 28. [日本語教材候補と教師の判断](#section-28)
 29. [入力候補の期限・明示採用・来歴](#section-29)
 30. [Windowsの常駐Runtime所有](#section-30)
 31. [アダプタZIPの導入規格](#section-31)
-32. [v1.16開発候補までの実装・検証の進捗](#section-32)
+32. [v1.18.0までの実装・検証の進捗](#section-32)
 33. [Cognition Subsystem — v1.3の初期学習](#section-33)
 34. [Document Adapter — 文書入力とMemory連携](#section-34)
 35. [Memory Subsystem v1.1](#section-35)
@@ -165,60 +165,77 @@ R37でv1.10まで実装・検証を反復する目標が指示された。v1.4�
 103. [ADR 0063 選択構成の起動と成功ロック](#section-103)
 104. [ADR 0064 v1.17 公式Documentの個別配布](#section-104)
 105. [ADR 0065 Windows常駐制御ファイルの共有競合](#section-105)
-106. [ADR 0078 Desktop Adapterの初期観測契約（提案）](#section-106)
-107. [ADR 0079 認知資産・処理計測・睡眠計画を結ぶメタ認知基盤（提案）](#section-107)
-108. [NTK開発ロードマップ](#section-108)
-109. [受入基準・検討案と検証記録](#section-109)
-110. [Core採用事項と検証証拠の対応](#section-110)
-111. [顧客向け契約・利用ガイドの検証記録](#section-111)
-112. [v1.3候補までの実装機能と資料の整合点検](#section-112)
-113. [v0.9.0利用者向けDocsの検証記録](#section-113)
-114. [v0.2 Runtime受入記録](#section-114)
-115. [v0.3受入記録](#section-115)
-116. [v0.4の受入記録](#section-116)
-117. [v0.5の受入確認と検証経過](#section-117)
-118. [v0.6の受入確認と検証経過](#section-118)
-119. [v0.7の受入確認と検証経過](#section-119)
-120. [v0.8 統合・障害・負荷検証記録](#section-120)
-121. [v0.9 Core機能完成の検証記録](#section-121)
-122. [v1.0 Core接続契約の検証](#section-122)
-123. [v1.1 Memoryの受入記録](#section-123)
-124. [v1.10 睡眠活動・音声観測の検証記録](#section-124)
-125. [B13-01 固定教材の基準結果](#section-125)
-126. [B13-01 日本語分節の検証](#section-126)
-127. [B13-02 教師入力の検証](#section-127)
-128. [B14-03 予定表の入力画面と活動選択の検証](#section-128)
-129. [B14-03 予定表の保存・照会の検証](#section-129)
-130. [B14-02 短文と出典付き観測の照合](#section-130)
-131. [B14-01 短文の役割・時制・否定の検証](#section-131)
-132. [v1.14 統合受入記録（開発候補）](#section-132)
-133. [B15-01 短い日本語対話の検証](#section-133)
-134. [B16-01・02 教師による候補判断と容量の検証](#section-134)
-135. [B16-01・02 固定評価版1の結果](#section-135)
-136. [B17-05・06 アダプタ構成の事前検証](#section-136)
-137. [B17-05・06 アダプタ構成の起動と再現](#section-137)
-138. [B17-05 アダプタZIP導入前検証](#section-138)
-139. [B17-01 入力候補台帳の検証](#section-139)
-140. [B17-03 診断配信の停止と再接続](#section-140)
-141. [B17-02 PDFのページ出典と明示取込](#section-141)
-142. [v1.17候補 — 公式Document ZIP](#section-142)
-143. [B17 Windows常駐制御JSONの共有競合検証](#section-143)
-144. [B17-03・04 Windows常駐所有の検証](#section-144)
-145. [B17-03・04 Windowsサインイン設定と常駐コマンドの検証](#section-145)
-146. [v1.2 Document Adapterの受入・検証記録](#section-146)
-147. [v1.3 Cognitionの受入・検証記録](#section-147)
-148. [v1.4 B04実装・検証記録](#section-148)
-149. [v1.5 Agencyの検証記録](#section-149)
-150. [v1.6 Agency活動循環の検証記録](#section-150)
-151. [v1.7 Personaの検証記録](#section-151)
-152. [v1.8 Persona連携の検証記録](#section-152)
-153. [v1.9 Sleep初期機能の検証記録](#section-153)
-154. [WindowsのTCP終了処理の修正・検証（#94）](#section-154)
-155. [開発準備とGit運用](#section-155)
-156. [マイルストーンと親子Issueの運用](#section-156)
-157. [公開準備とリリース手順](#section-157)
-158. [変更履歴](#section-158)
-159. [Apache License 2.0（原文）](#section-159)
+106. [ADR 0066 v1.18 出典を確認できるMemory検索](#section-106)
+107. [ADR 0067 v1.18 Windows常駐の長時間検証](#section-107)
+108. [ADR 0068 v1.18 アダプタ公開索引と互換候補の準備](#section-108)
+109. [ADR 0069 v1.18 準備済みアダプタを次の起動で選ぶ](#section-109)
+110. [ADR 0070 v1.18 公式Webの個別ZIP](#section-110)
+111. [ADR 0071 v1.18 公式Text Interactionの個別ZIP](#section-111)
+112. [ADR 0072 v1.18 Memory原本の明示改訂と論理忘却](#section-112)
+113. [ADR 0073 v1.18 Cognition・Sleepの保存済み根拠状態](#section-113)
+114. [ADR 0074 v1.19 音声同意・候補保持・撤回](#section-114)
+115. [ADR 0078 Desktop Adapterの初期観測契約（提案）](#section-115)
+116. [ADR 0079 認知資産・処理計測・睡眠計画を結ぶメタ認知基盤（提案）](#section-116)
+117. [NTK開発ロードマップ](#section-117)
+118. [受入基準・検討案と検証記録](#section-118)
+119. [Core採用事項と検証証拠の対応](#section-119)
+120. [顧客向け契約・利用ガイドの検証記録](#section-120)
+121. [v1.3候補までの実装機能と資料の整合点検](#section-121)
+122. [v0.9.0利用者向けDocsの検証記録](#section-122)
+123. [v0.2 Runtime受入記録](#section-123)
+124. [v0.3受入記録](#section-124)
+125. [v0.4の受入記録](#section-125)
+126. [v0.5の受入確認と検証経過](#section-126)
+127. [v0.6の受入確認と検証経過](#section-127)
+128. [v0.7の受入確認と検証経過](#section-128)
+129. [v0.8 統合・障害・負荷検証記録](#section-129)
+130. [v0.9 Core機能完成の検証記録](#section-130)
+131. [v1.0 Core接続契約の検証](#section-131)
+132. [v1.1 Memoryの受入記録](#section-132)
+133. [v1.10 睡眠活動・音声観測の検証記録](#section-133)
+134. [B13-01 固定教材の基準結果](#section-134)
+135. [B13-01 日本語分節の検証](#section-135)
+136. [B13-02 教師入力の検証](#section-136)
+137. [B14-03 予定表の入力画面と活動選択の検証](#section-137)
+138. [B14-03 予定表の保存・照会の検証](#section-138)
+139. [B14-02 短文と出典付き観測の照合](#section-139)
+140. [B14-01 短文の役割・時制・否定の検証](#section-140)
+141. [v1.14 統合受入記録（開発候補）](#section-141)
+142. [B15-01 短い日本語対話の検証](#section-142)
+143. [B16-01・02 教師による候補判断と容量の検証](#section-143)
+144. [B16-01・02 固定評価版1の結果](#section-144)
+145. [B17-05・06 アダプタ構成の事前検証](#section-145)
+146. [B17-05・06 アダプタ構成の起動と再現](#section-146)
+147. [B17-05 アダプタZIP導入前検証](#section-147)
+148. [B17-01 入力候補台帳の検証](#section-148)
+149. [B17-03 診断配信の停止と再接続](#section-149)
+150. [B17-02 PDFのページ出典と明示取込](#section-150)
+151. [v1.17候補 — 公式Document ZIP](#section-151)
+152. [B17 Windows常駐制御JSONの共有競合検証](#section-152)
+153. [B17-03・04 Windows常駐所有の検証](#section-153)
+154. [B17-03・04 Windowsサインイン設定と常駐コマンドの検証](#section-154)
+155. [v1.18 B18-04 — 公開索引と互換候補の準備](#section-155)
+156. [v1.18 B18-05 — 準備済み更新の適用と回復](#section-156)
+157. [v1.18 B18-02 — Cognition/Sleepの保存済み根拠状態](#section-157)
+158. [v1.18 B18-02 — Memory原本の変更と有効状態](#section-158)
+159. [v1.18 B18-01 — 出典付きMemory検索](#section-159)
+160. [v1.18 B18-07 — 公式Text Interaction ZIP](#section-160)
+161. [v1.18 B18-06 — 公式Web ZIP](#section-161)
+162. [v1.18 B18-03 — Windows常駐の連続運転](#section-162)
+163. [v1.2 Document Adapterの受入・検証記録](#section-163)
+164. [v1.3 Cognitionの受入・検証記録](#section-164)
+165. [v1.4 B04実装・検証記録](#section-165)
+166. [v1.5 Agencyの検証記録](#section-166)
+167. [v1.6 Agency活動循環の検証記録](#section-167)
+168. [v1.7 Personaの検証記録](#section-168)
+169. [v1.8 Persona連携の検証記録](#section-169)
+170. [v1.9 Sleep初期機能の検証記録](#section-170)
+171. [WindowsのTCP終了処理の修正・検証（#94）](#section-171)
+172. [開発準備とGit運用](#section-172)
+173. [マイルストーンと親子Issueの運用](#section-173)
+174. [公開準備とリリース手順](#section-174)
+175. [変更履歴](#section-175)
+176. [Apache License 2.0（原文）](#section-176)
 
 ---
 
@@ -260,6 +277,12 @@ Nymph Toolkit（NTK）は、人間との継続的な交流や外部環境での�
 | Runtimeライブ診断 | 実行状態、任意報告、状態照会。同じローカル画面からRuntime起動・停止・再起動と既存活動の中断・再開・終了 | v1.12.0から同梱。ランチャー（`docs/adr/0041-browser-runtime-launcher.md`）・停止と再起動（`docs/adr/0042-browser-runtime-stop-and-restart.md`） |
 
 Agencyの初期決定・保存・照会に加え、v1.6段階で活動登録・変更・中断再開・結果を使う継続判断を実装しています。Personaの保持・参照・外部修正をv1.7段階で追加しました。v1.8ではPersonaの特性をAgencyの選択へ反映します。睡眠活動の循環とDiscord Voiceはv1.10で追加しました。Desktop Adapterは後続です。v1.5の実装受入はB05記録（`docs/validation/v1.5.md`）、各版の検証状況は進捗（`docs/implementation-progress.md`）へ記録します。将来案と各段階の採用範囲はロードマップ（`docs/roadmap.md`）にあります。
+
+### v1.18.0開発候補 — 出典を確認するMemory検索
+
+言い換えをグループで指定してMemoryの本文を検索し、原本IDと出典を確認できます。既存の検索対象を出典区分で絞り、元の記録を照会できます。Memory検索の設定と利用（`docs/memory.md#memory-search`）
+
+公式Document・Web・Text Interactionを個別ZIPから導入できます。Webの取得とTextでの学習は必要に応じて組み合わせます。Webの移行（`docs/interaction.md#web-adapter-zip`）・Textの移行（`docs/interaction.md#text-interaction-zip`）
 
 ### v1.17.0開発候補 — 入力候補の期限と来歴
 
@@ -584,6 +607,7 @@ v1.2のDocument Adapterは利用ガイド（`docs/document.md`）・ADR 0028（`
 | customer-guide-authoring.md（`docs/customer-guide-authoring.md`） | 同じ原稿からPDF・HTMLを再生成し、表示と同期を確認する手順 |
 | validation/customer-guide.md（`docs/validation/customer-guide.md`） | 顧客資料の契約照合・PDF表示・実行例・同期の検証範囲 |
 | validation/windows-shutdown.md（`docs/validation/windows-shutdown.md`） | #94のWindows終了時エラーの原因・内部修正・制御再現・回帰 |
+| validation/v1.18-memory-derived-evidence.md（`docs/validation/v1.18-memory-derived-evidence.md`） | B18-02のCognition/Sleep履歴・失効原本・LOCAL/PROCESS配置の統合確認 |
 | getting-started.md（`docs/getting-started.md`） | v1.8.0の通常導入・checksum・版とimport元・最初の実行 |
 | tutorials.md（`docs/tutorials.md`） | 16実行例の目的・コマンド・期待結果・終了・保存物 |
 | troubleshooting.md（`docs/troubleshooting.md`） | 症状別の確認・対処・回復確認と報告方法 |
@@ -593,6 +617,14 @@ v1.2のDocument Adapterは利用ガイド（`docs/document.md`）・ADR 0028（`
 | sleep-activity.md（`docs/sleep-activity.md`） | 睡眠活動・人格案適用・結果照合 |
 | voice.md（`docs/voice.md`） | 音声導入・同意・契約・保持/削除 |
 | validation/v1.10.md（`docs/validation/v1.10.md`） | B10の試験と未検証範囲 |
+| validation/v1.18-memory-search.md（`docs/validation/v1.18-memory-search.md`） | B18-01固定評価データ・出典付き検索・PR/push CI結果と未完了範囲 |
+| validation/v1.18-memory-lifecycle.md（`docs/validation/v1.18-memory-lifecycle.md`） | B18-02 Memory原本の明示改訂・論理忘却・照会の検証 |
+| validation/v1.18-memory-derived-evidence.md（`docs/validation/v1.18-memory-derived-evidence.md`） | B18-02 Cognition/Sleepの保存済み根拠状態・再起動・4配置の検証 |
+| validation/v1.18-adapter-release-index.md（`docs/validation/v1.18-adapter-release-index.md`） | B18-04公開Release索引・互換候補・サイズ境界の検証 |
+| validation/v1.18-adapter-update-application.md（`docs/validation/v1.18-adapter-update-application.md`） | B18-05次回起動への更新適用・成功ロック・明示回復の検証 |
+| validation/v1.18-official-web-zip.md（`docs/validation/v1.18-official-web-zip.md`） | B18-06公式Web個別ZIP・origin制限・Document併用の検証 |
+| validation/v1.18-official-text-zip.md（`docs/validation/v1.18-official-text-zip.md`） | B18-07公式Text Interaction個別ZIP・明示学習/訂正・Web併用の検証 |
+| validation/v1.18-resident-continuity.md（`docs/validation/v1.18-resident-continuity.md`） | B18-03 Windows常駐の24時間連続計測条件・実行記録・受入範囲 |
 | validation/v1.14.md（`docs/validation/v1.14.md`） | B14-01〜03の統合候補・配布・CI・顧客資料の確認状況 |
 | validation/v1.17-resident-control-sharing.md（`docs/validation/v1.17-resident-control-sharing.md`） | Windows常駐JSONの共有拒否、有限再試行、CI再発の検証記録 |
 | validation/v1.9.md（`docs/validation/v1.9.md`） | B09の確認状況 |
@@ -845,7 +877,7 @@ v1.5は親#15・子#132〜#136を先行登録し、ADR 0032（`docs/adr/0032-v1.
 
 ## NTK 契約・利用ガイド
 
-**Nymph Toolkit / 対象 v1.17.0（開発候補） / 公開版 v1.13.0 / 2026-12-08**
+**Nymph Toolkit / 対象 v1.18.0（開発候補） / 公開版 v1.13.0 / 2026-12-09**
 
 ### この資料で分かること
 
@@ -1331,13 +1363,19 @@ flowchart LR
 
 factoryは`nymph_toolkit.subsystems.memory:factory`、設定は絶対ファイルパス`path`です。1つのDBを1つの実体が所有します。SQLite対応Python、フレーム上限65536 bytes以上を使います。
 
-同時受付は1件です。未知形式・破損を自動上書きしません。取消や期限切れは未保存保証ではなく、要求側がIDで結果を確認します。Memory原本の編集・削除・忘却・意味検索は未実装です。Sleepの別状態での統合とは区別します。Memoryガイド（`docs/memory.md`）
+同時受付は1件です。未知形式・破損を自動上書きせず、取消や期限切れの結果はIDで確認します。
+
+v1.18の開発候補では、言い換えをグループで指定して本文を検索できます。検索結果の原本ID・出典・区分を確認できます。Memory検索の設定（`docs/memory.md#memory-search`）
+
+明示操作で原本を新しいIDに置き換えるか、有効状態を失効できます。取得と検索は有効な記録を扱い、変更結果は命令IDで照会できます。改訂と論理忘却（`docs/memory.md#memory-lifecycle`）
+
+Cognitionの学習・訂正とSleepの過去周期は、元の原本ID・保存時点の履歴として残ります。現在の原本状態はMemoryのreferencesで確認します。失効IDを使う新規学習・訂正やSleep周期は拒否されます。置換先を使うときは、新IDを明示して教示・学習し、必要な周期を改めて要求します。履歴と有効性の判断（`docs/adr/0073-v1.18-derived-evidence-validity.md`）
 
 <!-- pagebreak -->
 
 ### 16 Document：ローカル文書をMemoryへ取り込む
 
-Documentはv1.2から同梱するAdapterです。契約`ntk.document.import/1`の`ingest(request)`で、明示したUTF-8 txt/mdを1件のMemory記録にします。
+Documentは公開版に同梱しています。開発候補では公式ZIPから導入します。 `ntk.document.import/1` の `ingest(request)` で、明示したUTF-8 txt/mdを1件のMemory記録にします。
 
 ```mermaid
 flowchart LR
@@ -1443,7 +1481,7 @@ flowchart LR
 
 訂正は`enable_revision=true`と`ntk.cognition.revision/1`の宣言で明示有効化します。保存形式1を検証して2へ原子的に移行するため、**有効化前に停止したDBのバックアップを取得します。形式2を旧v1.3バイナリでは読めません。** 最大256学習例とは別に訂正履歴を管理します。
 
-`python examples/text_interaction_demo.py --interactive --data-dir .local/text-session`で1行1JSONの操作と結果を試せます。EOFで後処理して終了します。入力待ちでもCoreは動作を継続します。コマンド形式・5操作・失敗は入力・訂正ガイド（`docs/interaction.md`）へ。自然な自由会話や自律的な教師情報生成の完成を示す機能ではありません。
+開発候補では、公式Text Interaction ZIPを選んで1行1JSONの観測・学習・訂正・照会を試せます。入力待ちでもCoreは動作を継続し、EOFで後処理します。Text ZIPの導入と移行（`docs/interaction.md#text-interaction-zip`）
 
 <!-- pagebreak -->
 
@@ -1473,7 +1511,7 @@ flowchart LR
 
 取消・期限切れは未保存保証ではありません。所有する取得worker・操作・窓口の後処理を待ち、結果不明はMemory ID等を明示照会します。連携エラーでは中断完了報告と対象のhealth確認を行い、元操作を再送しません。
 
-`python examples/web_demo.py`は所有するローカルHTTPサーバーで取得・出典・明示学習を確認し、後処理後にPASSで終了します。公開サイトの互換性試験とは区別します。詳細契約・上限・エラー（`docs/interaction.md`）
+開発候補の公式Webは個別ZIPから導入します。実行例はそのZIPを選び、ローカルHTTPサーバーで取得・出典・明示学習を確認します。Web ZIPの導入と移行（`docs/interaction.md#web-adapter-zip`）
 
 <!-- pagebreak -->
 
@@ -2071,6 +2109,8 @@ flowchart LR
 
 常駐コマンドの起動・診断配信・協調停止をWindowsの別プロセスで確認しました。状態照会と競合するJSON読込・制御ファイル操作は、Windowsの共有拒否だけ短い上限付きで再試行します。上限後の読込拒否はエラーのまま返り、所有者不在や停止中へ読み替えません。実サインインでも異常終了・停止未確認の両方で自動起動が保留され、前回IDを指定すると回復できました。実機記録（`docs/validation/v1.17-resident-signin.md`）
 
+[#260](https://github.com/Tao-pyth/nymph-toolkit/issues/260)の実機runでは、同一wheel/sdistで86,400.004秒・1,440/1,440サンプルを完了し、活動履歴とMemory記録の全件照合、診断配信停止後の同一runへの再接続、協調停止と子プロセス回収を確認しました。OSスリープと復帰は別途実測します。CPU・メモリ・履歴サイズは記録していますが、一般的な性能上限は定めていません。詳細（`docs/validation/v1.18-resident-continuity.md`）
+
 常駐コマンドとサインイン設定（`docs/resident-runtime.md#resident-commands`）
 
 <!-- pagebreak -->
@@ -2081,12 +2121,13 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    Z["公式・自作・第三者のZIP"] --> V["宣言と整合性を確認"]
-    V --> A["導入済み一覧"]
-    V --> E["拒否理由"]
+    P["互換候補を保存"] --> S["同じ設定で次回起動"]
+    S --> I{"初期化成功?"}
+    I -->|はい| L["成功ロック更新"]
+    I -->|いいえ| R["旧ロック保持・明示回復"]
 ```
 
-図37では、同じ手順で複数の配布元のZIPを検査します。
+図37では、Releaseの互換確認から次回適用、失敗時の明示回復までを示します。
 
 | 照会項目 | 確認できる内容 |
 |---|---|
@@ -2101,9 +2142,11 @@ flowchart LR
 
 初期化に成功した構成を `ntk.lock` に記録します。自作Calendarと公式Documentの実行例（`docs/adapter-zip.md#adapter-start`）で、2つのZIPを選んで起動できます。
 
-公式Documentは `ntk-document-1.17.0.zip` を利用します。従来のモジュールID、Memoryの接続先とDB、入力先を移行後も使えます。
+公式Document・Web・Text InteractionはそれぞれのZIPを同じ構成で選べます。従来のモジュールID、接続先とDB、入力設定を移行後も使えます。
 
-導入と構成（`docs/adapter-zip.md`）・起動と再現（`docs/adapter-zip.md#adapter-start`）・Documentの移行（`docs/document.md`）
+登録したGitHub配布元のRelease索引から、選択済みアダプタと互換なZIPを確認して次回用に準備できます。利用者が`prepare-updates`を実行して候補を取得します。起動中の構成、`ntk.toml`、成功ロックは変更しません。索引は64 KiB、Release一覧は1 MiB、ZIPは16 MiBまでです。同じ設定での次回起動では、ネットワークへ接続せず候補を再検査します。初期化に成功した場合だけ成功ロックを更新します。新しい版で起動できない場合は、前回成功した構成を`run --last-successful`で明示起動できます。
+
+導入と構成（`docs/adapter-zip.md`）・起動と再現（`docs/adapter-zip.md#adapter-start`）・互換更新の準備と回復（`docs/adapter-zip.md`）・Documentの移行（`docs/document.md`）
 
 <!-- pagebreak -->
 
@@ -2301,7 +2344,7 @@ Registryの`available`、稼働報告の`state`、受付の`accepting`、接続�
 
 ## 顧客向け主要Docsの更新・同期・配布
 
-R36・ADR 0030（`docs/adr/0030-customer-docs-as-primary.md`）により、customer-guide.md（`docs/customer-guide.md`）・PDF・HTMLは主要Docsである。対象ブランチ/コミットの実装と同時に更新する。この資料は公開版v1.13.0とv1.16.0開発候補までの機能を説明する。読者は導入担当者・開発担当者の両方。
+R36・ADR 0030（`docs/adr/0030-customer-docs-as-primary.md`）により、customer-guide.md（`docs/customer-guide.md`）・PDF・HTMLは主要Docsである。対象ブランチ/コミットの実装と同時に更新する。この資料は公開版v1.13.0と、v1.18.0開発候補の機能を説明する。読者は導入担当者・開発担当者の両方。
 
 ### 正本と同期対象
 
@@ -3511,16 +3554,18 @@ nymph-toolkit/
 │  └─ nymph_toolkit/
 │     ├─ core/
 │     ├─ contracts/                  # Core共通型とMemory/Cognition/Agency/Persona/Sleep/Adapter業務契約
-│     ├─ adapters/text_interaction/  # 観測・教師入力・訂正・照会
 │     ├─ adapters/discord_voice/     # Python受信管理・bridge.mjs・モデルhash・node/lock
-│     ├─ adapters/web/               # 許可originのHTTP文章取得
-│     ├─ adapters/_interaction.py    # 新規入力Adapterの所有・接続補助
+│     ├─ adapter_support.py          # 入力Adapterの所有・接続補助
 │     ├─ subsystems/memory/           # 同梱する最小Memory
 │     ├─ subsystems/cognition/        # 明示区切り/ラベルの初期学習
 │     ├─ subsystems/agency/           # 根拠付き判断・活動循環と専用履歴
 │     ├─ subsystems/persona/          # 長期特性・外部差分・専用履歴
 │     ├─ subsystems/sleep_activity/   # 睡眠活動・結果照合・専用履歴
 │     └─ subsystems/sleep/            # 統合根拠/減衰・夢・人格案と周期履歴
+├─ packages/
+│  ├─ document/                      # 文書取込の公式ZIP用ソース
+│  ├─ web/                           # 許可originのHTTP文章取得の公式ZIP用ソース
+│  └─ text-interaction/              # 観測・教師入力・訂正・照会の公式ZIP用ソース
 └─ tests/                            # subsystems/にMemory/Cognition/Agency/Persona/Sleepの単体・統合試験
    ├─ core/
    ├─ adapters/                     # Document単体・4配置・障害試験
@@ -4567,6 +4612,10 @@ proposalはPersona.apply用のcommand_id・expected_revision・deltas・reason�
 
 `python examples/sleep_demo.py`は実3機能からの観測、出典別統合、夢の失効、明示人格適用、原本/学習の維持、再起動を確認し終了する。B09検証記録（`docs/validation/v1.9.md`）と開発手順（`docs/development.md`）を参照。
 
+### v1.18開発候補のMemory原本状態
+
+Memoryのライフサイクルを有効化した構成では、Sleepの過去周期・状態・夢・人格案は保存時点の履歴として保持します。現在の原本有効性はMemory referencesで確認します。失効IDを含む新しいcycleはMemory取得で失敗し、周期と現在統合状態を保存しません。置換先は独立した原本IDであり、Cognitionへの明示学習後に要求側が必要な周期を新たに指定します。Sleepは過去周期の根拠を自動で差し替えず、Memoryの原本・Cognition履歴も削除しません。ADR 0073（`docs/adr/0073-v1.18-derived-evidence-validity.md`）
+
 ---
 
 <a id="section-21"></a>
@@ -4990,9 +5039,9 @@ persona設定を指定しなければ旧utility-v1を維持する。任意person
 
 収録元 `docs/interaction.md`
 
-## Text Interaction・Web入力と学習訂正（v1.8.0）
+## Text Interaction・Web入力と学習訂正
 
-R37・ADR 0031（`docs/adr/0031-v1.4-text-web-and-correction.md`）の実装判断。Text/Web入力と注釈訂正をv1.8.0に同梱する。現状と検証範囲はB04記録（`docs/validation/v1.4.md`）、後続v1.10までの作業は進捗（`docs/implementation-progress.md`）で区別する。
+R37・ADR 0031（`docs/adr/0031-v1.4-text-web-and-correction.md`）でText/Web入力と注釈訂正を実装し、v1.8.0へ同梱した。v1.18開発候補では[Text Interaction](#text-interaction-zip)と[Web](#web-adapter-zip)を個別ZIPで導入する。初期の検証範囲はB04記録（`docs/validation/v1.4.md`）、後続の進捗は実装記録（`docs/implementation-progress.md`）を参照する。
 
 ### 観測から訂正まで
 
@@ -5010,11 +5059,11 @@ flowchart LR
 
 ### 登録と配置
 
-| 機能 | factory（`nymph_toolkit.`に続く名前） | 設定 | 提供する契約 |
+| 機能 | factory | 設定 | 提供する契約 |
 |---|---|---|---|
-| Text Interaction | `adapters.text_interaction:factory` | `memory_module_id`・`cognition_module_id` | `ntk.text.interaction/1` |
-| Web | `adapters.web:factory` | `memory_module_id`・`allowed_origins` | `ntk.web.import/1` |
-| Cognitionの訂正 | `subsystems.cognition:factory` | 既存設定に`enable_revision: true` | 既存learning/1に加え`ntk.cognition.revision/1` |
+| Text Interaction | `nymph_toolkit_text_interaction:factory`（開発候補のZIP） | `memory_module_id`・`cognition_module_id` | `ntk.text.interaction/1` |
+| Web | `nymph_toolkit_web:factory`（開発候補のZIP） | `memory_module_id`・`allowed_origins` | `ntk.web.import/1` |
+| Cognitionの訂正 | `nymph_toolkit.subsystems.cognition:factory` | 既存設定に`enable_revision: true` | 既存learning/1に加え`ntk.cognition.revision/1` |
 
 Contractsはそれぞれ`nymph_toolkit.contracts.text_interaction`、`.web`、`.cognition_revision`から`*_KEY`・`*_CONTRACT`をimportする。TextはMemoryとCognition、WebはMemoryへの必須依存をModuleSpecに記載する。Cognitionには両契約を広告する。完全な構成例はinteraction_setup.py（`examples/interaction_setup.py`）。全操作はASYNC、LOCAL/PROCESSとも同じ意味を持ち、frame上限は65536 bytes以上。
 
@@ -5031,6 +5080,26 @@ Contractsはそれぞれ`nymph_toolkit.contracts.text_interaction`、`.web`、`.
 | correct | `record_id, *, command_id, expected_revision, tokens, concepts` | 訂正命令のreceipt |
 
 入力はJSON値。受付時に複製し、ローカル呼出側の後からの変更を取り込まない。各提供先の入力検証と業務エラーを維持し、保存成功を学習成功とは扱わない。これはAPIの利用窓口であり、活動の価値判断をしない。
+
+<a id="text-interaction-zip"></a>
+
+#### Text Interactionの個別ZIPと従来設定の移行
+
+公式 `ntk-text-interaction-1.18.0.zip` を構成ルートのinboxへ置き、以前の `nymph_toolkit.adapters.text_interaction:factory` 登録で使ったモジュールIDを引き継ぎます。Memory・CognitionのDBパスと接続先IDを維持し、Cognitionで注釈の訂正契約を有効にします。
+
+```toml
+[adapters.text]
+package = "ntk.text_interaction"
+source = "official"
+version = "1.18.0"
+placement = "local"
+
+[adapters.text.dependencies]
+memory_module_id = "memory"
+cognition_module_id = "cognition"
+```
+
+Text Interactionのみを選ぶ構成で、文章観測、明示学習、注釈の訂正と照会を使えます。Webも選ぶと取得した文書を同じMemoryに保存し、任意の時点で学習を指示できます。起動構成（`docs/adapter-zip.md#adapter-configuration`）・個別配布の判断（`docs/adr/0071-v1.18-official-text-interaction-zip.md`）
 
 ### 訂正契約と保存形式
 
@@ -5066,6 +5135,28 @@ command_idはCognition内で一意、非空・前後空白なし・UTF-8 128 byt
 
 `web.invalid/origin/redirect/unsupported/too_large/http/read/timeout`は取得前後の業務失敗で、この場合Memory putを呼ばない。putに進んだ後はMemoryの結果を返す。origin制限は運用上の取得許可であり、敵対的DNSや機能を隔離する境界ではない。
 
+<a id="web-adapter-zip"></a>
+
+#### Webの個別ZIPと従来設定の移行
+
+公式 `ntk-web-1.18.0.zip` を構成ルートのinboxへ置き、起動構成（`docs/adapter-zip.md#adapter-configuration`）に追加します。以前の `nymph_toolkit.adapters.web:factory` 登録で使用したWebのモジュールID、Memory ID、許可originを引き継ぎます。MemoryのDBパスは既存の基礎構成で指定します。
+
+```toml
+[adapters.web]
+package = "ntk.web"
+source = "official"
+version = "1.18.0"
+placement = "process"
+
+[adapters.web.dependencies]
+memory_module_id = "memory_main"
+
+[adapters.web.config]
+allowed_origins = ["https://example.org", "http://127.0.0.1:8080"]
+```
+
+Documentと同じ `ntk.toml` に選択できます。許可originは1〜32個の非空文字列です。各originは従来どおりscheme、host、portで照合します。個別配布の判断（`docs/adr/0070-v1.18-official-web-zip.md`）・検証（`docs/validation/v1.18-official-web-zip.md`）
+
 ### 取消・終了・連携エラー
 
 各Adapterは同時受付1件。所有worker/taskと窓口の後処理が終わるまでstopは待つ。受付済み処理の呼出側を取り消しても、処理は保存まで進む場合があるため、未保存保証とはしない。結果不明・期限切れでも自動再送しない。Memory IDで原本を取得し、訂正後の現在版は原文IDで照会する。
@@ -5074,12 +5165,13 @@ LinkFailureでは窓口close、要求元の中断完了報告、対象のhealth�
 
 ### 実行例とJSON-linesコンソール
 
-公開wheelを通常導入し、同版sdistの実行例を使う。
+開発候補の例は本体を導入し、同版のsdistにあるソースからZIPを生成して使う。公開版v1.12.0の実行例は公開版の手順（`docs/tutorials.md`）を参照する。
 
 ```powershell
-python examples/text_interaction_demo.py
-python examples/web_demo.py
-python examples/text_interaction_demo.py --interactive --data-dir .local/text-session
+python tools/build_adapter_zip.py text-interaction web --out-dir dist/adapters
+python examples/text_interaction_demo.py --adapter-zip dist/adapters/ntk-text-interaction-1.18.0.zip
+python examples/web_demo.py --adapter-zip dist/adapters/ntk-web-1.18.0.zip --text-adapter-zip dist/adapters/ntk-text-interaction-1.18.0.zip
+python examples/text_interaction_demo.py --adapter-zip dist/adapters/ntk-text-interaction-1.18.0.zip --interactive --data-dir .local/text-session
 ```
 
 最初の2例は一時データを使いPASSで終了する。Web例は所有するローカルHTTPサーバーを使用し、インターネットへ接続しない。対話モードは1行1JSON指示・1行1JSON結果で、EOFで後処理して終了する。Windows端末はCtrl+Z→Enter、通常のUnix端末はCtrl+D。Ctrl+CもRuntimeの停止を待つ。`--data-dir`は対話モード専用で、未指定は終了時にデータを削除する。
@@ -5121,7 +5213,7 @@ Teacher Input Adapterは、利用者の教示、訂正、分節、根拠照会�
 python examples/teacher_input_demo.py
 ```
 
-対話モードは、既存の `memory.db` を使う明示フォルダーで起動します。先に `text_interaction_demo.py --interactive --data-dir lesson-work` で原文を登録して終了します。同じフォルダーは一度に一つのRuntimeで開いてください。
+対話モードは、既存の `memory.db` を使う明示フォルダーで起動します。先に[Text InteractionのJSON Lines例](#text-interaction-zip)を動かし、同じ `--data-dir` に原文を登録して終了します。同じフォルダーは一度に一つのRuntimeで開いてください。
 
 ```powershell
 python examples/teacher_input_demo.py --interactive --data-dir lesson-work
@@ -5399,6 +5491,10 @@ Windowsのサインイン時に起動するには `autostart enable`、設定の
 
 Windowsで状態照会または制御ファイルの置換・撤回が共有競合に遭った場合、JSONの読込と対象ファイル操作に限り、WinError 5・32を短い上限付きで再試行します。競合が続く読込はアクセスエラーとして返し、所有者不在・停止中へ読み替えません。Runtime起動や命令を再実行することもありません。共有競合の判断と検証（`docs/adr/0065-v1.17-resident-control-sharing.md`）・検証記録（`docs/validation/v1.17-resident-control-sharing.md`）
 
+### v1.18の長時間計測
+
+専用フォルダーの合成活動で、完了履歴、Memoryの出典、診断再接続、協調停止と保存を確認します。所有側とMemory子のCPU・ワーキングセット、履歴サイズを記録します。24時間のアクティブコンソール運転、OSスリープ/復帰、実サインインは別々に検証します。測定手順と合否（`docs/validation/v1.18-resident-continuity.md`）
+
 ---
 
 <a id="section-31"></a>
@@ -5429,7 +5525,7 @@ source = "self"
 factory = "my_calendar:factory"
 
 [compatibility]
-ntk = ["1.17.0"]
+ntk = ["1.17.0", "1.18.0"]
 python = ["3.12", "3.13", "3.14", "3.15"]
 platforms = ["win32", "linux"]
 
@@ -5459,7 +5555,7 @@ schema_version = 1
 [adapters.document]
 package = "ntk.document"
 source = "official"
-version = "1.17.0"
+version = "1.18.0"
 placement = "process"
 
 [adapters.document.dependencies]
@@ -5472,7 +5568,47 @@ enable_pdf = false
 
 同じ配布元・ID・版で複数のZIPが見つかった場合は `sha256` を指定します。資格情報型の設定は `credential:名前` で参照します。既存Subsystemの広告を渡して `plan_configuration(catalog, existing=advertisements)` を呼ぶと、依存順と追加・変更・取外しを取得できます。実際の起動と成功した構成の確定は別の操作です。構成の判断（`docs/adr/0062-v1.17-adapter-composition-plan.md`）
 
-この例に使う公式配布物は `ntk-document-1.17.0.zip` です。以前の同梱Documentから移す場合は、既存のモジュールID、Memory ID、入力rootとDBを引き継ぎます。Documentの導入・移行（`docs/document.md`）
+この例に使う公式配布物は `ntk-document-1.18.0.zip` です。以前の同梱Documentから移す場合は、既存のモジュールID、Memory ID、入力rootとDBを引き継ぎます。Documentの導入・移行（`docs/document.md`）
+
+公式Webは `ntk-web-1.18.0.zip` として同じinboxへ追加します。Documentと併用するときも、Memoryの接続先と許可originを個別に設定します。
+
+```toml
+[adapters.web]
+package = "ntk.web"
+source = "official"
+version = "1.18.0"
+placement = "process"
+
+[adapters.web.dependencies]
+memory_module_id = "memory_main"
+
+[adapters.web.config]
+allowed_origins = ["https://example.org", "http://127.0.0.1:8080"]
+```
+
+移行時は従来のWebモジュールID、Memory ID、許可originを保ちます。許可originは1〜32個の非空文字列で、各値を従来どおりscheme、host、portで照合します。ADR 0070（`docs/adr/0070-v1.18-official-web-zip.md`）・検証（`docs/validation/v1.18-official-web-zip.md`）
+
+公式Text Interactionは `ntk-text-interaction-1.18.0.zip` として追加します。以前のText Interaction登録で使ったモジュールID、Memory/Cognitionの接続先、DBを引き継ぎます。Cognitionには学習と訂正の両契約を広告し、Webを選ばない構成でもTextを利用できます。
+
+```toml
+[adapters.text]
+package = "ntk.text_interaction"
+source = "official"
+version = "1.18.0"
+placement = "local"
+
+[adapters.text.dependencies]
+memory_module_id = "memory_main"
+cognition_module_id = "cognition_main"
+```
+
+Web取得とText学習を組み合わせる場合は、両ZIPで同じMemory IDを指定します。取得しただけでは学習せず、Textの `learn` を明示して実行します。Textの導入と移行（`docs/interaction.md#text-interaction-zip`）・ADR 0071（`docs/adr/0071-v1.18-official-text-interaction-zip.md`）・検証（`docs/validation/v1.18-official-text-zip.md`）
+
+公式Document・Web・Text Interaction ZIPと公開索引を、開発候補のソースからまとめて生成できます。
+
+```powershell
+python tools/build_adapter_zip.py document web text-interaction --out-dir dist/adapters --index
+```
 
 <a id="adapter-start"></a>
 
@@ -5497,104 +5633,54 @@ Pythonからは `async with start_configuration(catalog, make_group) as active:`
 
 Runtimeの初期化を確認してから、構成ルートの `ntk.lock` に選択した版とZIPのSHA-256を保存します。異なるアダプタを選ぶには `ntk.toml` を編集して次の起動で適用します。直近の成功構成で起動するには `run --last-successful` またはPythonの `last_successful=True` を指定します。別の対応環境では、同じロック、元のZIP、必要な基礎構成・Python依存を用意します。ZIPや契約が不足していれば理由を返します。判断（`docs/adr/0063-v1.17-adapter-composition-start.md`）・検証（`docs/validation/v1.17-adapter-composition-start.md`）
 
+### 登録したReleaseから互換候補を準備する
+
+v1.18開発候補では、配布元と更新方針を `ntk.toml` に記録し、利用者がコマンドを実行したときだけ公開索引を照会します。更新欄を省略したアダプタは手動、既存選択に `sha256` を指定したアダプタは固定です。
+
+```toml
+[sources.official]
+repository = "Tao-pyth/nymph-toolkit"
+
+[updates.document]
+source = "official"
+policy = "auto-compatible"
+before = "1.19.0"
+```
+
+```powershell
+python -m nymph_toolkit.adapter_packages --root 'D:/ntk-config' prepare-updates
+```
+
+選択中のZIPを同じRelease索引で照合し、現在のNTK版と上限版を満たす候補の契約、設定、依存、保存形式、SHA-256を確認します。最新Releaseが非対応なら過去Releaseも探索します。結果には準備済み、手動、固定、確認が必要、取得失敗を含めます。上限は索引64 KiB、Release一覧1 MiB、候補ZIP16 MiBで、超過応答は候補に保存しません。実行中の構成や成功ロックは変わりません。準備したZIPと構成指紋は `ntk.pending` に記録します。通常の次回起動はネットワークへ接続せず、同じ `ntk.toml` に対応する候補を再検査し、全アダプタの初期化が成功した場合だけ `ntk.lock` を更新します。構成を編集した場合は候補を適用しません。新規版で起動できないときは、`run --last-successful` で前回成功構成を明示起動できます。ADR 0068（`docs/adr/0068-v1.18-adapter-release-index.md`）・ADR 0069（`docs/adr/0069-v1.18-apply-prepared-adapters.md`）・検証（`docs/validation/v1.18-adapter-update-application.md`）
+
 ---
 
 <a id="section-32"></a>
 
 収録元 `docs/implementation-progress.md`
 
-## v1.16開発候補までの実装・検証の進捗
+## v1.18.0までの実装・検証の進捗
 
-R37（2026年11月24日）の目標は、既存ロードマップに沿ってv1.10.0まで実装と検証を反復すること。途中版の完成を全体の達成としない。v1.3〜v1.8の成果は[v1.8.0](https://github.com/Tao-pyth/nymph-toolkit/releases/tag/v1.8.0)に収録する。[公開課題 #201](https://github.com/Tao-pyth/nymph-toolkit/issues/201)で確定コミットの検証と配布を追跡する。各段階の具体値/APIは実装前にADRへ記録する。Nymph/Core境界と研究方針を維持し、マージ/公開済みと開発候補を区別する。
+R37（2026年11月24日）に定めたv1.10.0までの反復実装は履歴上の目標である。v1.18.0の実装・受入は親[#257](https://github.com/Tao-pyth/nymph-toolkit/issues/257)の統合候補をv1.17取り込み後のmain `cdab9af` から作成した。2026年12月9日時点の受入範囲を示す。
 
-| 段階 | 実施・確認する範囲 | 現在の証拠・残作業 |
-|---|---|---|
-| 基点v1.3 | Cognition/Memory・顧客主要Docs | PR #123 / 24f5917、385テスト・PR CI 9ジョブ成功 |
-| v1.4 | Text Interaction・Web取込・学習訂正 | 親#14、子#126〜#130、ADR 0031。訂正・Text/Web・CLI・12例、Windows全411テスト・通常配布を確認。27ページ/16図の顧客資料を確認。6ace316 / PR #131、push/PR CI全成功、Linux顧客27ページ/16図の取得・全ページ照合済み。 |
-| v1.5 | Agencyの活動計画・意思決定 | 親#15・子#132〜#136・ADR 0032。PR #137 / 30f2639、432テスト/通常配布/13例、9ジョブCI成功。顧客28ページ/17図の全表示・artifact照合済み。 |
-| v1.6 | Agency/TaskManagerの実行・変更・状態把握 | 子#138〜#142・ADR 0034。PR #143 / d0f22eb、全450テスト/通常配布/14例・9ジョブCI成功。顧客29ページ/18図をWindows/Linuxで全表示・照合済み。 |
-| v1.7 | Personaの保持・参照・外部更新 | 親#17・子#144〜#148/#150・ADR 0035。PR #149 / 2acecef、全469件/通常配布/15例・9ジョブCI成功。顧客30ページ/19図をWindows/Linuxで全表示・照合済み。 |
-| v1.8 | Persona/Agencyの選択への反映 | 親#18・子#151〜#155・ADR 0036。任意設定/参照/根拠保存と16番目の実行例を実装。実装受入の485回帰、16例、通常配布、製品8環境とCustomer Docs CIが成功。公開工程は#201 |
-| v1.9 | Sleepの経験統合・忘却・夢・人格修正 | 親#19・子#157〜#161、ADR 0037、PR #162。Sleepと17例を実装。#169で終了確認の制御再現と履歴修正を行い、確定コミットの全CIはB09（`docs/validation/v1.9.md`）、正式公開と匿名取得は[#203](https://github.com/Tao-pyth/nymph-toolkit/issues/203)で追跡 |
-| v1.10 | 睡眠循環・Discord音声受信/ASR/音響特徴 | 親#20・子#163〜#168/#171/#172・ADR 0038、Draft PR #170/#173。721bcdd・9a779c0・21cc034の全560件/通常配布・8環境・音声依存2環境・顧客Docs CI成功。顧客36ページ/23図をWindows/Linuxで照合。11月28日の利用者ログで実受信/通常停止と、2件受信後の参加者変更停止・停止後観測0件・Bot退出を確認。**Discord Bot確認はADR 0040（`docs/adr/0040-discord-bot-acceptance.md`）によりクリア、追加実機確認は不要**。#169の修正・#190の資格情報登録を統合し、B10（`docs/validation/v1.10.md`）で検証し、正式公開と匿名取得は[#205](https://github.com/Tao-pyth/nymph-toolkit/issues/205)で追跡 |
+| 対応 | 統合した実装・検証 |
+|---|---|
+| B18-01 [#258](https://github.com/Tao-pyth/nymph-toolkit/issues/258) | [#261](https://github.com/Tao-pyth/nymph-toolkit/pull/261) の出典付き検索、固定評価、参照棚卸し。実測（`docs/validation/v1.18-memory-search.md`） |
+| B18-02 [#269](https://github.com/Tao-pyth/nymph-toolkit/issues/269)・[#271](https://github.com/Tao-pyth/nymph-toolkit/issues/271) | #273・#274の原本改訂・論理忘却と派生根拠照合に、#275の失効済み根拠を用いた学習・訂正の部分書き込み防止試験を含めた。原本（`docs/validation/v1.18-memory-lifecycle.md`）・派生根拠（`docs/validation/v1.18-memory-derived-evidence.md`） |
+| B18-03 [#260](https://github.com/Tao-pyth/nymph-toolkit/issues/260) | #263の24時間実測で1,440件を照合し、診断再接続・協調停止・子回収を確認。実サインインはv1.17の[#246](https://github.com/Tao-pyth/nymph-toolkit/issues/246#issuecomment-7520188614)で完了。OSスリープ・復帰は独立して実測する。連続運転の記録（`docs/validation/v1.18-resident-continuity.md`） |
+| B18-04 [#262](https://github.com/Tao-pyth/nymph-toolkit/issues/262) | #265の公開索引と候補準備に、#276の一覧・索引・ZIPの応答サイズ超過試験を統合。検証（`docs/validation/v1.18-adapter-release-index.md`） |
+| B18-05 [#264](https://github.com/Tao-pyth/nymph-toolkit/issues/264) | #267の次回適用・前回成功構成の回復に、#277の固定版を併用した更新時のロック検証を統合。検証（`docs/validation/v1.18-adapter-update-application.md`） |
+| B18-06 [#266](https://github.com/Tao-pyth/nymph-toolkit/issues/266) | #270で公式Webを個別ZIP化し、Documentとの併用を検証。公開factoryと共通基底に登録・接続・停止順の理由を記載。 |
+| B18-07 [#268](https://github.com/Tao-pyth/nymph-toolkit/issues/268) | #272で公式Text Interactionを個別ZIP化。Webと独立した導入、観測保存・明示学習・訂正、再起動後の参照を検証。 |
+| B18-08 [#310](https://github.com/Tao-pyth/nymph-toolkit/issues/310) | #311の回帰試験で同じ活動IDへの変更適用と停止後処理を待つ。 |
 
-各段階で正常系だけでなく失敗・取消・停止・保存/再起動・契約互換性を確認する。顧客Markdown/PDF/HTMLと引継ぎ書も同時に更新する。テストや代替入力だけを、外部サービスで未確認の動作の証明に使わない。
+v1.18.0の公開・匿名取得照合は未実施であり、B18全体の受入とDocs/CI同期後に判断する。B18-01の検索検証（`docs/validation/v1.18-memory-search.md`）
 
-### v1.11の公開とv1.12の受入
+### v1.19 — 同意したDiscord音声から入力候補を作る
 
-v1.11.0の入力候補はB11（`docs/acceptance.md#b11-input-candidates`）を通過して公開した。匿名取得、通常導入、20例、標準発効は[#179](https://github.com/Tao-pyth/nymph-toolkit/issues/179)に記録した。
+親[#283](https://github.com/Tao-pyth/nymph-toolkit/issues/283)の設計判断をADR 0074（`docs/adr/0074-v1.19-voice-consent-and-candidate-retention.md`）へ記録した。#284はopenのままであり、Issue本文への判断・確認結果の紐付けが残る。ADRでは音声観測・候補保存・Memory採用を別許可とし、候補IDをUUIDv4、期限切れ印を別表で台帳リセットまで保持、撤回照会を30日、仮名化scope/Memory ID対応表を撤回成功まで保持する。本文・生の参加者ID・セッションIDは保持しない。対応表は匿名化ではなく、撤回が完了するまで同一scopeを関連付ける。音声起点の学習・外部送信、派生履歴の遡及削除、物理消去は範囲外。
 
-v1.12の任意報告とローカル画面は親[#175](https://github.com/Tao-pyth/nymph-toolkit/issues/175)で追跡する。LD-09（`docs/acceptance.md#ld-runtime-diagnostics`）の単独Runtime本測定は全16比較が基準内で、同居ストレスでは処理件数低下の上限を超えた。配布・受入の証拠は[#182](https://github.com/Tao-pyth/nymph-toolkit/issues/182)、公開後確認と標準発効は[#183](https://github.com/Tao-pyth/nymph-toolkit/issues/183)に記録する。
-
-同一タブのRuntime起動と既存活動の中断・再開・終了はADR 0041（`docs/adr/0041-browser-runtime-launcher.md`）で追加した。実装・受入の対象と現行CIは[#187](https://github.com/Tao-pyth/nymph-toolkit/issues/187)で追跡する。
-Runtime停止と再起動はADR 0042（`docs/adr/0042-browser-runtime-stop-and-restart.md`）で採用し、同一画面での切替と検証を[#188](https://github.com/Tao-pyth/nymph-toolkit/issues/188)で追跡する。
-
-v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues/197)に実装した。[#208](https://github.com/Tao-pyth/nymph-toolkit/issues/208)でResponses APIを公開範囲に採用し、Codex CLIを[後続 #207](https://github.com/Tao-pyth/nymph-toolkit/issues/207)へ移した。
-[Responses APIの追加実測](https://github.com/Tao-pyth/nymph-toolkit/issues/198#issuecomment-7329417444)は候補 `4280312` で15/21件合格。同条件の矛盾を一文で示す例を加えた `e9114e8` の[実測](https://github.com/Tao-pyth/nymph-toolkit/issues/198#issuecomment-7330375808)は20/21件合格で、移行時だけ適用される例外を1件で矛盾と判定した。[#209](https://github.com/Tao-pyth/nymph-toolkit/issues/209)で全条件と明示例外を照合する指示を加え、追加実測を[#198](https://github.com/Tao-pyth/nymph-toolkit/issues/198)で追跡する。
-
-[候補 `72259ac` の実測](https://github.com/Tao-pyth/nymph-toolkit/issues/198#issuecomment-7348126761)は17/21件合格だった。同一条件の矛盾の明記を3件、版の記載を1件で欠いた。[#211](https://github.com/Tao-pyth/nymph-toolkit/issues/211)で設定値と適用範囲の構造化抽出、NTKによる引用照合と候補本文の生成を実装した。構造化版の実サービス受入は[#198](https://github.com/Tao-pyth/nymph-toolkit/issues/198)で追跡する。
-
-固定の採点基準で構造化版の修正を反復した。[途中の20/21件](https://github.com/Tao-pyth/nymph-toolkit/issues/198#issuecomment-7350065849)・[18/21件](https://github.com/Tao-pyth/nymph-toolkit/issues/198#issuecomment-7350257951)を受け、版と設定プロファイルの区別、原文の適用範囲・出典の保持、値を含む節の照合を追加した。 `9f60823` をGPT-5.4の固定版で測定し、21/21件合格、重大な誤りと処理失敗は0件だった。確定版の配布・CIと公開後確認は対応課題に記録する。[最終実測 #198](https://github.com/Tao-pyth/nymph-toolkit/issues/198#issuecomment-7350527593)・[配布 #182](https://github.com/Tao-pyth/nymph-toolkit/issues/182)・[公開 #183](https://github.com/Tao-pyth/nymph-toolkit/issues/183)
-
-### v1.13の日本語教材
-
-[#212](https://github.com/Tao-pyth/nymph-toolkit/issues/212)でB13-01の教材版1と独立評価の基準を用意した。既存のMemory・Cognitionで学習12文、訂正2文と原文照合を確認し、独立評価10文の期待値を固定した。日本語の分節機能と教師入力は親[#210](https://github.com/Tao-pyth/nymph-toolkit/issues/210)で追跡する。ADR 0046（`docs/adr/0046-v1.13-japanese-curriculum.md`）・教材の基準結果（`docs/validation/v1.13-curriculum.md`）
-
-[#214](https://github.com/Tao-pyth/nymph-toolkit/issues/214)で任意の日本語分節契約を実装し、学習・訂正による語彙の変化を比較した。固定評価10文では、訂正後に境界22/22、基本形28/28、未知語4/4が一致した。分節の検証（`docs/validation/v1.13-segmentation.md`）
-
-[#216](https://github.com/Tao-pyth/nymph-toolkit/issues/216)で原文ID付きの教師入力、訂正、照会とJSON Linesの実行例を追加した。既存のText Interactionと同じ原文を利用し、両方の注釈を照合できる。教師入力の検証（`docs/validation/v1.13-teacher-input.md`）
-
-統合受入、22例の通常配布、main `f276d6b` のCI成功を確認した。2026年12月3日にv1.13.0をこのSHAから公開し、タグとmain先端の一致、認証なしの8添付取得、SHA-256照合を確認した。公開後確認は親[#210](https://github.com/Tao-pyth/nymph-toolkit/issues/210)に記録して完了した。B13-03・04のアダプタ雛形は今回の公開範囲に含めず、採用には別途判断と対応Issueを要する。
-
-### v1.14のローカル予定表
-
-[#220](https://github.com/Tao-pyth/nymph-toolkit/issues/220)でローカル予定表の登録、UTC時刻の保存、期間照会を実装した。専用ブランチの作成時点はmain `4baec53`。v1.13.0公開後の `f276d6b` を正式受入の比較元にして #221 → #223 → #225 → #227 の順で統合し、受入・配布・Docsを[#228](https://github.com/Tao-pyth/nymph-toolkit/issues/228)で確認する。検証（`docs/validation/v1.14-calendar.md`）
-
-[#222](https://github.com/Tao-pyth/nymph-toolkit/issues/222)で同じ予定表のローカル画面と、読み取りから空き時間を選んで活動を実行する例を追加した。画面の受入（`docs/validation/v1.14-calendar-input.md`）
-
-### v1.14の短文構造
-
-[#224](https://github.com/Tao-pyth/nymph-toolkit/issues/224)で行為者・対象・述語の基本形・否定・時制を照会する契約を追加した。独立13文の判定と、役割・行為の原文範囲を確認した。B14-01の検証（`docs/validation/v1.14-japanese-structure.md`）
-
-[#226](https://github.com/Tao-pyth/nymph-toolkit/issues/226)で、短文の選択と観測の出典付き照合を追加した。一致、食い違い、観測なしと根拠不足を固定の合成観測で確認した。B14-02の検証（`docs/validation/v1.14-event-alignment.md`）
-
-日本語文の解釈と観測の照合は親[#219](https://github.com/Tao-pyth/nymph-toolkit/issues/219)で追跡する。
-
-### v1.14の統合受入
-
-予定表・入力画面・短文構造・出典付き観測照合を公開タグv1.13.0のmain `f276d6b` と照合し、空でないSQLite初期化拒否とPROCESS配置の読取障害を回帰に追加した。main `c6dd115` の必須CIと独立レビュー、顧客PDF全43ページ、Release下書きの8添付とSHA-256は[#228の受入記録](https://github.com/Tao-pyth/nymph-toolkit/issues/228#issuecomment-7381732258)で確認できる。統合受入記録（`docs/validation/v1.14.md`）。共通プロフィールB14-04は提案のままで、この統合範囲に含めない。
-
-### v1.15の文脈付きの短い日本語対話
-
-[#233](https://github.com/Tao-pyth/nymph-toolkit/pull/233)で根拠に基づく応答と聞き返しをmainに取り込んだ。64会話のRuntime共有枠と、満杯時の既存会話継続を受入済み。v1.15.0のRelease下書きには検証済みの配布物8点を添付した。[配布記録](https://github.com/Tao-pyth/nymph-toolkit/issues/229#issuecomment-7412515904)・B15-01の検証（`docs/validation/v1.15-text-dialogue.md`）
-
-### v1.16の教師による継続学習
-
-[#232](https://github.com/Tao-pyth/nymph-toolkit/issues/232)で候補の出典付き登録、教師の承認と却下、承認と教材の原子的な更新を実装した。候補・教材の容量と状態を独立に確認する。比較評価・配布受入は [親 #231](https://github.com/Tao-pyth/nymph-toolkit/issues/231) で追跡する。候補と容量の検証（`docs/validation/v1.16-japanese-review.md`）
-
-[#234](https://github.com/Tao-pyth/nymph-toolkit/issues/234)で固定評価版1を実行した。訂正の効果を、訂正対象と学習外の類似例でそれぞれ観測した。既習と却下対照の結果は変わらず、再起動後も評価と候補を照合できた。評価の条件と結果（`docs/validation/v1.16-review-evaluation.md`）
-
-### v1.17の入力候補台帳
-
-[#238](https://github.com/Tao-pyth/nymph-toolkit/issues/238)で文書・対話入力の候補期限、明示採用、出典とモデルの来歴、結果不明時の読取照会を実装した。文書形式の追加や常駐・個別配布は各対応単位で進める。受入（`docs/validation/v1.17-candidate-ledger.md`）・[親 #237](https://github.com/Tao-pyth/nymph-toolkit/issues/237)
-
-[#239](https://github.com/Tao-pyth/nymph-toolkit/issues/239)でPDFのテキスト層をページ単位で読み、ページ番号とファイル指紋を含む出典を返す。候補台帳への受け渡しと明示Memory保存を照合する。PDFの受入（`docs/validation/v1.17-document-pdf.md`）
-
-[#242](https://github.com/Tao-pyth/nymph-toolkit/issues/242)で、診断配信の独立停止と再接続を追加した。配信停止中の活動状態と報告を保持し、新しいHTTP子で同じ起動IDから読む。再接続の検証（`docs/validation/v1.17-diagnostic-reconnect.md`）
-
-[#243](https://github.com/Tao-pyth/nymph-toolkit/issues/243)でWindowsの常駐所有と起動記録を追加した。正常停止、確認できたRuntime障害、所有側の異常終了による停止未確認を区別する。サインイン設定と実サインインの検証は別に進める。所有側の検証（`docs/validation/v1.17-resident-owner.md`）
-
-[#246](https://github.com/Tao-pyth/nymph-toolkit/issues/246)でWindowsサインイン起動の登録・解除と、プロファイルを指定する常駐コマンドを追加した。隔離したレジストリキーとWindowsの別プロセスで登録の有無と配信・停止を確認した。実サインインの受入を追跡する。コマンドの検証（`docs/validation/v1.17-resident-signin.md`）
-
-[#247](https://github.com/Tao-pyth/nymph-toolkit/issues/247)でアダプタZIPの規格初版と、コードを実行する前の宣言検査・対応環境照合・保管を追加した。ユーザー構成への適用とDocumentの独立配布は次の対応単位。ZIPの検証（`docs/validation/v1.17-adapter-zip-catalog.md`）
-
-[#249](https://github.com/Tao-pyth/nymph-toolkit/issues/249)で利用者の `ntk.toml` からアダプタを選び、依存契約・設定・配置と差分を確認する計画を追加した。実際の起動と成功ロックへの保存は後続で照合する。計画の検証（`docs/validation/v1.17-adapter-composition-plan.md`）
-
-[#251](https://github.com/Tao-pyth/nymph-toolkit/issues/251)で選択構成での起動と、初期化成功後の固定ロックを追加した。別プロセスのDocument形式と同一プロセスのCalendar形式を起動し、前回成功したハッシュから再現した。起動の検証（`docs/validation/v1.17-adapter-composition-start.md`）
-
-[#253](https://github.com/Tao-pyth/nymph-toolkit/issues/253)で公式Documentを個別ZIPへ移した。通常wheelで公開契約を使い、ZIPを選んだ配置で既存Memoryの記録と新規取込を照合する。配布・移行の検証（`docs/validation/v1.17-official-document-zip.md`）
-
-[#255](https://github.com/Tao-pyth/nymph-toolkit/issues/255)でWindowsの状態照会と常駐制御ファイル更新の競合を再現した。CIの全体回帰2本で`owner.json`読込時のアクセス拒否が再発したため、状態誤認を避ける有限再試行と一時/持続エラーの回帰を追加した。修正後のWindows全体回帰を確認中。制御ファイルの共有（`docs/adr/0065-v1.17-resident-control-sharing.md`）・検証記録（`docs/validation/v1.17-resident-control-sharing.md`）
+B19-01 [#285](https://github.com/Tao-pyth/nymph-toolkit/issues/285)とB19-02 [#286](https://github.com/Tao-pyth/nymph-toolkit/issues/286)の個別ZIP候補はPush CI成功。B18の受入・統合は未完了で、#287の現在の本文には実装に必要なRPC・DB・失敗・受入詳細が不足している。ユーザーが選択した対応表保持期間はADR 0074に記録済みだが、Issue更新ができるまでB19-03のコード変更は開始しない。
 
 ---
 
@@ -5724,7 +5810,7 @@ SQLiteのロック待ちは1秒。未知保存形式・破損・設定と異な�
 
 ```text
 python tools/build_adapter_zip.py document --out-dir dist/adapters
-python examples/cognition_demo.py --adapter-zip dist/adapters/ntk-document-1.17.0.zip
+python examples/cognition_demo.py --adapter-zip dist/adapters/ntk-document-1.18.0.zip
 python -m pip install --no-deps ./packages/document
 python -W error -m unittest tests.subsystems.test_cognition tests.subsystems.test_cognition_integration -v
 ```
@@ -5786,6 +5872,10 @@ Cognitionは、教師語彙で分節した短文で、助詞「が」「は」�
 
 分節候補が並ぶと `ambiguous`、未知語があると `insufficient_evidence`、助詞と文末述語の条件に合わないと `unsupported_structure` を返します。読み取りは現在の教示済み語彙を使います。B14-01の検証（`docs/validation/v1.14-japanese-structure.md`）
 
+### v1.18開発候補の原本状態と学習履歴
+
+Memoryのライフサイクルを有効化した構成では、原本の現在状態はMemoryのreferencesで確認します。Cognitionのinspect・get_revision・日本語注釈照会は保存済みの学習履歴を返し、Memoryの置換・論理忘却によって過去のannotationやrevisionを書き換えません。失効IDを使う新しいlearn・correct・教示・訂正はMemoryが拒否します。置換先は別IDなので、要求側が明示的に新しい注釈を登録します。物理消去や自動再学習を行いません。ADR 0073（`docs/adr/0073-v1.18-derived-evidence-validity.md`）
+
 ---
 
 <a id="section-34"></a>
@@ -5813,7 +5903,7 @@ Coreは選定や内容の判断を代行しない。取込元、record_id、kind
 
 ### 設定・登録
 
-v1.17開発候補では `ntk-document-1.17.0.zip` を構成ルートの `adapters/inbox/` に置き、リフレッシュします。配布物ID `ntk.document`、配布元 `official`、選択する版、配置を `ntk.toml` に記録します。開発ソースからZIPを生成する場合は次のコマンドを使います。
+現行の開発候補では `ntk-document-1.18.0.zip` を構成ルートの `adapters/inbox/` に置き、リフレッシュします。配布物ID `ntk.document`、配布元 `official`、選択する版、配置を `ntk.toml` に記録します。開発ソースからZIPを生成する場合は次のコマンドを使います。
 
 ```powershell
 python tools/build_adapter_zip.py document --out-dir dist/adapters
@@ -5885,7 +5975,7 @@ contentは読んだ本文、sourceは`file:///.../note.md#sha256=<元bytesのハ
 
 ### 実行・検証と次の範囲
 
-開発候補は本体wheel・同版のソース配布・公式ZIPを使い、`python examples/document_demo.py --adapter-zip dist/adapters/ntk-document-1.17.0.zip` で確認できます。例は一時ディレクトリにダミー文書とMemory DBを作り、直接/Core経由取込、同じIDの再取込、未取得/競合、前回成功したZIPでの再起動後の取得を確認します。実行例ソース（`examples/document_demo.py`）・公開版の実行例（`docs/tutorials.md`）
+開発候補は本体wheel・同版のソース配布・公式ZIPを使い、`python examples/document_demo.py --adapter-zip dist/adapters/ntk-document-1.18.0.zip` で確認できます。例は一時ディレクトリにダミー文書とMemory DBを作り、直接/Core経由取込、同じIDの再取込、未取得/競合、前回成功したZIPでの再起動後の取得を確認します。実行例ソース（`examples/document_demo.py`）・公開版の実行例（`docs/tutorials.md`）
 
 B02検証記録（`docs/validation/v1.2.md`）に初期の条件と結果を記載する。v1.2での対象外は、PDF/Office/HTML/URL・OCR、分割/再帰/監視取込、意味抽出/分類/学習、訂正/削除/忘却、複製/移植/伝播。v1.1の公開スナップショットは当時の配布内容を保持する。PDFの追加範囲は次節で扱う。
 
@@ -5950,7 +6040,7 @@ group.register_module(
 )
 ```
 
-設定は絶対ファイルパスの`path`だけ。起動時に新規/空のSQLiteを初期化し、既存DBは識別・版・構造・quick_checkを確認する。未知形式や破損を自動上書きしない。SQLiteを含むCPython 3.12〜3.15、HybridSettings.max_frame_bytes >= 65536が必要。1ファイルは1つのMemory実体が所有する。
+設定は絶対ファイルパスの`path`だけ。起動時に新規/空のSQLiteを初期化し、既存DBは識別・版・構造・quick_checkを確認する。形式2のMemory lifecycle表は主キー・一意制約・外部キー・CHECK制約も検証する。未知形式や破損を自動修復・上書きしない。SQLiteを含むCPython 3.12〜3.15、HybridSettings.max_frame_bytes >= 65536が必要。1ファイルは1つのMemory実体が所有する。
 
 ### 3つの操作
 
@@ -6039,13 +6129,51 @@ python -W error -m unittest tests.subsystems.test_memory tests.subsystems.test_m
 
 例は一時ディレクトリ内でMemoryを別プロセス、要求側ダミーをLOCALに置き、直接/Core通信・最大ページ・失敗・再起動取得を確認して終了する。`PASS: Memory persistence, provenance, direct/Core RPC, restart, cleanup`が最後の出力。例のデータは終了時に削除される。実利用では保持する絶対パスを指定する。
 
-Memory自体には編集・訂正/削除・忘却、Working/Procedural Memory、意味検索、統合、学習は未実装。夢区分は保存上の区別で、生成や次の睡眠時の失効を実装したものではない。複製・移植・伝播を追加していない。
+開発候補は[明示改訂と論理忘却](#memory-lifecycle)を扱う。夢区分は記録の出典分類に使う。Working/Procedural Memory、記憶の統合・学習、複製・移植・伝播は後続範囲。
 
 Document連携はv1.2・ADR 0028、Cognitionによるgetと初期学習は開発段階v1.3・ADR 0029（`docs/adr/0029-v1.3-cognition-learning.md`）で具体化した。Memoryの保存/取得契約は変更しない。
 
 ### Sleepとの関係
 
 v1.9 Sleep（`docs/sleep.md`）は記録を読み、独自の統合状態と周期履歴を保持する。Sleepの忘却はMemory原本の削除・更新ではなく、既存records/1の契約を維持する。
+
+<a id="memory-search"></a>
+
+### v1.18開発候補の出典付き検索
+
+Memoryの設定で `enable_search = true` を指定し、既存の `MEMORY_CONTRACT` とあわせて `nymph_toolkit.contracts.memory.MEMORY_SEARCH_CONTRACT` を広告します。要求側が `MEMORY_SEARCH_KEY` を同じMemoryにbindした後、公開入口を呼びます。
+
+```python
+result = await context.core.invoke(
+    MEMORY_SEARCH_KEY, "search", [["大雨", "豪雨"], ["列車", "電車"]],
+    source_kind="observed", limit=5, timeout=5,
+)
+```
+
+各グループ内の言い換えは要求側が指定します。すべてのグループに本文が一致する記録から、先頭語の一致数が多い順、同点は保存順で返します。英字大小、互換文字、空白を正規化します。 `matches` の各要素は原本ID、出典と区分、保存順、一致語と先頭語の一致数を含みます。必要な原本は既存の `get` で取得します。
+
+任意の `kind` または `source_kind` で検索対象を絞れます。1〜4グループ・各1〜6語句（語句ごとに最大64文字）、最大8結果です。検索対象が4096記録を超えた場合は `memory.search_capacity` が返ります。保存形式は既存のままです。契約の判断と評価（`docs/adr/0066-v1.18-memory-search.md`）
+
+<a id="memory-lifecycle"></a>
+
+### v1.18開発候補の明示改訂と論理忘却
+
+Memory設定で `enable_lifecycle = true` を指定し、 `MEMORY_LIFECYCLE_CONTRACT` を広告します。**既存データに対して有効化する前に、停止済みのDBをバックアップします。** 明示有効化で保存形式1を2へ移行します。旧コードで開く場合は移行前のDBを使います。
+
+| 操作 | 結果 |
+|---|---|
+| `supersede(command_id, record_id, replacement)` | 新しいIDを持つ完全な記録と、旧IDの置換状態を同時に保存する |
+| `forget(command_id, record_id)` | 有効なIDを論理的に失効する。本文は内部に保持する |
+| `get_change(command_id)` | 命令IDと元ID、状態、置換先ID、確定時刻を照会する |
+| `references(record_ids)` | 最大256個のIDの現在状態を入力順で照会する |
+
+失効したIDの `get` と `put` は `memory.inactive` を返し、 `query` と `search` には現れません。再起動で命令の広告を外しても失効状態は適用されます。置換先への切替をする場合は参照照会からIDを取得し、呼出側が明示します。
+
+同じ命令IDと入力は同じ受領結果を返します。命令IDの使い回し、解決済みの原本、既存の置換先IDは拒否します。上限4096件に到達すると新しい命令を拒否します。通信で結果が不明な場合は命令IDで照会します。保存と参照の判断（`docs/adr/0072-v1.18-memory-record-lifecycle.md`）
+
+### CognitionとSleepの履歴
+
+v1.18開発候補の原本置換・論理忘却では、現在の原本状態はMemoryが所有します。Cognitionの学習・訂正履歴とSleepの過去周期は保存時点の履歴として保持し、原本の失効から遡って書き換えません。現在の有効性は、ライフサイクル契約が有効なMemoryのreferencesで同じIDを照合します。失効IDを使った新しい学習・訂正やSleep周期は拒否されます。置換先は独立したIDなので、利用側が明示的に教示・学習し、必要なSleep周期を新たに要求します。判断と検証（`docs/adr/0073-v1.18-derived-evidence-validity.md`）
 
 ---
 
@@ -7848,6 +7976,12 @@ ADRは設計判断の根拠と履歴を保存する。初稿の記録日は2026�
 | 0043 v1.14のローカル予定表と共通ユーザープロフィール（`docs/adr/0043-calendar-roadmap.md`） | NTK内の予定表を採用。共通プロフィール、Discordの紐付け、複数話者の対話は設計提案。B14-03〜04 | 2026年12月1日のユーザー指示・計画PR #184 |
 | 0044 常駐運転のロードマップ配分（`docs/adr/0044-resident-runtime-roadmap.md`） | 提案。v1.17のWindows常駐基盤、v1.18〜v1.19の試験運用、v1.20のDesktop観測への接続。診断画面とRuntimeの寿命を分離 | v1.17先行とサインイン中の初期運転を選んだユーザー判断 |
 | 0045 利用者が選ぶアダプタ構成とZIP配布（`docs/adr/0045-user-adapter-composition.md`） | ロードマップ反映を採用。v1.17候補にZIP導入、v1.18候補に任意の互換更新。全利用者向けアダプタをv1.17〜v1.20候補で順次個別配布へ移す計画 | 2026年12月2日のユーザー指示・計画PR #184 |
+| 0068 v1.18 アダプタ公開索引と互換候補の準備（`docs/adr/0068-v1.18-adapter-release-index.md`） | 登録済み公開Releaseから互換候補を明示的に準備。設定・成功ロック・稼働中構成は更新操作だけで変更しない | 親#257・Issue #262・ADR 0061〜0062・計画PR #184 |
+| 0069 v1.18 準備済みアダプタの次回起動適用（`docs/adr/0069-v1.18-apply-prepared-adapters.md`） | 同じ構成の次回起動で候補を再検査。全初期化の成功時だけロックを更新し、前回成功構成の明示回復を維持 | 親#257・Issue #264・ADR 0063・0068 |
+| 0070 v1.18 公式Webの個別ZIP（`docs/adr/0070-v1.18-official-web-zip.md`） | B18-06で公式Web実装を個別ZIPへ移し、Documentと同じ構成・更新を利用 | 親#257・Issue #266・ADR 0031・0064・0069 |
+| 0071 v1.18 公式Text Interactionの個別ZIP（`docs/adr/0071-v1.18-official-text-interaction-zip.md`） | B18-07でText Interactionを個別ZIPへ移し、Memory/Cognitionへの接続とWebからの明示学習を維持 | 親#257・Issue #268・ADR 0031・0070 |
+| 0072 v1.18 Memory原本の明示改訂と論理忘却（`docs/adr/0072-v1.18-memory-record-lifecycle.md`） | 新規IDへの置換・論理失効・冪等な命令照会を追加し、取得と検索は有効原本を扱う | 親#257・Issue #269・ADR 0027・0066 |
+| 0073 v1.18 Cognition/Sleepの保存済み根拠状態（`docs/adr/0073-v1.18-derived-evidence-validity.md`） | Memoryの原本状態を参照側で照会し、失効済み根拠による新規学習・Sleep周期を拒否。既存履歴は保持 | 親#257・Issue #271・ADR 0066・0072 |
 
 ### 記録方法
 
@@ -7938,9 +8072,17 @@ ADR 0063（`docs/adr/0063-v1.17-adapter-composition-start.md`）は、選択構�
 
 ADR 0065（`docs/adr/0065-v1.17-resident-control-sharing.md`）は、Windows常駐JSONの共有拒否に対する有限再試行と、持続拒否時の状態・エラー境界を [#255](https://github.com/Tao-pyth/nymph-toolkit/issues/255) で具体化した。
 
+### v1.19の音声候補
+
+ADR 0074（`docs/adr/0074-v1.19-voice-consent-and-candidate-retention.md`）は、音声・候補保持・Memory保存の同意分離、期限時/再起動時の候補消去、撤回後まで残す仮名化対応表を [#284](https://github.com/Tao-pyth/nymph-toolkit/issues/284) で採用した。B19-03のAPI・DB・失敗・競合の具体化は[#287](https://github.com/Tao-pyth/nymph-toolkit/issues/287)に記録してからコード変更へ進む。
+
 ### v1.20のDesktop観測案
 
 ADR 0078（`docs/adr/0078-desktop-observation-proposal.md`）は、Windows 11での観測・許可撤回・常駐時の再接続を [#290](https://github.com/Tao-pyth/nymph-toolkit/issues/290) で判断するための未採用の提案。
+
+### v1.18のMemory根拠と配布
+
+ADR 0066（`docs/adr/0066-v1.18-memory-search.md`）は出典付き検索と固定評価、ADR 0067（`docs/adr/0067-v1.18-resident-continuity-validation.md`）はWindows常駐の計測、ADR 0068（`docs/adr/0068-v1.18-adapter-release-index.md`）・ADR 0069（`docs/adr/0069-v1.18-apply-prepared-adapters.md`）は公開索引と互換更新、ADR 0070（`docs/adr/0070-v1.18-official-web-zip.md`）・ADR 0071（`docs/adr/0071-v1.18-official-text-interaction-zip.md`）は公式アダプタZIP、ADR 0072（`docs/adr/0072-v1.18-memory-record-lifecycle.md`）はMemory原本の置換・論理忘却、ADR 0073（`docs/adr/0073-v1.18-derived-evidence-validity.md`）はCognition/Sleepの保存済み根拠状態をそれぞれ記録する。
 
 ### 認知資産・処理計測・睡眠計画
 
@@ -11989,6 +12131,7 @@ v1.17開発候補に採用。 [#255](https://github.com/Tao-pyth/nymph-toolkit/i
 - Windowsで所有者・制御JSONを開く/読む処理に限り、PermissionErrorのWinError 5・32を 5、10、20、40、80 ms 間隔で有限回再試行する。再試行上限後は元のアクセスエラーを返し、所有者なし・停止中へ読み替えない。ファイル欠落・不正JSONの既存の扱いは維持する。処理要求の実行とRuntimeの起動は再試行しない。
 - 同じ一時ファイルからの原子的な置換と、同じ世代の所有情報の削除に限り、Windowsエラー5・32を 5、10、20、40、80 ms 間隔で再試行する。持続する失敗は既存のエラー経路で返す。処理要求の実行とRuntimeの起動はこの再試行の対象外とする。
 - 子プロセスの早期終了と終了コード不一致では、既存のJSON診断を含む標準出力と標準エラーを試験結果に残す。先行候補の単発終了コード2は原因未確定として記録する。
+- 2026-12-06のPR #259 run #648では、Windows/Python 3.13の同じ隔離プロセス試験が `diagnostics.json` 読込のPermission deniedで終了コード2となった。既知の `owner.json` 状態照会失敗とは別の観測である。ログにはWinError番号と拒否継続時間がなく、現行再試行の上限超過か対象外エラーかは未確定。再試行範囲・待ち時間の採用判断は変えず、次のWindows回帰で追加情報を採取してから再評価する。
 
 ### 受入
 
@@ -11997,6 +12140,286 @@ v1.17開発候補に採用。 [#255](https://github.com/Tao-pyth/nymph-toolkit/i
 ---
 
 <a id="section-106"></a>
+
+収録元 `docs/adr/0066-v1.18-memory-search.md`
+
+## ADR 0066 v1.18 出典を確認できるMemory検索
+
+### 状態
+
+v1.18開発候補のB18-01初期範囲。親 [#257](https://github.com/Tao-pyth/nymph-toolkit/issues/257) と子 [#258](https://github.com/Tao-pyth/nymph-toolkit/issues/258) をv1.18.0へ登録した。 ADR 0027（`docs/adr/0027-v1.1-memory.md`） の保存と既存取得契約を維持する。検索方式の評価対象は計画PR #184の合成・固定例に沿う。
+
+### 判断
+
+1. Memoryの `enable_search = true` 設定と `MEMORY_SEARCH_CONTRACT` 広告を併用すると、 `ntk.memory.search/1` の非同期操作 `search(concepts, *, kind=None, source_kind=None, limit=8)` が利用できる。 `ntk.memory.records/1` の操作・公開型を維持する。
+2. 検索語は要求側が意味ごとに言い換えをグループにまとめる。すべてのグループに一致した記録を候補とする。同一グループ内は、先頭語を優先し、各グループを一度だけ数える。返却順は一致した先頭語の数の降順、同点はMemoryの保存順。出典の種別は独立した絞り込み条件にする。
+3. 本文と語句をNFKC・casefold・空白の正規化後に部分一致させる。記号を含む文字境界や日本語の分かち書きは要求しない。語義の判定や言い換えの自動生成は評価範囲外。1〜4グループ、各1〜6語句、語句は正規化後1〜64文字。正規化後に同じグループ内の重複を拒否する。
+4. 既存のMemory専用SQLiteの同じ確定済み行から原本ID、出典、出典種別、序列、一致語句を返す。本文の複製や別DB索引を作らない。指定した絞り込み後の候補が4096記録を超える場合は `memory.search_capacity` を返す。最大結果8、保存形式1のままで読み取る。通常の単一実行枠と容量応答を使う。
+5. Document/Web・テキスト入力・候補台帳はMemory記録を作る側、Cognitionは原本ID・本文指紋付きの注釈を保存する側、Sleepは統合時に原本と注釈を読み、Agencyは根拠を判断に使う側。改訂や忘却の伝達・既存判断の解釈・保持方針はB18-02で明示する。
+6. この開発候補の本体は1.18.0とする。公式Document ZIPを別版の1.18.0として作り、v1.17.0とv1.18.0の明示互換性を宣言する。
+
+### 評価
+
+固定合成集合 memory_search_cases.json（`tests/fixtures/memory_search_cases.json`） は実装前に記録する。問い合わせごとに期待する順序と該当なしを固定し、全ケースの上位結果一致、該当なしの誤検出ゼロ、各結果の原本ID・出典・区分が元の記録と一致することを合格条件とする。保存済みDBを検索設定付きで再度開き、LOCAL/PROCESSで同じ結果を照合する。固定集合を広い意味理解能力の証明に用いない。
+
+---
+
+<a id="section-107"></a>
+
+収録元 `docs/adr/0067-v1.18-resident-continuity-validation.md`
+
+## ADR 0067 v1.18 Windows常駐の長時間検証
+
+### 状態
+
+[子 #260](https://github.com/Tao-pyth/nymph-toolkit/issues/260) を親 #257・v1.18.0に登録した。B18-03の検証条件として採用する。常駐の実装契約は ADR 0059（`docs/adr/0059-v1.17-resident-owner.md`） と ADR 0060（`docs/adr/0060-v1.17-resident-signin.md`） に従う。
+
+### 実機の条件
+
+- Windowsの専用新規フォルダーに、常駐プロファイル、Core履歴、MemoryのDB、サンプルJSON Linesを置く。使用コミット、配布版、OS、Python、所有PID、診断起動IDと開始・終了時刻、実施者が確認したサインイン・電源・画面の条件を記録する。
+- 24時間を60秒単位で計測する。Memoryを別プロセスに置き、要求側が1分に1活動を登録する。活動は固定教材を原本ID・出典付きでMemoryに保存する。予定した1440件について、実行結果、保存済み完了履歴のID、Memoryの順序と出典を照合する。
+- 最初と最後の区間は診断配信を開き、中間の3分の1は閉じる。再接続した時点で同じ起動IDをローカルの診断スナップショットから確認する。所有側とMemory子の累積CPU秒・ワーキングセット、履歴ファイル量を記録する。 [Windows計測API](https://learn.microsoft.com/en-us/windows/win32/api/psapi/nf-psapi-getprocessmemoryinfo)
+- 予定時計と実測時計の間隔を照合する。予定より三間隔を超えるずれ、時計の逆行、開始したRuntimeの終了や所有者交代は連続運転の失敗とする。終了時は協調停止、子の回収、未保存履歴ゼロを確認する。実測の途中ログを残す。
+- OSのスリープ・復帰と実サインインは操作を記録した別試験とする。合成ワークロードはアカウントの起動設定、電源設定、利用者の現行プロファイルを変更しない。短時間試験は同じ計測経路を通して報告上は短時間として扱う。
+
+---
+
+<a id="section-108"></a>
+
+収録元 `docs/adr/0068-v1.18-adapter-release-index.md`
+
+## ADR 0068 v1.18 アダプタ公開索引と互換候補の準備
+
+### 状態
+
+v1.18開発候補に採用。親 [#257](https://github.com/Tao-pyth/nymph-toolkit/issues/257)・実装 [#262](https://github.com/Tao-pyth/nymph-toolkit/issues/262) を同じマイルストーンで追跡する。初版の ADR 0061（`docs/adr/0061-v1.17-adapter-zip-catalog.md`） と ADR 0062（`docs/adr/0062-v1.17-adapter-composition-plan.md`）、計画PR #184の配布方針を継承する。
+
+### 索引と配布元
+
+- `[sources.<別名>]` はGitHubの `repository`（owner/repository）を一件指定する。既存の `source` はZIPの配布者ラベルとして使い、リポジトリの識別には別名を使う。
+- `[updates.<module-id>]` は `source`（登録した別名）・`policy = "auto-compatible"`・`before`（排他的上限版）を持つ。未設定は手動、ユーザーが `sha256` を指定した選択は固定とする。下限は現在の選択版を超える版とする。起動は索引を自動取得せず、利用者が `prepare-updates` を実行する。
+- 一つの公開Releaseに `ntk-adapter-index.json` と複数ZIPを添付する。索引の `schema_version` は1、 `packages` は配布物ID・版・ZIPファイル名・SHA-256・対応NTK版（`ntk`）・保存形式識別子（`data_format`）・移行要否（`migration`）の一覧。未公開・プレリリースを除外し、新しいReleaseに適合版がなければ過去Releaseも探索する。公開一覧は1ページ20件で最大5ページとする。 [GitHubの公開Release API](https://docs.github.com/en/rest/releases/releases#list-releases)
+- 公開HTTPSの固定APIと登録repoのRelease添付だけを読み取る。ZIPは16 MiB、索引は64 KiB、一覧は1 MiBに制限する。取得には登録済みの認証情報を使わない。添付取得のリダイレクトはGitHubの配布用HTTPSホストへ限定する。
+
+### 互換性と失敗
+
+基準とする選択済みZIPの版・SHA-256を同じ登録元の索引で確認する。未登録、同一版の衝突、保存形式の変更、移行要となる版は確認対象にする。現在のNTK版と指定した上限を満たす候補を版の降順で調べる。候補の実物から版・ID・配布元ラベル・SHA-256と対応環境を照合し、既存ファクトリ、提供契約・設定・依存の宣言が一致することを確かめる。比較する保存形式は配布元の宣言である。同一適用で確認するZIPの取得は各アダプタ最大3件。
+
+確認が必要な候補は理由を返し、現在の設定と成功ロックを維持する。準備に成功した検証済みZIPを既存のカタログへ記録する。次回起動候補の永続化と適用はB18-05で扱う。公開索引・添付への登録はリリース工程とし、同一リポジトリ内の模擬ReleaseでB18-04の条件を照合する。
+
+---
+
+<a id="section-109"></a>
+
+収録元 `docs/adr/0069-v1.18-apply-prepared-adapters.md`
+
+## ADR 0069 v1.18 準備済みアダプタを次の起動で選ぶ
+
+### 状態
+
+開発候補に採用。親 [#257](https://github.com/Tao-pyth/nymph-toolkit/issues/257)・実装 [#264](https://github.com/Tao-pyth/nymph-toolkit/issues/264) をv1.18.0に登録した。 ADR 0068（`docs/adr/0068-v1.18-adapter-release-index.md`） の互換性と ADR 0063（`docs/adr/0063-v1.17-adapter-composition-start.md`） の成功ロックを維持する。
+
+### 準備と適用
+
+- 互換版を取得できたら、構成ルートの `ntk.pending` に `ntk.toml` のSHA-256、および選択対象の新規版・ZIPのSHA-256・登録元・Releaseタグを記録する。読み書き上限は64 KiB。準備は専用ロックで順序付け、単一ファイルを原子的に置換する。稼働中のRuntimeや成功ロックはそのまま進行する。
+- 実際の次回起動はネットワークへ接続せず、同じ構成指紋の候補だけを使う。利用者が構成を編集すると、その候補は適用対象から外れる。既存の明示SHA-256、現在の版・範囲・配布元、選択済みZIPと新規ZIPの環境・契約・設定・依存を再照合する。現行構成に属する候補ファイルが壊れている、または対象ZIPがない場合は理由を返す。
+- 新しいRuntimeの全登録対象の初期化が成功したときだけ `ntk.lock` を更新する。確定した更新にはリポジトリとReleaseタグを保存する。 `ntk.pending` は構成編集まで適用候補の記録として保持する。すでに成功した候補は同じ設定で次の照会をすると上位版選択の基準になる。失敗した候補は構成を書き換えず、成功ロックを維持する。
+- `run --last-successful` は準備候補を参照せず、前回成功したアーカイブと構成を固定して起動する。この動作は利用者が明示する。保存形式の復元・自動再起動は別の契約とする。
+
+### 受入
+
+同じ模擬Releaseから2件の候補を用意し、opt-inの1件だけが次に切り替わることを確認する。稼働中の版・成功ロック、失敗した新規版、前回成功版の再現、設定編集による候補の失効、ZIP欠損、連続した候補適用を照合する。
+
+---
+
+<a id="section-110"></a>
+
+収録元 `docs/adr/0070-v1.18-official-web-zip.md`
+
+## ADR 0070 v1.18 公式Webの個別ZIP
+
+### 状態
+
+開発候補に採用。親 #257・子 [#266](https://github.com/Tao-pyth/nymph-toolkit/issues/266) をv1.18.0に登録した。ADR 0031（`docs/adr/0031-v1.4-text-web-and-correction.md`） のHTTP・Memory契約、ADR 0064（`docs/adr/0064-v1.17-official-document-zip.md`） の個別ZIP、ADR 0069（`docs/adr/0069-v1.18-apply-prepared-adapters.md`） の更新を使う。
+
+### 判断
+
+- 公式ソースを `packages/web/src/nymph_toolkit_web/` へ移す。ZIPは `ntk-web-1.18.0.zip`、配布物ID `ntk.web`、ラベル `official`、ファクトリ `nymph_toolkit_web:factory`。Windows/Linux・CPython 3.12〜3.15・NTK 1.18.0。Web公開契約は本体に収録し、実装を通常wheelから外す。
+- 本体に共通の `nymph_toolkit.adapter_support` を置き、Web・Textその他の入力アダプタが既存の協調停止と共有呼び出し処理を利用する。ZIP同士の直接Python importを必要としない。
+- `allowed_origins` を初版宣言の追加型 `text_list` で表し、構成では非空1〜32件・各2048 UTF-8バイト以下の文字列を受け付ける。既存のURL/originの意味判定はWebで維持する。起動計画内ではリストの内容を固定し、登録時に独立したリストを渡す。
+- `tools/build_adapter_zip.py document web --index` で、同一入力からZIPと公開索引を再生成できる。公式Document・Webの永続データは選んだMemoryが所有し、ZIPの保存形式欄には `stateless-1` を宣言する。
+- 旧Web登録から移す場合は同じモジュールID・Memory依存・許可originを構成に設定する。公開添付の生成・公開後照合はリリース工程とする。同じ実装で比較用に作った旧版ZIPと公開候補を使い、登録済みの模擬ReleaseからWebだけが更新されることを照合する。
+
+---
+
+<a id="section-111"></a>
+
+収録元 `docs/adr/0071-v1.18-official-text-interaction-zip.md`
+
+## ADR 0071 v1.18 公式Text Interactionの個別ZIP
+
+### 状態
+
+開発候補に採用。親 #257・実装 [#268](https://github.com/Tao-pyth/nymph-toolkit/issues/268) をv1.18.0に登録し、 ADR 0031（`docs/adr/0031-v1.4-text-web-and-correction.md`） の操作と保存を維持する。 ADR 0070（`docs/adr/0070-v1.18-official-web-zip.md`） の共通部品と公開索引を使用する。
+
+### 判断
+
+- 公式ソースは `packages/text-interaction/src/nymph_toolkit_text_interaction/`。ZIPは `ntk-text-interaction-1.18.0.zip`、配布物IDは `ntk.text_interaction`、ファクトリは `nymph_toolkit_text_interaction:factory` とする。NTK 1.18.0、Windows/Linux、CPython 3.12〜3.15。通常wheelには公開契約を収録する。
+- 同じ `memory_module_id` と `cognition_module_id` を引き継ぐ。Cognitionには既存の `learning/1` と `revision/1` の一方も欠けないことを起動前に検査する。依存先の役割名は1個のまま、マニフェストの各依存に任意の `also = [{id=..., version=...}]` を追加する。初版の `id`・`version` だけで成立する宣言は従来どおり有効。
+- Webや教師入力を必要としない。Textを選んだ開発候補のJSON Lines実行例は、同じMemory・CognitionのDBで観測・学習・訂正・照会を使う。Webで取得した原本をTextで明示学習する例は二つのZIPを選ぶ。Teacher Inputだけの例はTextを追加しない。
+- Text Interaction自体は永続データを所有しない。索引の保存形式識別子は `stateless-1`。既存原本と注釈の保存形式は各Subsystemが管理する。公式添付の公開・匿名取得はリリース工程で照合する。
+
+---
+
+<a id="section-112"></a>
+
+収録元 `docs/adr/0072-v1.18-memory-record-lifecycle.md`
+
+## ADR 0072 v1.18 Memory原本の明示改訂と論理忘却
+
+### 状態
+
+v1.18開発候補のB18-02原本側に採用。親 [#257](https://github.com/Tao-pyth/nymph-toolkit/issues/257) と子 [#269](https://github.com/Tao-pyth/nymph-toolkit/issues/269) をv1.18.0に登録した。ADR 0027（`docs/adr/0027-v1.1-memory.md`）の原本とADR 0066（`docs/adr/0066-v1.18-memory-search.md`）の出典参照を使う。学習・Sleep由来の参照は [#271](https://github.com/Tao-pyth/nymph-toolkit/issues/271) で扱う。
+
+### 有効状態と操作
+
+- `enable_lifecycle = true` と `ntk.memory.lifecycle/1` の広告で有効にする。 `supersede(command_id, record_id, replacement)` は、現行の原本IDを新しい一意のIDを持つMemory記録へ置換する。同一トランザクションで新規記録と元IDの状態を保存する。
+- `forget(command_id, record_id)` は有効な原本を論理的に失効させる。置換・論理忘却したIDは通常の `get` に `memory.inactive` を返し、 `query` と `search` の対象から外す。同じIDの `put` で再有効化しない。過去の本文は保存形式内に保持し、物理消去の採否を別に扱う。
+- 同じ命令ID・同じ正規化入力は日時を含む同じ受領結果を返す。別の命令で変更済みIDを変更する、IDを再利用する、置換先が同一または既存の場合は拒否する。元ID・変更の状態・置換先ID・時刻を記録し、 `get_change(command_id)` で結果不明を照合できる。命令の上限は4096件。
+- `references(record_ids)` は一回の読取りで最大256の異なるIDの状態を入力順に返す。状態は `active`、`superseded`、`forgotten`、`missing`。利用者は置換先も必要に応じて照会する。古いIDから置換先への自動転送を追加しない。
+
+### 保存と確認
+
+- 初期設定のままでは従来の保存形式1を使う。既存形式1を検証し、明示有効化した場合にのみトランザクションで形式2へ移行する。形式2の既存DBは新コードで有効化を解除しても、原本の有効状態を通常の取得に反映する。
+- 形式2の起動時検証では、record_changesのテーブル定義を所有形式の正準DDLと照合し、列・主キー・一意制約・外部キー・CHECK制約を確認する。不足または不一致の形式2 DBは自動修復・上書き・移行せず、エラーで拒否してファイルを保持する。
+- SQLiteの1枠の受付と従来の失敗処理を使う。元記録を上書きせず、置換先の追加・失効・命令結果をまとめてcommitする。開始前は専用の停止済みバックアップを運用側が取る。旧コードは形式2を開けない。
+- 合成の旧DBから改訂・論理忘却し、出典、取得、検索、命令照会、故障注入のrollback、再起動を照合する。派生学習・統合の履歴や判断を自動更新する処理はこの子Issueの範囲外とする。
+
+---
+
+<a id="section-113"></a>
+
+収録元 `docs/adr/0073-v1.18-derived-evidence-validity.md`
+
+## ADR 0073 v1.18 Cognition・Sleepの保存済み根拠状態
+
+### 状態
+
+v1.18開発候補のB18-02派生側として採用する。親 [#257](https://github.com/Tao-pyth/nymph-toolkit/issues/257)、子 [#271](https://github.com/Tao-pyth/nymph-toolkit/issues/271)、原本側 [#269](https://github.com/Tao-pyth/nymph-toolkit/issues/269)、ADR 0072（`docs/adr/0072-v1.18-memory-record-lifecycle.md`）に従う。CognitionとSleepの既存公開契約はそれぞれADR 0029（`docs/adr/0029-v1.3-cognition-learning.md`）、ADR 0037（`docs/adr/0037-v1.9-sleep.md`）を維持する。
+
+### 判断
+
+#### D1：原本状態の唯一の所有者
+
+Memoryが原本の状態を所有する。ライフサイクル契約が有効な場合、要求側は **ntk.memory.lifecycle/1.references(record_ids)** を明示的に呼び、active・superseded・forgotten・missing を照合する。ライフサイクル契約のない提供先では状態を推測せず、従来の利用可否だけを扱う。各参照の利用ごとにCoreの接続審査やポーリングを追加しない。
+
+#### D2：Cognitionの学習根拠
+
+学習済みの原本ID・本文fingerprint・出典・訂正履歴をCognitionが保持する。Memory状態の変更は、学習例・注釈・revision・訂正結果を削除・変更しない。inspect、get_revision、日本語注釈の取得は保存済みの履歴を返す。要求側が現在の原本有効性を判断するときは、同じIDをMemoryの references で照合する。
+
+新しい learn・correct・日本語の教示・訂正は従来どおりMemory原本を取得して根拠を確かめる。失効IDへの新しい書込みはMemoryの memory.inactive で拒否され、訂正命令や新しい学習状態をcommitしない。置換先IDを元IDの別名として扱わない。
+
+#### D3：Sleepの周期履歴と次回処理
+
+Sleepの保存済み周期・状態・夢・人格修正案は周期時点の履歴として保持し、後続の原本改訂・論理忘却から遡及変更しない。既存の get・state・inspect は保存済みの履歴を返す。利用側は含まれる原本IDをMemory references と照合して、現在状態を区別する。
+
+新しい cycle は既存どおりMemory原本とCognition revisionを取得する。Memoryが失効原本に返す memory.inactive は周期の根拠取得失敗として報告し、その周期・現在統合状態を保存しない。過去の周期から根拠を自動除去したり、置換先へ自動転送したりしない。
+
+#### D4：置換後の明示的な利用
+
+置換先は独立した新原本である。Nymphまたは呼出側が新IDを明示してCognitionへ教示/学習し、その後に必要なSleep周期を新規要求する。Memoryの置換操作だけで再学習、Sleepの再統合、既存Agency/Persona判断の再解釈を起こさない。物理消去、派生情報の一括忘却、自動再送は採用範囲外とする。
+
+この範囲では新しいCore APIやCognition/Sleepの契約版を作らず、Memoryライフサイクル契約と既存公開Contractsの結果を組み合わせて確認する。
+
+### 検証
+
+専用の合成DBを使い、LOCAL/PROCESS配置で次を照合する。
+
+1. 原本が有効なときにMemory状態、Cognitionのrevision、Sleep周期を保存する。
+2. 置換後、旧IDが superseded、置換先が active と返り、Cognitionの過去revisionとSleep周期履歴が変化しないことを確認する。
+3. 旧IDの新規学習・訂正とSleep周期を拒否し、原本・訂正履歴・Sleep現在状態が部分更新されないことを確認する。
+4. 置換先を明示教示した場合だけ新しい根拠で学習・周期を作成できることを確認する。
+5. 置換先の論理忘却後 forgotten が返り、再起動後も原本状態、Cognition/Sleep履歴、次の処理結果が同じことを確認する。
+6. 既存のMemory検索・取得とSleepの表示が、保存済み履歴と現在の有効性を混同しないことを確認する。
+
+テストと資料に実ユーザーの記録を使わず、原本の物理消去・自動再学習・Core側の状態管理を追加しない。
+
+---
+
+<a id="section-114"></a>
+
+収録元 `docs/adr/0074-v1.19-voice-consent-and-candidate-retention.md`
+
+## ADR 0074 v1.19 音声同意・候補保持・撤回
+
+### 状態
+
+親 [#283](https://github.com/Tao-pyth/nymph-toolkit/issues/283) のv1.19.0対象を受け、設計子 [#284](https://github.com/Tao-pyth/nymph-toolkit/issues/284) で採用した判断を記録する。API・DB・競合・障害回復など実装に必要な契約は [#287](https://github.com/Tao-pyth/nymph-toolkit/issues/287) に追記してからB19のコード変更へ着手する。親Issueの採用は実装受入や公開を意味しない。
+
+### 背景
+
+ADR 0038（`docs/adr/0038-v1.10-sleep-cycle-and-voice.md`） のVoice Adapterは、明示開始、告知・参加者ごとの音声取得/ASR同意、期限付き観測、撤回・停止時の一時データ消去を定める。初期実装はMemory/Cognitionへ保存・学習しない。ADR 0033（`docs/adr/0033-input-candidate-contract.md`） の入力候補は、前処理の結果と出典を保持し、明示採用後にMemoryへ保存する。音声から候補・Memoryへ進める場合、これらの許可と保持段階を一つの同意として扱わない。
+
+### 採用判断
+
+#### 同意と段階
+
+1. Voice接続とASRは、実施済み告知と各参加者の明示同意の後に始める。既存の音声観測同意は音声取得・ASRだけを認める。
+2. 音声起点の候補を台帳へ置くには候補保持への別の明示許可を必要とする。候補保持への許可はMemory保存、Cognition/Sleep学習、外部送信を認めない。
+3. Memory保存は利用者による候補の確認と採用操作を必要とする。学習と外部送信は本ADRの対象外であり、別途明示許可を設ける。
+4. 運用者が同意情報を設定したことだけを、本人の同意の証拠とは扱わない。Voice Adapterの契約・既存の停止条件・自動再接続なしを維持する。
+
+#### 候補・来歴・保持
+
+1. 音声起点の候補は元の観測へ遡れる出典を持ち、候補IDはVoice側がUUIDv4で生成する。入力候補アダプタはそのIDを台帳の同一性に用い、要求側の別IDで置き換えない。
+2. 候補保持期間は、台帳設定のTTLと参加者が明示許可した秒数の短い方とする。期限は候補を台帳へ登録した時点から進める。
+3. 期限到達時は次の照会や更新を待たず候補行と本文を自動削除する。再起動時にも期限切れ候補を掃除し、期限後に候補本文・採用payload・参加者/セッション情報・出典を復元しない。
+4. 期限切れの証跡は候補台帳の上限件数とは別の表に置く。表にはUUIDv4の候補IDと `expired` 状態だけを残し、台帳リセットまで保持する。
+5. Voice Adapterが保持する音声・観測の上限、通常停止、Runtime再起動後に音声を復元しない契約は ADR 0038（`docs/adr/0038-v1.10-sleep-cycle-and-voice.md`） に従う。OSメモリやswapの物理消去、利用側へ返却済みコピーの削除は保証しない。
+
+#### 撤回と採用後のMemory
+
+1. 参加者の撤回は対象scopeの未採用候補を利用不能にし、同じscopeに対応する採用済みMemory記録へ論理forgetを要求する。Memory原本の物理消去、Cognition/Sleepの派生履歴や既に生成済みの判断の遡及削除は保証しない。
+2. 候補期限後にも採用済みMemoryを撤回できるよう、本文・生の参加者ID・セッションIDを含まない仮名化scopeとMemory record IDの対応表を保持する。この対応表は撤回要求が成功するまで保持する。要求の失敗・結果不明時に対応表を先に削除せず、同じ要求の照会・回復に使う。
+3. 撤回命令の照会印には命令ID、要求fingerprint、結果を保存し、受付から30日間保持する。rawの参加者ID・セッションID、本文、候補payload、出典は照会印へ含めない。対応表と撤回照会印は別の保持領域・期限で管理する。
+4. 撤回の成功は、対象候補が無効化され、対応するMemoryの論理forget結果を確認し、結果を照会できる状態で保存した時点とする。採用処理と撤回が競合した場合、撤回成功を先に返してから同scopeの新しいMemory記録が確定する状態を認めない。処理順と結果不明の解決方法は #287 に実装前に具体化する。
+5. Memory側の失敗や結果不明は撤回成功として扱わない。要求元が照会・後処理を行い、元のMemory書込やforgetを自動再送しない既存方針に従う。対応表の削除時点は撤回成功の永続記録後とする。
+
+### 確認表
+
+| 場面 | 採用する結果 |
+|---|---|
+| 未告知・未同意 | 音声取得・ASRを開始しない |
+| 音声同意済み、候補保持未許可 | 音声観測のみ許可し、候補台帳へ保存しない |
+| 候補保持許可済み、Memory保存未許可 | TTL内の候補と出典だけを保持し、Memoryへ書かない |
+| 利用者の明示採用 | 対応するMemory保存を行い、候補とMemoryを照会できるようにする |
+| 候補TTL到達・再起動後 | 本文・payload・参加者/セッション・出典を消去し、candidate ID + `expired` のみ残す |
+| 未採用候補の撤回 | 対象候補を利用不能にし、期限切れ印とは別に撤回結果を記録する |
+| 採用後の撤回 | 仮名化対応表でMemory record IDを特定し、論理forgetの確認後に対応表を削除する |
+| 撤回結果不明/失敗 | 成功と返さず、対応表を保持し、同じ命令IDで結果を照会する |
+
+### 実装前に子Issueへ記録する項目
+
+#287 の現本文だけでは、実装に必要な以下の契約が不足する。子Issueへ具体値/API/期待結果を記録し、ADRと受入条件を同期するまでB19-03のコード変更を始めない。
+
+- 仮名化scopeの生成・解決方法と、撤回時に対象scopeを選ぶ入力。生IDを長期保存せずに同じ参加者/セッションを結び付ける方法。
+- 要求fingerprintの正規化対象・版・秘密値/識別子を含めない規則、30日照会印の起算点・期限後の掃除。
+- 期限タイマーと起動時掃除の実行箇所、SQLiteの表・保持上限、時計・DB障害時の扱い。
+- 採用・撤回の同時進行、forget応答の結果不明、同一命令IDの競合、Memoryのhealth/停止時に成功を返す条件。
+- 同意入力の公開契約、エラー状態と固定エラーコード、要求受付後の取消・Runtime停止時の後処理。
+- 合成入力を使う受入表。未同意、途中参加、TTL境界、再起動後の掃除、採用前後の撤回、失敗・結果不明、既存Voice/Candidate/Memoryの回帰を含める。
+
+### 影響・制約
+
+この設計は音声観測を学習や外部送信に拡張せず、Memory原本の論理forgetと限界を明示する。仮名化対応表は撤回が完了するまで関連付け可能な情報であり、匿名化済みとは表現しない。Cognition/Sleepの派生履歴や判断への自動伝播、物理消去は後続の明示判断なしに追加しない。
+
+### 根拠
+
+親[#283](https://github.com/Tao-pyth/nymph-toolkit/issues/283)と設計子[#284](https://github.com/Tao-pyth/nymph-toolkit/issues/284)、既存のADR 0033（`docs/adr/0033-input-candidate-contract.md`）・ADR 0038（`docs/adr/0038-v1.10-sleep-cycle-and-voice.md`）を照合した。ユーザーの選択により、候補IDは音声側でUUIDv4生成、期限切れ印は別表で台帳リセットまで保持、撤回照会印は30日、仮名化scope/Memory ID対応表は撤回成功まで保持する。期限到達時と再起動時の候補自動掃除も採用した。
+
+---
+
+<a id="section-115"></a>
 
 収録元 `docs/adr/0078-desktop-observation-proposal.md`
 
@@ -12051,7 +12474,7 @@ v1.17開発候補に採用。 [#255](https://github.com/Tao-pyth/nymph-toolkit/i
 
 ---
 
-<a id="section-107"></a>
+<a id="section-116"></a>
 
 収録元 `docs/adr/0079-metacognition-foundation-proposal.md`
 
@@ -12159,7 +12582,7 @@ ComputeProfileは処理種別の `r = W/T` を計測し、指数移動平均 `r�
 
 ---
 
-<a id="section-108"></a>
+<a id="section-117"></a>
 
 収録元 `docs/roadmap.md`
 
@@ -12477,6 +12900,7 @@ R33の開発に続き、PR #116のレビュー・マージ・公開が指示さ�
 |---|---|---|
 | v1.11.0 | 取得済み入力の共通準備、既定値補完型と模擬APIのAI型、Memoryへの明示保存、既存入口の回帰 | ADR 0033（`docs/adr/0033-input-candidate-contract.md`）・[親 #174](https://github.com/Tao-pyth/nymph-toolkit/issues/174) |
 | v1.12.0 | 任意の診断報告、基本表示と状態照会、同一画面のRuntime起動・停止・再起動と既存活動の中断・再開・終了、実Runtimeでの表示と負荷実測 LD-01〜09 | ADR 0039（`docs/adr/0039-runtime-live-diagnostics-adapter-contract.md`）・ADR 0041（`docs/adr/0041-browser-runtime-launcher.md`）・ADR 0042（`docs/adr/0042-browser-runtime-stop-and-restart.md`）・[親 #175](https://github.com/Tao-pyth/nymph-toolkit/issues/175) |
+| v1.19.0 | 同意したDiscord音声から出典付き候補を作り、確認後に明示採用する。候補/Memory保持、撤回、個別ZIP配布、常駐受入 | ADR 0074（`docs/adr/0074-v1.19-voice-consent-and-candidate-retention.md`）・[親 #283](https://github.com/Tao-pyth/nymph-toolkit/issues/283) |
 
 <a id="v112-adapter-integration"></a>
 
@@ -12594,8 +13018,44 @@ v1.18では単一Runtimeの24時間連続運転と、スリープ復帰・協調
 
 | 候補版 | 配分と先行条件 | 受入案 |
 |---|---|---|
-| **v1.17 ZIP導入・構成規格の初版** | v1.13の草案とv1.12のランチャー・資格情報設定を基に、ZIP内の配置、利用者がZIPを置く場所、起動時・リフレッシュ時の検出、定義ファイルの項目を確定する。作者向け配布手順と利用者向け導入手順を揃え、Documentと自作例で構成の追加・取り外し、手動更新、別PCでの再現、前回成功構成の選び直しを確認する。 | B17-05〜07 |
-| **v1.18 更新規格と複数アダプタでの確認** | v1.17の受入後、同じ公式GitHub Releaseのアダプタ別ZIPを識別する索引と、NTKが契約・設定・保存形式の互換性を判定する条件を定める。利用者が登録した第三者の配布元にも適用する。手動を既定とし、自動更新を選んだアダプタだけが次回起動で互換版に変わることを確かめる。 | B18-04〜07 |
+| 接続・配布 | 公開接続契約と互換性、単一配布と任意依存 | 個別分割の必要性と版の対応。独立導入が必要な対象から判断 |
+| Memory・Document | 出典付きSQLite記録、UTF-8 txt/mdの明示取込とv1.17候補のPDFページ取込 | v1.18のB18-01で言い換えを指定する出典付き検索を評価する。改訂・忘却、既存のCognition・Sleepへの影響はB18-02で扱う。[v1.18親Issue](https://github.com/Tao-pyth/nymph-toolkit/issues/257) |
+| Cognition・Text・Web | 教師付き学習、注釈訂正、明示観測とWeb本文取込 | 未分割文からの学習・自由会話は版未割当。既存の教師付き学習、注釈訂正、明示観測を基点に、評価教材と観測方法を決める。実外部AI前処理は[v1.12の設定・管理と並行する作業](#v112-adapter-integration)で扱う |
+| Agency・Persona | 規則ベース判断、実行循環、外部差分適用、人格を使う判断 | 動機・情動・Self-Modelは版未割当。Agencyの判断根拠とPersonaの版付き状態を基点に、状態表現・観測方法・更新主体を決める。Coreは実行管理を担う |
+| Sleep・Discord Voice | Sleep内の統合・忘却・夢・人格案、睡眠活動、同意付き期限内観測。Discord Bot確認はADR 0040でクリア | 個体全体の発達状態の継続性、音声候補化の同意・保持・削除。音声候補化はv1.11の入力契約とv1.10の音声観測契約を前提に検討する |
+| Desktop | 版未割当 | 対象OSと観測範囲を先に定め、Coreの接続・活動契約と既存の取得経路を踏まえて操作権限・承認・失敗時の動作と受入条件を設計する |
+| 個体データ | 版未割当 | 記憶・発達状態の復元と、複製・移植・伝播に必要な同一性・由来・責務を決定 |
+| **v1.17 ZIP導入・構成規格の初版** | v1.13の草案とv1.12のランチャー・資格情報設定を基に、ZIP内の配置、検出、定義ファイル、作者向け配布と利用者向け導入を確定する。Documentと自作例で構成追加・取り外し、手動更新、別PCでの再現、前回成功構成の再選択を確認する。 | B17-05〜07 |
+| **v1.18 更新規格と複数アダプタでの確認** | v1.17の受入後、同じ公式GitHub Release内のアダプタ別ZIPを識別する索引と契約・設定・保存形式の互換判定を定め、登録済み第三者配布元にも適用する。手動を既定とし、明示選択した更新だけが次回起動で適用されることを確認する。 | B18-04〜07 |
+
+版未割当の課題は、先行契約・検証法を具体化してから配分する。配分の変更は理由、依存関係、受入への影響をIssue・ADR・ロードマップへ記録する。
+
+### v1.18.0 現在の採用範囲（2026年12月5日）
+
+R37に記録したv1.10.0までの反復実装は当時の目標として保持する。v1.18.0の実装・受入は親[#257](https://github.com/Tao-pyth/nymph-toolkit/issues/257)とマイルストーン配下のB18-01〜08で追跡し、後続のv1.19.0設計は親[#283](https://github.com/Tao-pyth/nymph-toolkit/issues/283)とADR 0074に記録する。
+
+| 段階 | 採用範囲 | Issue |
+|---|---|---|
+| B18-01 | 原本IDと出典を返すMemory検索、固定評価セット | [#258](https://github.com/Tao-pyth/nymph-toolkit/issues/258) |
+| B18-02 | Memory原本・Cognition/Sleep派生参照の改訂、論理忘却、失敗時の保持 | [#269](https://github.com/Tao-pyth/nymph-toolkit/issues/269)・[#271](https://github.com/Tao-pyth/nymph-toolkit/issues/271) |
+| B18-03 | Windows実機の24時間常駐、診断再接続、協調停止。スリープ/復帰と実サインインは別記録 | [#260](https://github.com/Tao-pyth/nymph-toolkit/issues/260) |
+| B18-04〜05 | 公開Release索引の互換候補、検証済みZIPの次回起動適用と前回成功構成の回復 | [#262](https://github.com/Tao-pyth/nymph-toolkit/issues/262)・[#264](https://github.com/Tao-pyth/nymph-toolkit/issues/264) |
+| B18-06〜07 | 公式Web/Document併用とText Interactionの個別ZIP、既存契約・データの再現 | [#266](https://github.com/Tao-pyth/nymph-toolkit/issues/266)・[#268](https://github.com/Tao-pyth/nymph-toolkit/issues/268) |
+| B18-08 | Windows Agencyスケジュール回帰の決定的な状態待ち | [#310](https://github.com/Tao-pyth/nymph-toolkit/issues/310) |
+
+これらは開発候補であり、公開版はv1.13.0である。段階別のPR・検証・未完了条件は実装進捗（`docs/implementation-progress.md`）を参照する。v1.19.0は同意した音声観測から出典付き候補を作る範囲を親[#283](https://github.com/Tao-pyth/nymph-toolkit/issues/283)で採用し、個別設計・実装・常駐統合は[#284〜#288](https://github.com/Tao-pyth/nymph-toolkit/issues/284)で追跡する。
+
+#### v1.19.0 同意したDiscord音声から候補を作る
+
+同意した参加者の発話を文字起こしし、出典を確認してから採用・保存する。音声観測、候補保持、Memory保持は別同意とする。候補TTLは台帳設定と参加者が許可した秒数の短い方を適用する。撤回では未採用候補を無効化し、採用済みMemoryを論理忘却する。仮名化scopeとMemory record IDの対応は撤回が成功するまで保持し、本文・生の参加者ID・セッションIDは残さない。Cognition/Sleepの派生履歴削除と物理消去は保証しない。ADR 0074（`docs/adr/0074-v1.19-voice-consent-and-candidate-retention.md`）
+
+| 工程 | Issue | 完了条件 |
+|---|---|---|
+| 同意・撤回・保持設計 | [#284](https://github.com/Tao-pyth/nymph-toolkit/issues/284) | ADR 0074に同意段階・保持・削除限界を記録する。APIの詳細は #287 のコード着手前条件として具体化する |
+| 入力候補ZIP | [#285](https://github.com/Tao-pyth/nymph-toolkit/issues/285) | `prepare/1` と既定値・模擬AI・実AI方式を個別導入し、既存の明示許可と保存を確認する |
+| Discord Voice ZIP | [#286](https://github.com/Tao-pyth/nymph-toolkit/issues/286) | #285の受入後に個別導入し、既存Voice契約で明示開始・撤回・期限・資源回収を確認する |
+| 候補連携 | [#287](https://github.com/Tao-pyth/nymph-toolkit/issues/287) | 一参加者・一観測の出典、候補TTL、撤回、採用後forgetを確認する。音声起点の学習と外部送信を行わない |
+| 常駐統合 | [#288](https://github.com/Tao-pyth/nymph-toolkit/issues/288) | 配布予定のZIPをWindows常駐構成で組み合わせ、同意前の待機、明示停止、撤回と保持を確認する |
 
 ランチャーが配布物と構成を検証して既存の登録APIを呼ぶ。Coreは依存順に起動し、稼働中の構成を固定する。常駐運転でも、取得済みの更新は設定に従って次回起動で適用する。同梱アダプタは[切り替え順](#adapter-distribution-roadmap)で個別配布へ移す。追加のPython依存の導入方法、配布名・import名は対象ごとに決める。 配布の採用方針（`docs/adr/0009-package-distribution.md`） · ZIP導入と更新の受入案（`docs/acceptance.md#user-adapter-acceptance`）
 
@@ -12668,7 +13128,7 @@ Phase 1では [MC-09a CWU全件計数・計測費用と性能標本化の設計�
 
 ---
 
-<a id="section-109"></a>
+<a id="section-118"></a>
 
 収録元 `docs/acceptance.md`
 
@@ -13287,6 +13747,16 @@ Documentと自作Calendarを指定して、接続先の契約、依存順、設�
 
 選択したZIPのLOCALとPROCESSのアダプタを起動し、既存契約で照合する。初期化失敗後のロック保持、別ディレクトリでの前回の再現、ZIP不足とハッシュの食い違いを試す。起動と復元の検証（`docs/validation/v1.17-adapter-composition-start.md`）
 
+### B18 — 出典参照・常駐・アダプタの互換更新
+
+| 受入単位 | 検証 |
+|---|---|
+| B18-01 | 既存DBから検索し、実装前に固定した順位・該当なし・原本出典を照合する。検索（`docs/validation/v1.18-memory-search.md`） |
+| B18-02 | 原本の改訂・論理忘却と、検索・学習・Sleepに使う参照の扱いを照合する。[原本 #269](https://github.com/Tao-pyth/nymph-toolkit/issues/269)・[派生根拠 #271](https://github.com/Tao-pyth/nymph-toolkit/issues/271) |
+| B18-03 | Windowsで同じRuntimeを24時間計測し、予定した保存・活動完了と再接続・終了を照合する。実サインインとスリープ復帰は別試験。常駐計測（`docs/validation/v1.18-resident-continuity.md`） |
+| B18-04・05 | 登録済みReleaseと索引の互換性、準備と次回の適用、失敗時の前回成功構成を照合する。索引（`docs/validation/v1.18-adapter-release-index.md`）・適用（`docs/validation/v1.18-adapter-update-application.md`） |
+| B18-06・07 | 本体wheelと公式アダプタを独立に導入し、Web＋DocumentとText単独の既存契約・出典・DBを照合する。Web（`docs/validation/v1.18-official-web-zip.md`）・Text（`docs/validation/v1.18-official-text-zip.md`） |
+
 <a id="metacognition-acceptance"></a>
 
 ### メタ認知基盤 B24〜B27 の受入案
@@ -13344,7 +13814,7 @@ Documentと自作Calendarを指定して、接続先の契約、依存順、設�
 
 ---
 
-<a id="section-110"></a>
+<a id="section-119"></a>
 
 収録元 `docs/validation/core-coverage.md`
 
@@ -13439,7 +13909,7 @@ v1.xの案、本番Subsystem/Adapter、分散実行や複製・移植・伝播�
 
 ---
 
-<a id="section-111"></a>
+<a id="section-120"></a>
 
 収録元 `docs/validation/customer-guide.md`
 
@@ -13547,9 +14017,87 @@ Windows／Python 3.15の終了時通信切断・後処理未確認は[#94](https
 
 Agencyの初期判断・根拠・決定保存・実行との境界を18C節/図17へ追加し、対象v1.5開発候補と公開v1.2を維持した。本文・表・実行例はAgencyガイド（`docs/agency.md`）とADR 0032に対応する。全28ページ/17図の生成・表示/最終コミット・CI取得はB05記録（`docs/validation/v1.5.md`）と子#136で追跡する。
 
+### v1.18候補のB18-01 CI状況同期（2026-12-04）
+
+`docs/README.md`と`docs/implementation-progress.md`へPR #261の実装SHA `1c9ea848c8c4e3a4772cb6b57a16796deda1d833`の成功CIと未完了状態を追記した。公開v1.12.0・開発候補v1.18.0の機能、契約、導入、制約、公開状態は変わらないと照合したため、顧客ガイド本文・図は変更せず、確認日だけを2026-12-04へ同期した。
+
+Windows・Chromium 151.0.7922.34でMarkdownからHTML/PDFを生成し、`check_customer_docs.py --artifacts output/pdf --render-dir output/pdf/pages`が50ページ・37図で成功した。配置検査・Markdown/HTML/PDF整合性が成功し、全50ページをPNG化して目視した。表紙、詰まりの大きいページ3・47、最終ページ50は拡大して確認し、欠け・重なり・文字化けはなかった。生成時はcommit `c1edd304e2cab79e4288f22573a9966c6a449629`、working tree clean。公開版のRelease添付は変更しない。
+
+### 2026-12-04 v1.18候補Docs統合の再確認
+
+PR #261の最新Docs commit e9a84beをPR #263のv1.18候補へ取り込み、実機計測とCIの途中結果を検証記録・進捗表へ反映した。2026-12-04の追加確認で24時間計測が1,303/1,440サンプル後に終端イベントなしで中断している事実も反映した。公開v1.12.0と開発候補v1.18.0を区別し、CIのWinError 5再発と未完了計測は開発候補の未解決事項として扱った。顧客ガイドの機能説明・契約・図は変更していない。
+
+Windows・Node.js 24・Chromium 151.0.7922.34で同一MarkdownからHTML/PDFを生成し、280入力レビュー、Markdown/PDF/HTML一致、50ページ・37図・配置検査が成功した。全ページをPNG化し、前回レビュー済み画像と照合したところ49ページは一致し、差分のあった42ページは全サイズで表示確認した。常駐所有情報・起動記録の節と図に欠け、重なり、判読不能はなかった。公開v1.12.0のRelease添付は変更しない。コミット `fb9c5ffc3111a9c09726a2837fffd88c1ee3b8f8` 後にclean再生成し、`--require-clean` が成功した。生成JSONは同コミットを参照し、`working_tree_dirty=false`、50ページ・37図を記録する。
+
+### 2026-12-05 v1.18候補B18-04資料レビュー
+
+Issue #262とADR 0068の範囲に合わせ、顧客ガイド18XとアダプタZIP利用ガイドへ、登録配布元から利用者が明示操作で互換候補を準備する流れ、64 KiB/1 MiB/16 MiBの上限、起動中の構成と成功ロックを変えないことを反映した。次回起動での適用はB18-05へ分け、最新#263の常駐検証状況は保持した。公開v1.13.0の契約・機能・添付は変更しない。
+
+Windows / Node.js 24.22.3 / Chromium 151.0.7922.34でローカルcommit `42e97e603e81abcb2eb38cac954dae864c95a7fb`からclean生成した。295入力の照合、Markdown/HTML/PDF一致、50ページ・37図、全ページの配置検査が成功した。`--require-clean`も成功し、manifestは`working_tree_dirty=false`と同commitの参照を記録する。ページPNG 50枚を目視確認し、18Xの43ページも拡大して文字・図・表の欠けや重なりがなく本文が収まることを確認した。配置の最小余白は15 px。公開v1.13.0のRelease添付は変更しない。
+
+### 2026-12-05 B18-04 HTTP応答切断の照合
+
+HTTPの途中切断を候補単位の失敗結果に変換する修正を確認した。顧客ガイド18Xと`docs/adapter-zip.md`は既に取得失敗の結果、上限、`ntk.toml`・成功ロックを変更しない契約を説明しているため、本文・図の変更は不要と判断し、顧客資料の入力SHA-256を更新した。公開v1.13.0と開発候補v1.18.0の表示は維持する。
+
+Windows / Python 3.12.10で16件のアダプタ関連試験が成功し、`check_customer_docs.py`と`check_docs.py`で入力ハッシュ・文書同期を確認した。顧客本文・PDFページ構成は変更していないため、以前の全50ページ表示確認を維持する。後続PR run #566ではCustomer Docsが成功し、Ubuntu/Python 3.13〜3.15で回帰fixtureの不一致が失敗した。詳細を下記に記録する。
+
+### 2026-12-05 v1.18候補のB18-03進捗同期
+
+2026-12-05 05:17:46 JSTの読み取り専用snapshot（49/1,440、sequence 49、offset 2,880秒、`resident-0048`）を検証記録・進捗表へ同期した。24時間計測は未完了であるため、顧客ガイドの「受入未完了」表示を維持し、途中件数を利用者向け説明へ追加しない。`docs/implementation-progress.md`がCustomer Docsの入力であるため、291入力のSHA-256を更新し、review noteでこの照合理由を記録した。本文・図の契約変更はない。
+
+Windows・Node.js 24.22.3・Chromium 151.0.7922.34でコミット`b51ae6e9539bf7c83fa3ed94e6a4703974ad7aab`からclean再生成した。`check_customer_docs.py --artifacts output/pdf --render-dir output/pdf/pages-b51`と`--require-clean`が成功し、Markdown/HTML/PDF一致、50ページ・37図を確認した。全50ページを5枚のコンタクトシートで目視し、前回確認済みPNGとのSHA-256比較では49ページが一致、差分は常駐説明の42ページのみだった。同ページを拡大して並べ、追記がページ内に収まり、文字欠け・重なり・図の判読性に問題がないことを確認した。最小余白は15 px。生成JSONは同コミットを参照し、`working_tree_dirty=false`。公開v1.13.0の既存Release添付は変更しない。
+
+### 2026-12-05 B18-04 CI fixture follow-up
+
+PR run #566のCustomer Docs jobは成功した。Ubuntu/Python 3.13〜3.15で失敗した箇所は製品の更新動作ではなくIncompleteRead回帰fixtureのPython版不一致で、顧客向けの契約・動作説明は変わらない。fixture修正後のPR run #568ではCustomer Docs、PDFジョブ、Ubuntu/Python 3.12〜3.15が成功し、Windows matrixを再確認中。#263最新head bbbb9ceの取り込み後に新headのCIを照合する。顧客向け資料は変更不要とレビューし、既存ガイドの取得失敗・設定/成功ロック不変の説明を維持する。公開v1.13.0のRelease添付は変更しない。
+
+### 2026-12-05 B18-05 parent refresh follow-up
+
+旧公開PR #267 head `1b1f35e` のCI run #47252263278（#470）は必須jobとCustomer Docsが成功した。#265最終head `0e2abbd4`上のcandidate `62e04f6`からclean worktreeでHTML/PDFを再生成し、`--require-clean`が成功した。Markdown/HTML/PDF一致、50ページ・37図、全ページ配置検査も成功した。旧clean候補`2fead843`との全50ページPNG SHA-256比較は全件一致。全ページの最小余白は15 px、ページ43は70 pxで、拡大表示に欠け・重なりはない。新PR #267 headのCIは別途確認する。公開v1.13.0のRelease添付は変更しない。
+
+
+### 2026-12-07 v1.18 B18-05 current-base guide review
+
+PR #267を最新PR #265 head `d1511501325c84bd43702d4d8f9127d396198982`へ統合したclean commit `32282600b03c87461f7c31d2dc5b54f091c527fc`から、Windows / Node.js 24.22.3 / Chromium 151.0.7922.34で顧客資料を生成した。297入力、Markdown/HTML/PDF一致、50ページ、37図、全ページの配置検査が成功し、`--require-clean`も通過した。生成JSONは同commitを参照し、`working_tree_dirty=false`を記録する。
+
+PDFページ画像を、cleanな#265 head `d151150`で確認済みの50ページPNGと比較したところ、49ページがSHA-256一致し、差分はB18-05の次回起動適用を説明する43ページのみだった。43ページは全体を拡大して確認し、図・表・本文・フッターに欠けや重なりはなく、文字を判読できた。他の49ページは確認済み画像と完全一致する。公開v1.13.0の既存添付は変更しない。
+### 2026-12-07 B18-03受入状況の顧客ガイド同期
+
+Issue #260と`validation/v1.18-resident-continuity.md`の同一wheel/sdistによる24時間runを照合し、`docs/customer-guide.md`の18Wへ86,400.004秒・1,440/1,440サンプル、活動履歴/Memory記録の全件照合、診断停止・再接続、協調停止、子プロセス回収の結果を反映した。OSスリープ/復帰と実サインインは別の受入ゲートとして維持し、一般的な性能保証は追加していない。
+
+最新#267 baseの顧客ガイドに完了段落がなかった。merge `2c1aec2`では第1親にあった18Wの合格段落がmerge結果に含まれていない。別の候補系列のcommit `9736b6f`にも同じ受入結果が記録されている。Customer Docs生成、`check_docs.py`、`check_customer_docs.py`は入力ハッシュ・リンク・Markdown/HTML/PDFの同期を検証するが、ガイドの受入説明と別の実機検証記録の意味的な照合はしないため、この不一致は検出されなかった。段落・review note・入力ハッシュを同期した。Windows 11 / Node.js 24.22.3 / Playwright Chromiumで、clean detached commit `38c6d9903662b3001809a9a6194b109ed5c7940b`からPDF/HTMLを生成し、`check_customer_docs.py --artifacts output/pdf --render-dir output/pdf/pages --require-clean`が成功した。301入力、Markdown/HTML/PDF一致、50ページ・37図、配置検査が合格し、manifestは同commit参照・`working_tree_dirty=false`。生成した50枚を10枚のコンタクトシートで全ページ表示確認し、18Wの42ページを拡大して追記の収まりも確認した。欠け・重なり・判読不能な図は見つからず、配置の最小余白は15 pxだった。
+
+### 2026-12-07 current Text ZIP base preview
+
+PR #272の作業ブランチへPR #270 head `3591d0a`を取り込み、24時間runの結果を18Wへ同期した顧客ガイドを含めた。305入力の照合、Markdown/HTML/PDF一致、50ページ・37図と全ページ配置検査が成功した。50ページすべてを7枚のコンタクトシートで目視確認し、表紙・42ページ・50ページを拡大した。追記の42ページは本文・図・表・フッター内に収まり、欠け・重なり・判読不能な図は見つからなかった。最小配置余白は15 px。これは未コミットpreviewであり、Push後の同一コミットをclean worktreeから再生成・`--require-clean`照合し、CI artifactと差し替わっていないことを確認する。
+
+### Exact-head clean artifact for b0d9c48 (2026-12-07)
+
+After the branch commit and push, the exact head `b0d9c48c24ba3f3a81951a2501ed7fa642990120` was rebuilt from a clean worktree. `check_customer_docs.py --artifacts output/pdf --require-clean --render-dir output/pdf/pages` passed: 305 reviewed inputs, Markdown/PDF/HTML synchronization, 50 pages, 37 diagrams, 15 px minimum layout gap, and `working_tree_dirty=false`. All 50 page images were checked in seven contact sheets; pages 1, 42, and 50 were enlarged. No clipping, overlap, missing diagram, or unreadable text was found. The PDF SHA-256 is `5516c6aeddf90ad35b9d73f5ae89093e0efee5bf1be2e02144a89614f3b89f1e`. This evidence is exact for b0d9c48; a later Docs commit requires a fresh clean build.
+
+### 2026-12-07 Memory lifecycle on the refreshed Text stack
+
+Reviewed the merged customer guide against ADR 0072, the Memory lifecycle API, and the storage migration behavior. The guide continues to describe explicit replacement with a new source ID, logical expiration with result lookup, retained history, and the separate scope for Cognition/Sleep derived references; it does not imply physical deletion or automatic downstream rewriting. The current Text Interaction stack also restores the B18-03 24-hour acceptance summary while retaining OS sleep/resume and real sign-in as separate gates. The release labels remain v1.13.0 published and v1.18.0 development candidate. Exact-commit build and full-page review results are recorded in the PR validation summary; earlier previews remain historical evidence.
+
+### 2026-12-05 B18-02 Memory原本ライフサイクルの資料レビュー
+
+ADR 0072、Memory lifecycle公開契約・保存形式、検索と従来取得の有効状態、顧客ガイドの操作・移行説明を照合した。顧客ガイドでは改訂先に新規IDを使い、論理失効と保持中の照会を示し、派生学習/Sleep記録の自動削除とは扱わない。Text ZIPの導入説明を含む統合後PDFはローカル生成せず、PR Customer Docs CIでページ数・HTML/PDF一致・配置検査を確認する。全ページの視覚比較は常駐計測負荷がなくなった後に行う。
+
+### 2026-12-05 B18-02 Cognition/Sleep根拠状態の資料レビュー
+
+ADR 0073、Cognitionの学習履歴とMemory現在状態の照合、Sleep周期での拒否・明示再利用・既存履歴保持を確認した。顧客ガイドは原本の失効で派生履歴まで削除されると説明せず、Memory・Cognition・Sleepの保存物を分けている。統合版Customer DocsのローカルPDF生成・全ページ視覚比較は24時間run中のため実行せず、PR Customer Docs CIを確認し、全ページの視覚比較は計測後に行う。
+
+### 2026-12-05 B18-03 計測状況とCustomer Docs作業の重複記録
+
+進捗表とB18-03検証記録を06:34 JSTの読み取り専用snapshotへ更新した。旧validatorも同一マシンで稼働していたこと、#270のローカル作業と#285のCustomer Docs clean build/PNG reviewが測定中に重なったことを記録し、影響を除外できない旨を明示した。顧客ガイドの機能・契約・利用説明には変更がなく、24時間受入未完了の扱いを維持する。ローカルPDF生成・PNG表示確認は追加せず、このDocs変更後のCustomer Docs CIで生成と表示検査を確認し、全ページの視覚レビューは測定後に行う。
+
+### 2026-12-07 B18-02 Cognition/Sleep derived evidence review
+
+Reviewed the guide against ADR 0073 and the Memory/Cognition/Sleep contracts. It distinguishes the immutable saved learning and Sleep history from Memory's current `references` state, describes rejection of new work for inactive sources, and requires explicit teaching for a replacement ID before new learning or a Sleep cycle. It does not imply physical deletion, automatic transfer, or history rewriting. Exact-head Customer Docs build and visual-review evidence will be recorded with PR #274 after the final clean build.
+
 ---
 
-<a id="section-112"></a>
+<a id="section-121"></a>
 
 収録元 `docs/validation/docs-current.md`
 
@@ -13606,7 +14154,7 @@ v1.3.0のレビュー・マージ・公開後確認は未完了。Cognitionの�
 
 ---
 
-<a id="section-113"></a>
+<a id="section-122"></a>
 
 収録元 `docs/validation/docs-onboarding.md`
 
@@ -13685,7 +14233,7 @@ git diff --check
 
 ---
 
-<a id="section-114"></a>
+<a id="section-123"></a>
 
 収録元 `docs/validation/v0.2.md`
 
@@ -13755,7 +14303,7 @@ Windows・Linuxの上記Python版以外、macOS、別Python実装、別プロセ
 
 ---
 
-<a id="section-115"></a>
+<a id="section-124"></a>
 
 収録元 `docs/validation/v0.3.md`
 
@@ -13826,7 +14374,7 @@ CIではWindows/Linux × CPython 3.12・3.13・3.14・3.15で同じ確認を行�
 
 ---
 
-<a id="section-116"></a>
+<a id="section-125"></a>
 
 収録元 `docs/validation/v0.4.md`
 
@@ -13905,7 +14453,7 @@ Windows 11（10.0.26200）・CPython 3.15.2、同一プロセスのechoダミー
 
 ---
 
-<a id="section-117"></a>
+<a id="section-126"></a>
 
 収録元 `docs/validation/v0.5.md`
 
@@ -13957,7 +14505,7 @@ Windows 11（10.0.26200）・CPython 3.15.2、同一プロセスのechoダミー
 
 ---
 
-<a id="section-118"></a>
+<a id="section-127"></a>
 
 収録元 `docs/validation/v0.6.md`
 
@@ -14018,7 +14566,7 @@ IPC、本番Subsystem/Adapter、稼働中の実体着脱、プロセスを越え
 
 ---
 
-<a id="section-119"></a>
+<a id="section-128"></a>
 
 収録元 `docs/validation/v0.7.md`
 
@@ -14079,7 +14627,7 @@ v0.8のA08（網羅的な障害の組合せ、性能・メモリ測定、長時�
 
 ---
 
-<a id="section-120"></a>
+<a id="section-129"></a>
 
 収録元 `docs/validation/v0.8.md`
 
@@ -14208,7 +14756,7 @@ R22時点ではv0.8.0タグ・Releaseを作成していなかった。後続R23�
 
 ---
 
-<a id="section-121"></a>
+<a id="section-130"></a>
 
 収録元 `docs/validation/v0.9.md`
 
@@ -14296,7 +14844,7 @@ Windows/Linux × CPython 3.12〜3.15の全8環境で、ソース・通常wheel�
 
 ---
 
-<a id="section-122"></a>
+<a id="section-131"></a>
 
 収録元 `docs/validation/v1.0.md`
 
@@ -14367,7 +14915,7 @@ PR #103のhead cc445daをレビューし、契約型と実体、検証の副作�
 
 ---
 
-<a id="section-123"></a>
+<a id="section-132"></a>
 
 収録元 `docs/validation/v1.1.md`
 
@@ -14439,7 +14987,7 @@ R32の公開指示により、[#110](https://github.com/Tao-pyth/nymph-toolkit/i
 
 ---
 
-<a id="section-124"></a>
+<a id="section-133"></a>
 
 収録元 `docs/validation/v1.10.md`
 
@@ -14630,7 +15178,7 @@ v1.9のCI 45414242583はWindows3.13のCognition終了確認で1件失敗。子#1
 
 ---
 
-<a id="section-125"></a>
+<a id="section-134"></a>
 
 収録元 `docs/validation/v1.13-curriculum.md`
 
@@ -14662,7 +15210,7 @@ python -W error -m unittest tests.subsystems.test_japanese_curriculum -v
 
 ---
 
-<a id="section-126"></a>
+<a id="section-135"></a>
 
 収録元 `docs/validation/v1.13-segmentation.md`
 
@@ -14686,7 +15234,7 @@ python -W error -m unittest tests.subsystems.test_japanese_curriculum tests.subs
 
 ---
 
-<a id="section-127"></a>
+<a id="section-136"></a>
 
 収録元 `docs/validation/v1.13-teacher-input.md`
 
@@ -14708,7 +15256,7 @@ python examples/teacher_input_demo.py
 
 ---
 
-<a id="section-128"></a>
+<a id="section-137"></a>
 
 収録元 `docs/validation/v1.14-calendar-input.md`
 
@@ -14730,7 +15278,7 @@ python examples/calendar_demo.py
 
 ---
 
-<a id="section-129"></a>
+<a id="section-138"></a>
 
 収録元 `docs/validation/v1.14-calendar.md`
 
@@ -14754,7 +15302,7 @@ python -W error -m unittest tests.subsystems.test_calendar -v
 
 ---
 
-<a id="section-130"></a>
+<a id="section-139"></a>
 
 収録元 `docs/validation/v1.14-event-alignment.md`
 
@@ -14775,7 +15323,7 @@ python -W error -m unittest tests.adapters.test_event_alignment tests.subsystems
 
 ---
 
-<a id="section-131"></a>
+<a id="section-140"></a>
 
 収録元 `docs/validation/v1.14-japanese-structure.md`
 
@@ -14795,7 +15343,7 @@ python -W error -m unittest tests.subsystems.test_japanese_structure tests.subsy
 
 ---
 
-<a id="section-132"></a>
+<a id="section-141"></a>
 
 収録元 `docs/validation/v1.14.md`
 
@@ -14849,7 +15397,7 @@ py -3.12 tools/check_customer_docs.py --artifacts output/pdf --require-clean --r
 
 ---
 
-<a id="section-133"></a>
+<a id="section-142"></a>
 
 収録元 `docs/validation/v1.15-text-dialogue.md`
 
@@ -14868,7 +15416,7 @@ py -3.12 tools/check_customer_docs.py --artifacts output/pdf --require-clean --r
 
 ---
 
-<a id="section-134"></a>
+<a id="section-143"></a>
 
 収録元 `docs/validation/v1.16-japanese-review.md`
 
@@ -14884,7 +15432,7 @@ py -3.12 tools/check_customer_docs.py --artifacts output/pdf --require-clean --r
 
 ---
 
-<a id="section-135"></a>
+<a id="section-144"></a>
 
 収録元 `docs/validation/v1.16-review-evaluation.md`
 
@@ -14905,7 +15453,7 @@ py -3.12 tools/check_customer_docs.py --artifacts output/pdf --require-clean --r
 
 ---
 
-<a id="section-136"></a>
+<a id="section-145"></a>
 
 収録元 `docs/validation/v1.17-adapter-composition-plan.md`
 
@@ -14919,7 +15467,7 @@ py -3.12 tools/check_customer_docs.py --artifacts output/pdf --require-clean --r
 
 ---
 
-<a id="section-137"></a>
+<a id="section-146"></a>
 
 収録元 `docs/validation/v1.17-adapter-composition-start.md`
 
@@ -14940,7 +15488,7 @@ py -3.12 tools/check_customer_docs.py --artifacts output/pdf --require-clean --r
 
 ---
 
-<a id="section-138"></a>
+<a id="section-147"></a>
 
 収録元 `docs/validation/v1.17-adapter-zip-catalog.md`
 
@@ -14955,7 +15503,7 @@ py -3.12 tools/check_customer_docs.py --artifacts output/pdf --require-clean --r
 
 ---
 
-<a id="section-139"></a>
+<a id="section-148"></a>
 
 収録元 `docs/validation/v1.17-candidate-ledger.md`
 
@@ -14971,7 +15519,7 @@ ADR 0056（`docs/adr/0056-v1.17-input-candidate-ledger.md`） の条件を 台�
 
 ---
 
-<a id="section-140"></a>
+<a id="section-149"></a>
 
 収録元 `docs/validation/v1.17-diagnostic-reconnect.md`
 
@@ -14986,7 +15534,7 @@ ADR 0056（`docs/adr/0056-v1.17-input-candidate-ledger.md`） の条件を 台�
 
 ---
 
-<a id="section-141"></a>
+<a id="section-150"></a>
 
 収録元 `docs/validation/v1.17-document-pdf.md`
 
@@ -15001,7 +15549,7 @@ ADR 0056（`docs/adr/0056-v1.17-input-candidate-ledger.md`） の条件を 台�
 
 ---
 
-<a id="section-142"></a>
+<a id="section-151"></a>
 
 収録元 `docs/validation/v1.17-official-document-zip.md`
 
@@ -15022,7 +15570,7 @@ ADR 0056（`docs/adr/0056-v1.17-input-candidate-ledger.md`） の条件を 台�
 
 ---
 
-<a id="section-143"></a>
+<a id="section-152"></a>
 
 収録元 `docs/validation/v1.17-resident-control-sharing.md`
 
@@ -15050,11 +15598,19 @@ Windows / CPython 3.13.17 では、実際のハンドルで `diagnostics.json` �
 
 ### CI状況
 
-修正後のPR全体回帰と、#250で最初に失敗したジョブの再実行結果は未確定。合格数、Windows/Pythonマトリクス、Docs同期の完了状態は結果取得後に追記する。
+PR #259の最終head `f3ca93a3ea00d28c6cee885a68b94dcef068d637` で全体CIが完了し、必須28件成功・4件スキップ、失敗0件を確認した。Windows/Pythonマトリクスを含む当該headのCIは合格した。PR #250とPR #259の修正前ジョブは失敗の記録として保持する。WinError 5/32以外や長期稼働の原因分析までは行っていない。
+
+### PR #259更新後のWindows CI失敗（2026-12-06）
+
+PR run [#648](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47608264548) のWindows/Python 3.13 `check_dist.py` が、`test_isolated_registration_and_process_controls` の失敗で終了した。隔離された `run --signin` 子プロセスは開始JSONを出した後、`diagnostics.json` 読込の `[Errno 13] Permission denied` を標準出力へ出し、終了コード2となった。全体691件中の失敗1件で、他の必須jobは成功した。
+
+この失敗は前に観測した `owner.json` を読む親プロセスの状態照会エラーではない。`5e419fe` の変更はテスト側ポーリングで `owner.json` の特定エラーだけを一時的に許容するため、この制御ファイル読込に作用しない。`Control.command()`の読込にはADR 0065のWinError 5/32・5〜80 msの有限再試行が既に適用されるが、今回のCIログはWinError番号とアクセス拒否の継続時間を出さず、再試行上限到達か対象外エラーかを確定できない。GitHub Actions連携による同じ失敗jobの再実行要求は403 `Resource not accessible by integration` で拒否された。
+
+後続のサイズ上限PR #276の更新headに対するrun [#656](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47611215880) は、Windows/Linux Python 3.12〜3.15の全体checkを含む必須16 jobが成功し、3任意診断jobがskipとなった。run #648の `diagnostics.json` エラーはこのCIでは再発しなかった。ただし、これは原因特定・恒久解決の証拠ではない。#648の実行時にWinError番号と再試行回数・経過時間が記録されていないため、同じ条件での再現があればその情報を得て切り分ける。また、合成ユーザー領域を使うCI回帰は実際のWindowsサインイン/サインアウト受入を代替しない。
 
 ---
 
-<a id="section-144"></a>
+<a id="section-153"></a>
 
 収録元 `docs/validation/v1.17-resident-owner.md`
 
@@ -15069,7 +15625,7 @@ Windows / CPython 3.13.17 では、実際のハンドルで `diagnostics.json` �
 
 ---
 
-<a id="section-145"></a>
+<a id="section-154"></a>
 
 収録元 `docs/validation/v1.17-resident-signin.md`
 
@@ -15115,7 +15671,453 @@ Windows / CPython 3.13.17 では、実際のハンドルで `diagnostics.json` �
 
 ---
 
-<a id="section-146"></a>
+<a id="section-155"></a>
+
+収録元 `docs/validation/v1.18-adapter-release-index.md`
+
+## v1.18 B18-04 — 公開索引と互換候補の準備
+
+[子Issue #262](https://github.com/Tao-pyth/nymph-toolkit/issues/262)・ADR 0068（`docs/adr/0068-v1.18-adapter-release-index.md`）を対象とする。模擬する公開GitHub Releaseには複数ZIP、別リポジトリ、未対応または移行が必要な上位版、古い適合Releaseを用意する。
+
+- 許可した配布元・アダプタだけを照会し、手動・固定のZIPを取得しない。
+- 合う旧Releaseを選べること、プレリリース・上限外・契約不一致・同一版の衝突・移行を区別することを確認する。
+- ハッシュ不一致・通信中断・宣言と索引の不一致から、保存状態が変わらないことを確認する。
+- 更新準備の前後で `ntk.toml`、成功ロック、ロード済みモジュールを照合する。
+
+公開ネットワークの取込は開発候補の添付を公開した後に照合する。用いた試験リポジトリとレスポンスは合成で、現在のReleaseへファイルを追加することはない。
+
+### 境界超過回帰（2026-12-05、#263 headへの再適用）
+
+子Issue #262の上限受入を回帰試験へ追加した。公開索引64 KiB、Release一覧1 MiB、候補ZIP 16 MiBをそれぞれ1 byte超える応答で拒否する。各ケースで既存アダプタだけが列挙され、`ntk.toml`と成功ロックが試験前の内容から変わらないことを確認する。
+
+PR #265のB18-04変更を#263 head `02a8bb817014c9689d158bfdccc409d5bb1248c0`へ再適用し、次の関連テスト15件がWindows / Python 3.12.10で成功した（6.222秒）。検査対象はRelease index、ZIP catalog、composition plan/startの4モジュール。
+
+```powershell
+$env:PYTHONPATH = (Join-Path (Get-Location) 'src')
+py -3.12 -W error -m unittest tests.adapters.test_adapter_release_index tests.adapters.test_adapter_zip_catalog tests.adapters.test_adapter_composition_plan tests.adapters.test_adapter_composition_start -v
+```
+
+この局所結果はWindows/Python 3.15のCIやB18全体の統合受入を代替しない。更新後headのGitHub CI、公開Releaseからの実データ取得、更新候補を次回起動へ適用することは未検証であり、適用はB18-05の対象である。
+
+### HTTP応答切断の失敗結果回帰（2026-12-05）
+
+候補ZIPの応答が途中で切れた場合、`http.client.IncompleteRead`（`HTTPException`）が通常の通信失敗として候補単位の `failed` 結果に変換されるようにした。CLI経由の回帰は、JSONに対象アダプタの失敗結果が含まれ、終了コードが2となること、`ntk.toml`・成功ロック・ロード済みモジュールが変わらないことを照合する。
+
+Windows / Python 3.12.10でRelease index、ZIP catalog、composition plan/startの関連16テストが成功した（6.178秒）。コマンドは上記と同じ。PR run #566ではCustomer DocsとUbuntu/Python 3.12が成功し、3.13〜3.15は後述のfixture不一致で失敗した。更新後headのCI、公開Releaseからの実取得、B18全体の統合受入は未完了である。
+
+### 複数Python minorでの回帰fixture修正（2026-12-05、PR run #566）
+
+Ubuntu/Python 3.13・3.14・3.15の全体テストでIncompleteRead回帰が失敗した。テストはCLIを通すため、CLIが実行環境のPython版で候補を再評価する一方、基準ZIPの互換宣言を3.12に固定しており、通信fixtureへ達する前に選択版不在で終了していた。製品コードの失敗ではなく回帰fixtureの環境不一致である。
+
+基準ZIPのPython minorを実行中のruntimeへ合わせるよう修正した。Windows/Python 3.12.10で関連16テストが成功し、Windows/Python 3.15.2でRelease indexの8テストが成功した。CI run #566ではCustomer DocsとUbuntu/Python 3.12は成功、Ubuntu/Python 3.13〜3.15の3 jobはこのfixtureで失敗した。修正後head a8fc5eaのPR run #568（run ID `47415731345`）ではCustomer Docs、Linux/Python 3.12〜3.15、Document PDF、Voice依存、手動転送が成功した。一方、Windows/Python 3.12〜3.15の4全体jobは取消で完了せず、別途のWindows focused試験はPython 3.12で16件、3.15で8件成功している。取消jobから製品不具合は確認されていないが、Windows全体CI合格とは扱わない。#263最新head `cf7ae7c4507f4ec5bad461b1a2de006b1f3b39b1`を取り込んだ新headでPR/push CIを再確認する。公開Release実取得、B18統合・公開受入は未完了である。
+
+### 最新B18-03 headへのbase更新候補（2026-12-07）
+
+PR #265は#263の旧base `9f22fd7`を含むため、#263の最新head `0e92d7ddc46e1080f73cdfb9ac1deb39945f77cf` をローカルで取り込んだ。更新にはB18-01のMemory検索・Windows常駐ファイル共有修正と、B18-03の24時間検証記録を含む。進捗表・顧客ガイドの入力ハッシュ・handoffを#263の最新資料と整合させた。
+
+Windows / Python 3.12で、対象`src`を`PYTHONPATH`の先頭に指定して次の関連回帰を実行した。Release index、ZIP catalog、composition plan/startの16件とresident sign-in制御の8件、計24件が11.943秒で成功した。境界超過、保存状態不変、通信切断、ZIP宣言、常駐の共有拒否・状態照会を含む。
+
+```powershell
+$env:PYTHONPATH = (Resolve-Path 'src').Path
+py -3.12 -W error -m unittest tests.adapters.test_adapter_release_index tests.adapters.test_adapter_zip_catalog tests.adapters.test_adapter_composition_plan tests.adapters.test_adapter_composition_start tests.adapters.test_resident_signin -v
+```
+
+handoff生成、Docs（165 Markdown・2,246リンク）、顧客資料入力295件、API、Contracts、完了条件、差分空白検査が成功した。clean Customer Docs buildは統合候補commit `2c1aec20fbc3dd046c839396cdf1cd470e8ee4df`で50ページ・37図を生成して`--require-clean`を通過し、全50ページの表示を確認した。
+
+PR #265の更新head `d151150` のrun #708は成功し、PR #276 head `b1d1d4e` のrun #712も成功したが、両方とも後続変更を含む現行baseではない。PR #267 head `6489019` のrun #714はattempt 1でWindows/Python 3.15の配布物テストがMemory scenario `OutcomeUnknown`となったが、attempt 2は成功した。この非再現は根本原因や恒久修正を示さない。PR #277 head `fb3c936`のrun #717も全8構成成功で、`already_owned`と`OutcomeUnknown`は再現しなかった。PR #270 head `3591d0a`のrun #721ではUbuntu全4構成、Docs/PDF、Windows/Python 3.13・3.14・3.15が成功し、Windows/Python 3.12の配布物checkのみ進行中。古いheadのWindows/Python 3.15では`database is locked`が記録されており、現行headは3.15で再現しなかった。公開Release実データ取得、B18統合受入とv1.18公開は未完了である。
+
+---
+
+<a id="section-156"></a>
+
+収録元 `docs/validation/v1.18-adapter-update-application.md`
+
+## v1.18 B18-05 — 準備済み更新の適用と回復
+
+[子Issue #264](https://github.com/Tao-pyth/nymph-toolkit/issues/264)・ADR 0069（`docs/adr/0069-v1.18-apply-prepared-adapters.md`）を対象とする。模擬ReleaseにDocument形式・Calendar形式の更新を用意し、Documentだけを互換更新に設定する。
+
+| 条件 | 確認内容 |
+|---|---|
+| 2件が稼働中 | 更新準備中も現在の2件の版と成功ロックを保持する |
+| 次回の開始 | 選択した1件だけを置き換え、取得元・ZIP・版を成功ロックへ保存する |
+| 再度の準備 | 同じ設定では、すでに成功した版が照会の基準になる |
+| 初期化失敗・ZIP欠損 | 起動失敗と成功ロック保持を照合し、前回成功した構成を明示起動する |
+| 構成の編集・候補ファイル破損 | 過去の構成の候補を適用せず、壊れた候補は失敗として報告する |
+
+試験用のアダプタと配布元を使う。実際の公開添付と配布後の匿名取得は別の工程で記録する。
+
+
+### #265最終headへの更新（2026-12-05）
+
+PR #267の機能をPR #265最終head `0e2abbd4b22b4b04efcf1dc513ff12a6e036ad09`上へ移した。B18-05の状態ファイルが旧private helper `_update_file` をimportしていたため、ADR 0065にある常駐制御の有限共有拒否再試行関数 `_retry_sharing_conflict` を使うよう更新した。公開APIや再試行条件は追加していない。`test_adapter_state_files` でimport、原子的置換、置換失敗時の旧状態保持を確認する。
+
+PR公開中の旧head `1b1f35e831b41552c9ab70d5278c1070d2fddb81` はCI run #47252263278（#470）でWindows/Python 3.13を含む全必須jobとCustomer Docsが成功した。これにより、過去のWindows 3.13失敗メモは旧headの後続CIで解消している。これは今回の新head CIとは別の結果である。Windows / Python 3.12.10で次を `-W error` 付きで実行し、28テストすべて成功した（16.267秒）。
+
+```powershell
+$env:PYTHONPATH = (Join-Path (Get-Location) 'src')
+py -3.12 -W error -m unittest tests.adapters.test_adapter_state_files tests.adapters.test_adapter_update_application tests.adapters.test_adapter_composition_start tests.adapters.test_adapter_composition_plan tests.adapters.test_adapter_release_index tests.adapters.test_adapter_zip_catalog tests.adapters.test_resident_journal tests.adapters.test_resident_signin -v
+```
+
+`tools/check_docs.py`、`tools/check_customer_docs.py`、`tools/check_api.py`、`tools/check_contracts.py`、`tools/check_completion.py`も成功した。clean worktreeの候補commit `62e04f6628976c5389c67b95b1a76c29605250ce`からCustomer Markdown/PDF/HTMLを生成し、`--require-clean`に成功した。manifestは同commitを参照し、`working_tree_dirty=false`、50ページ・37図を記録した。旧clean候補 `2fead843c59f1ca3f211ca81ba8cf39b99e4bccc` と全50ページPNGのSHA-256を比較し、50ページすべて一致した。全ページの最小配置余白は15 px、ページ43は70 pxで、拡大表示に欠け・重なりがないことを確認した。
+
+PR #265の前head `a8fc5ea` run #568（run ID `47415731345`）はCustomer Docs、Document PDF、Voice、手動転送、Ubuntu/Python 3.12〜3.15が成功した一方、Windows/Python 3.12〜3.15の全体jobは取消で完了せず、全matrix合格ではない。#267 head `b21af61`の旧base PR run #575（run ID `47420602413`）は16必須job成功・3任意skipだが、これは新baseを含まない。PR #265 head `5f5dd20`へ更新した後の#267新headのPR/push CIを別途確認する。PR #267のさらに前の公開headに対するrun #47252263278（#470）の成功も、run #575または新base headの結果を代替しない。
+
+
+### PR #265最新headの統合候補（2026-12-07）
+
+PR #267の更新前head `eb43d98905f42a6888cdec6725164065bcb1a080`へ、最新PR #265 head `d1511501325c84bd43702d4d8f9127d396198982`を取り込んだ。これによりB18-04の現行基点と、PR #265に含まれる最新のB18-03常駐制御・資料更新を保持した。B18-05の実装判断・公開APIは変更していない。
+
+Windows / Python 3.12.10で、対象`src`を`PYTHONPATH`の先頭に置いて`-W error`付きで関連回帰28テストを実行し、17.773秒ですべて成功した。
+
+```powershell
+$env:PYTHONPATH = (Resolve-Path 'src').Path
+py -3.12 -W error -m unittest tests.adapters.test_adapter_state_files tests.adapters.test_adapter_update_application tests.adapters.test_adapter_composition_start tests.adapters.test_adapter_composition_plan tests.adapters.test_adapter_release_index tests.adapters.test_adapter_zip_catalog tests.adapters.test_resident_signin -v
+```
+
+検証対象は状態JSONのimportと原子的置換、置換失敗時の旧状態保持、明示選択した次回更新、欠損ZIP/初期化失敗後の成功構成保持、固定ZIPの移植可能な起動、Release index/ZIP catalog/構成起動とWindows常駐制御である。更新前のPR #267 headに対するActions run #682は16成功・3任意skip・失敗0だったが、これは今回の統合候補CIを代替しない。clean merge commit `32282600b03c87461f7c31d2dc5b54f091c527fc`からのCustomer Docs生成は`--require-clean`を含め成功し、50ページ・37図、49ページPNG一致、43ページ全体表示を確認した。PR #265 run #708は16必須成功・3任意skipで完了。PR #267 head `6489019` run #714はWindows/Python 3.15配布物suiteでattempt 1がMemory scenario `OutcomeUnknown`により失敗したが、コード変更なしのattempt 2は全必須job成功・3任意skipで完了した。PR #277 head `fb3c936` run #717も全8構成成功し、#690の`already_owned`と#714の`OutcomeUnknown`は再現していない。これらは間欠失敗の根本原因や恒久修正を確定しない。公開Release実データ取得、B18統合受入、実サインインとOSスリープ/復帰の別ゲートは未完了である。
+
+---
+
+<a id="section-157"></a>
+
+収録元 `docs/validation/v1.18-memory-derived-evidence.md`
+
+## v1.18 B18-02 — Cognition/Sleepの保存済み根拠状態
+
+子Issue [#271](https://github.com/Tao-pyth/nymph-toolkit/issues/271)・ADR 0073（`docs/adr/0073-v1.18-derived-evidence-validity.md`）に基づく合成DBの統合確認。
+
+### 条件
+
+- Windows / Python 3.15.2、公開Contracts経由、Memory・Cognition・Sleep・Persona。
+- SleepとMemory/Cognition/PersonaをLOCAL/PROCESSで組み合わせた4配置。
+- 各配置で同じSQLiteを再起動し、状態と保存済み履歴を照合。
+- 実ユーザーの記録・DBは使用しない。
+
+### 結果
+
+tests.subsystems.test_memory_lifecycle_evidence を実行し、4配置すべてで成功した。Memoryの有効状態、原本置換・論理忘却後の照会、Cognitionの既存revision維持を確認した。失効IDを使う学習は拒否され、公開 inspect の件数・既知状態・根拠が変わらない。失効IDへの訂正も拒否され、revisionとSQLite corrections命令履歴に部分保存がない。失効原本を使うSleep周期の拒否、置換先への明示学習後の新周期、Memory検索からの除外、再起動後の履歴と拒否も照合した。
+
+~~~powershell
+python -W error -m unittest tests.subsystems.test_memory_lifecycle_evidence -v
+~~~
+
+B18-02原本側の保存失敗・命令履歴上限・形式1移行は v1.18-memory-lifecycle.md（`docs/validation/v1.18-memory-lifecycle.md`）、統合候補のCIと配布は子Issue [#257](https://github.com/Tao-pyth/nymph-toolkit/issues/257)で追跡する。論理忘却はMemory本文の物理消去を行わず、Cognitionの学習・訂正履歴とSleepの周期・夢・人格案も消去しない。既存履歴の照会は継続するため、忘却に派生記録の消去を含める要件が必要なら、別途範囲と契約を採用する必要がある。
+
+### 2026-12-07 refresh onto current lifecycle stack
+
+After refreshing PR #274 onto base head `976958eb620c12761cc815c0f457f5834c1895c9`, Windows/Python 3.12.10 ran the evidence, lifecycle, resident sign-in, and artifact-provenance focused suites: 19 tests passed. This includes all four LOCAL/PROCESS evidence placements, lifecycle migration and rollback, transient owner-file sharing behavior, and source/wheel/sdist provenance checks. For isolation from the shared runner's preconfigured import path, `PYTHONPATH` was set only on the test processes to this worktree's `src`; an import-path check confirmed that the refreshed checkout supplied the contracts module.
+
+~~~powershell
+py -3.12 -W error -m unittest tests.subsystems.test_memory_lifecycle_evidence tests.subsystems.test_memory_lifecycle tests.adapters.test_resident_signin tests.adapters.test_resident_continuity_provenance -v
+~~~
+
+The complete PR run and exact-head Customer Docs build/visual review are recorded in PR #274 after push. This local focused run does not replace the current-head CI matrix or the separate B18 integration, real sign-in, and OS sleep/resume gates.
+
+### 2026-12-07 atomicity supplement on the refreshed base
+
+PR #275 was refreshed onto PR #274 candidate `a3b69e7ed3102e143e3e819cb4ca7f1e57f12097`. On Windows/Python 3.12.10, `tests.subsystems.test_memory_lifecycle_evidence` passed across all four LOCAL/PROCESS placements. For an inactive source, the rejected `learn` left public Cognition `inspect` unchanged; the rejected `correct` left the revision unchanged and created no `corrections` receipt for command ID `late-fix`. The existing Sleep rejection, missing-cycle lookup, state preservation, and prior history checks remain in the same scenario. The evidence uses synthetic SQLite databases and adds test assertions only; the PR delta relative to #274 contains no production-code changes.
+
+~~~powershell
+py -3.12 -W error -m unittest tests.subsystems.test_memory_lifecycle_evidence -v
+~~~
+
+The current candidate's customer-guide sources are unchanged from #274. Exact-head Customer Docs clean-build evidence is recorded in PR #275 after the refreshed merge commit is built and checked.
+
+---
+
+<a id="section-158"></a>
+
+収録元 `docs/validation/v1.18-memory-lifecycle.md`
+
+## v1.18 B18-02 — Memory原本の変更と有効状態
+
+[子Issue #269](https://github.com/Tao-pyth/nymph-toolkit/issues/269)・ADR 0072（`docs/adr/0072-v1.18-memory-record-lifecycle.md`）を対象にします。
+
+- 旧設定で作った形式1の合成DBを形式2へ移行する。LOCAL/PROCESSで、元ID、新しい原本、出典、論理忘却、命令IDによる照会を確認する。
+- 同じ命令の再要求、命令競合、既存IDの再利用、失効済みID、検索・旧取得への反映を照合する。再起動後に命令の広告を外しても失効を維持する。
+- SQLiteの失効行の書込みを故意に失敗させ、新規原本・旧原本状態・変更結果の一部だけが保存されていないことを確認する。
+- 固定上限の試験で過去の受領結果と元データが保持されることを確認する。
+
+CognitionとSleepの参照は[#271](https://github.com/Tao-pyth/nymph-toolkit/issues/271)で別に記録します。
+
+### 2026-12-06 base refresh
+
+PR #273 current candidate `0acff8c` was based on old PR #272 head `57238c7`. Its PR run #596 (ID `47437347864`) passed 16 jobs, skipped 3 optional diagnostics and had 0 failures. Local refresh now includes PR #272 head `66bc64a`; the refreshed PR/push CI and exact-stack Customer Docs artifact are pending. This older run does not validate the new base.
+
+
+### 2026-12-06 Customer Docs preview
+
+The merged candidate passes Docs/API/contracts/completion and source-hash checks (307 reviewed inputs). A pre-commit customer Markdown/PDF/HTML preview rendered 50 pages and 37 diagrams; all 50 page images were inspected, and pages 1, 16, 42 and 43 were reviewed at full size. The preview is not the clean distributable artifact; exact-commit build and CI confirmation remain pending.
+
+
+### 2026-12-06 refresh onto the Text Interaction ZIP
+
+The #273 working branch has been refreshed locally onto PR #272 head `51c43a5065b108a17dc679f4c5aeab2cab768042`. The earlier #273 PR run #646 validates only head `1c81675`; it does not validate the refreshed stack. Windows/Python 3.12 focused regression `tests.subsystems.test_memory_lifecycle` and `tests.subsystems.test_memory_integration` passed 7 tests in 25.155 seconds.
+
+At 06:16:56 UTC, PR #272 run #666 completed successfully with 16 successful jobs, 3 optional skips, and 0 failures. Windows/Python 3.12 `check_dist.py`, all Windows distribution examples including Web+Text, and Customer Docs/PDF jobs passed. On the local merged candidate `a9c986a`, clean Customer Markdown/PDF/HTML generation and `--require-clean` also passed with 50 pages and 37 diagrams. All 50 page images were reviewed in 13 contact sheets, with pages 15–16 checked full size; no clipping, overlap, missing diagrams, or unreadable text was found. The final evidence-record commit must be clean-generated before pushing the refreshed #273 head.
+
+### 2026-12-06 lifecycle schema validation correction
+
+Review found that format-2 startup validation checked lifecycle column names/types and foreign-key rows but did not confirm the table's declared primary key, uniqueness, foreign-key, or CHECK constraints. A structurally weakened `record_changes` table could therefore be accepted as format 2. The validator now compares SQLite's stored table definition to the canonical application-owned DDL before continuing validation. A malformed format-2 database is rejected without repair or mutation.
+
+Added an offline regression that creates a format-2 database with the expected columns but no declared constraints, asserts startup rejection, and compares the database bytes before and after. This closes the gap within #269's existing DB-format validation and fail-closed rules; it does not change the customer workflow. Windows/Python 3.12 lifecycle and integration tests passed all 8 cases in 24.942 seconds, including the new no-constraints/no-mutation regression. PR #273 run #668 finished with 16 successful jobs, 3 optional skips, and 0 failures on the previous head `d877ffd`. It does not cover this correction; a new PR run is required after push.
+
+### 2026-12-07 refresh onto Text Interaction head
+
+Refreshed the #273 candidate from remote head `30de695` onto the current PR #272 head `17c087e583264c94c64a881876f28236fad4cf28`. The merge conflicts were limited to generated handoff, customer-guide source hashes, progress, and validation history; no lifecycle implementation or test file conflicted with the base. Kept the latest #272 customer guide and B18 status and retained the lifecycle validation history. Regenerate the handoff and customer-doc review manifest from these resolved source records before pushing.
+
+Windows / Python 3.12.10, with this worktree's `src` first on `PYTHONPATH`, passed 16 tests in 29.983 seconds:
+
+```powershell
+$env:PYTHONPATH = (Resolve-Path 'src').Path
+py -3.12 -W error -m unittest tests.subsystems.test_memory_lifecycle tests.subsystems.test_memory_integration tests.adapters.test_resident_signin -v
+```
+
+This includes `test_scenario_budget_covers_multiple_individually_timely_writes` in the source suite and the lifecycle schema/rollback/restart cases. It is source-tree evidence, not a package/sdist result. Docs/API/Contracts/completion checks passed; the clean exact-commit Customer Docs build, full-page review, and current-head PR CI result are recorded in the PR validation summary. B18 integrated acceptance, public Release retrieval, Windows real sign-in, and OS sleep/resume remain separate and incomplete gates.
+
+---
+
+<a id="section-159"></a>
+
+収録元 `docs/validation/v1.18-memory-search.md`
+
+## v1.18 B18-01 — 出典付きMemory検索
+
+[子Issue #258](https://github.com/Tao-pyth/nymph-toolkit/issues/258)とADR 0066（`docs/adr/0066-v1.18-memory-search.md`）を対象とする。実装前に固定した合成評価データ（`tests/fixtures/memory_search_cases.json`）は10記録と9問い合わせを含む。うち2件は該当なしとする。
+
+既存の `ntk.memory.records/1` だけでDBを作成し、設定を追加して同じDBを開く。LOCAL/PROCESSと直接/Core経由の双方で順位、原本ID・出典・区分、空の結果を照合する。設定省略時の広告、範囲外のフィルターと語句、候補上限の明示失敗、DB形式と記録件数を確認する。
+
+```powershell
+python -W error -m unittest tests.subsystems.test_memory_search tests.subsystems.test_memory tests.subsystems.test_memory_integration -v
+```
+
+### CI結果（実装SHA `1c9ea848c8c4e3a4772cb6b57a16796deda1d833`）
+
+2026-12-03の同一SHAに対し、[PR run #47027681494](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47027681494)と[push run #47027674391](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47027674391)はそれぞれ16ジョブ中14件が成功、任意診断2件がskip、失敗0件だった。Windows/LinuxのPython 3.12〜3.15全組合せ、全テストと実行例、Document PDF、Customer Docs、Voice依存、オフラインAIのジョブが成功した。
+
+`cognition-shutdown-diagnostic`とRuntime diagnosticsは両runでskipされたため、その診断範囲の合格証拠とはしない。PR #261はdraft、子Issue #258はopenのままであり、このCI結果だけではB18-01の統合受入・完了・v1.18公開を示さない。
+
+確定コミットの追加ローカル・配布結果は子Issueで追跡する。B18-02以降はそれぞれの実装と受入を記録する。
+
+### 最新B17候補へのbase更新（2026-12-07）
+
+PR #261のbaseが更新されたB17候補`efe1321`と分岐していたため、最新候補を取り込み、コミット`50d6b63`で競合を解消した。取り込みには、Windows制御JSON読取でOSの共有違反番号を保持する#255修正を含む。顧客ガイドはv1.18.0開発候補の表示を維持し、50ページ・37図を再生成して全ページを目視確認した。
+
+最初のPython呼出しは別worktreeの編集可能インストールを読み込み、resident試験を誤ったソースで実行していた。対象`src`を`PYTHONPATH`で先頭に指定して再実行し、サインイン制御8件、Memory検索2件、Memory統合5件の計15件が成功した。`check_api.py`、`check_contracts.py`、`check_completion.py`、`check_docs.py`、`check_customer_docs.py`も成功した。PR更新後のCIは未実行であり、実サインインの測定、統合受入、v1.18公開の証拠ではない。
+
+---
+
+<a id="section-160"></a>
+
+収録元 `docs/validation/v1.18-official-text-zip.md`
+
+## v1.18 B18-07 — 公式Text Interaction ZIP
+
+[子Issue #268](https://github.com/Tao-pyth/nymph-toolkit/issues/268)・ADR 0071（`docs/adr/0071-v1.18-official-text-interaction-zip.md`）で追跡します。
+
+本体だけを導入した環境で、旧実装と独立Text/Webパッケージがimportできないことを確認します。Text Interactionの実物ZIPだけを選び、JSON Linesで観測、明示学習、訂正を行います。同じデータディレクトリを再度開き、改訂版、概念と原本を照合します。Cognitionの訂正契約を広告しない構成は起動前に失敗します。
+
+WebとTextの両ZIPを選ぶ実行例では、許可したローカルHTTPの教材を取得し、同じMemoryの原本から明示学習します。公式3 ZIPと索引のハッシュをビルド時に照合します。公開Releaseの添付と匿名取得は別工程に記録します。
+
+### 2026-12-06 earlier PR #272 base refresh
+
+At that point PR #272 was based on PR #270 head `13f9e1c` (previous base `738931c`). The previous head `57238c7` PR run ID `47437105521`, attempt 2, completed with 16 required jobs successful, 3 optional diagnostics skipped and 0 failures. Attempt 1 had a temporary Windows `owner.json` access denial that did not recur on attempt 2; this does not establish the cause or prove the issue resolved. The exact-commit clean artifact remained pending.
+
+Pre-commit Docs checks passed (171 Markdown files / 2,302 local links; API, contracts, completion and 305 reviewed customer-doc inputs). The dirty preview rendered 50 pages and 37 diagrams; all 50 page images were reviewed, with pages 1, 20, 42 and 43 also reviewed at full size. This preview is not the clean distributable artifact; rebuild and inspect the exact pushed commit.
+
+### Latest base rebase (2026-12-06)
+
+PR #272 now tracks the updated PR #270 branch. The latest Web ZIP head `7df871e00894bac7882c0b460163f86f4d905790` includes PR #267 head `3d4c25f` and passed clean Customer Docs generation and inspection (50 pages, 37 diagrams). PR #270 run [#664](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47613676171) is in progress. This branch merged the latest Web head as `c020148`; the exact new Text ZIP head still needs a push, CI run, and clean artifact verification.
+
+`build_handoff.py`, `check_docs.py` (171 Markdown / 2,302 links), `check_api.py`, `check_contracts.py`, and `check_completion.py` passed for commit `c020148`. Customer Markdown/PDF/HTML passed `--require-clean` on clean commits `ecabaf46` and `e475759`, with 50 pages and 37 diagrams each time. All 50 pages from the latest clean build were reviewed across seven contact sheets; no clipping, overlap, missing diagrams, or other display defects were found. These are previous-base results; the next refreshed Text ZIP head needs its own clean artifact and CI verification.
+
+### Current-base local verification (2026-12-07)
+
+Merged current PR #270 head `3591d0a` into the Text ZIP branch. Before push, Windows / Python 3.12 passed 30 focused tests across Text Interaction, ZIP catalog, Release index, composition planning/start, and resident sign-in. The builder produced Document, Web, and Text Interaction ZIPs plus the matching index; `text_interaction_demo.py` and the combined Web/Text demo both passed using the generated archives. `check_docs.py` passed (171 Markdown / 2,300 local links), and API, Contracts, and completion checks passed. Customer Docs preview matched 305 reviewed inputs and rendered 50 pages / 37 diagrams; the dirty preview is not the clean artifact. At the time of this record, push, current-head CI, and a clean same-commit Customer Docs rebuild remained pending. Public Release retrieval remains out of scope for this local check.
+
+The pushed head `b0d9c48c24ba3f3a81951a2501ed7fa642990120` then passed a clean exact-head Customer Docs build: 50 pages / 37 diagrams, 15 px minimum layout gap, 305 reviewed inputs, and `working_tree_dirty=false`; all pages were visually checked. PR run #723 passed Customer Docs, both PDF jobs, supporting jobs, and all Ubuntu/Python 3.12–3.15 jobs. At the latest check, all four Windows full unit suites were still running with no failures reported. This CI status is a dated snapshot; the separate B18 integrated acceptance and public Release retrieval remain pending.
+
+---
+
+<a id="section-161"></a>
+
+収録元 `docs/validation/v1.18-official-web-zip.md`
+
+## v1.18 B18-06 — 公式Web ZIP
+
+[子Issue #266](https://github.com/Tao-pyth/nymph-toolkit/issues/266)・ADR 0070（`docs/adr/0070-v1.18-official-web-zip.md`）で追跡します。
+
+本体wheelにWeb実装が存在しないことを確認します。合成localhostのHTTPページと一時Markdownを、公式Web・Document ZIPを同じ構成で起動してMemoryに保存します。許可originの文字列リスト、リストの型が違う設定、非許可originの拒否、元URLと保存結果を照合します。
+
+公式Webと同じ実装を持つ試験用の基準版を、公開候補の実物ZIPと模擬Releaseで比較します。Webだけが次の起動で更新されること、DocumentのハッシュとMemoryの先行記録を再起動後も照会できることを、LOCAL/PROCESSのWeb配置で確認します。
+
+公式ZIPと索引は同じソースで再生成し、ハッシュと内容を照合します。実際の公開Releaseへの添付と公開後の取得は別に記録します。
+
+### CIと最新base（2026-12-06）
+
+PR #270の旧head `738931cd8d45c5ed94e89877502808976c1fb384` のrun #592（run ID `47431772395`）は必須16 job成功・任意診断3 job skip。これはPR #267の旧head `b21af61` をbaseにした結果で、最新baseの検証を代替しない。次の旧head `13f9e1cf5094a2f307194516b0852cc4f033d03f` のrun #638も16成功・3任意skipだったが、baseは`8601cff`のままである。
+
+2026-12-06の最新base refreshでは、PR #270 head `7df871e00894bac7882c0b460163f86f4d905790`がPR #267 head `3d4c25f`を含む。Push run #663成功、PR run [#664](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47613676171)は16必須job成功・3任意skip・失敗0で完了した。Customer Docsは同headのclean生成・`--require-clean`に成功し、50ページ・37図の全ページを表示確認した。公開Release実取得と他の公式ZIPとの統合受入は未完了である。
+
+実公開Releaseからの取得、他の公式ZIPとの統合受入も未完了である。
+
+### 新base取込後のDocs確認
+
+commit `915a6cc3d11438fb3ca5338bc7169eaccbf21629`で`py -3.12 tools/check_customer_docs.py --artifacts output/pdf --require-clean --render-dir output/pdf/pages`が成功した。顧客Markdown/PDF/HTMLは50ページ・37図で一致し、50ページ全てをコンタクトシートで表示確認した。本文欠落、文字切れ、重なり、図の表示不良は見つからなかった。PDF/HTML/Markdownの内容は親#267から引き継いでおり、このbase更新で顧客向け契約・利用・制約に変更はない。
+
+### 2026-12-07 refresh onto the current B18-05 base
+
+PR #270 now includes the pushed PR #267 head `6489019f59100899b48d71f9e285f4eb394b67e7`, based on PR #265 head `d1511501325c84bd43702d4d8f9127d396198982`. The latest-base merge keeps B18-06's Web ZIP scope and uses the current B18 status records. PR #265 run #708 completed with 16 successful checks, 3 optional skips, and no failures. PR #267 run #714 for head `6489019` failed on attempt 1 in the Windows / Python 3.15 `check_dist.py` sdist suite: `test_scenario_budget_covers_multiple_individually_timely_writes(timeout=30)` returned `OutcomeUnknown` in a Memory PROCESS/LOCAL hybrid scenario, while the source suite passed. Attempt 2 succeeded without a code change; this shows non-reproduction, not the root cause or a permanent fix. PR #270 run #721 has passed Ubuntu/Python 3.12–3.15, Customer Docs/PDF, and Windows/Python 3.13/3.14/3.15 including Windows/Python 3.15 `check_dist.py`. The older Windows/Python 3.15 `database is locked` did not recur on this head. Windows/Python 3.12 `check_dist.py` remains in progress; no current failure is reported.
+
+Windows / Python 3.12.10 focused regression run: 31 tests passed across Web, Web lifecycle, Text Interaction, adapter composition start, adapter Release index, and resident sign-in. Source-generated Document/Web ZIPs and the public index were installed into a temporary, clean venv as a core-wheel-only acceptance setup; the official Web ZIP fixture passed (1 test) across the declared placements and next-start Web-only update, and `examples/web_demo.py` passed.
+
+The older PR #270 run #684 failed in Windows / Python 3.15 during the resident sign-in process-controls test when status polling reached `RunJournal.latest()` and SQLite returned `database is locked`. PR #263 run #698 succeeded on a different head and does not establish that the cause is fixed. The Windows / Python 3.12 focused test in this refresh passed, but the refreshed PR #270 Windows / Python 3.15 full-suite result is still required before judging whether that failure recurs. Do not treat the older failure as resolved or the current candidate as fully accepted until its current-head CI completes.
+
+Public Release retrieval and B18 integrated acceptance remain pending.
+
+---
+
+<a id="section-162"></a>
+
+収録元 `docs/validation/v1.18-resident-continuity.md`
+
+## v1.18 B18-03 — Windows常駐の連続運転
+
+[子Issue #260](https://github.com/Tao-pyth/nymph-toolkit/issues/260)・ADR 0067（`docs/adr/0067-v1.18-resident-continuity-validation.md`）で、測定対象と条件を管理します。同じ製品wheelとソース配布を使い、運転の前にサインイン、電源、画面の状態を確認します。指定フォルダーは新規に作成します。
+
+```powershell
+python -W error tools/validate_resident_continuity.py --root .local/b18-day-run --commit $commit --wheel $wheel --sdist $sdist --conditions $conditions
+```
+
+`$commit` はwheelの由来として実行者が申告する完全なSHAで、自動検証ではありません。`$wheel` にはインストールしたwheel、`$sdist` には実行中のvalidatorを含むsource distributionのファイルを指定します。24時間実測では両ファイルのSHA-256を記録し、wheel内のパッケージファイルとインストール先の一致、sdist内validatorと実行中validatorの一致も確認します。`$conditions` には実測した電源・サインイン・画面条件を指定します。標準の24時間試験では60秒間隔で1440件を実行します。測定経路の動作を先に確認するには `--duration 6 --interval 1` を追加します。最終間隔は単調時計で期限到達を再確認します。Windowsのタイマーが要求時間より早く復帰した場合は残り時間を待ち直し、連続観測時間が不足したという誤判定を避けます。
+
+`measurements.jsonl` には検査開始前のwheel/sdistのファイル名とSHA-256、親と子がimportしたパッケージファイルの一致、予定件数、開始、各間隔のCPU累計・ワーキングセット・履歴サイズ・Memoryの結果、配信の停止・再接続、最終の照会・停止結果を記録します。wheelのインストール済みパッケージのファイル集合と内容をwheel内と照合し、sdist内の`src/nymph_toolkit`もwheelのパッケージファイル集合・内容と照合します。Memory子プロセスは新規測定フォルダーを作業ディレクトリとして起動し、source checkoutからの誤importを避けます。失敗や中断があった場合は同じ保存先を保持します。専用フォルダーで再試験し、許可した操作と実測時刻を子Issueに追記します。
+
+合否は同じ所有PIDと診断起動ID、予定した全Memory記録と完了履歴の一致、規定の測定間隔、配信再接続、協調停止と子の回収で判定します。実機のスリープ・復帰とサインインは、それぞれの操作と時刻を別に記録します。
+### 実機24時間計測の不完全な記録（2026-12-04 07:23 JST最終サンプル）
+
+対象はソースコミット 8375e6ecd089a7923206f8cc074e7e98c6ba846b、専用保存先 .local/b18-day-run-8375e6e-retry。環境条件は Windows 11 Pro 10.0.26300、アクティブコンソール、バッテリーなし、Balanced、ACスリープなし、AC画面消灯なし、対象コミットのソースである。
+
+開始イベントは2026-12-03 09:41:08 JST（run_id `4c09138f762d421ba5c42172c04db1f8`）。source commitは `8375e6ecd089a7923206f8cc074e7e98c6ba846b`、保存先は `.local/b18-day-run-8375e6e-retry`。環境条件は Windows 11 Pro 10.0.26300、アクティブコンソール、バッテリーなし、Balanced、ACスリープなし、AC画面消灯なし。
+
+最終サンプルは2026-12-04 07:23:04 JSTのresident-1302、sequence 1303。1,303/1,440サンプル、累積offset 78,120秒（21時間42分）で、予定offsetの欠落なし、実時間間隔の最大60.543秒（スクリプト許容値180秒以内）。最後の観測値は所有者CPU累計43.90625秒・ワーキングセット54,030,336 bytes、Memory CPU累計0.015625秒・ワーキングセット3,702,784 bytes、履歴5,530,491 bytes。
+
+2026-12-04 07:34 JSTの確認でvalidator PID 18320、owner PID 18328、Memory PID 17796はいずれも存在しなかった。計測開始後のOS再起動はなく、Runs DBには同じrunが`running`で残り、`owner.lock`も残存する。JSONL最終更新は07:23:04 JSTで`completed`/`failed`の終端イベントはない。したがって24時間連続計測は未完了であり、停止原因も記録からは特定できない。既存JSONL・DB・履歴を変更せず保持し、原因確認後に新しい保存先で全時間を測り直す。途中値を24時間合格として扱わない。
+
+診断配信の停止・再接続は各1回記録されたが、OSスリープ/復帰や実サインインの証拠には数えない。スリープ/復帰と実サインインの受入は別途未実施である。
+
+### 同一候補のWindows CIで見つかった別の共有競合（2026-12-04）
+
+24時間実測とは別に、PR #263 head `ca1d8270b87bc2a7a7c113f120e515605eb11f69` のPR CI run #47052807249は14成功・2診断skipだったが、同headのpush CI run #47052799328はWindows/Python 3.14で `test_isolated_registration_and_process_controls` が `owner.json` 読取のWinError 5により失敗した。status subprocessが終了コード2になり、delivery状態の照会を完了できなかった。同じテストはWindows/Python 3.12の単独実行では成功したが、3.14での再発は未解消として扱う。
+
+これは24時間計測ログの失敗ではなく、B18-03のプロセス制御CIの失敗である。#255で導入した有限共有再試行の上限を超える一時ロックが起きた可能性があり、回復・上限後エラー・Windows/Python 3.14反復の受入を追加してからCIを再実行する。
+
+
+### 実機24時間計測の継続中run（2026-12-05 04:44 JST確認）
+
+source commit `1729cd131be0a2bd96457bc949f8dee8a72feea2`、run ID `3cbdc8c66e304c94b2a53899b0a00def`、保存先 `.local/b18-day-run-1729cd1`。2026-12-04 08:17 JSTに開始し、2026-12-05 04:44 JST時点で73,620/86,400秒（20時間27分）、1,228件まで進行。JSONLのsample sequence/offsetは連続し、terminal eventはまだない。
+
+環境はWindows 11 Pro 10.0.26300、Python 3.15.2、アクティブコンソール、バッテリーなし、Balanced、ACスリープ/画面消灯なし。validator PID 11052、owner PID 5024、Memory PID 4584が稼働している。測定中のSQLite・履歴は読み書きせず保持する。
+
+完了後に同一runの終端イベント、1440件・活動/Memory照合、診断の停止/再接続、協調停止と子回収を確認する。途中経過を24時間合格とは扱わない。OSスリープ/復帰と実サインインは別受入のまま。
+
+
+### 配布物の来歴検査で見つかった制約（2026-12-05）
+
+validatorの初期版は、親プロセスがパッケージをimportした後にsource checkoutを`sys.path`へ加えていました。HybridのMemory子プロセスは作業ディレクトリからimportするため、sdistのルートから実行した場合に親がインストール済みwheel、子がsdistのソースを読む可能性を排除できませんでした。また、`--commit`は呼出し側の申告値で、配布物との暗号学的な結び付きはありません。
+
+修正版は測定フォルダーへ作業ディレクトリを移し、子と親のimport先を照合します。24時間実測は1440件×60秒の固定profileに限定し、wheel/sdistを必須にします。wheel内・インストール先・sdist内の`nymph_toolkit`パッケージのファイル集合と内容、実行中validatorと指定sdist内validatorの一致を確認します。試行した配布物のファイル名・SHA-256は検査前に記録し、失敗時にも証跡へ残します。Windows/Python 3.12のCIでは、wheelを再インストールしsdistからvalidatorを抽出して6秒実行するend-to-end smokeも行います。ソースコミットSHAは引き続き実行者申告と明示します。
+
+2026-12-05の最初のWindows/Python 3.12成果物smokeは、`importlib.metadata`のファイル一覧に実行時生成の`__pycache__`/bytecodeが含まれ、wheelのソースファイル集合と不一致になるため失敗しました。照合側で`__pycache__`、`.pyc`、`.pyo`を除外し、bytecode記録を含む回帰テストを追加しました。6件の専用テストと、ローカルで作成したwheel/sdistを使うWindows 6秒smokeは成功しました。修正後のPR CI run #47401121612（commit `70de9ab2d60bbf87ef2caf31277af055c7f36845`）は19 job中16成功・3任意job skipで完了し、Windows/Python 3.12成果物smokeと全Windows clean-install `check_dist` が成功しました。
+
+先行run `3cbdc8c66e304c94b2a53899b0a00def` は修正前のvalidatorで進行中です。計測中は停止・改変しませんが、完了しても配布物の来歴は証明できないため、24時間受入合格とは扱いません。修正版のCI通過後、同一のwheel/sdistから再計測を開始しました。
+
+### 同一wheel/sdistによる修正版24時間run（2026-12-05 05:17 JST確認）
+
+source commit `70de9ab2d60bbf87ef2caf31277af055c7f36845`、run ID `c8373f2d36aa4265812a0b940a81a1c4`、保存先 `.local/b18-day-run-70de9ab`。開始は2026-12-05 04:29:46 JST。2026-12-04T20:17:46.973Z（2026-12-05 05:17:46.973 JST）の読み取り専用snapshotで49/1,440 samples、sequence 49、offset 2,880秒、record `resident-0048`。`measurements.jsonl`と`memory.db`の最終更新も05:17:46 JST。24時間の照合・終端確認には至っていない。
+
+使用したwheel SHA-256は `D400F4E35C31053679587226E3184DEC244023BA1EBD2D6EFE1FE57F62547085`、sdist SHA-256は `4D3E84643D78CC3A192B02DF4F5309391DC6290DCF57054E24BC2ACC67F58BE1`。条件はWindows 11 Pro 10.0.26300、Python 3.15.2、Active Console、バッテリーなし、Balanced、ACスリープなし、Display Idle 0、Intentional Sleepなし。予定終了は2026-12-06 04:29:46 JST。sample、終端event、活動/Memory照合、診断停止/再接続、協調停止と子回収の確認まで合格とは扱わない。
+
+### 共有マシンで重なった作業と旧runの継続（2026-12-05）
+
+共有マシン上で、#270関連のローカル試験・PDF生成が05:50:22〜06:01:28 JST、#285の最終Customer Docs clean build・PNG生成・コンタクトシート確認が06:20:37〜06:20:52 JSTに行われた。以下は06:31 JSTまでに保存された2つのJSONLの読み取り専用照合であり、測定ファイル・DB・プロセスは変更していない。
+
+修正版run `c8373f2d36aa4265812a0b940a81a1c4`では、#270作業区間にsample sequence 82〜93（offset 4,860〜5,520秒）が記録され、sequence 94（offset 5,580秒）は作業終了後の06:02:47 JSTだった。offsetは60秒刻みで欠落がなく、壁時計間隔は通常60秒、sequence 93→94の1回だけ61秒（許容180秒以内）。対象範囲のowner CPU累計は3.40625〜3.84375秒、working setは48,074,752〜48,156,672 bytes、Memoryは0.046875秒・4,247,552 bytesで一定だった。#285作業区間にはsequence 112（`resident-0111`、06:20:46 JST、offset 6,660秒）が重なり、前後のsequence 111/113も06:19:46/06:21:46 JST、offset 6,600/6,720秒で連続。sequence 112のowner CPU累計は4.65625秒・working set 48,439,296 bytes、Memoryは0.046875秒・4,247,552 bytesだった。
+
+さらに、旧run `3cbdc8c66e304c94b2a53899b0a00def`（source `1729cd131be0a2bd96457bc949f8dee8a72feea2`、旧validator）は06:34:26 JSTのsnapshotで稼働中、1,338/1,440 samples、offset 80,220秒。validator/owner/Memory PID 11052/5024/4584と配下PID 4008が生存し、JSONLとDBも06:34:26 JSTに更新されていた。`delivery_stopped`/`delivery_resumed`は記録されているが、終端eventはない。#270作業区間では旧runのsequence 1294〜1305がoffset 77,580〜78,240秒で60秒刻みに連続し、owner CPU累計38.390625〜38.765625秒、working set 42,545,152〜43,151,360 bytes、Memory 0.046875秒・3,899,392 bytesだった。#285区間にはsequence 1324（06:20:26 JST）と1325（06:21:26 JST）が前後しており、各60秒間隔。sequence 1325のowner CPU累計は39.515625秒・working set 43,278,336 bytes、Memoryは0.046875秒・3,899,392 bytesだった。
+
+両runの#270/#285重複区間以降も、06:34 JSTのsnapshotまでoffset差は毎回60秒で、壁時計間隔は修正版runで59〜61秒、旧runで60秒だった。修正版runのsequence 82以降45間隔、旧runのsequence 1294以降45間隔を照合した。予定offsetの欠落はないが、観測したCPU・working set・間隔の連続性だけでは影響を除外できないため、24時間受入は未完了のまま保持し、完了後にvalidatorの最終判定へ委ねる。今後の運用案として、同一マシンで同時に動かす24時間validatorを1つに制限し、他のCPU/IO負荷の大きい作業を避けることを提案する。これは提案記録であり、ADR 0067や既存の合否条件を変更しない。
+
+### 同一wheel/sdistによる24時間受入結果（2026-12-06）
+
+run `c8373f2d36aa4265812a0b940a81a1c4` は2026-12-05 04:29:46.948 JSTに開始し、2026-12-06 04:29:51.403 JSTに `completed` 終端イベントで終了した。観測時間は86,400.004396秒。`measurements.jsonl` は1,440サンプルを記録し、sequence 1〜1,440、offset 0〜86,340秒が60秒間隔で連続する。サンプル間の実時間は59.960〜61.104秒、予定offsetとの差の最大は約0.041秒で、時計の大きな空白はなかった。診断配信はoffset 28,800秒で停止し、57,600秒で同じrun IDへ再接続した。
+
+同一起動IDの所有PID 3680とMemory子PID 12440を使用した。終了イベントは保存済み活動1,440件、Memory記録1,440件、`child_cleanup_confirmed=true`を記録した。終了後に測定対象PIDが残っていないことも確認した。Memory DBは1,440件すべてについてrecord ID、順序、種類、出典、固定教材内容が予定値に一致した。Core履歴の完了活動1,440件も活動ID・Memory sequence・出典が予定順に一致する。
+
+実測中の所有側CPU累計は最大41.875秒、ワーキングセットは最大55,480,320 bytes。Memory子のCPU累計は最大0.0625秒、ワーキングセットは最大4,415,488 bytes。履歴JSONLのsample記録は4,802 bytesから6,112,124 bytesへ増加し、停止後にflushされた最終履歴は6,250,780 bytesだった。これらは今回のWindows 11/Python 3.15.2の1実機での観測値であり、他環境の性能上限を示さない。
+
+測定前に記録した配布物はwheel `nymph_toolkit-1.18.0-py3-none-any.whl`（SHA-256 `d400f4e35c31053679587226e3184dec244023ba1ebd2d6efe1fe57f62547085`）とsdist `nymph_toolkit-1.18.0.tar.gz`（SHA-256 `4d3e84643d78cc3a192b02df4f5309391dc6290dcf57054e24bc2acc67f58be1`）。validatorは同じwheel/sdistのパッケージ内容と実行中モジュールの一致を検証した。ソースコミット `70de9ab2d60bbf87ef2caf31277af055c7f36845` は実行者申告値であり、配布物との暗号学的な結び付きではない。
+
+B18-03の24時間連続運転・固定活動・Memory照合・診断再接続・協調停止と子回収は合格。OSスリープ/復帰と実サインインは別試験のままで、この実測では確認していない。受入条件はCPU・メモリ・履歴量の記録を求めるが資源使用量の上限値を定めていないため、本結果だけから許容性能や他構成への適合を結論しない。
+
+### PR #263の配布物回帰CI（2026-12-06）
+
+[Actions run #622](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47561057558)（head `cf7ae7c4507f4ec5bad461b1a2de006b1f3b39b1`）は15 job成功、3 job skip、1 job cancelledで完了した。キャンセルされた[Windows / Python 3.13 job](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47561057558/job/145802187402)では、source全回帰stepが19分21秒で成功し、その後の例・API・build等も完了した。最後の `python tools/check_dist.py` が進行中にjob全体の最大実行時間 `1h0m0s` を超え、jobは1時間5分でキャンセルと記録した。これは`check_dist.py`単体の1時間超過ではない。他のassertion failure/tracebackは記録されていない。Windows / Python 3.13のwheel内全回帰は未完了であり、PR #263のCI合格とは扱わない。
+
+同じrunにおけるWindows matrixの回帰step所要時間は次のとおり。成功したPython 3.12・3.14・3.15ではsourceと `check_dist.py` の両方が完了し、Python 3.13だけ `check_dist.py` がjobの上限に達しても進行中だった。
+
+| CPython | source全回帰 | `check_dist.py` |
+|---|---:|---:|
+| 3.12 | 15分21秒 | 14分57秒 |
+| 3.13 | 19分21秒 | job全体が上限超過時に進行中、完了時間なし |
+| 3.14 | 12分45秒 | 13分24秒 |
+| 3.15 | 10分04秒 | 9分34秒 |
+
+この比較はWindows/Python 3.13の配布回帰に特有の遅延を示すが、原因となるテストや処理までは特定しない。
+
+配布物テストログ末尾の最後に完了したPersona試験は `test_foreign_view_only_database_is_not_treated_as_empty` だった。その後の試験開始/完了行は確認できず、4096件を実書込する `test_full_history_retains_receipts_and_allows_replay` に進んだか、また所要時間の主因だったかはログから確定できない。
+
+ADR 0024（`docs/adr/0024-v0.8-integration-validation.md`）が求めるWindows/Linux・Python 3.12〜3.15でのソース・通常wheel・sdist再構築の検証は維持する。4096件上限、容量超過拒否、再送照合、再起動後の照会を弱めず、該当環境の所要時間と配布テストの重複を測定して改善する。検証対象を減らす必要が生じた場合は、CIだけを暗黙に変更せず、コード変更前に受入条件とADRを更新する。
+
+参考測定として、同じworktreeのソースに対してWindows上のPython 3.12で4096件回帰を実行したところ、Personaは35.543秒、SleepとAgencyは合わせて96.183秒で成功した。この値はCI環境やPython 3.13の測定ではなく、60分jobの原因を特定する証拠にはしない。
+
+### 初回journal読取で区別できない空DB状態（2026-12-05）
+
+初回起動では、所有者がjournalの初期スキーマをcommitする前に`status`が新しいSQLiteファイルを読むことがあります。このとき`application_id=0`、`user_version=0`、スキーマ情報なしという状態は「以前の運転記録なし」として扱います。
+
+同じメタデータ状態は、まだ初期化されていないDBと、過去の内容が切り詰められて同じ空状態になったファイルの両方で起こり得ます。SQLite内に両者の履歴を区別する情報がないため、現在の契約ではどちらも未初期化として扱い、`initialize()`がjournalを作成します。この状態に限って切り詰めを検出できない点を、一般の破損DBを検出できるという意味に拡張しません。未知のスキーマや、viewだけを持つDBなど別のメタデータ状態は未初期化とみなさずエラーにします。
+
+### PR #270のWindows/Python 3.15でのjournalロック（2026-12-06）
+
+[PR #270のActions run #684](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47650405329) で、Windows/Python 3.15の全回帰ジョブが712件中1件の失敗、2件のskipで終了した。失敗したのは `tests.adapters.test_resident_signin.ResidentSigninTests.test_isolated_registration_and_process_controls` で、停止・登録解除後に手動起動したresidentを最後に照会する `poll()` 中に、`resident status` が `{"status": "error", "message": "database is locked"}` を返した。テストはその場で失敗し、常駐子プロセスの終了状態を記録していない。
+
+現行の `_poll_resident_status()` は `owner.json` の特定の `[Errno 13] Permission denied` だけを再試行し、他のエラーは即時失敗にする。`RunJournal.latest()` はread-only接続を1秒timeoutで開き、ヘッダー・schema・最新rowを同じread transactionで読む。ログには、失敗時にownerプロセスが生存していたか、journalへの書込みが進行中だったか、ロック継続時間はいずれも残っていない。このため、製品の状態照会不具合と一時競合のどちらかは確定できない。
+
+これは初回journal初期化中の空状態照会や、`owner.json` のWindows共有拒否とは異なる観測である。Actions run #684のWindows/Python 3.14ジョブは確認時点で実行中のため、この1ジョブの失敗をrun全体の終了結果とは扱わない。同じ失敗ジョブは再実行していない。次の製品変更前に、#260でstatus失敗時の子プロセス状態・SQLite例外・ロック待ち時間を採取する受入を定める。観測で原因が区別できるまではtimeoutや再試行範囲を広げない。
+
+### PR #277のsdist回帰での常駐所有競合（2026-12-06）
+
+[PR #277のActions run #690](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47650562307) のWindows/Python 3.15ジョブでは、ソース回帰713件は834.103秒で成功したが、`tools/check_dist.py` が展開したsdistの回帰713件で1件失敗・2件skipとなった。失敗は同じ `test_isolated_registration_and_process_controls` の最終手動起動照会で、テストが起動した `run` プロセスは終了コード3と `{"status": "already_owned"}` を返した。run全体は15成功・1失敗・3任意skipで終了した。
+
+後の手動起動が既存ownerとして拒否された点は、PR #270 run #684で観測した `database is locked` と異なる。両方とも停止・登録解除後の最後の手動起動照会で起きたが、後者はstatusコマンドのDB読取エラー、こちらはlease取得時の `ResidentBusy` 応答であり、同じ根本原因とは確定できない。PR #270 run #684も後に完了し、Windows/Python 3.14を含む15成功・1失敗・3skipとなった。失敗はWindows/Python 3.15のstatus照会である。いずれの失敗jobも再実行していない。
+
+補助確認として、Windows/Python 3.12.10の現行候補 `c4f97d1` で、同じ合成プロファイルを使う `test_isolated_registration_and_process_controls` を個別に10回実行し、10回成功した。これはCPython 3.15でもsdist展開環境でもないため、CI失敗を解消した証拠にはしない。次の原因診断では、失敗時のstatus応答、owner世代/PID、ownerプロセス生存状態とlease取得拒否を同一の試行で記録する。原因が区別できるまでは二重起動拒否やSQLite timeout/再試行の契約を変更しない。
+
+### PR #263での後続Windows配布回帰（2026-12-06）
+
+[Actions run #698](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47655932486) はhead `63f4f8a4fba197214d2e074d84efd38e7bc47f34` に対して16 job成功・3 job任意skipで完了した。Windows/Python 3.12〜3.15のsourceおよびsdist配布回帰を含み、[Windows/Python 3.15 job](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/47655932486/job/146102199203) も `tools/check_dist.py` を含めて成功した。同一の常駐サインイン回帰はこのrunでは成功した。
+
+この後続runはPR #270 run #684の `database is locked` とPR #277 run #690の `already_owned` を再現しなかった。いずれの失敗runも再実行しておらず、run #698の成功だけで間欠競合の原因が解消したとは判断しない。異なる失敗経路を特定するまで、二重起動拒否とSQLite timeout/再試行の契約を変更しない。PR #263の実機24時間測定は合格済みだが、OSスリープ/復帰・実サインインと親Issueへの統合受入は残っている。
+
+### PR #263の最新base更新（2026-12-07）
+
+PR #263が古いPR #261 headをbaseとしていたため、PR #261の最新head `848c07f44e44e8ead42b155c6c7ae54343c54c9b` を取り込んだ。統合コミットは `8644a36304d00b7943aee81a9f5b3cf2acce88e7`。この更新により、最新B17候補 `efe1321` とWindows制御JSON読取でOS共有違反番号を保持する修正を含む。
+
+更新後の顧客資料はv1.18.0開発候補としてclean buildし、50ページ・37図の全ページが前回確認済みレンダリングとSHA-256一致した。163 Markdown文書・2,235リンク、handoff、顧客Docs、API、Contracts、完了条件のローカル検査が成功した。PR #261 run #704は確認時点で実行中であり、PR #263の更新head CIも未完了である。過去のrun #698/#702は別headの成功記録として保持し、最新候補のCI証拠とは扱わない。
+
+---
+
+<a id="section-163"></a>
 
 収録元 `docs/validation/v1.2.md`
 
@@ -15188,7 +16190,7 @@ B02-01〜06の初期実装受入は合格。今回の実装判断、公開Core/M
 
 ---
 
-<a id="section-147"></a>
+<a id="section-164"></a>
 
 収録元 `docs/validation/v1.3.md`
 
@@ -15253,7 +16255,7 @@ B03-01〜06の初期実装受入は合格。今回の実装判断と未採用範
 
 ---
 
-<a id="section-148"></a>
+<a id="section-165"></a>
 
 収録元 `docs/validation/v1.4.md`
 
@@ -15308,7 +16310,7 @@ artifact 14914438438を取得し、clean対象SHA・132入力・Markdown/PDF/HTM
 
 ---
 
-<a id="section-149"></a>
+<a id="section-166"></a>
 
 収録元 `docs/validation/v1.5.md`
 
@@ -15367,7 +16369,7 @@ python tools/check_docs.py
 
 ---
 
-<a id="section-150"></a>
+<a id="section-167"></a>
 
 収録元 `docs/validation/v1.6.md`
 
@@ -15424,7 +16426,7 @@ PR #143 / d0f22ebe642b2601b98f2b1376640d404f7dba1eでB06-01〜06の採用範囲�
 
 ---
 
-<a id="section-151"></a>
+<a id="section-168"></a>
 
 収録元 `docs/validation/v1.7.md`
 
@@ -15486,7 +16488,7 @@ python tools/check_dist.py --dist-dir .git/v17-dist
 
 ---
 
-<a id="section-152"></a>
+<a id="section-169"></a>
 
 収録元 `docs/validation/v1.8.md`
 
@@ -15541,7 +16543,7 @@ PR [#156](https://github.com/Tao-pyth/nymph-toolkit/pull/156)、9d690ea001df6a1d
 
 ---
 
-<a id="section-153"></a>
+<a id="section-170"></a>
 
 収録元 `docs/validation/v1.9.md`
 
@@ -15629,7 +16631,7 @@ v1.9ブランチ限定のWindows/Python3.13診断ジョブで実行し、成否�
 
 ---
 
-<a id="section-154"></a>
+<a id="section-171"></a>
 
 収録元 `docs/validation/windows-shutdown.md`
 
@@ -15704,7 +16706,7 @@ PR初回pushで結果追記後の引継ぎ書生成が一時的なファイル�
 
 ---
 
-<a id="section-155"></a>
+<a id="section-172"></a>
 
 収録元 `docs/development.md`
 
@@ -15749,10 +16751,12 @@ Docsを変更した場合は引継ぎ書を同期する。顧客資料の確認�
 .venv/Scripts/python.exe tools/check_api.py
 .venv/Scripts/python.exe tools/check_contracts.py
 .venv/Scripts/python.exe tools/check_completion.py
-.venv/Scripts/python.exe tools/build_adapter_zip.py document --out-dir dist/adapters
-.venv/Scripts/python.exe examples/document_demo.py --adapter-zip dist/adapters/ntk-document-1.17.0.zip
-.venv/Scripts/python.exe examples/cognition_demo.py --adapter-zip dist/adapters/ntk-document-1.17.0.zip
-.venv/Scripts/python.exe -m pip install --no-deps ./packages/document
+.venv/Scripts/python.exe tools/build_adapter_zip.py document web text-interaction --out-dir dist/adapters --index
+.venv/Scripts/python.exe examples/document_demo.py --adapter-zip dist/adapters/ntk-document-1.18.0.zip
+.venv/Scripts/python.exe examples/cognition_demo.py --adapter-zip dist/adapters/ntk-document-1.18.0.zip
+.venv/Scripts/python.exe examples/text_interaction_demo.py --adapter-zip dist/adapters/ntk-text-interaction-1.18.0.zip
+.venv/Scripts/python.exe examples/web_demo.py --adapter-zip dist/adapters/ntk-web-1.18.0.zip --text-adapter-zip dist/adapters/ntk-text-interaction-1.18.0.zip
+.venv/Scripts/python.exe -m pip install --no-deps ./packages/document ./packages/web ./packages/text-interaction
 .venv/Scripts/python.exe -W error -m unittest discover -s tests -t . -v
 .venv/Scripts/python.exe examples/runtime_demo.py
 .venv/Scripts/python.exe examples/registry_demo.py
@@ -15769,7 +16773,7 @@ Docsを変更した場合は引継ぎ書を同期する。顧客資料の確認�
 
 distには対象版のwheelとsdistを一つずつ置く。古い版が残っている場合は対象を確認して作業フォルダ外へ保管する。check_distは新規仮想環境へwheelを通常インストールして全件テストを実行し、公開import・LICENSE・メタデータ、sdistから同一wheelへの再ビルドを確認する。ソースとwheelの両方で、SQLiteへ4,096件を実際に保存する履歴上限の試験を行う。
 
-DocumentとCognitionのZIP実行例は、本体だけを導入した仮想環境で先に確認する。続く総合試験では、従来の登録経路と実装単体も照合するため独立Documentパッケージを明示インストールする。ZIP選択の再確認には本体だけを入れた環境を使う。
+Document、Cognition、Text Interaction、WebのZIP実行例は、本体だけを導入した仮想環境で先に確認する。続く総合試験では、従来の登録経路と実装単体も照合するため独立Document・Web・Text Interactionパッケージを明示インストールする。ZIP選択の再確認には本体だけを入れた環境を使う。
 
 ### CIが実行する検証
 
@@ -15967,7 +16971,7 @@ v1.7時点の手順では`python -m pip install -e .`後に配布版1.7.0を確�
 
 ---
 
-<a id="section-156"></a>
+<a id="section-173"></a>
 
 収録元 `docs/issue-workflow.md`
 
@@ -16312,7 +17316,7 @@ Runtime停止・再起動は同じ親とマイルストーンの[#188](https://g
 
 ---
 
-<a id="section-157"></a>
+<a id="section-174"></a>
 
 収録元 `docs/release.md`
 
@@ -16642,7 +17646,7 @@ v1.4 PR #131へ積み重ねたAgencyの開発候補。親#15・子#132〜#136・
 
 ---
 
-<a id="section-158"></a>
+<a id="section-175"></a>
 
 収録元 `CHANGELOG.md`
 
@@ -16653,6 +17657,18 @@ v1.4 PR #131へ積み重ねたAgencyの開発候補。親#15・子#132〜#136・
 - メタ認知基盤のMC-01〜16をv1.18〜v1.23の先行課題とv1.24〜v1.27の開発計画へ対応付け、旧データの移行前確認・定量評価案・実装前の判断を記録した。ロードマップ（`docs/roadmap.md#metacognition-roadmap`）・ADR 0079（`docs/adr/0079-metacognition-foundation-proposal.md`）
 
 - v1.20のDesktop観測について、Windows 11 x64を初期候補とする設計案、個別ZIPでの実機受入、観測受入後のPC操作の採否をロードマップに記録した。B20の計画（`docs/roadmap.md#desktop-observation-roadmap`）・ADR 0078 提案（`docs/adr/0078-desktop-observation-proposal.md`）
+
+### v1.18.0（開発候補）
+
+- 既存Memory DBの原本IDと出典を返す任意の言い換え検索を追加。ADR 0066（`docs/adr/0066-v1.18-memory-search.md`）
+- Memory原本を新規IDで置き換える明示改訂、論理忘却、命令と参照の照会を追加。ADR 0072（`docs/adr/0072-v1.18-memory-record-lifecycle.md`）
+- 登録したGitHub配布元のRelease索引から、契約・設定・依存が互換なアダプタZIPの次回候補を準備する任意の操作を追加。ADR 0068（`docs/adr/0068-v1.18-adapter-release-index.md`）
+- 公開ReleaseとのHTTP通信中断を、候補ごとの失敗結果としてJSONで返す。
+- Memory状態とCognition/Sleepの保存済み履歴を分け、失効後の新規処理と明示的な置換利用を確認。ADR 0073（`docs/adr/0073-v1.18-derived-evidence-validity.md`）
+- 公式Document ZIPのv1.18.0候補は、v1.17.0とv1.18.0に対応する。
+- 準備済みの互換版を次回起動で選び、成功した版と取得元を記録する。ADR 0069（`docs/adr/0069-v1.18-apply-prepared-adapters.md`）
+- 公式Web実装を個別ZIPへ移し、Documentと同じ構成・公開索引・互換更新で利用できるようにする。ADR 0070（`docs/adr/0070-v1.18-official-web-zip.md`）
+- Text Interaction実装を個別ZIPへ移し、Cognitionの学習と訂正契約を同じ接続先で確認する。ADR 0071（`docs/adr/0071-v1.18-official-text-interaction-zip.md`）
 
 ### v1.17.0（開発候補）
 
@@ -16929,7 +17945,7 @@ v1.4 PR #131へ積み重ねたAgencyの開発候補。親#15・子#132〜#136・
 
 ---
 
-<a id="section-159"></a>
+<a id="section-176"></a>
 
 収録元 `LICENSE`
 

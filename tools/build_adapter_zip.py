@@ -2,9 +2,13 @@
 
 # SPDX-License-Identifier: Apache-2.0
 import argparse
+from hashlib import sha256
+import json
 from pathlib import Path
 import tomllib
 from zipfile import ZipFile, ZipInfo
+
+_DATA_FORMAT = {"document": "stateless-1", "text-interaction": "stateless-1", "web": "stateless-1"}
 
 
 def build_adapter(source: Path, out_dir: Path) -> Path:
@@ -29,11 +33,28 @@ def build_adapter(source: Path, out_dir: Path) -> Path:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("package", choices=("document",))
+    parser.add_argument("packages", nargs="+", choices=tuple(_DATA_FORMAT))
     parser.add_argument("--out-dir", type=Path, default=Path("dist/adapters"))
+    parser.add_argument("--index", action="store_true", help="Generate the matching public Release index")
     args = parser.parse_args()
     packages = Path(__file__).resolve().parents[1] / "packages"
-    print(build_adapter(packages / args.package, args.out_dir))
+    rows = []
+    for name in sorted(set(args.packages)):
+        path = build_adapter(packages / name, args.out_dir)
+        print(path)
+        if args.index:
+            with ZipFile(path) as archive:
+                manifest = tomllib.loads(archive.read("adapter.toml").decode("utf-8"))
+            rows.append({
+                "package": manifest["package"], "version": manifest["version"], "asset": path.name,
+                "sha256": sha256(path.read_bytes()).hexdigest(), "ntk": manifest["compatibility"]["ntk"],
+                "data_format": _DATA_FORMAT[name], "migration": False,
+            })
+    if args.index:
+        index = args.out_dir / "ntk-adapter-index.json"
+        index.write_text(json.dumps({"schema_version": 1, "packages": rows}, sort_keys=True, indent=2) + "\n",
+                         encoding="utf-8", newline="\n")
+        print(index)
 
 
 if __name__ == "__main__":

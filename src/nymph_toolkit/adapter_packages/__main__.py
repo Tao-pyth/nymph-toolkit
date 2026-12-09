@@ -3,17 +3,22 @@
 # SPDX-License-Identifier: Apache-2.0
 import argparse
 import asyncio
+from dataclasses import asdict
 from importlib import import_module
 import json
 from pathlib import Path
 
 from nymph_toolkit.contracts import RuntimeFailure
-from . import AdapterCatalog, start_configuration
+from . import AdapterCatalog, prepare_updates, start_configuration
 from ._manifest import _FACTORY
 
 
 def _package(root, item):
     manifest = item.manifest
+    dependencies = {role: {"id": key.contract_id, "version": key.version}
+                    for role, key in manifest.dependencies}
+    for role, key in manifest.additional_dependencies:
+        dependencies[role].setdefault("also", []).append({"id": key.contract_id, "version": key.version})
     return {
         "package": manifest.package, "version": manifest.version, "source": manifest.source,
         "sha256": item.sha256, "directory": item.directory.relative_to(root).as_posix(),
@@ -24,8 +29,7 @@ def _package(root, item):
              "when": provided.when}
             for provided in manifest.provides
         ],
-        "dependencies": {role: {"id": contract.contract_id, "version": contract.version}
-                         for role, contract in manifest.dependencies},
+        "dependencies": dependencies,
         "config": {name: {"type": field.kind, "required": field.required} for name, field in manifest.config},
         "python_requirements": [{"name": row.name, "version": row.version, "when": row.when}
                                 for row in manifest.python_requirements],
@@ -49,6 +53,7 @@ def main(argv=None):
     parser.add_argument("--root", required=True)
     sub = parser.add_subparsers(dest="operation", required=True)
     sub.add_parser("refresh")
+    sub.add_parser("prepare-updates")
     runner = sub.add_parser("run")
     runner.add_argument("--base-factory", required=True)
     runner.add_argument("--last-successful", action="store_true")
@@ -58,6 +63,10 @@ def main(argv=None):
         if args.operation == "run":
             asyncio.run(_run(catalog, args.base_factory, args.last_successful))
             return 0
+        if args.operation == "prepare-updates":
+            updates = prepare_updates(catalog)
+            print(json.dumps({"updates": [asdict(item) for item in updates]}, sort_keys=True))
+            return 2 if any(item.status == "failed" for item in updates) else 0
         installed, rejected = catalog.refresh()
     except KeyboardInterrupt:
         return 0

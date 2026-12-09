@@ -1,6 +1,6 @@
 # NTK 契約・利用ガイド
 
-**Nymph Toolkit / 対象 v1.17.0（開発候補） / 公開版 v1.13.0 / 2026-12-08**
+**Nymph Toolkit / 対象 v1.18.0（開発候補） / 公開版 v1.13.0 / 2026-12-09**
 
 ## この資料で分かること
 
@@ -486,13 +486,19 @@ flowchart LR
 
 factoryは`nymph_toolkit.subsystems.memory:factory`、設定は絶対ファイルパス`path`です。1つのDBを1つの実体が所有します。SQLite対応Python、フレーム上限65536 bytes以上を使います。
 
-同時受付は1件です。未知形式・破損を自動上書きしません。取消や期限切れは未保存保証ではなく、要求側がIDで結果を確認します。Memory原本の編集・削除・忘却・意味検索は未実装です。Sleepの別状態での統合とは区別します。[Memoryガイド](memory.md)
+同時受付は1件です。未知形式・破損を自動上書きせず、取消や期限切れの結果はIDで確認します。
+
+v1.18の開発候補では、言い換えをグループで指定して本文を検索できます。検索結果の原本ID・出典・区分を確認できます。[Memory検索の設定](memory.md#memory-search)
+
+明示操作で原本を新しいIDに置き換えるか、有効状態を失効できます。取得と検索は有効な記録を扱い、変更結果は命令IDで照会できます。[改訂と論理忘却](memory.md#memory-lifecycle)
+
+Cognitionの学習・訂正とSleepの過去周期は、元の原本ID・保存時点の履歴として残ります。現在の原本状態はMemoryのreferencesで確認します。失効IDを使う新規学習・訂正やSleep周期は拒否されます。置換先を使うときは、新IDを明示して教示・学習し、必要な周期を改めて要求します。[履歴と有効性の判断](adr/0073-v1.18-derived-evidence-validity.md)
 
 <!-- pagebreak -->
 
 ## 16 Document：ローカル文書をMemoryへ取り込む
 
-Documentはv1.2から同梱するAdapterです。契約`ntk.document.import/1`の`ingest(request)`で、明示したUTF-8 txt/mdを1件のMemory記録にします。
+Documentは公開版に同梱しています。開発候補では公式ZIPから導入します。 `ntk.document.import/1` の `ingest(request)` で、明示したUTF-8 txt/mdを1件のMemory記録にします。
 
 ```mermaid
 flowchart LR
@@ -598,7 +604,7 @@ flowchart LR
 
 訂正は`enable_revision=true`と`ntk.cognition.revision/1`の宣言で明示有効化します。保存形式1を検証して2へ原子的に移行するため、**有効化前に停止したDBのバックアップを取得します。形式2を旧v1.3バイナリでは読めません。** 最大256学習例とは別に訂正履歴を管理します。
 
-`python examples/text_interaction_demo.py --interactive --data-dir .local/text-session`で1行1JSONの操作と結果を試せます。EOFで後処理して終了します。入力待ちでもCoreは動作を継続します。コマンド形式・5操作・失敗は[入力・訂正ガイド](interaction.md)へ。自然な自由会話や自律的な教師情報生成の完成を示す機能ではありません。
+開発候補では、公式Text Interaction ZIPを選んで1行1JSONの観測・学習・訂正・照会を試せます。入力待ちでもCoreは動作を継続し、EOFで後処理します。[Text ZIPの導入と移行](interaction.md#text-interaction-zip)
 
 <!-- pagebreak -->
 
@@ -628,7 +634,7 @@ flowchart LR
 
 取消・期限切れは未保存保証ではありません。所有する取得worker・操作・窓口の後処理を待ち、結果不明はMemory ID等を明示照会します。連携エラーでは中断完了報告と対象のhealth確認を行い、元操作を再送しません。
 
-`python examples/web_demo.py`は所有するローカルHTTPサーバーで取得・出典・明示学習を確認し、後処理後にPASSで終了します。公開サイトの互換性試験とは区別します。[詳細契約・上限・エラー](interaction.md)
+開発候補の公式Webは個別ZIPから導入します。実行例はそのZIPを選び、ローカルHTTPサーバーで取得・出典・明示学習を確認します。[Web ZIPの導入と移行](interaction.md#web-adapter-zip)
 
 <!-- pagebreak -->
 
@@ -1226,6 +1232,8 @@ flowchart LR
 
 常駐コマンドの起動・診断配信・協調停止をWindowsの別プロセスで確認しました。状態照会と競合するJSON読込・制御ファイル操作は、Windowsの共有拒否だけ短い上限付きで再試行します。上限後の読込拒否はエラーのまま返り、所有者不在や停止中へ読み替えません。実サインインでも異常終了・停止未確認の両方で自動起動が保留され、前回IDを指定すると回復できました。[実機記録](validation/v1.17-resident-signin.md)
 
+[#260](https://github.com/Tao-pyth/nymph-toolkit/issues/260)の実機runでは、同一wheel/sdistで86,400.004秒・1,440/1,440サンプルを完了し、活動履歴とMemory記録の全件照合、診断配信停止後の同一runへの再接続、協調停止と子プロセス回収を確認しました。OSスリープと復帰は別途実測します。CPU・メモリ・履歴サイズは記録していますが、一般的な性能上限は定めていません。[詳細](validation/v1.18-resident-continuity.md)
+
 [常駐コマンドとサインイン設定](resident-runtime.md#resident-commands)
 
 <!-- pagebreak -->
@@ -1236,12 +1244,13 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    Z["公式・自作・第三者のZIP"] --> V["宣言と整合性を確認"]
-    V --> A["導入済み一覧"]
-    V --> E["拒否理由"]
+    P["互換候補を保存"] --> S["同じ設定で次回起動"]
+    S --> I{"初期化成功?"}
+    I -->|はい| L["成功ロック更新"]
+    I -->|いいえ| R["旧ロック保持・明示回復"]
 ```
 
-図37では、同じ手順で複数の配布元のZIPを検査します。
+図37では、Releaseの互換確認から次回適用、失敗時の明示回復までを示します。
 
 | 照会項目 | 確認できる内容 |
 |---|---|
@@ -1256,9 +1265,11 @@ flowchart LR
 
 初期化に成功した構成を `ntk.lock` に記録します。[自作Calendarと公式Documentの実行例](adapter-zip.md#adapter-start)で、2つのZIPを選んで起動できます。
 
-公式Documentは `ntk-document-1.17.0.zip` を利用します。従来のモジュールID、Memoryの接続先とDB、入力先を移行後も使えます。
+公式Document・Web・Text InteractionはそれぞれのZIPを同じ構成で選べます。従来のモジュールID、接続先とDB、入力設定を移行後も使えます。
 
-[導入と構成](adapter-zip.md)・[起動と再現](adapter-zip.md#adapter-start)・[Documentの移行](document.md)
+登録したGitHub配布元のRelease索引から、選択済みアダプタと互換なZIPを確認して次回用に準備できます。利用者が`prepare-updates`を実行して候補を取得します。起動中の構成、`ntk.toml`、成功ロックは変更しません。索引は64 KiB、Release一覧は1 MiB、ZIPは16 MiBまでです。同じ設定での次回起動では、ネットワークへ接続せず候補を再検査します。初期化に成功した場合だけ成功ロックを更新します。新しい版で起動できない場合は、前回成功した構成を`run --last-successful`で明示起動できます。
+
+[導入と構成](adapter-zip.md)・[起動と再現](adapter-zip.md#adapter-start)・[互換更新の準備と回復](adapter-zip.md)・[Documentの移行](document.md)
 
 <!-- pagebreak -->
 
