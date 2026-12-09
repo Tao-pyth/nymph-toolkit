@@ -11,7 +11,7 @@ from unittest.mock import patch
 from nymph_toolkit.contracts import Placement
 from nymph_toolkit.contracts.memory import MEMORY_KEY, MEMORY_LIFECYCLE_KEY, MEMORY_SEARCH_KEY
 from nymph_toolkit.core import Runtime
-from nymph_toolkit.subsystems.memory._store import Store
+from nymph_toolkit.subsystems.memory._store import APPLICATION_ID, SCHEMA, Store
 from tests.subsystems.test_memory import record
 from tests.subsystems.test_memory_integration import group_at
 
@@ -149,3 +149,33 @@ class MemoryLifecycleTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaisesRegex(ValueError, "Invalid Memory lifecycle schema"):
                 await store.start()
             self.assertEqual(database.read_bytes(), original)
+
+    async def test_invalid_original_keys_leave_format_one_unchanged(self):
+        for removed in (" UNIQUE", " NOT NULL", " PRIMARY KEY AUTOINCREMENT"):
+            with self.subTest(removed=removed), TemporaryDirectory() as directory:
+                database = Path(directory).resolve() / "memory.db"
+                with closing(sqlite3.connect(database)) as connection:
+                    connection.execute(SCHEMA.replace(removed, "", 1))
+                    connection.execute("PRAGMA user_version = 1")
+                    connection.execute(f"PRAGMA application_id = {APPLICATION_ID}")
+                    connection.execute("INSERT INTO records VALUES(1, 'old', 'k', 's', '{}', '2026-12-01')")
+                    connection.commit()
+                original = database.read_bytes()
+                with self.assertRaises((ValueError, sqlite3.DatabaseError)):
+                    await Store(str(database), enable_lifecycle=True).start()
+                self.assertEqual(database.read_bytes(), original)
+
+    async def test_migration_validation_failure_preserves_legacy_database(self):
+        with TemporaryDirectory() as directory:
+            database = Path(directory).resolve() / "memory.db"
+            await self._legacy(database)
+            original = database.read_bytes()
+            with patch("nymph_toolkit.subsystems.memory._lifecycle.validate",
+                       side_effect=ValueError("injected migration check failure")):
+                with self.assertRaisesRegex(ValueError, "injected migration check failure"):
+                    await Store(str(database), enable_lifecycle=True).start()
+            self.assertEqual(database.read_bytes(), original)
+            with closing(sqlite3.connect(database)) as connection:
+                self.assertEqual(connection.execute("PRAGMA user_version").fetchone(), (1,))
+                self.assertEqual(connection.execute("SELECT record_id FROM records ORDER BY sequence").fetchall(),
+                                 [("old",), ("kept",)])

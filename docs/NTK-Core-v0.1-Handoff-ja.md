@@ -1367,7 +1367,7 @@ factoryは`nymph_toolkit.subsystems.memory:factory`、設定は絶対ファイ�
 
 v1.18の開発候補では、言い換えをグループで指定して本文を検索できます。検索結果の原本ID・出典・区分を確認できます。Memory検索の設定（`docs/memory.md#memory-search`）
 
-明示操作で原本を新しいIDに置き換えるか、有効状態を失効できます。取得と検索は有効な記録を扱い、変更結果は命令IDで照会できます。改訂と論理忘却（`docs/memory.md#memory-lifecycle`）
+明示操作で原本を新しいIDに置き換えるか、有効状態を失効できます。取得と検索は有効な記録を扱い、変更結果は命令IDで照会できます。明示した形式移行の検証に失敗すると、旧形式と原本を保持します。改訂と論理忘却（`docs/memory.md#memory-lifecycle`）
 
 Cognitionの学習・訂正とSleepの過去周期は、元の原本ID・保存時点の履歴として残ります。現在の原本状態はMemoryのreferencesで確認します。失効IDを使う新規学習・訂正やSleep周期は拒否されます。置換先を使うときは、新IDを明示して教示・学習し、必要な周期を改めて要求します。履歴と有効性の判断（`docs/adr/0073-v1.18-derived-evidence-validity.md`）
 
@@ -6158,7 +6158,7 @@ result = await context.core.invoke(
 
 ### v1.18開発候補の明示改訂と論理忘却
 
-Memory設定で `enable_lifecycle = true` を指定し、 `MEMORY_LIFECYCLE_CONTRACT` を広告します。**既存データに対して有効化する前に、停止済みのDBをバックアップします。** 明示有効化で保存形式1を2へ移行します。旧コードで開く場合は移行前のDBを使います。
+Memory設定で `enable_lifecycle = true` を指定し、 `MEMORY_LIFECYCLE_CONTRACT` を広告します。**既存データに対して有効化する前に、停止済みのDBをバックアップします。** 明示有効化時に原本表の主キー・必須列・原本IDの一意制約を照合し、新しい履歴表の検証に成功してから形式2を確定します。移行時の検証失敗では形式1と元の記録を保持します。旧コードで開く場合は移行前のDBを使います。
 
 | 操作 | 結果 |
 |---|---|
@@ -15874,6 +15874,10 @@ py -3.12 -W error -m unittest tests.subsystems.test_memory_lifecycle tests.subsy
 ```
 
 This includes `test_scenario_budget_covers_multiple_individually_timely_writes` in the source suite and the lifecycle schema/rollback/restart cases. It is source-tree evidence, not a package/sdist result. Docs/API/Contracts/completion checks passed; the clean exact-commit Customer Docs build, full-page review, and current-head PR CI result are recorded in the PR validation summary. B18 integrated acceptance, public Release retrieval, Windows real sign-in, and OS sleep/resume remain separate and incomplete gates.
+
+### 統合候補での形式1の保全（2026-12-09）
+
+#269の合成DBで、原本IDの一意制約、必須列、主キーを個別に欠くケースを検証した。履歴表の検証失敗を注入したケースも含め、起動拒否後の形式1の全バイトが試験前と一致した。正規形式の移行・失効・再起動は既存試験でも確認した。
 
 ---
 

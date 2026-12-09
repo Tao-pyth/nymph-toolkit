@@ -43,6 +43,22 @@ async def settled(future):
     return future.result()
 
 
+def _validate_original_keys(connection):
+    # Check the constraints on which lifecycle references depend before upgrading
+    # legacy records. Inspect their semantics so equivalent index names are valid.
+    columns = connection.execute("PRAGMA table_info(records)").fetchall()
+    if columns[0][5] != 1 or any(not row[3] or row[5] for row in columns[1:]):
+        raise ValueError("Invalid Memory record constraints")
+    unique_indexes = connection.execute(
+        """SELECT name FROM pragma_index_list('records') WHERE "unique" = 1 AND partial = 0"""
+    ).fetchall()
+    for (index,) in unique_indexes:
+        fields = connection.execute("SELECT name FROM pragma_index_info(?) ORDER BY seqno", (index,)).fetchall()
+        if fields == [("record_id",)]:
+            return
+    raise ValueError("Memory lifecycle requires unique record IDs")
+
+
 class Store:
     def __init__(self, path, changed=None, *, enable_lifecycle=False):
         if type(path) is not str or not path or not Path(path).is_absolute():
@@ -95,11 +111,14 @@ class Store:
                 raise ValueError("Invalid Memory lifecycle version")
             if version == 1 and self.enable_lifecycle:
                 with _lifecycle.transaction(connection):
+                    _validate_original_keys(connection)
                     connection.execute(_lifecycle.SCHEMA)
+                    # Keep the old database usable if any check on the new table fails.
+                    _lifecycle.validate(connection)
                     connection.execute("PRAGMA user_version = 2")
-                version = 2
-            if version == 2:
+            elif version == 2:
                 _lifecycle.validate(connection)
+            if version == 2 or self.enable_lifecycle:
                 self.lifecycle = _lifecycle.Lifecycle(connection)
         except BaseException:
             connection.close()
