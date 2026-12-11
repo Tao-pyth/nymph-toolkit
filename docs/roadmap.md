@@ -500,3 +500,17 @@ Phase 1では [MC-09a CWU全件計数・計測費用と性能標本化の設計�
 | Phase 6 / v1.27 | MC-15/16で実測・推定・欠測と予算内の判断を区別する。 |
 
 全件計数を維持し、時間計測のみ標本化を許容する。計測CPU費用5%以内は努力目標であり、既存のメタ認知予算比率10%以下・睡眠時間予測誤差20%以下とは別の指標である。係数・標本率・時間窓・配置は各Issueで実験後に決定する。[ADR 0079追補](adr/0079-metacognition-foundation-proposal.md)・[受入案](acceptance.md#metacognition-acceptance)。
+
+## v1.19 Discord同意・用途制限の採用追補（2026-12-11）
+
+ユーザーの全面支持により[ADR 0080](adr/0080-discord-consent-and-data-policy.md)の高位方針を採用する。[マイルストーン29](https://github.com/Tao-pyth/nymph-toolkit/milestone/29)・親[#283](https://github.com/Tao-pyth/nymph-toolkit/issues/283)の既存ZIP移行とB19受入を維持し、以下を追加する。
+
+| 対応単位 | 成果・完了条件 |
+|---|---|
+| [#340 DC-01](https://github.com/Tao-pyth/nymph-toolkit/issues/340) | VC内同意カード、本人回答、継続grant・session許可、再参加通知、常時撤回 |
+| [#341 DC-02](https://github.com/Tao-pyth/nymph-toolkit/issues/341) | Strict既定維持、Selectiveは固定SDK・DAVE・話者分離・撤回の検証後に解禁、部分記録の明示 |
+| [#342 DC-03](https://github.com/Tao-pyth/nymph-toolkit/issues/342) | 用途制限、削除契約、保存時暗号化、プライバシー文書・公開判定。削除契約成立まで永続Memory無効 |
+
+#284で同意契約を、#286でZIPと同意UI/SDK境界を、#287で候補・Memory連携を、#288で統合受入を照合する。規約原文確認、合成試験、主要Docs同期を公開前に行う。学習・外部AI送信は禁止、一般操作・MCPは後続。実Discord接続を必須化しない。
+
+他Adapter/Subsystemの設計方針は[ADR 0081](adr/0081-adapter-capability-and-action-policy.md)へ記録した。具体契約・配分の確定は別判断とし、v1.20の読み取り専用Desktopと既存Self-Model/Agency計画を前倒し・破壊しない。

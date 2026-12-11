@@ -336,3 +336,7 @@ v0.4着手指示に基づき、以下をすべて親Issue #4・マイルスト�
 
 同一ブラウザー画面のランチャー操作は[#187](https://github.com/Tao-pyth/nymph-toolkit/issues/187)をv1.12.0・親#175配下へ先行登録し、[ADR 0041](adr/0041-browser-runtime-launcher.md)で範囲を採用した。
 Runtime停止・再起動は同じ親とマイルストーンの[#188](https://github.com/Tao-pyth/nymph-toolkit/issues/188)を先行登録し、[ADR 0042](adr/0042-browser-runtime-stop-and-restart.md)に判断を記録した。
+
+## 2026-12-11 v1.19採用追補
+
+マイルストーン29へ #340（継続同意）、#341（話者別取得検証）、#342（用途制限・削除）を登録。親 #283 と #284/#286/#287/#288 の本文に関連を記録した。GitHub上の実sub-issue関係は別途登録・確認を要する。ADR 0080/0081を参照。設計採用と実装受入を区別する。
