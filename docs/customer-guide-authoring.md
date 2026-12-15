@@ -1,6 +1,6 @@
 # 顧客向け主要Docsの更新・同期・配布
 
-[ADR 0030の後続決定](adr/0030-customer-docs-as-primary.md)・[#345](https://github.com/Tao-pyth/nymph-toolkit/issues/345)に従う。導入担当者・開発担当者向けの[Markdown原稿](customer-guide.md)（本文・表・Mermaid図・表紙）と[確認証跡](customer-guide.sources.json)が正本。PDF・HTMLは同じ原稿から作る。対象版と公開済み版は表紙で区別する。
+[ADR 0030の後続決定](adr/0030-customer-docs-as-primary.md)・[#345](https://github.com/Tao-pyth/nymph-toolkit/issues/345)に従う。導入担当者・開発担当者向けの[Markdown原稿](customer-guide.md)（本文・表・Mermaid図・表紙）と[確認証跡](customer-guide.sources.json)が正本。PDF・HTMLは同じ原稿から作る。対象版と公開済み版は表紙と証跡で区別する。将来の採用方針は、利用できる機能と区別して記載する。
 
 ## 変更PRで必ず行うこと
 
