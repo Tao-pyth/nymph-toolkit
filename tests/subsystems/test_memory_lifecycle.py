@@ -150,18 +150,47 @@ class MemoryLifecycleTests(unittest.IsolatedAsyncioTestCase):
                 await store.start()
             self.assertEqual(database.read_bytes(), original)
 
+    async def test_named_unique_index_preserves_originals_during_migration(self):
+        with TemporaryDirectory() as directory:
+            database = Path(directory).resolve() / "memory.db"
+            with closing(sqlite3.connect(database)) as connection:
+                connection.execute(SCHEMA.replace(" UNIQUE", "", 1))
+                connection.execute("CREATE UNIQUE INDEX legacy_ids ON records(record_id)")
+                connection.execute("PRAGMA user_version = 1")
+                connection.execute(f"PRAGMA application_id = {APPLICATION_ID}")
+            await self._legacy(database)
+
+            store = Store(str(database), enable_lifecycle=True)
+            await store.start()
+            try:
+                self.assertEqual((await store.execute("get", "old"))["content"], "港の観測は誤記。")
+                self.assertEqual((await store.execute("get", "kept"))["sequence"], 2)
+            finally:
+                await store.stop()
+            with closing(sqlite3.connect(database)) as connection:
+                self.assertEqual(connection.execute("PRAGMA user_version").fetchone(), (2,))
+
     async def test_invalid_original_keys_leave_format_one_unchanged(self):
-        for removed in (" UNIQUE", " NOT NULL", " PRIMARY KEY AUTOINCREMENT"):
-            with self.subTest(removed=removed), TemporaryDirectory() as directory:
+        cases = (
+            (" UNIQUE", None),
+            (" NOT NULL", None),
+            (" PRIMARY KEY AUTOINCREMENT", None),
+            (" UNIQUE", "CREATE UNIQUE INDEX partial_ids ON records(record_id) WHERE kind = 'k'"),
+            (" UNIQUE", "CREATE UNIQUE INDEX compound_ids ON records(record_id, kind)"),
+        )
+        for removed, index in cases:
+            with self.subTest(removed=removed, index=index), TemporaryDirectory() as directory:
                 database = Path(directory).resolve() / "memory.db"
                 with closing(sqlite3.connect(database)) as connection:
                     connection.execute(SCHEMA.replace(removed, "", 1))
+                    if index is not None:
+                        connection.execute(index)
                     connection.execute("PRAGMA user_version = 1")
                     connection.execute(f"PRAGMA application_id = {APPLICATION_ID}")
                     connection.execute("INSERT INTO records VALUES(1, 'old', 'k', 's', '{}', '2026-12-01')")
                     connection.commit()
                 original = database.read_bytes()
-                with self.assertRaises((ValueError, sqlite3.DatabaseError)):
+                with self.assertRaisesRegex(ValueError, "Invalid Memory record constraints|requires unique record IDs"):
                     await Store(str(database), enable_lifecycle=True).start()
                 self.assertEqual(database.read_bytes(), original)
 
