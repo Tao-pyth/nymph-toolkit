@@ -1,0 +1,364 @@
+"""Only synthetic observations, one private test HWND and an ungranted ZIP."""
+
+# SPDX-License-Identifier: Apache-2.0
+import asyncio
+from importlib.util import module_from_spec, spec_from_file_location
+import json
+import os
+from pathlib import Path
+import shutil
+import sqlite3
+import sys
+from tempfile import TemporaryDirectory
+import threading
+from types import SimpleNamespace
+import unittest
+from unittest.mock import AsyncMock, Mock
+
+from nymph_toolkit.adapter_packages import AdapterCatalog, AdapterPlanError, start_resident_configuration
+from nymph_toolkit.contracts import OperationFailure
+from nymph_toolkit.contracts.desktop import DESKTOP_KEY
+from nymph_toolkit.diagnostics import ConsoleQuery
+from tests.adapters.test_adapter_composition_start import _base
+from tools.build_adapter_zip import build_adapter
+
+PACKAGE = Path(__file__).resolve().parents[2] / "packages" / "desktop"
+spec = spec_from_file_location("_desktop_fixture", PACKAGE / "src/nymph_toolkit_desktop/__init__.py")
+adapter = module_from_spec(spec)
+sys.modules[spec.name] = adapter
+spec.loader.exec_module(adapter)
+policy = adapter.permissions
+native = adapter.windows
+
+
+class Signals:
+    failed = False
+
+    def __init__(self, foreground):
+        self.pending = set()
+        self.active = False
+
+    def start(self):
+        self.active = True
+
+    def stop(self):
+        self.active = False
+        self.pending.clear()
+
+    def drain(self):
+        values, self.pending = self.pending, set()
+        return values
+
+
+class DesktopTests(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self):
+        self.root = Path(self.enterContext(TemporaryDirectory())).resolve()
+        self.path = self.root / "test.db"
+        self.exe = self.root / "fake.exe"
+        self.exe.touch()
+        self.backend = Mock(Notifications=Signals)
+        self.backend.elevated.return_value = False
+        self.backend.unlocked.return_value = True
+        self.backend.foreground.return_value = ("observed", ("editor", 1, 2, 3))
+        self.backend.presence.return_value = {"editor": ("observed", True)}
+        self.context = SimpleNamespace(module_id="desktop", generation="gen", settings=SimpleNamespace(
+            max_frame_bytes=65536), provide=Mock(), core=SimpleNamespace(publish_usage=AsyncMock()))
+        self.config = {"policy": str(self.path), "run_id": "test"}
+        self.service = adapter.Desktop(self.context, self.config, self.backend)
+        await self.service.start()
+        self.addAsyncCleanup(self.service.stop)
+        self.operator = policy.connect(self.path)
+        self.addCleanup(self.operator.close)
+
+    def allow(self, scope="foreground", seconds=None):
+        return policy.change(self.operator, "editor", scope, executable=self.exe, seconds=seconds)
+
+    async def test_denied_partial_revoke_and_regrant(self):
+        service = self.service
+        await service.poll()
+        self.assertEqual((await service.status())["status"], "permission_denied")
+        self.backend.unlocked.assert_not_called()
+        self.backend.foreground.assert_not_called()
+        self.backend.presence.assert_not_called()
+        self.allow()
+        self.allow("presence")
+        await service.poll()
+        old = await service.snapshot()
+        self.assertEqual(len(old["observations"]), 2)
+        self.assertNotIn("fake.exe", json.dumps(old))
+        signals = service.notifications
+        signals.pending.add("foreground")
+        policy.change(self.operator, "editor", "foreground")
+        await service.poll()
+        self.assertFalse(signals.active)
+        self.assertFalse(signals.pending)
+        self.assertEqual(len((await service.snapshot())["observations"]), 1)
+        self.assertEqual((await service.read_events(old["cursor"]))["status"], "gap_detected")
+        self.backend.foreground.assert_called_once()
+        self.allow()
+        await service.poll()
+        self.assertNotIn(old["observations"][0]["authorization"][0]["grant_id"],
+                         json.dumps(await service.snapshot()))
+
+    async def test_revoke_during_sample(self):
+        self.allow()
+        started, finish = threading.Event(), threading.Event()
+
+        def slow(allowed):
+            started.set()
+            finish.wait(5)
+            return "observed", ("editor", 1, 2, 3)
+
+        self.backend.foreground.side_effect = slow
+        task = asyncio.create_task(self.service.poll())
+        self.assertTrue(await asyncio.to_thread(started.wait, 2))
+        revision = policy.change(self.operator, "editor", "foreground")
+        finish.set()
+        await task
+        snapshot = await self.service.snapshot()
+        self.assertEqual(snapshot["status"], "revoked")
+        self.assertEqual(snapshot["observations"], [])
+        self.assertFalse(self.service.history.events)
+        self.assertIsNone(self.service.notifications)
+        self.assertEqual(self.operator.execute("SELECT applied FROM policy").fetchone()[0], revision)
+
+    async def test_changes_and_loss(self):
+        self.allow()
+        service = self.service
+        await service.poll()
+        first = await service.snapshot()
+        for key in (3, 4, 3):
+            self.backend.foreground.return_value = "observed", ("editor", 1, 2, key)
+            service.notifications.pending.add("foreground")
+            await service.poll()
+        page = await service.read_events(first["cursor"], 1)
+        second = await service.read_events(page["cursor"])
+        self.assertEqual(len(second["events"]), 1)
+        original = first["observations"][0]["data"]
+        self.assertNotEqual(page["events"][0]["data"], original)
+        self.assertEqual(second["events"][0]["data"], original)
+        self.assertIsInstance(await service.read_events(page["cursor"], 129), OperationFailure)
+        service.history.max_count = 1
+        self.backend.foreground.return_value = "out_of_scope", None
+        service.notifications.pending.add("foreground")
+        await service.poll()
+        self.assertEqual((await service.snapshot())["observations"][0]["data"], {})
+        self.assertEqual((await service.read_events(first["cursor"]))["status"], "gap_detected")
+        self.assertGreater((await service.status())["dropped"], 0)
+        service.history.max_bytes = 1
+        await service.poll()
+        self.assertFalse(service.history.events)
+
+    async def test_lock_resume_gap_and_expiry(self):
+        self.allow()
+        service = self.service
+        await service.poll()
+        cursor = (await service.snapshot())["cursor"]
+        self.backend.unlocked.return_value = False
+        self.assertFalse((await service.snapshot())["observations"])
+        await service.poll()
+        self.backend.foreground.assert_called_once()
+        self.backend.unlocked.return_value = True
+        await service.poll()
+        self.assertEqual((await service.read_events(cursor))["status"], "gap_detected")
+        service.notifications.pending.add("gap")
+        self.assertFalse((await service.snapshot())["observations"])
+        self.allow(seconds=0.02)
+        await asyncio.sleep(0.04)
+        self.assertEqual((await service.status())["status"], "revoked")
+
+    async def test_failures_are_not_disappearance(self):
+        self.allow("presence")
+        await self.service.poll()
+        cursor = (await self.service.snapshot())["cursor"]
+        for status in ("os_access_denied", "target_gone", "unavailable"):
+            self.backend.presence.return_value = {"editor": (status, None)}
+            self.service.next_presence = 0
+            await self.service.poll()
+        events = (await self.service.read_events(cursor))["events"]
+        self.assertEqual([e["quality"]["status"] for e in events],
+                         ["os_access_denied", "target_gone", "unavailable"])
+        self.assertTrue(all("present" not in e["data"] for e in events))
+
+    async def test_profile_exclusion_and_db_contention(self):
+        self.allow()
+        other = adapter.Desktop(self.context, self.config, self.backend)
+        with self.assertRaises(sqlite3.OperationalError):
+            await other.start()
+        await self.service.poll()
+        self.service.db.execute("PRAGMA busy_timeout=0")
+        with policy.transaction(self.operator):
+            self.assertEqual(await self.service.snapshot(), {"status": "unavailable"})
+            self.assertIsNone(self.service.notifications)
+        await self.service.poll()
+        self.assertEqual((await self.service.status())["status"], "running")
+
+    async def test_expired_observations_and_previous_generation(self):
+        self.allow()
+        await self.service.poll()
+        cursor = (await self.service.snapshot())["cursor"]
+        result = await self.service.read_events(dict(cursor, generation="other"))
+        self.assertEqual(result["status"], "gap_detected")
+        self.service.history.expire(float("inf"))
+        snapshot = await self.service.snapshot()
+        self.assertEqual(snapshot["status"], "stale")
+        self.assertFalse(snapshot["observations"])
+        self.assertFalse(self.service.history.events)
+        self.assertEqual((await self.service.read_events(cursor))["status"], "gap_detected")
+
+    async def test_notification_overflow_and_unsupported(self):
+        signals = native.Notifications(False)
+        for _ in range(257):
+            signals._notify("foreground")
+        self.assertEqual(signals.drain(), {"gap", "foreground"})
+        self.backend.supported.return_value = False
+        with self.assertRaisesRegex(OSError, "unsupported"):
+            await adapter.Desktop(self.context, self.config, self.backend).start()
+        self.backend.supported.return_value = True
+        self.backend.elevated.return_value = True
+        with self.assertRaises(PermissionError):
+            await adapter.Desktop(self.context, self.config, self.backend).start()
+
+    async def test_scope_validation_and_consistent_app_ids(self):
+        self.allow()
+        with self.assertRaises(ValueError):
+            self.allow("title")
+        with self.assertRaises(ValueError):
+            policy.change(self.operator, "alias", "presence", executable=self.exe)
+        with self.assertRaises(ValueError):
+            self.allow(seconds=-1)
+        self.assertEqual(len((await self.service.status())["grants"]), 1)
+
+
+@unittest.skipUnless(native.supported() and not native.elevated(), "Windows 11 x64 standard user")
+class WindowsTests(unittest.IsolatedAsyncioTestCase):
+    async def test_synthetic_zip_cli_while_delivery_is_stopped(self):
+        root = Path(self.enterContext(TemporaryDirectory())).resolve()
+        catalog = AdapterCatalog(root)
+        catalog.refresh()
+        package = root / "desktop"
+        shutil.copytree(PACKAGE, package, ignore=shutil.ignore_patterns("__pycache__"))
+        source = package / "src/nymph_toolkit_desktop"
+        # Replace the whole acquisition module. The child has no native observation code.
+        (source / "windows.py").write_text("""
+def supported():
+    return True
+
+def elevated():
+    return False
+
+def unlocked():
+    return True
+
+def foreground(allowed):
+    return "observed", (next(iter(allowed.values())), 1, 2, 3)
+
+class Notifications:
+    failed = False
+    def __init__(self, foreground):
+        pass
+    def start(self):
+        pass
+    def drain(self):
+        return set()
+    def stop(self):
+        pass
+""", encoding="utf-8")
+        build_adapter(package, catalog.inbox)
+        catalog.refresh()
+        config = (package / "README.md").read_text(encoding="utf-8").split("```toml\n")[1].split("```")[0]
+        (root / "ntk.toml").write_text(config.replace("D:/ntk-config", root.as_posix()), encoding="utf-8")
+        exe = root / "dummy.exe"
+        exe.touch()
+
+        async def command(*args):
+            cli = await asyncio.create_subprocess_exec(
+                sys.executable, "-I", source / "permissions.py", root / "desktop.db", *args,
+                stdout=asyncio.subprocess.PIPE)
+            output, _ = await cli.communicate()
+            self.assertEqual(cli.returncode, 0, output)
+            self.assertEqual(json.loads(output)["status"], "applied")
+
+        group = _base(root)
+        group.enable_activities(clock_check_interval=.02)
+        async with start_resident_configuration(catalog, lambda: group, owner_id="requester",
+                                                state_directory=root / "resident") as launcher:
+            await launcher.open()
+            client = group.client("requester")
+            await client.bind(DESKTOP_KEY, "desktop", timeout=5)
+            await launcher.stop_delivery()
+            await command("grant", "fixture", "foreground", exe, "--allow-lock-check")
+            async with asyncio.timeout(5):
+                while True:
+                    state = await client.invoke(DESKTOP_KEY, "snapshot", timeout=5)
+                    if state.get("observations"):
+                        break
+                    await asyncio.sleep(.05)
+            self.assertEqual(state["observations"][0]["data"]["app_id"], "fixture")
+            await command("revoke", "fixture", "foreground")
+            await launcher.open()
+            after = await client.invoke(DESKTOP_KEY, "snapshot", timeout=5)
+            self.assertEqual(after["status"], "revoked")
+            self.assertEqual(after["observations"], [])
+            self.assertEqual(after["run_id"], state["run_id"])
+            self.assertEqual(after["generation"], state["generation"])
+            page = await client.invoke(DESKTOP_KEY, "read_events", state["cursor"], timeout=5)
+            self.assertEqual(page["status"], "gap_detected")
+            self.assertFalse(page["events"])
+
+    def test_private_window_and_stale_handle(self):
+        hwnd = native.user.CreateWindowExW(0, "STATIC", None, 0x80000000, 0, 0, 1, 1, None, None, None, None)
+        self.assertTrue(hwnd)
+        try:
+            self.assertEqual(native.identify(hwnd, {})[0], "out_of_scope")
+            allowed = {os.path.normcase(str(Path(exe).resolve())): "test"
+                       for exe in (sys.executable, sys._base_executable)}
+            self.assertEqual(native.identify(hwnd, allowed)[0], "observed")
+        finally:
+            self.assertTrue(native.user.DestroyWindow(hwnd))
+        self.assertEqual(native.identify(hwnd, allowed), ("target_gone", None))
+
+    async def test_resident_zip_denied_and_reconnect(self):
+        root = Path(self.enterContext(TemporaryDirectory())).resolve()
+        catalog = AdapterCatalog(root)
+        catalog.refresh()
+        build_adapter(PACKAGE, catalog.inbox)
+        catalog.refresh()
+        config = (PACKAGE / "README.md").read_text(encoding="utf-8").split("```toml\n")[1].split("```")[0]
+        config = config.replace("D:/ntk-config", root.as_posix())
+        path = root / "ntk.toml"
+
+        def group_factory():
+            group = _base(root)
+            group.enable_activities(clock_check_interval=.02)
+            return group
+
+        def start():
+            queries = {"desktop": ConsoleQuery("Desktop", "desktop", DESKTOP_KEY, "status", ("status",))}
+            return start_resident_configuration(catalog, group_factory, owner_id="requester",
+                                                state_directory=root / "resident", queries=queries)
+
+        path.write_text(config.replace('"process"', '"local"'), encoding="utf-8")
+        with self.assertRaises(AdapterPlanError) as invalid:
+            async with start():
+                self.fail("Desktop ran locally")
+        self.assertEqual(invalid.exception.code, "placement")
+        self.assertFalse((root / "ntk.lock").exists())
+        path.write_text(config, encoding="utf-8")
+        async with start() as launcher:
+            group = launcher.diagnostics.group
+            await launcher.open()
+            client = group.client("requester")
+            await client.bind(DESKTOP_KEY, "desktop", timeout=5)
+            before = await client.invoke(DESKTOP_KEY, "status", timeout=5)
+            self.assertEqual(before["status"], "permission_denied")
+            self.assertEqual(before["run_id"], launcher.diagnostics.run_id)
+            await launcher.stop_delivery()
+            state = await client.invoke(DESKTOP_KEY, "snapshot", timeout=5)
+            self.assertEqual(state["observations"], [])
+            await launcher.open()
+            console = await launcher.diagnostics._query("desktop", {})
+            self.assertEqual(console["values"]["status"], "permission_denied")
+            self.assertEqual(await client.invoke(DESKTOP_KEY, "status", timeout=5), before)
+        self.assertTrue((root / "ntk.lock").exists())
+        self.assertFalse(list((root / "adapters/runs").iterdir()))
