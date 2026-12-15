@@ -339,4 +339,6 @@ Runtime停止・再起動は同じ親とマイルストーンの[#188](https://g
 
 ## 2026-12-11 v1.19採用追補
 
-マイルストーン29へ #340（継続同意）、#341（話者別取得検証）、#342（用途制限・削除）を登録。親 #283 と #284/#286/#287/#288 の本文に関連を記録した。GitHub上の実sub-issue関係は別途登録・確認を要する。ADR 0080/0081を参照。設計採用と実装受入を区別する。
+2026年12月15日、[v1.19.0](https://github.com/Tao-pyth/nymph-toolkit/milestone/29) の親 [#283](https://github.com/Tao-pyth/nymph-toolkit/issues/283) に、[#340 継続同意](https://github.com/Tao-pyth/nymph-toolkit/issues/340)、[#341 話者別取得検証](https://github.com/Tao-pyth/nymph-toolkit/issues/341)、[#342 用途制限・削除](https://github.com/Tao-pyth/nymph-toolkit/issues/342) をGitHubの子Issueとして登録した。親の一覧は既存の #284〜#288 と合わせて8件で、追加した3件の親とマイルストーンも確認した。
+
+[ADR 0080](adr/0080-discord-consent-and-data-policy.md) と [ADR 0081](adr/0081-adapter-capability-and-action-policy.md) は設計方針の採用を記録する。#284 で同意と保持、#286 で音声の取得範囲、#287 で候補と保存の条件を照合し、#288 で統合受入を行う。子Issueの登録時点では追加分の実装・受入は未完了。

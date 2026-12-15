@@ -511,6 +511,6 @@ Phase 1では [MC-09a CWU全件計数・計測費用と性能標本化の設計�
 | [#341 DC-02](https://github.com/Tao-pyth/nymph-toolkit/issues/341) | Strict既定維持、Selectiveは固定SDK・DAVE・話者分離・撤回の検証後に解禁、部分記録の明示 |
 | [#342 DC-03](https://github.com/Tao-pyth/nymph-toolkit/issues/342) | 用途制限、削除契約、保存時暗号化、プライバシー文書・公開判定。削除契約成立まで永続Memory無効 |
 
-#284で同意契約を、#286でZIPと同意UI/SDK境界を、#287で候補・Memory連携を、#288で統合受入を照合する。規約原文確認、合成試験、主要Docs同期を公開前に行う。学習・外部AI送信は禁止、一般操作・MCPは後続。実Discord接続を必須化しない。
+#284で同意契約を、#286でZIPと同意UI/SDK境界を、#287で候補・Memory連携を、#288で統合受入を照合する。実装前に規約原文の適用範囲を確認する。実装・契約を変更するPRで主要Docsを同期し、合成試験と文書検証の結果を公開判定で確認する。学習・外部AI送信は禁止、一般操作・MCPは後続。実Discord接続を必須化しない。
 
 他Adapter/Subsystemの設計方針は[ADR 0081](adr/0081-adapter-capability-and-action-policy.md)へ記録した。具体契約・配分の確定は別判断とし、v1.20の読み取り専用Desktopと既存Self-Model/Agency計画を前倒し・破壊しない。
