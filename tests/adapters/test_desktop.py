@@ -2,7 +2,9 @@
 
 # SPDX-License-Identifier: Apache-2.0
 import asyncio
+from contextlib import redirect_stdout
 from importlib.util import module_from_spec, spec_from_file_location
+from io import StringIO
 import json
 import os
 from pathlib import Path
@@ -13,7 +15,7 @@ from tempfile import TemporaryDirectory
 import threading
 from types import SimpleNamespace
 import unittest
-from unittest.mock import AsyncMock, Mock
+from unittest.mock import AsyncMock, Mock, patch
 
 from nymph_toolkit.adapter_packages import AdapterCatalog, AdapterPlanError, start_resident_configuration
 from nymph_toolkit.contracts import OperationFailure
@@ -166,6 +168,129 @@ class DesktopTests(unittest.IsolatedAsyncioTestCase):
         self.allow(seconds=0.02)
         await asyncio.sleep(0.04)
         self.assertEqual((await service.status())["status"], "revoked")
+
+    async def _prime_history(self):
+        self.allow()
+        self.allow("presence")
+        cursor = (await self.service.snapshot())["cursor"]
+        await self.service.poll()
+        self.assertEqual(len((await self.service.read_events(cursor))["events"]), 2)
+        return cursor
+
+    async def _assert_invalidated(self, cursor):
+        service = self.service
+        self.assertFalse(service.history.current)
+        self.assertFalse(service.history.events)
+        self.assertFalse(service.history.windows)
+        self.assertEqual((await service.status())["status"], "unavailable")
+        self.assertEqual((await service.snapshot())["observations"], [])
+        page = await service.read_events(cursor)
+        self.assertEqual((page["status"], page["events"], page["cursor"]), ("gap_detected", [], None))
+        await service.poll()
+        self.assertEqual(len((await service.snapshot())["observations"]), 2)
+
+    async def test_session_check_fails_between_queries(self):
+        cursor = await self._prime_history()
+        self.service.next_foreground = self.service.next_presence = 0
+        self.backend.foreground.return_value = ("observed", ("editor", 1, 2, 4))
+        # The session is unavailable just before presence, then immediately recovers.
+        checks = iter((True, True, False))
+        self.backend.unlocked.side_effect = lambda: next(checks, True)
+        await self.service.poll()
+        self.backend.presence.assert_called_once()
+        await self._assert_invalidated(cursor)
+
+    async def test_session_unknown_before_foreground_stops_whole_sample(self):
+        cursor = await self._prime_history()
+        self.service.next_foreground = self.service.next_presence = 0
+        checks = iter((True, False))
+        self.backend.unlocked.side_effect = lambda: next(checks, True)
+        await self.service.poll()
+        self.backend.foreground.assert_called_once()
+        self.backend.presence.assert_called_once()
+        await self._assert_invalidated(cursor)
+
+    async def test_lock_during_snapshot_copy(self):
+        cursor = await self._prime_history()
+        original = adapter.deepcopy
+
+        def lock(value):
+            self.backend.unlocked.return_value = False
+            return original(value)
+
+        with patch.object(adapter, "deepcopy", lock):
+            reply = await self.service.snapshot()
+        self.backend.unlocked.return_value = True
+        self.assertEqual((reply["status"], reply["observations"]), ("unavailable", []))
+        await self._assert_invalidated(cursor)
+
+    async def test_session_or_gap_during_history_copy(self):
+        for signal in ("session", "gap", "unknown"):
+            with self.subTest(signal=signal):
+                cursor = await self._prime_history()
+                history = self.service.history
+                read = history.read
+
+                def notify(*args):
+                    page = read(*args)
+                    if signal == "unknown":
+                        self.backend.unlocked.return_value = False
+                    else:
+                        self.service.notifications.pending.add(signal)
+                    return page
+
+                with patch.object(history, "read", notify):
+                    page = await self.service.read_events(cursor)
+                self.backend.unlocked.return_value = True
+                self.assertEqual((page["status"], page["events"], page["cursor"]), ("gap_detected", [], None))
+                await self._assert_invalidated(cursor)
+
+    async def test_expiry_during_history_copy(self):
+        history = self.service.history
+        with patch.object(adapter, "time") as clock:
+            clock.monotonic.return_value = 0
+            clock.time.return_value = 100
+            cursor = await self._prime_history()
+            # Refresh both unchanged values without extending the original event TTL.
+            clock.monotonic.return_value = 10
+            clock.time.return_value = 110
+            await self.service.poll()
+            expiry = 100 + history.lifetime
+            read = history.read
+            clock.time.return_value = expiry - 1
+
+            def expire(*args):
+                page = read(*args)
+                clock.time.return_value = expiry
+                return page
+
+            with patch.object(history, "read", expire):
+                page = await self.service.read_events(cursor)
+            self.assertEqual(len((await self.service.snapshot())["observations"]), 2)
+        self.assertEqual((page["status"], page["events"]), ("gap_detected", []))
+
+    async def test_cli_status_uses_one_read_snapshot(self):
+        self.operator.execute("PRAGMA journal_mode=WAL")
+        revision = self.allow()
+        await self.service.poll()
+        read_grants = policy.grants
+
+        def concurrent_revoke(reader, now):
+            # A second connection can commit between SELECTs in WAL mode.
+            policy.change(self.operator, "editor", "foreground")
+            return read_grants(reader, now)
+
+        with patch.object(sys, "argv", ["permissions.py", str(self.path), "status"]):
+            with patch.object(policy, "grants", concurrent_revoke), redirect_stdout(StringIO()) as output:
+                policy.main()
+            before = json.loads(output.getvalue())
+            with redirect_stdout(StringIO()) as output:
+                policy.main()
+            after = json.loads(output.getvalue())
+        self.assertEqual((before["revision"], before["applied"]), (revision, revision))
+        self.assertEqual(before["grants"], [
+            {"app_id": "editor", "scope": "foreground", "revision": revision, "until": None}])
+        self.assertEqual(after, {"revision": revision + 1, "applied": revision, "grants": []})
 
     async def test_failures_are_not_disappearance(self):
         self.allow("presence")

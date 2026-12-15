@@ -81,6 +81,9 @@ class Desktop:
                 self.state = "revoked" if revision else "permission_denied"
             self.db.execute("UPDATE policy SET applied=?", (revision,))
             self.allowed, self.revision = active, revision
+        self._expire(now)
+
+    def _expire(self, now):
         self.history.expire(now)
         if self.history.stale:
             self._pause()
@@ -98,9 +101,14 @@ class Desktop:
 
     def _sample(self, foreground, presence):
         results = {}
-        if foreground and self.backend.unlocked():
+        # A failed check invalidates the entire batch, even if the next check succeeds.
+        if foreground:
+            if not self.backend.unlocked():
+                return None
             results[None] = (time.time(), self.backend.foreground(foreground))
-        if presence and self.backend.unlocked():
+        if presence:
+            if not self.backend.unlocked():
+                return None
             now = time.time()
             results.update({app: (now, result) for app, result in self.backend.presence(presence).items()})
         return results
@@ -137,7 +145,9 @@ class Desktop:
                     if before is not self.allowed:
                         return
                     pending = self._signals()
-                    if pending & {"session", "gap"} or not self.backend.unlocked():
+                    if pending & {"session", "gap"}:
+                        return
+                    if results is None or not self.backend.unlocked():
                         self._pause()
                         return
                     for app, (stamp, result) in results.items():
@@ -155,6 +165,13 @@ class Desktop:
             await self.poll()
             await asyncio.sleep(0.2)
 
+    def _check_session(self):
+        if self.allowed:
+            unlocked = self.backend.unlocked()
+            self._signals()
+            if not unlocked and self.state != "unavailable":
+                self._pause()
+
     async def _reply(self, operation, cursor=None, limit=None):
         async with self.guard:
             if self.db is None:
@@ -162,10 +179,8 @@ class Desktop:
             try:
                 with transaction(self.db):
                     self._refresh()
-                    if self.allowed:
-                        self._signals()
-                        if not self.backend.unlocked() and self.state != "unavailable":
-                            self._pause()
+                    self._check_session()
+                    sequence = self.history.sequence
                     reply = dict(self.history.identity, status=self.state, revision=self.revision)
                     if operation == "status":
                         reply.update(grants=[dict(app_id=g.app, scope=g.scope, grant_id=g.token,
@@ -179,10 +194,22 @@ class Desktop:
                         if not isinstance(page, dict):
                             return page
                         reply.update(page)
+                    # BEGIN IMMEDIATE excludes concurrent policy changes, but neither
+                    # a session transition nor expiry waits for a response copy.
+                    self._check_session()
                     now = time.time()
                     if any(g.until is not None and g.until <= now for g in self.allowed.values()):
                         self._refresh()
                         return {"status": "stale"}
+                    self._expire(now)
+                    if operation == "events":
+                        if cursor["sequence"] < self.history.floor:
+                            reply.update(status="gap_detected", events=[], cursor=None)
+                    elif sequence != self.history.sequence:
+                        # A reset invalidates every previously copied observation.
+                        reply["status"] = self.state
+                        if operation == "snapshot":
+                            reply.update(cursor=self.history.cursor(), observations=[])
                     return reply
             except sqlite3.Error:
                 self._clear()

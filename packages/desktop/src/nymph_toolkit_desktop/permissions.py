@@ -105,10 +105,14 @@ def main():
     args = parser.parse_args()
     with closing(connect(args.policy)) as db:
         if args.action == "status":
-            revision, applied = db.execute("SELECT revision,applied FROM policy").fetchone()
+            # Keep both SELECTs on one snapshot without reserving the writer slot.
+            with db:
+                db.execute("BEGIN")
+                revision, applied = db.execute("SELECT revision,applied FROM policy").fetchone()
+                active = grants(db, time.time())
             print(json.dumps({"revision": revision, "applied": applied, "grants": [
                 {"app_id": g.app, "scope": g.scope, "revision": g.revision, "until": g.until}
-                for g in grants(db, time.time()).values()]}))
+                for g in active.values()]}))
             return
         revision = change(db, args.app, args.scope, executable=getattr(args, "executable", None),
                           seconds=getattr(args, "seconds", None))
