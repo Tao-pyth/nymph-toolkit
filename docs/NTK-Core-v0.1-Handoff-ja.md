@@ -12177,7 +12177,7 @@ ComputeProfileは処理種別の `r = W/T` を計測し、指数移動平均 `r�
 
 ## NTK開発ロードマップ
 
-R36・ADR 0030（`docs/adr/0030-customer-docs-as-primary.md`）により、顧客向けMarkdown・PDF・HTMLも各段階の主要Docsとする。機能・契約・利用・制約・公開状態の変更と同じPRで本文/図を更新し、同期検査・生成・全ページ確認を行う。継続受入（`docs/acceptance.md`）と更新手順（`docs/customer-guide-authoring.md`）に従い、各版の機能配分は変更しない。
+R36・ADR 0030（`docs/adr/0030-customer-docs-as-primary.md`）により、顧客向けMarkdown・PDF・HTMLも各段階の主要Docsとする。機能・契約・利用・制約・公開状態の変更と同じPRで本文・図・表紙と理由付き証跡を同期する。PDF/HTMLはmainの3暦日ごとの変更時と随時に生成し、正式公開前は最終SHAで全形式照合と全ページ確認を行う。継続受入（`docs/acceptance.md`）と更新手順（`docs/customer-guide-authoring.md`）に従い、各版の機能配分は変更しない。
 
 最終目標は、経験を通じて知識・言語・行動能力・人格を発達させ、自ら考え、学び、活動できる人工人格Nymphである。R7のProject Vision（`docs/vision.md`）を到達像とし、完成を特定のバージョンへ固定しない。以下の各段階は、その基盤と能力を検証する開発計画である。
 
@@ -12980,14 +12980,11 @@ ADR 0029（`docs/adr/0029-v1.3-cognition-learning.md`）と検証記録（`docs/
 
 ### R36 顧客向け主要Docsの継続受入
 
-ADR 0030（`docs/adr/0030-customer-docs-as-primary.md`）に基づき、以後の各版・変更で次を確認する。検証結果は顧客資料の記録（`docs/validation/customer-guide.md`）と対象Issue/PRへ残す。
+ADR 0030の後続決定（`docs/adr/0030-customer-docs-as-primary.md`）と更新手順（`docs/customer-guide-authoring.md`）に基づき、次を確認する。結果は顧客資料の記録（`docs/validation/customer-guide.md`）と対象Issue/PRへ残す。未反映の既存PRでは従来の検査・生成・表示確認を維持する。
 
-- Markdownの説明・表・図が、対象コミットの機能・契約・利用手順・制約と一致する。開発候補と公開版を明示する。
-- 主要Docs・実装の追加/変更/削除を確認し、理由付きの証跡を更新する。ハッシュ一致だけで内容の正しさを認定しない。
-- cleanな同一コミットからMarkdown・PDF・HTML・生成JSONを揃え、版・参照SHA・本文・成果物ハッシュの検査を通す。
-- 全PDFページを画像で目視し、日本語・図・表・コード・フッターを確認する。HTMLの本文・図は外部スクリプトなしで表示できる。
-- 必須のCustomer Docs CIが成功し、同じSHAのartifactを取得できる。既存の製品8環境の検証も維持する。
-- 引継ぎ書を同期し、正式公開時は同タグの一式をReleaseへ保存する。過去のタグ/添付を差し替えない。
+- 変更PRでMarkdownの本文・表・図・表紙を機能・契約・利用・制約・公開状態と照合し、影響なしも理由を記録する。必須のCustomer Docsで原稿・証跡・リンク・引継ぎ書を検査する。既存の製品8環境の検証も維持する。
+- mainの3暦日ごとの変更時プレビューや随時生成ではクリーンな同一SHAのMarkdown・PDF・HTML・JSONを揃え、版・参照SHA・配置・本文・ハッシュを検査する。HTMLの本文・図は外部スクリプトなしで表示できる。
+- 正式公開前は開発プレビューと分けて、最終タグの解決SHAまたは確定SHAで同じ検査を行う。全PDFページを表示して日本語・図・表・コード・フッターを確認し、Markdown・PDF・HTMLを照合する。同じSHAで検証済みの有効な一式だけをReleaseへ保存し、過去のタグ・添付は差し替えない。
 
 ### B04：v1.4の採用受入
 
@@ -13456,6 +13453,10 @@ v1.xの案、本番Subsystem/Adapter、分散実行や複製・移植・伝播�
 収録元 `docs/validation/customer-guide.md`
 
 ## 顧客向け契約・利用ガイドの検証記録
+
+### 生成時期の分離（#345）
+
+v1.17開発候補の表紙、19章の導入、21章の契約と機能図を照合した。製品の機能・制約・公開版に変更はない。初回候補 6a1e1bb のクリーンなWindows環境でPlaywright Chromiumから開発プレビューと公開検証用を別々に生成した。各50ページ・37図について原稿、HTML、PDF、ハッシュと配置の検査、全ページのPNG出力が成功した。開発プレビューと異なる対象SHAを公開検査で拒否した。最終SHAの表示レビュー・CIと定期実行の状態は[追跡Issue](https://github.com/Tao-pyth/nymph-toolkit/issues/345)に記録する。
 
 ### v1.12.0配布用スナップショット（#183）
 
