@@ -140,3 +140,8 @@ Memory原本とCognition学習の削除、睡眠活動の循環、人格の自�
 ## 認知資産・処理計測・睡眠計画
 
 [ADR 0079](0079-metacognition-foundation-proposal.md)は、MC-01〜16の設計提案、既存契約、移行と実装前の判断を整理する。
+
+## 2026-12-11 採用方針追補
+
+- [ADR 0080 Discordの継続同意・話者別取得・データ用途制限](0080-discord-consent-and-data-policy.md)：ユーザー承認による高位方針採用。#283/#284/#286/#287/#288、#340〜#342。詳細設計・受入は未完了。
+- [ADR 0081 Adapterの能力定義・認可・自己認識への接続](0081-adapter-capability-and-action-policy.md)：ユーザー承認による高位設計方針採用。既存契約照合、具体API・配置・実装時期は後続判断。
