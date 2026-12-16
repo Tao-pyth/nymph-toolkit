@@ -15,14 +15,15 @@ const root = path.resolve(here, '../..');
 const source = path.join(root, 'docs/customer-guide.md');
 const out = path.join(root, 'output/pdf');
 const args = process.argv.slice(2);
-let executablePath;
+let executablePath, releaseSha;
 let python = process.env.NTK_DOCS_PYTHON || 'python';
 let ref = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
 for (let i = 0; i < args.length; i++) {
   if (args[i] === '--browser' && args[i + 1]) executablePath = path.resolve(args[++i]);
+  else if (args[i] === '--release-sha' && args[i + 1]) releaseSha = args[++i];
   else if (args[i] === '--ref' && args[i + 1]) ref = args[++i];
   else if (args[i] === '--python' && args[i + 1]) python = args[++i];
-  else throw new Error('Usage: node build.mjs [--browser PATH] [--ref CURRENT_COMMIT] [--python PATH]');
+  else throw new Error('Usage: node build.mjs [--browser PATH] [--ref CURRENT_COMMIT] [--release-sha SHA] [--python PATH]');
 }
 execFileSync(python, ['tools/check_customer_docs.py'], { cwd: root, stdio: 'inherit' });
 const reviewPath = path.join(root, 'docs/customer-guide.sources.json');
@@ -32,6 +33,11 @@ const head = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: '
 ref = execFileSync('git', ['rev-parse', '--verify', '--end-of-options', `${ref}^{commit}`], { cwd: root, encoding: 'utf8' }).trim();
 if (ref !== head) throw new Error('Customer artifacts must reference the checked-out commit');
 const dirty = Boolean(execFileSync('git', ['status', '--porcelain'], { cwd: root, encoding: 'utf8' }).trim());
+if (releaseSha !== undefined && (dirty || releaseSha !== head)) {
+  throw new Error('Release requires a clean checkout at the exact target SHA');
+}
+const purpose = releaseSha === undefined ? 'preview' : 'release';
+const label = purpose === 'preview' ? '開発プレビュー · ' : '';
 const status = review.status === 'development' ? '開発候補' : '公開済み';
 const require = createRequire(import.meta.url);
 const mermaidRoot = path.dirname(require.resolve('mermaid/package.json'));
@@ -56,11 +62,11 @@ const sections = raw.split(/\n<!-- pagebreak -->\n/);
 const diagrams = (raw.match(/^```mermaid$/gm) || []).length;
 const style = await fs.readFile(path.join(here, 'print.css'), 'utf8');
 const pages = sections.map((s, i) => `<article class="sheet ${i === 0 ? 'cover' : ''}">
-  <header><b>NYMPH TOOLKIT</b><span>v${escape(review.version)} ${status} · 契約・利用ガイド</span></header>
+  <header><b>NYMPH TOOLKIT</b><span>${label}v${escape(review.version)} ${status} · 契約・利用ガイド</span></header>
   <main>${marked.parse(s, { renderer, gfm: true })}</main>
   <footer><span>NTK / ${escape(review.reviewed_on)} / Apache-2.0</span><b>${String(i + 1).padStart(2, '0')} / ${sections.length}</b></footer>
 </article>`).join('\n');
-const html = `<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="ntk-source-sha256" content="${sourceHash}"><meta name="ntk-reference" content="${ref}"><title>NTK 契約・利用ガイド v${escape(review.version)}</title><style>${style}</style></head><body>${pages}</body></html>`;
+const html = `<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="ntk-source-sha256" content="${sourceHash}"><meta name="ntk-purpose" content="${purpose}"><meta name="ntk-reference" content="${ref}"><title>NTK 契約・利用ガイド v${escape(review.version)}</title><style>${style}</style></head><body>${pages}</body></html>`;
 const server = http.createServer(async (req, res) => {
   try {
     const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
@@ -134,7 +140,7 @@ try {
   }
   const files = {};
   for (const ext of ['.md', '.pdf', '.html']) files[stem + ext] = await hashFile(path.join(out, stem + ext));
-  const manifest = { source: 'docs/customer-guide.md', reference: ref,
+  const manifest = { source: 'docs/customer-guide.md', reference: ref, purpose, generated_at: new Date().toISOString(),
     version: review.version, status: review.status, working_tree_dirty: dirty,
     source_sha256: sourceHash, review_sha256: await hashFile(reviewPath),
     generator_inputs: generatorInputs, files,

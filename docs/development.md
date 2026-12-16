@@ -66,8 +66,8 @@ DocumentとCognitionのZIP実行例は、本体だけを導入した仮想環境
 | 対象 | 検証内容 |
 | --- | --- |
 | 作業ブランチへのpush | Ubuntu・Python 3.12の1環境で文書同期、公開API・契約・採用64項目、Runtimeの基本動作と接続・登録契約を確認する。 |
-| PRの作成・更新・再オープン | マージ予定の状態をWindows・Ubuntu × Python 3.12〜3.15の8環境で検証する。各環境で文書同期を先に確認し、ソースとwheelの全件テスト、実行例、短い4配置負荷を実行する。VoiceとAIの依存別検証も行う。Customer DocsはPRの先頭コミットから1回生成する。 |
-| 既定ブランチまたはタグへのpush | 対象コミットでPRと同じ全件・配布・依存別検証を行い、Customer Docsを生成する。 |
+| PRの作成・更新・再オープン | マージ予定の状態をWindows・Ubuntu × Python 3.12〜3.15の8環境で検証する。各環境で文書同期を先に確認し、ソースとwheelの全件テスト、実行例、短い4配置負荷を実行する。VoiceとAIの依存別検証も行う。Customer DocsはPR先頭で原稿・証跡・リンク・引継ぎ書を検査する。 |
+| 既定ブランチまたはタグへのpush | 対象コミットでPRと同じ全件・配布・依存別検証を行い、Customer Docsで原稿を検査する。タグではそのSHAの公開用資料も生成・検査する。 |
 
 同じ通常PRを更新すると古い実行は自動で中止される。既定ブランチ・タグへのpush、手動の再実行、#169の診断対象ブランチ（`codex/v1.9-sleep`）のPR、Runtime診断の受入（PR #204または`codex/181-runtime-diagnostics`のPR）はそれぞれ独立して完了まで実行できる。
 
@@ -201,7 +201,7 @@ Docs編集後は `python tools/build_handoff.py` で引継ぎ書を再生成し�
 
 ## 顧客向け資料の配布版
 
-[契約・利用ガイド](customer-guide.md)のMarkdown・PDF・HTMLは主要Docsであり、機能・契約・利用・制約変更時の同期・生成・検証を必須とする。生成依存はPython製品の実行環境とは分離する。[生成と表示確認の手順](customer-guide-authoring.md)に従い、本文・図・APIの照合、全ページの表示、引継ぎ書同期を確認する。Node依存をNTK実行時や通常のwheel検証へ追加しない。結果は[顧客資料の検証記録](validation/customer-guide.md)へ記録する。
+[契約・利用ガイド](customer-guide.md)の原稿と理由付き証跡は変更PRで同期する。mainの開発版は3暦日ごとの変更時に生成する。レイアウト変更などの随時確認と、正式公開前の同一SHAでの全形式照合・全ページ表示は[生成と表示確認の手順](customer-guide-authoring.md)に従う。生成依存はPython製品の実行環境や通常のwheel検証から分離する。
 
 ## v1.0で確立した接続契約の確認
 

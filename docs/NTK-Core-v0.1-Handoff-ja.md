@@ -54,7 +54,7 @@ R34でPR #116レビュー・マージ・v1.2.0公開と公開後確認・課題�
 
 R35でv1.3 CognitionとMemory連携の開発が指示された。親#13・子#119〜#122をコード変更前に登録し、ADR 0029で区切り/概念ラベル付きの初期学習、根拠・保存・失敗/取消・B03を具体化した。初期入力方式は2026年11月23日の補足回答でユーザーが明示採用し、詳細アルゴリズム・API・具体値はCodexの実装判断と区別する。自然言語理解の完成ではない。公開v1.2と開発候補を区別し、利用資料・検証記録・10番目の例を収録する。後続の資料整合点検とこの説明の同期は#122へ変更前に範囲を追加した。今回はレビュー用PRまで。
 
-R36で顧客向けMarkdown・PDF・HTMLも主要Docsとし、対象コミットの実装と常に同期することが明示指示された。親#13の子#124・#125を変更前に登録し、ADR 0030へ採用方針を記録した。原稿・図・公開状態の更新、同期証跡、必須CI生成、全ページの表示確認を行う。開発候補と公開版を区別し、過去の公開スナップショットは保持する。
+R36で顧客向けMarkdown・PDF・HTMLも主要Docsとし、対象コミットの実装と常に同期することが明示指示された。親#13の子#124・#125を変更前に登録し、ADR 0030へ採用方針を記録した。2026年12月15日の後続判断（#345）により変更PRでは原稿・図・表紙と理由付き証跡を同期し、必須CIで検査する。PDF/HTMLは3暦日ごとの変更時・随時に生成し、正式公開前は最終SHAで全形式を照合して全ページを表示する。開発候補と公開版を区別し、過去の公開スナップショットは保持する。
 
 R37でv1.10まで実装・検証を反復する目標が指示された。v1.4は親#14・子#126〜#130を先行登録し、ADR 0031で対話・Web入力・学習注釈訂正を具体化。具体API・数値はCodexの実装判断として区別する。前段PR #123は未マージで、公開版v1.2と開発候補v1.4を分ける。v1.5は親#15・子#132〜#136、ADR 0032で活動選択・変更判断・決定保存とB05を具体化した。v1.6は親#16・子#138〜#142、ADR 0034で活動循環とCore適用・B06を具体化した。v1.7は親#17・子#144〜#148、ADR 0035でPersonaの保持/外部修正/履歴とB07を具体化した。v1.8は親#18・子#151〜#155、ADR 0036でPersona参照・動機の重み・履歴とB08を具体化した。v1.9は親#19・子#157〜#161、ADR 0037でSleep所有の統合根拠/忘却・夢/人格修正案とB09を具体化した。v1.10は親#20・子#163〜#168、ADR 0038で睡眠活動・音声受信/ASR・同意/保持とB10を具体化した。実Discordと先行#169を含む最終受入・主要Docs同期を継続し、途中版だけで全体目標を完了としない。
 
@@ -420,7 +420,7 @@ v0.1.0はGitHub公開、v0.9.0は合意したCore機能完成の節目です。v
 
 将来のPC全体の状況取得はAdapterが担当します。Desktop Adapterはv1.10.0までの配分に含めず将来課題とし、複製・移植・伝播機構は初期スコープ外です。
 
-顧客向けMarkdown・PDF・HTMLも主要Docsとして、対象コミットの実装と同時に更新します。ADR 0030（`docs/adr/0030-customer-docs-as-primary.md`）に基づき、同期検査・CI生成・表示確認を必須にしました。最新コミットの一式はCustomer Docsの取得手順（`docs/customer-guide-authoring.md`）を参照してください。公開済みタグ・Release添付は当時の記録として保持します。過去の変更はCHANGELOG（`CHANGELOG.md`）にあります。
+顧客向け原稿（`docs/customer-guide.md`）と確認証跡を実装と同じPRで更新します。開発版PDF・HTMLはmainで3暦日ごとに変更があれば生成します。正式公開時は対象コミットで全形式と全ページを確認します。資料の取得・確認手順（`docs/customer-guide-authoring.md`）を参照してください。公開済みタグ・Release添付は当時の記録として保持します。過去の変更はCHANGELOG（`CHANGELOG.md`）にあります。
 
 ### ライセンス
 
@@ -460,7 +460,7 @@ NTKは、人工人格Nymphの成長を支える基盤を開発するプロジェ
 - 実装変更は合意した段階・範囲に合わせ、対応する子Issue、必要な検証結果と関連Docsの更新を含めてください。完了時は子IssueへコミットまたはPR・検証結果・残課題を記録します。
 - v1.19以降のリリースでは、NTK本体と個別配布アダプタのそれぞれについて、利用者に加わる機能や修正を説明し、直前の公開版からの互換性と採番理由を記録してください。配布物ごとの採番（`docs/release.md#distribution-versioning`）
 - Docsを変更した場合は文書の更新方法（`docs/README.md`）に従い、単一配布用引継ぎ書との整合を確認してください。
-- 顧客向けMarkdown・PDF・HTMLも主要Docsです。機能・契約・利用・制約を変える場合は同じPRで本文と図を更新・照合し、同期・生成手順（`docs/customer-guide-authoring.md`）とCustomer Docs CIを完了してください。公開済み版と開発候補を区別し、過去の公開物は差し替えません。
+- 機能・契約・利用・制約・公開状態を変える場合は、同じPRで顧客向け原稿の本文・図・表紙と確認証跡を同期してください。影響がない場合も照合理由を残します。Customer Docsの原稿検査は必須です。PDF・HTMLの開発プレビューと正式公開前の全ページ確認は同期・生成手順（`docs/customer-guide-authoring.md`）に従ってください。
 
 変更の採否とマージはメンテナーが判断します。提案やPRの提出だけで採用とはなりません。
 
@@ -507,7 +507,7 @@ IssueやPRには、認証情報や他者の非公開データを含めないで�
 
 ### Docsと検証
 
-Docs変更は文書の更新（`docs/README.md`）に従い引継ぎ書を再生成・照合する。実装・契約・利用・制約・公開状態の変更は同じPRで顧客資料の本文・図をレビューする。顧客資料手順（`docs/customer-guide-authoring.md`）・ADR 0030に従い、理由付き証跡、Markdown/PDF/HTMLの一致、生成、PDF全ページの表示、Customer Docs CI成功を確認する。基準・ハッシュの更新だけでは完了しない。
+Docs変更は文書の更新（`docs/README.md`）に従い引継ぎ書を再生成・照合する。顧客資料手順（`docs/customer-guide-authoring.md`）・ADR 0030に従い、実装・契約・利用・制約・公開状態への影響を同じPRで原稿（本文・図・表紙）と証跡に反映する。影響なしも理由を残し、ハッシュだけで承認しない。Customer Docsの原稿・証跡・リンク・引継ぎ書検査は必須。PDF/HTMLはmainの3暦日ごとの変更時と必要時に生成する。正式公開前はクリーンな最終SHAで全形式を照合し、PDF全ページを表示する。開発プレビューは公開に使わず、未反映の既存PRは従来の受入を維持する。
 
 ---
 
@@ -530,7 +530,7 @@ v1.2のDocument Adapterは利用ガイド（`docs/document.md`）・ADR 0028（`
 | 目的 | 読み順 |
 |---|---|
 | 導入担当者・開発担当者へ説明する | Architecture（`docs/architecture.md`） → 共通接続契約（`docs/module-contracts.md`） → Memory（`docs/memory.md`）・Document（`docs/document.md`）・Cognition（`docs/cognition.md`） |
-| 最新実装の顧客向け図解を読む・配布する | 顧客向け契約・利用ガイド（`docs/customer-guide.md`） → PDF/HTML取得・必須同期（`docs/customer-guide-authoring.md`） |
+| 最新実装の顧客向け図解を読む・配布する | 顧客向け契約・利用ガイド（`docs/customer-guide.md`） → 開発プレビューと正式公開用PDF/HTML（`docs/customer-guide-authoring.md`） |
 | まず試す | 通常導入（`docs/getting-started.md`） → 22の実行例（`docs/tutorials.md`） |
 | v1.0へ機能を接続する | 6契約（`docs/module-contracts.md`） → 移行手順（`docs/migration-v1.md`） → B00結果（`docs/validation/v1.0.md`） |
 | 機能を接続する | Architecture（`docs/architecture.md`） → Core API（`docs/core-api.md`） → 対象のRuntime／Registry／Connections／TaskManager／HybridのDocs |
@@ -539,7 +539,7 @@ v1.2のDocument Adapterは利用ガイド（`docs/document.md`）・ADR 0028（`
 | 問題を調べる | トラブルシューティング（`docs/troubleshooting.md`） → 対象機能のDocs・検証記録 |
 | 判断を追う | ADR索引（`docs/adr/README.md`） → 採用64項目（`docs/adr/0022-v0.7-v0.9-hybrid-and-completion.md`） → 証拠対応表（`docs/validation/core-coverage.md`） |
 
-導入・実行例と顧客向けMarkdown/PDF/HTMLは公開v1.13.0に対応する。Memoryはv1.1から、Core接続契約はv1.0から維持している。Runtime等の見出しにあるv0.2〜v0.7は主な導入時点を示す。各版のvalidationとR番号の説明は当時の検証・判断の記録であり、後続の判断と公開結果を併せて読む。Vision（`docs/vision.md`）は長期目標、v1.xの名称・配分はロードマップ（`docs/roadmap.md`）の採用状態に従う。
+導入・実行例は公開v1.13.0に対応する。顧客向け原稿では表紙で開発候補と公開版を区別する。Memoryはv1.1から、Core接続契約はv1.0から維持している。Runtime等の見出しにあるv0.2〜v0.7は主な導入時点を示す。各版のvalidationとR番号の説明は当時の検証・判断の記録であり、後続の判断と公開結果を併せて読む。Vision（`docs/vision.md`）は長期目標、v1.xの名称・配分はロードマップ（`docs/roadmap.md`）の採用状態に従う。
 
 ### 文書一覧と格納場所
 
@@ -735,7 +735,7 @@ R20は2026年11月21日の「今回の資料変更をGitHubへ反映し、v0.7�
 
 ### 文書の更新
 
-顧客向けMarkdown・PDF・HTMLも主要Docsとし、実装・契約・利用・制約を変えるPRで同時に更新する。check_customer_docs.pyの確認証跡、Customer Docs CI、全ページの表示確認を更新手順（`docs/customer-guide-authoring.md`）に従って完了する。判断履歴は個別ADR、実装状況はルートREADME、実装手順と検証条件は各Docsで管理する。矛盾を見つけた場合は根拠表と後続の採用記録を確認し、関係する文書を同じ変更で整合させる。
+顧客向け原稿（本文・図・表紙）と確認証跡は実装・契約・利用・制約・公開状態を変えるPRで同期し、影響なしも理由を記録する。Customer Docsで原稿・証跡・リンク・引継ぎ書を検査する。PDF/HTMLの3暦日ごとの変更時プレビュー、随時生成、正式公開の最終SHAでの全形式照合・全ページ表示は更新手順（`docs/customer-guide-authoring.md`）に従う。
 
 単一配布用の引継ぎ書は、ルートREADME、CONTRIBUTING、AGENTS、本書、customer-guide、customer-guide-authoring、getting-started、tutorials、troubleshooting、vision、architecture、runtime、registry、connections、task-manager、hybrid、core-api、api-reference、module-contracts、migration-v1、ADR索引と各ADR、roadmap、acceptance、validation配下の記録、development、issue-workflow、release、CHANGELOG、LICENSEの順に全文を収録する。再作成時はMarkdown文書の見出しを一段下げ、ローカルリンクを表示名とリポジトリ直下からのパス表記へ展開する。LICENSEは原文を変更せずtextコードブロックに収録する。収録元のファイル名を各章に付ける。
 
@@ -779,7 +779,7 @@ Cognition開発・親/ADR確認・未決/初期スコープ/受入整理・子Is
 
 ### R36：顧客資料を主要Docsとして同期
 
-ユーザーが顧客向けMarkdown・PDF・HTMLも主要Docsとし、常に最新版と同様にすることを明示指示した。ADR 0030（`docs/adr/0030-customer-docs-as-primary.md`）で採用し、R27の任意生成・v0.9固定の運用を更新する。親#13・v1.3.0に文書#124・生成/CI#125をコード変更前に登録した。最新とは対象ブランチ/コミットの実装であり、公開候補を公開済みと扱わず、過去のタグ/Release添付を置換しない。本文・図・全形式を同期し、ハッシュ検査に加えて内容・表示をレビューする。
+ユーザーが顧客向けMarkdown・PDF・HTMLも主要Docsとし、常に最新版と同様にすることを明示指示した。ADR 0030（`docs/adr/0030-customer-docs-as-primary.md`）で採用し、R27の任意生成・v0.9固定の運用を更新する。親#13・v1.3.0に文書#124・生成/CI#125をコード変更前に登録した。最新とは対象ブランチ/コミットの実装であり、公開候補を公開済みと扱わず、過去のタグ/Release添付を置換しない。当初の各PRでの全形式生成・表示確認は2026年12月15日の後続決定（#345）で更新した。
 
 ### R37：v1.10までの段階的な実装・検証
 
@@ -2303,36 +2303,38 @@ Registryの`available`、稼働報告の`state`、受付の`accepting`、接続�
 
 ## 顧客向け主要Docsの更新・同期・配布
 
-R36・ADR 0030（`docs/adr/0030-customer-docs-as-primary.md`）により、customer-guide.md（`docs/customer-guide.md`）・PDF・HTMLは主要Docsである。対象ブランチ/コミットの実装と同時に更新する。対象版と公開版は原稿の表紙と確認証跡に合わせる。将来の採用方針は、利用できる機能と区別して記載する。読者は導入担当者・開発担当者の両方。
+ADR 0030の後続決定（`docs/adr/0030-customer-docs-as-primary.md`）・[#345](https://github.com/Tao-pyth/nymph-toolkit/issues/345)に従う。導入担当者・開発担当者向けのMarkdown原稿（`docs/customer-guide.md`）（本文・表・Mermaid図・表紙）と確認証跡（`docs/customer-guide.sources.json`）が正本。PDF・HTMLは同じ原稿から作る。対象版と公開済み版は表紙と証跡で区別する。将来の採用方針は、利用できる機能と区別して記載する。
 
-### 正本と同期対象
+### 変更PRで必ず行うこと
 
-Markdownを本文・表・Mermaid図の正本とし、`<!-- pagebreak -->`でA4のページを区切る。PDF/HTMLを直接編集しない。対象版・公開状態・公開版・確認日は確認証跡（`docs/customer-guide.sources.json`）と表紙へ記録する。生成側は証跡から版と日付を読み、pyprojectの対象版と一致させる。
-
-check_customer_docs.pyはpyproject、全src/examplesのPython、ルートMarkdown、Docs（validationと生成引継ぎ書を除く）、contracts-v1.jsonをハッシュで照合する。追加・削除も検出する。検証記録と生成引継ぎ書は循環更新を避けて除外し、通常のcheck_docsで検査する。機能/文書の差分を本文・図へ反映、または説明に変更不要と判断した理由を記録してから証跡を更新する。CIは自動承認・自動更新しない。
-
-### 更新手順
-
-1. 対象マイルストーンと親子Issueを確認する。初回の主要Docs化は親#13の#124/#125。v1.4の更新・検証は親#14・子#130へコード変更前に範囲を登録した。
-2. 主要Docs・公開API・ADR・実装と本文/図を照合する。未公開機能を公開済みと表示しない。版が変わる場合は証跡と表紙も更新する。
-3. 内容レビューの理由を記録して証跡を更新し、引継ぎ書を再生成する。
-4. 同じMarkdownからPDF/HTMLを生成し、全文抽出・ページ数・ハッシュ・配置を検査する。PDF全ページのPNGを目視し、文字欠け・重なり・図の可読性・余白を確認する。
-5. 結果をIssue/PRへ記録しコミットする。配布用はcleanな同一コミットで再生成・検査する。Python製品CIとCustomer Docs CIの成功後にレビュー/公開判定へ進む。
+1. 対象マイルストーン・親子Issueを確認する。変更した実装・契約・利用方法・失敗時の挙動・制約・公開状態を、本文と図の該当箇所に照合する。影響があれば同じPRで原稿を直す。版、状態、公開版、確認日を変えるときは表紙と証跡を揃える。表紙の版行は3行目に置き、A4の区切りは `<!-- pagebreak -->` とする。
+2. 対象箇所と判断理由を記録する。説明に影響しない場合も、何と照合して変更不要と判断したかを残す。下記の理由は実際のレビュー内容に置き換える。自動承認やハッシュだけの更新は認めない。
+3. 引継ぎ書を再生成し、差分と検査結果をIssue・PRに残す。
 
 ```powershell
-python tools/check_customer_docs.py --write --review-note '変更内容を本文・図・公開状態と照合した理由'
+python tools/check_customer_docs.py --write --review-note '照合した章・図と反映内容、または変更不要の理由'
 python tools/build_handoff.py
 python tools/check_docs.py
-python tools/check_api.py
-python tools/check_contracts.py
-python tools/check_completion.py
 ```
 
-証跡だけの更新は内容レビューの代わりにならない。検査は変更の見落とし・版の不一致・古い生成物を止める仕組みであり、説明の意味が正しいかはレビューする。
+照合対象はpyproject、ルートMarkdown、docsのMarkdownと契約基準、src・examples・packagesの実装や設定、顧客資料の生成入力。追加・削除も検出する。validationと生成引継ぎ書は循環を避けて証跡から除外し、check_docs.pyで検査する。生成専用の依存を製品に追加しない。
 
-### 生成環境とコマンド
+[Core checks](https://github.com/Tao-pyth/nymph-toolkit/actions/workflows/ci.yml)の **Customer Docs** は全PRの先頭SHAで原稿・証跡・リンク・引継ぎ書を検査する。比較元は分岐点で、確認対象が変われば新しい理由が必要。意味の正しさはレビューで確認する。既定ブランチでも同期検査を行う。通常の変更ではローカル・PRごとのPDF/HTML生成と全ページ目視は不要。製品のDocument PDF試験や他の受入は従来どおり行う。ジョブの欠落・省略・失敗は合格に含めない。
 
-Node.js 24、pnpm 11.25.0、Playwright管理Chromium（または実在するChromium系ブラウザー）、日本語フォントを使う。package.json/lockで依存を固定する。PDF検査は専用requirementsを使い、製品の実行時依存に追加しない。
+### 開発プレビューを取得する
+
+[Customer document builds](https://github.com/Tao-pyth/nymph-toolkit/actions/workflows/customer-docs.yml)は日次の06時17分JSTを起動予定とし、run作成日の日本時間で2026年12月15日からの経過日数が3の倍数ならmainの確定SHAを比較する。月末でも間隔は変わらない。実行されなかった枠は次の対象日に比較する。
+
+- 前回生成に成功した定期runのSHA・入力ハッシュ・試行番号付きartifactが有効で、今回の入力と一致すれば生成を省く。生成なしの回は比較基準を進めない。初回、前回失敗、中断、成果物の欠落・失効、履歴から比較不能の場合は生成する。
+- 原稿検査が一時的な障害で失敗し、同じコミットで再試行するときは、失敗したrunを[再実行する](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs)。再実行には元のSHAとrefが使われる。原稿・証跡・検査を修正して新しいコミットを作ったときは、修正後のrefで `preview` を新規実行するか、修正をmainに反映して次の対象日を待つ。
+- 比較には本文・図・表紙（確認日だけ除外）、版と公開状態、生成・検査コード、CSS、依存と生成環境の定義を含める。理由や確認対象ハッシュだけの更新では再生成しない。生成したJSONとリンクはその生成時のSHAを維持する。
+- レイアウト・生成コード・フォント・ブラウザーの変更時などは、ActionsのRun workflowで対象ブランチを選び `preview` を指定する。差分と日付にかかわらず生成し、表示を確認する。手動実行は定期比較の基準に含めない。既定ブランチにワークフローが入る前は下記のローカル手順を使う。
+
+成功runの `customer-preview-…` を取得する。開発プレビューは各ページとJSONに用途を表示する。定期実行はRelease、タグ、Pagesを変更しない。
+
+### ローカルで必要な場合だけ生成する
+
+Node.js 24、pnpm 11.25.0、日本語フォント、Chromiumを使う。Linux CIはPlaywrightの `install --with-deps chromium` とfonts-noto-cjkを使う。
 
 ```powershell
 pnpm --dir tools/customer-docs install --frozen-lockfile
@@ -2342,25 +2344,28 @@ node tools/customer-docs/build.mjs
 python tools/check_customer_docs.py --artifacts output/pdf --render-dir output/pdf/pages
 ```
 
-別のPythonを使う場合は生成に`--python .venv/Scripts/python.exe`等を指定する。WindowsのEdgeを使う場合は`--browser 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'`を追加できる。Linux CIはPlaywrightの`install --with-deps chromium`と`fonts-noto-cjk`を使う。ブラウザー/フォント変更時も全ページを確認する。
+必要なら生成時に `--python .venv/Scripts/python.exe` や `--browser 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'` を付ける。未コミットのローカル出力もプレビュー扱いとする。
 
-配布前は`python tools/check_customer_docs.py --artifacts output/pdf --require-clean`で確認する。未コミットのpreviewは配布対象外。`--ref`は現在のcheckoutへ解決できる参照に限り、異なるコミットのリンクを付けない。
+### 正式公開前の受入
 
-### 成果物と取得先
+正式公開手順（`docs/release.md`）で確定したタグの解決先または最終コミットの40桁SHAを独立に取得する。3日周期を待たない。タグpushではCustomer Docsが生成も検査する。タグ作成前はRun workflowで対象refと `release` を選び、同じSHAを `release_sha` に入力する。refが進んだ場合は不一致で停止する。いずれも公開操作は行わない。
 
-出力先は`output/pdf/`。ファイル名は`NTK-v<対象版>-Customer-Guide-ja`に`.md`・`.pdf`・`.html`・`.json`を付ける。原稿とPDF/HTML、JSONの4点を一式として扱う。JSONには原稿・確認証跡・生成入力・成果物のSHA-256、参照コミット、dirty状態、ブラウザー、ページ/図数・配置検査を記録する。
+成功した該当runの `customer-release-<SHA>-<試行番号>` またはタグ検査の `customer-docs-<SHA>-<試行番号>` を取得する。保持は最長90日。試行・SHAと有効期限を確認し、同じクリーンなcheckoutで再検査する。新規に生成する場合のみ次のnode行を実行し、再利用時は取得した一式を空の出力先に展開する。
 
-PDFはA4、HTMLはCSSと描画済みSVGを内包する。本文と図の閲覧はオフラインで可能だが、GitHubの参照リンクはネット接続を使う。PDFメタデータやSVG ID等によりバイト単位の再現を約束せず、内容とハッシュ・生成条件で識別する。
+```powershell
+$target = git rev-parse --verify '対象タグまたは確定SHA^{commit}'
+python tools/check_docs.py
+node tools/customer-docs/build.mjs --release-sha $target
+python tools/check_customer_docs.py --artifacts output/pdf --release-sha $target --render-dir output/pdf/pages
+```
 
-[Core checks workflow](https://github.com/Tao-pyth/nymph-toolkit/actions/workflows/ci.yml)の**Customer Docs**は、作業ブランチではPRを開いたときと更新・再オープンしたときに、PRの先頭コミットで1回実行する。既定ブランチやタグへのpushでも、そのコミットの資料を生成・検証する。
+コマンドが失敗したら停止する。別SHA、dirty、開発プレビュー、診断用（7日保持）、期限切れ、未合格の成果物は使用しない。失効時は同じSHAから生成し直す。ハッシュ検査だけで公開しない。
 
-成功したCustomer Docsジョブと同じrunの`customer-docs-<SHA>` artifactから一式とページPNGを取得する。対象SHAを確認して取得する。CI artifactの保持は90日で、期限切れ後は同コミットから再生成する。正式公開時は同タグから生成・検証した一式をReleaseへ保存する。公開済みタグ/添付は置換しない。
+1. Markdown・PDF・HTMLで版、公開状態、本文、表、図、参照先を照合する。PDFiumで再描画した全ページを表示し、文字欠け、重なり、図の可読性、余白を確認する。
+2. 公開Issueに最終SHA、CI・生成元、検証日時と環境、ページ数、図数、全ページの確認結果、各ファイルのSHA-256を残す。再利用は同一SHA・同一ハッシュでこれらの検証を確認できる場合に限る。
+3. `output/pdf/NTK-v<対象版>-Customer-Guide-ja` の.md・.pdf・.html・.jsonの4点をチェックサムに含める。JSONは参照SHA、原稿・証跡・生成入力・出力のハッシュ、生成日時、用途、ブラウザー、配置検査を記録する。PNGは確認用。HTMLにはCSSと描画済みSVGを含める。生成物はGitへ追加せず、公開済みのタグと添付を保持する。
 
-Git管理対象は原稿・証跡・生成/検査コードで、重複する生成PDF/HTMLとnode_modulesは対象外。引継ぎ書には原稿・本手順・ADR・検証記録を収録する。検証結果は顧客資料の検証記録（`docs/validation/customer-guide.md`）へ残す。
-
-失敗したCIの生成物は調査用の`customer-docs-diagnostics-<SHA>`へ7日間だけ保存する。これは配布用の検証合格を意味しない。PDFのページ数/寸法はpypdf、原文タイトル/本文の照合とPNG化はPDFiumを用いる。ブラウザーとCJKフォントによる抽出文字の差を、タイトル検査の省略で回避しない。
-
-CI環境の参考：[PlaywrightのCI手順](https://playwright.dev/docs/ci)、[GitHub artifact保存](https://github.com/actions/upload-artifact)。
+新運用を含まない既存PR・公開候補には当時の検査と受入記録を使う。旧形式のJSONを新しい形式に書き換えず、公開対象SHAと実物の一致、全形式・全ページの確認を必須とする。
 
 ---
 
@@ -5520,7 +5525,7 @@ R37（2026年11月24日）の目標は、既存ロードマップに沿ってv1.
 | v1.9 | Sleepの経験統合・忘却・夢・人格修正 | 親#19・子#157〜#161、ADR 0037、PR #162。Sleepと17例を実装。#169で終了確認の制御再現と履歴修正を行い、確定コミットの全CIはB09（`docs/validation/v1.9.md`）、正式公開と匿名取得は[#203](https://github.com/Tao-pyth/nymph-toolkit/issues/203)で追跡 |
 | v1.10 | 睡眠循環・Discord音声受信/ASR/音響特徴 | 親#20・子#163〜#168/#171/#172・ADR 0038、Draft PR #170/#173。721bcdd・9a779c0・21cc034の全560件/通常配布・8環境・音声依存2環境・顧客Docs CI成功。顧客36ページ/23図をWindows/Linuxで照合。11月28日の利用者ログで実受信/通常停止と、2件受信後の参加者変更停止・停止後観測0件・Bot退出を確認。**Discord Bot確認はADR 0040（`docs/adr/0040-discord-bot-acceptance.md`）によりクリア、追加実機確認は不要**。#169の修正・#190の資格情報登録を統合し、B10（`docs/validation/v1.10.md`）で検証し、正式公開と匿名取得は[#205](https://github.com/Tao-pyth/nymph-toolkit/issues/205)で追跡 |
 
-各段階で正常系だけでなく失敗・取消・停止・保存/再起動・契約互換性を確認する。顧客Markdown/PDF/HTMLと引継ぎ書も同時に更新する。テストや代替入力だけを、外部サービスで未確認の動作の証明に使わない。
+各段階で正常系だけでなく失敗・取消・停止・保存/再起動・契約互換性を確認する。顧客原稿・証跡と引継ぎ書も同時に更新し、生成・公開前の受入（`docs/customer-guide-authoring.md`）を別に確認する。テストや代替入力だけを、外部サービスで未確認の動作の証明に使わない。
 
 ### v1.11の公開とv1.12の受入
 
@@ -7840,7 +7845,7 @@ ADRは設計判断の根拠と履歴を保存する。初稿の記録日は2026�
 | 0027 v1.1 Memoryの最小保存・取得（`docs/adr/0027-v1.1-memory.md`） | R31の実装判断。出典付き記録・3操作・SQLite・停止/失敗・B01。Coreの安定API維持 | R31・親#11・子#105〜#108 |
 | 0028 v1.2 Document AdapterとMemory連携（`docs/adr/0028-v1.2-document-adapter.md`） | R33の実装判断。UTF-8文書・1記録・出典/hash・接続・失敗/取消・B02。Core/Memory既存契約維持 | R33・親#12・子#112〜#115 |
 | 0029 v1.3 Cognitionの初期学習（`docs/adr/0029-v1.3-cognition-learning.md`） | 区切り/ラベル付き入力はR35補足回答で明示採用。語彙/語順/共起・Memory根拠・保存/失敗・B03の詳細は実装判断 | R35・親#13・子#119〜#122 |
-| 0030 顧客資料を主要Docsとして同期（`docs/adr/0030-customer-docs-as-primary.md`） | R36で採用。Markdown/PDF/HTMLの同時更新・同期検査・必須CI生成と公開条件 | R36・親#13・子#124/#125 |
+| 0030 顧客資料を主要Docsとして同期（`docs/adr/0030-customer-docs-as-primary.md`） | R36で採用。#345で原稿・証跡の必須CI、3暦日ごとの変更時プレビュー、正式公開SHAでの全形式受入に更新 | R36・親#13・子#124/#125 |
 | 0031 v1.4対話・Web入力と注釈訂正（`docs/adr/0031-v1.4-text-web-and-correction.md`） | R37の委任に基づく実装判断。追加3契約・保存形式移行・上限・失敗/所有・B04。個別のユーザー承認と区別 | R37・親#14・子#126〜#130 |
 | 0032 v1.5 Agencyの活動決定（`docs/adr/0032-v1.5-agency-decisions.md`） | R37の実装判断。根拠付き規則、活動/変更案、決定保存/照会、B05。適用はv1.6 | 親#15・子#132〜#136 |
 | 0033 入力候補の共通契約と前処理アダプタ（`docs/adr/0033-input-candidate-contract.md`） | v1.11の開発範囲を採用。Web・文書・対話の入力候補、既定値補完型と模擬APIによるAI型の適合。標準発効は公開後確認後 | 2026年11月24日のユーザー提案 |
@@ -10292,7 +10297,15 @@ learn/inspect共通で同時受付1件。追加要求はTemporaryUnavailable。S
 
 主要Docsがv1.3候補まで進む一方、顧客資料はv0.9のままで、契約数・未実装範囲・既知課題が古くなった。対象版を表示するだけでは、現行実装を顧客に説明する資料として不足する。
 
-### 決定
+### 2026年12月15日の後続決定（#345）
+
+Taoさんが変更PRでの原稿同期と、開発プレビュー・正式公開での生成を分ける方針を承認した。以下を現行規則とし、R36・#281の各PRでの生成・全ページ表示と既定ブランチの毎回生成を置き換える。変更を含まない既存PR・タグでは従来の検査と受入記録を使う。
+
+- Markdownの本文・図・表紙と確認証跡が正本。実装・契約・利用・失敗・制約・公開状態への影響を同じPRで反映し、影響なしも照合理由を残す。Customer Docsは同じ名前と必須条件で原稿・証跡・ローカルリンク・引継ぎ書の一致を検査する。ハッシュの自動承認はしない。
+- mainの開発版はJSTで3暦日ごとに前回成功分と実質差分を比較する。初回・失敗後・欠落時は再生成する。開発用の随時生成も可能とする。定期実行には公開権限を与えない。
+- 正式公開は日程から独立して最終タグの解決SHAで検証する。クリーンな同一SHAの検証済み一式だけを使い、公開前に全ページ表示・3形式の内容照合と結果記録を必須とする。開発プレビュー・期限切れ・失敗分は使わず、過去の公開物を保持する。
+
+### 当初の決定と検証（R36）
 
 - customer-guide.mdと同じ本文から生成するPDF・HTMLを主要Docsに含める。機能・契約・利用・失敗・制約・公開状態が変わるPRでは、本文・図・版と各形式を同じ変更で更新・検証する。
 - 最新とは**対象ブランチ/コミットの実装に一致すること**。開発候補と公開済み版を明示し、未公開機能を公開済みにしない。公開済みタグ/Release添付は当時のスナップショットを保持する。
@@ -10302,13 +10315,13 @@ learn/inspect共通で同時受付1件。追加要求はTemporaryUnavailable。S
 - CIのCustomer Docsジョブで同期検査、HTML/PDF生成、PDFのページ/本文・HTML・各ハッシュ検査、全ページPNG化、artifact保存を行う。エラーを許容して成功扱いにしない。公開作業の完了条件に同ジョブの成功を含める。
 - 版・状態・確認日はcustomer-guide.sources.jsonを編集し、pyprojectの版・Markdown表紙との一致を検査する。生成側へ版や日付を固定しない。未コミットのローカル出力はpreviewとし、配布時はcleanなコミットを要求する。
 
-### 影響・確認
+### 当初の影響・確認
 
 Node・pnpm・Chromium・日本語フォント・PDF検査ライブラリは文書生成専用で、NTK製品のPython依存へ追加しない。ソースからの文書検査は標準Pythonで動き、PDFの検査/描画だけ専用依存を利用する。
 
 変更時は全ページの画像を確認する。CIの配置検査・ページ抽出・PNG出力は、文字や図の視覚レビューを完全に代替しない。PRの結果に本文照合・描画環境・確認範囲を残す。CI artifactには保持期限があるため、正式公開時はそのタグから生成した一式をReleaseへ保存する。既存公開物は置換しない。
 
-### 未決・対象外
+### 当初の未決・対象外
 
 製品APIや実行動作の変更、新規Release、マージ、過去の添付差替え、常設Webサイトへの自動公開は含めない。ブランチ保護の管理設定とは分け、リポジトリ内CIとレビュー/公開条件を必須化する。将来別配布にする場合も同じ資料同期方針を適用する。
 
@@ -12229,7 +12242,7 @@ v1.20 Desktop観測 #289/#290、ADR 0078、#296、ADR 0079を照合する。Desk
 
 ## NTK開発ロードマップ
 
-R36・ADR 0030（`docs/adr/0030-customer-docs-as-primary.md`）により、顧客向けMarkdown・PDF・HTMLも各段階の主要Docsとする。機能・契約・利用・制約・公開状態の変更と同じPRで本文/図を更新し、同期検査・生成・全ページ確認を行う。継続受入（`docs/acceptance.md`）と更新手順（`docs/customer-guide-authoring.md`）に従い、各版の機能配分は変更しない。
+R36・ADR 0030（`docs/adr/0030-customer-docs-as-primary.md`）により、顧客向けMarkdown・PDF・HTMLも各段階の主要Docsとする。機能・契約・利用・制約・公開状態の変更と同じPRで本文・図・表紙と理由付き証跡を同期する。PDF/HTMLはmainの3暦日ごとの変更時と随時に生成し、正式公開前は最終SHAで全形式照合と全ページ確認を行う。継続受入（`docs/acceptance.md`）と更新手順（`docs/customer-guide-authoring.md`）に従い、各版の機能配分は変更しない。
 
 最終目標は、経験を通じて知識・言語・行動能力・人格を発達させ、自ら考え、学び、活動できる人工人格Nymphである。R7のProject Vision（`docs/vision.md`）を到達像とし、完成を特定のバージョンへ固定しない。以下の各段階は、その基盤と能力を検証する開発計画である。
 
@@ -13046,14 +13059,11 @@ ADR 0029（`docs/adr/0029-v1.3-cognition-learning.md`）と検証記録（`docs/
 
 ### R36 顧客向け主要Docsの継続受入
 
-ADR 0030（`docs/adr/0030-customer-docs-as-primary.md`）に基づき、以後の各版・変更で次を確認する。検証結果は顧客資料の記録（`docs/validation/customer-guide.md`）と対象Issue/PRへ残す。
+ADR 0030の後続決定（`docs/adr/0030-customer-docs-as-primary.md`）と更新手順（`docs/customer-guide-authoring.md`）に基づき、次を確認する。結果は顧客資料の記録（`docs/validation/customer-guide.md`）と対象Issue/PRへ残す。未反映の既存PRでは従来の検査・生成・表示確認を維持する。
 
-- Markdownの説明・表・図が、対象コミットの機能・契約・利用手順・制約と一致する。開発候補と公開版を明示する。
-- 主要Docs・実装の追加/変更/削除を確認し、理由付きの証跡を更新する。ハッシュ一致だけで内容の正しさを認定しない。
-- cleanな同一コミットからMarkdown・PDF・HTML・生成JSONを揃え、版・参照SHA・本文・成果物ハッシュの検査を通す。
-- 全PDFページを画像で目視し、日本語・図・表・コード・フッターを確認する。HTMLの本文・図は外部スクリプトなしで表示できる。
-- 必須のCustomer Docs CIが成功し、同じSHAのartifactを取得できる。既存の製品8環境の検証も維持する。
-- 引継ぎ書を同期し、正式公開時は同タグの一式をReleaseへ保存する。過去のタグ/添付を差し替えない。
+- 変更PRでMarkdownの本文・表・図・表紙を機能・契約・利用・制約・公開状態と照合し、影響なしも理由を記録する。必須のCustomer Docsで原稿・証跡・リンク・引継ぎ書を検査する。既存の製品8環境の検証も維持する。
+- mainの3暦日ごとの変更時プレビューや随時生成ではクリーンな同一SHAのMarkdown・PDF・HTML・JSONを揃え、版・参照SHA・配置・本文・ハッシュを検査する。HTMLの本文・図は外部スクリプトなしで表示できる。
+- 正式公開前は開発プレビューと分けて、最終タグの解決SHAまたは確定SHAで同じ検査を行う。全PDFページを表示して日本語・図・表・コード・フッターを確認し、Markdown・PDF・HTMLを照合する。同じSHAで検証済みの有効な一式だけをReleaseへ保存し、過去のタグ・添付は差し替えない。
 
 ### B04：v1.4の採用受入
 
@@ -13531,6 +13541,10 @@ v1.xの案、本番Subsystem/Adapter、分散実行や複製・移植・伝播�
 収録元 `docs/validation/customer-guide.md`
 
 ## 顧客向け契約・利用ガイドの検証記録
+
+### 生成時期の分離（#345）
+
+v1.17開発候補の表紙、19章の導入、21章の契約と機能図を照合した。製品の機能・制約・公開版に変更はない。初回候補 6a1e1bb のクリーンなWindows環境でPlaywright Chromiumから開発プレビューと公開検証用を別々に生成した。各50ページ・37図について原稿、HTML、PDF、ハッシュと配置の検査、全ページのPNG出力が成功した。開発プレビューと異なる対象SHAを公開検査で拒否した。最終SHAの表示レビュー・CIと定期実行の状態は[追跡Issue](https://github.com/Tao-pyth/nymph-toolkit/issues/345)に記録する。
 
 ### v1.12.0配布用スナップショット（#183）
 
@@ -15869,8 +15883,8 @@ DocumentとCognitionのZIP実行例は、本体だけを導入した仮想環境
 | 対象 | 検証内容 |
 | --- | --- |
 | 作業ブランチへのpush | Ubuntu・Python 3.12の1環境で文書同期、公開API・契約・採用64項目、Runtimeの基本動作と接続・登録契約を確認する。 |
-| PRの作成・更新・再オープン | マージ予定の状態をWindows・Ubuntu × Python 3.12〜3.15の8環境で検証する。各環境で文書同期を先に確認し、ソースとwheelの全件テスト、実行例、短い4配置負荷を実行する。VoiceとAIの依存別検証も行う。Customer DocsはPRの先頭コミットから1回生成する。 |
-| 既定ブランチまたはタグへのpush | 対象コミットでPRと同じ全件・配布・依存別検証を行い、Customer Docsを生成する。 |
+| PRの作成・更新・再オープン | マージ予定の状態をWindows・Ubuntu × Python 3.12〜3.15の8環境で検証する。各環境で文書同期を先に確認し、ソースとwheelの全件テスト、実行例、短い4配置負荷を実行する。VoiceとAIの依存別検証も行う。Customer DocsはPR先頭で原稿・証跡・リンク・引継ぎ書を検査する。 |
+| 既定ブランチまたはタグへのpush | 対象コミットでPRと同じ全件・配布・依存別検証を行い、Customer Docsで原稿を検査する。タグではそのSHAの公開用資料も生成・検査する。 |
 
 同じ通常PRを更新すると古い実行は自動で中止される。既定ブランチ・タグへのpush、手動の再実行、#169の診断対象ブランチ（`codex/v1.9-sleep`）のPR、Runtime診断の受入（PR #204または`codex/181-runtime-diagnostics`のPR）はそれぞれ独立して完了まで実行できる。
 
@@ -16004,7 +16018,7 @@ Docs編集後は `python tools/build_handoff.py` で引継ぎ書を再生成し�
 
 ### 顧客向け資料の配布版
 
-契約・利用ガイド（`docs/customer-guide.md`）のMarkdown・PDF・HTMLは主要Docsであり、機能・契約・利用・制約変更時の同期・生成・検証を必須とする。生成依存はPython製品の実行環境とは分離する。生成と表示確認の手順（`docs/customer-guide-authoring.md`）に従い、本文・図・APIの照合、全ページの表示、引継ぎ書同期を確認する。Node依存をNTK実行時や通常のwheel検証へ追加しない。結果は顧客資料の検証記録（`docs/validation/customer-guide.md`）へ記録する。
+契約・利用ガイド（`docs/customer-guide.md`）の原稿と理由付き証跡は変更PRで同期する。mainの開発版は3暦日ごとの変更時に生成する。レイアウト変更などの随時確認と、正式公開前の同一SHAでの全形式照合・全ページ表示は生成と表示確認の手順（`docs/customer-guide-authoring.md`）に従う。生成依存はPython製品の実行環境や通常のwheel検証から分離する。
 
 ### v1.0で確立した接続契約の確認
 
@@ -16420,6 +16434,12 @@ ADR 0080（`docs/adr/0080-discord-consent-and-data-policy.md`） と ADR 0081（
 GitHub公開をV0.1、Core機能完成をV0.9とする目標は確定している。2026年11月20日に初期資料・開発基盤のv0.1.0と、最小Runtimeのv0.2.0を公開した。v0.1.0欄は初回公開時の記録として保持する。
 
 公開版v1.13.0は、日本語教材に基づくCognitionの分節・基本形・未知語の照会とTeacher Input Adapterを追加する。22の実行例と、v1.12.0までの機能を収録する。配布後の匿名取得確認は[公開課題 #210](https://github.com/Tao-pyth/nymph-toolkit/issues/210)に記録する。[v1.13.0 Release](https://github.com/Tao-pyth/nymph-toolkit/releases/tag/v1.13.0)
+
+### 顧客資料の公開前確認（全対象版）
+
+公開担当者は顧客資料の受入（`docs/customer-guide-authoring.md`）に従い、確定タグの解決SHAまたは対象の最終SHAと、クリーンな同一コミットのMarkdown・PDF・HTML・JSON、チェックサム、必須CIを照合する。全ページ表示・本文と図の一致を公開Issueで確認できるまで公開を止める。開発プレビュー、別SHA、失効・未合格の生成物は使わない。検証済みの同一SHA・同一ハッシュの一式は再利用できる。3日周期とは独立して判定し、公開済みの添付やタグは置換しない。
+
+既存の隔日公開はv1.14.0 → v1.15.0 → v1.16.0 → v1.17.0の下書きに限り、順序・日時・48時間の間隔を維持する。各版の従来の必須CI、全形式・全ページの受入記録（#228、#229、#231、#237）を当該SHAと添付に照合する。証拠不足や不一致があれば公開せず、再ビルド・差し替えや後続版への飛ばしはしない。
 
 <a id="distribution-versioning"></a>
 
