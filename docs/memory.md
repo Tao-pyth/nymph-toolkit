@@ -165,6 +165,8 @@ Memory設定で `enable_lifecycle = true` を指定し、 `MEMORY_LIFECYCLE_CONT
 | `get_change(command_id)` | 命令IDと元ID、状態、置換先ID、確定時刻を照会する |
 | `references(record_ids)` | 最大256個のIDの現在状態を入力順で照会する |
 
+`references` は命令IDや置換先IDも返します。応答がフレーム上限を超える場合は、LOCAL・PROCESSともに `memory.references_capacity` を返します。IDの数を減らして再照会してください。分割した照会の間に原本が変わることがあります。
+
 失効したIDの `get` と `put` は `memory.inactive` を返し、 `query` と `search` には現れません。再起動で命令の広告を外しても失効状態は適用されます。置換先への切替をする場合は参照照会からIDを取得し、呼出側が明示します。
 
 同じ命令IDと入力は同じ受領結果を返します。命令IDの使い回し、解決済みの原本、既存の置換先IDは拒否します。上限4096件に到達すると新しい命令を拒否します。通信で結果が不明な場合は命令IDで照会します。[保存と参照の判断](adr/0072-v1.18-memory-record-lifecycle.md)

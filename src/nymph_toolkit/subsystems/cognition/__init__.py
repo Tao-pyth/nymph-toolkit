@@ -23,7 +23,7 @@ from nymph_toolkit.contracts.runtime_slots import RuntimeSlots
 from nymph_toolkit.contracts.text_dialogue import COGNITION_DIALOGUE_KEY
 from ._dialogue import Dialogue, MAX_CONVERSATIONS
 from ._japanese import JapaneseStore, form_query, parse_annotation
-from ._model import annotations, atom, identifier, observation, query
+from ._model import annotations, atom, identifier, observation, query, record_fingerprint
 from ._review import ReviewStore, candidate_identifier, validate_proposal
 from ._store import Store
 from ._structure import predicate_index
@@ -419,18 +419,36 @@ class _Cognition:
             if operation == "dialogue":
                 return await self._admit_dialogue(*args)
             if operation in ("inspect", "get_revision", "get_annotation", "segment",
-                             "inspect_form", "interpret", "compare_observation", "get_candidate", "decide"):
+                             "inspect_form", "interpret", "compare_observation", "get_candidate"):
                 return await self._work(store.execute, operation, *args)
+            record_id = args[0]
+            if operation == "decide":
+                # Only a new approval writes a lesson. Rejections and historical
+                # receipts must remain available even after source retirement.
+                if args[1] == "reject":
+                    return await self._work(store.execute, operation, *args)
+                candidate = await self._work(store.execute, "get_candidate", args[0])
+                if isinstance(candidate, OperationFailure):
+                    return candidate
+                if candidate["status"] != "pending":
+                    return await self._work(store.execute, operation, *args)
+                record_id = candidate["record_id"]
             try:
                 unavailable = await self._connect()
                 if unavailable is not None:
                     return unavailable
-                record = await self.link.acall("get", args[0], timeout=5)
+                record = await self.link.acall("get", record_id, timeout=5)
                 if isinstance(record, LinkFailure):
                     await self._recover(record.interruption_id)
                     return record
                 if isinstance(record, (OperationFailure, TemporaryUnavailable)):
                     return record
+                if operation == "decide":
+                    if record_fingerprint(record, record_id) != candidate["fingerprint"]:
+                        return OperationFailure("review.conflict", "The candidate source has changed")
+                    # No SQLite write transaction spans the RPC. The store checks
+                    # status and revision again inside the atomic decision.
+                    return await self._work(store.execute, operation, *args)
                 try:
                     sample = observation(record, *args[:3])
                 except (ValueError, TypeError) as error:

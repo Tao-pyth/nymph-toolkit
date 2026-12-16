@@ -1339,7 +1339,7 @@ v1.18の開発候補では、言い換えをグループで指定して本文を
 
 明示操作で原本を新しいIDに置き換えるか、有効状態を失効できます。取得と検索は有効な記録を扱い、変更結果は命令IDで照会できます。明示した形式移行の検証に失敗すると、旧形式と原本を保持します。改訂と論理忘却（`docs/memory.md#memory-lifecycle`）
 
-Cognitionの学習・訂正とSleepの過去周期は、元の原本ID・保存時点の履歴として残ります。現在の原本状態はMemoryのreferencesで確認します。失効IDを使う新規学習・訂正やSleep周期は拒否されます。置換先を使うときは、新IDを明示して教示・学習し、必要な周期を改めて要求します。履歴と有効性の判断（`docs/adr/0073-v1.18-derived-evidence-validity.md`）
+Cognitionの学習・訂正とSleepの過去周期は元のIDで残ります。現在の状態はMemoryのreferencesで確認します。応答が大きすぎる場合はIDを分けて照会します。失効IDでの新規学習・訂正やSleep周期は拒否されます。置換先は新IDで教示・学習し、必要な周期を改めて要求します。履歴と有効性の判断（`docs/adr/0073-v1.18-derived-evidence-validity.md`）
 
 <!-- pagebreak -->
 
@@ -1961,7 +1961,7 @@ flowchart LR
     T --> B["却下：判断を保存"]
 ```
 
-図32では、承認と教材更新が同時に確定します。原文、出典、判断は再起動後も照会できます。
+図32では、承認と教材更新が同時に確定します。原文・出典・判断は再起動後も照会できます。v1.18では承認時に原本が失効しているか指紋が違う場合、候補は保留のままです。
 
 | 状況 | 確認する結果 |
 |---|---|
@@ -5374,6 +5374,8 @@ v1.16の開発候補では、提出者が未知語、曖昧な解釈、誤った
 
 `annotation` は教師入力と同じ表層形・基本形の組です。 `reason` は `unknown_word`、`ambiguous`、`teacher_correction` のいずれかです。 `expected_revision` は新規教示では `None`、訂正では現在の注釈版を指定します。注釈版は 既存の教師入力（`docs/interaction.md`） で照会できます。
 
+v1.18では保留中の候補を承認する際に原本を再取得します。置換・論理忘却された原本では `memory.inactive`、提出時と指紋が異なる原本では `review.conflict` を返します。どちらも候補は保留のまま、教材と訂正履歴は変わりません。却下と決定済みの判断の再送は、原本が失効した後も可能です。
+
 同じ候補IDと同じ内容を提出すると現在の結果が返ります。決定済みの候補に同じ判断を指定すると、その時に保存した結果を取得できます。候補が存在しない、別の判断が確定済み、教材の版が進んだ、容量に達した場合はそれぞれのエラーを返します。結果が不明な場合は `get_candidate` で確認します。承認の途中で保存に失敗すると、候補は保留のままで教材と訂正履歴の更新は取り消されます。
 
 教材の上限は256例、訂正履歴は4096件、候補は判定済みを含め512件です。前の記録を保持します。原文や対象の抽出は利用者が明示し、対話から教材候補へ移す際も原文IDを指定します。ADR 0054（`docs/adr/0054-v1.16-japanese-review.md`）
@@ -5876,7 +5878,7 @@ Cognitionは、教師語彙で分節した短文で、助詞「が」「は」�
 
 ### v1.18開発候補の原本状態と学習履歴
 
-Memoryのライフサイクルを有効化した構成では、原本の現在状態はMemoryのreferencesで確認します。Cognitionのinspect・get_revision・日本語注釈照会は保存済みの学習履歴を返し、Memoryの置換・論理忘却によって過去のannotationやrevisionを書き換えません。失効IDを使う新しいlearn・correct・教示・訂正はMemoryが拒否します。置換先は別IDなので、要求側が明示的に新しい注釈を登録します。物理消去や自動再学習を行いません。ADR 0073（`docs/adr/0073-v1.18-derived-evidence-validity.md`）
+Memoryのライフサイクルを有効化した構成では、原本の現在状態はMemoryのreferencesで確認します。Cognitionのinspect・get_revision・日本語注釈照会は保存済みの学習履歴を返し、Memoryの置換・論理忘却によって過去のannotationやrevisionを書き換えません。失効IDを使う新しいlearn・correct・教示・訂正はMemoryが拒否します。保留中の教材候補（`docs/japanese-review.md`）を承認するときも原本の有効性と指紋を再確認します。置換先は別IDなので、要求側が明示的に新しい注釈を登録します。物理消去や自動再学習を行いません。ADR 0073（`docs/adr/0073-v1.18-derived-evidence-validity.md`）
 
 ---
 
@@ -6168,6 +6170,8 @@ Memory設定で `enable_lifecycle = true` を指定し、 `MEMORY_LIFECYCLE_CONT
 | `forget(command_id, record_id)` | 有効なIDを論理的に失効する。本文は内部に保持する |
 | `get_change(command_id)` | 命令IDと元ID、状態、置換先ID、確定時刻を照会する |
 | `references(record_ids)` | 最大256個のIDの現在状態を入力順で照会する |
+
+`references` は命令IDや置換先IDも返します。応答がフレーム上限を超える場合は、LOCAL・PROCESSともに `memory.references_capacity` を返します。IDの数を減らして再照会してください。分割した照会の間に原本が変わることがあります。
 
 失効したIDの `get` と `put` は `memory.inactive` を返し、 `query` と `search` には現れません。再起動で命令の広告を外しても失効状態は適用されます。置換先への切替をする場合は参照照会からIDを取得し、呼出側が明示します。
 
@@ -12294,6 +12298,7 @@ v1.18開発候補のB18-02原本側に採用。親 [#257](https://github.com/Tao
 - `forget(command_id, record_id)` は有効な原本を論理的に失効させる。置換・論理忘却したIDは通常の `get` に `memory.inactive` を返し、 `query` と `search` の対象から外す。同じIDの `put` で再有効化しない。過去の本文は保存形式内に保持し、物理消去の採否を別に扱う。
 - 同じ命令ID・同じ正規化入力は日時を含む同じ受領結果を返す。別の命令で変更済みIDを変更する、IDを再利用する、置換先が同一または既存の場合は拒否する。元ID・変更の状態・置換先ID・時刻を記録し、 `get_change(command_id)` で結果不明を照合できる。命令の上限は4096件。
 - `references(record_ids)` は一回の読取りで最大256の異なるIDの状態を入力順に返す。状態は `active`、`superseded`、`forgotten`、`missing`。利用者は置換先も必要に応じて照会する。古いIDから置換先への自動転送を追加しない。
+- 応答に命令IDや置換先IDを含むため、要求が小さくても応答は大きくなる。LOCAL・PROCESSともヘッダーを含む応答予算が設定上限を超えたら、部分的な状態を返さず `memory.references_capacity` を返す。要求側はIDを分けて再照会できる。各回の読取り時点は異なる。
 
 ### 保存と確認
 
@@ -12325,6 +12330,8 @@ Memoryが原本の状態を所有する。ライフサイクル契約が有効�
 学習済みの原本ID・本文fingerprint・出典・訂正履歴をCognitionが保持する。Memory状態の変更は、学習例・注釈・revision・訂正結果を削除・変更しない。inspect、get_revision、日本語注釈の取得は保存済みの履歴を返す。要求側が現在の原本有効性を判断するときは、同じIDをMemoryの references で照合する。
 
 新しい learn・correct・日本語の教示・訂正は従来どおりMemory原本を取得して根拠を確かめる。失効IDへの新しい書込みはMemoryの memory.inactive で拒否され、訂正命令や新しい学習状態をcommitしない。置換先IDを元IDの別名として扱わない。
+
+保留中の日本語教材候補の承認も新しい書込みに含む。承認時に改めて原本を取得し、提出時の指紋と照合する。原本が失効した場合や指紋が異なる場合は候補・教材・訂正履歴を変更しない。原本照会後にCognitionのトランザクションで判断と教材更新を確定する。MemoryとCognitionをまたぐ排他は行わない。却下と決定済みの判断の再送に原本の再取得は不要。
 
 #### D3：Sleepの周期履歴と次回処理
 
@@ -15917,6 +15924,10 @@ py -3.12 -W error -m unittest tests.subsystems.test_memory_lifecycle_evidence -v
 
 The current candidate's customer-guide sources are unchanged from #274. Exact-head Customer Docs clean-build evidence is recorded in PR #275 after the refreshed merge commit is built and checked.
 
+### 2026-12-16 日本語教材の承認（#271）
+
+教師用アダプタの試験（`tests/adapters/test_japanese_review.py`）で、提案後に原本を論理忘却した新規教材と、原本を置換した訂正候補を確認した。修正前は失効後も新規教材の承認が通った。修正後はどちらも `memory.inactive` を返し、候補は保留、教材と訂正履歴は不変だった。却下、反対の判断の拒否、確定済みの承認結果の再取得もWindowsのCPython 3.12・3.15のLOCALとPROCESSで確認した。別の合成Memoryへ接続し直したケースでは、IDと本文が同じでも指紋が異なると `review.conflict` を返した（3.12、LOCAL）。
+
 ---
 
 <a id="section-160"></a>
@@ -15976,6 +15987,10 @@ This includes `test_scenario_budget_covers_multiple_individually_timely_writes` 
 ### 2026-12-16 原本IDの一意索引（#269）
 
 WindowsのCPython 3.12と3.15で、回帰試験（`tests/subsystems/test_memory_lifecycle.py`）の6件が成功した。形式1に別名の単一列一意索引を設けた合成DBは、移行後も原本の本文と保存順を保持し、形式2で確定した。部分一意索引と複合一意索引は原本ID全体の一意性を保証できないため、移行を拒否した。拒否後のDBは移行前と全バイトが一致した。
+
+### 2026-12-16 応答上限（#269）
+
+原本の照会試験（`tests/subsystems/test_memory_lifecycle.py`）で、フレーム上限65,536 bytes、原本ID・命令ID各128 bytesの論理忘却256件を用意した。修正前はLOCALで全件を返し、PROCESSでは接続が切れた。修正後はどちらも `memory.references_capacity` を返した。同じ接続で128件ずつ全件を入力順に取得でき、短い未登録IDは256件を一括照会できた。WindowsのCPython 3.12と3.15で確認した。
 
 ---
 

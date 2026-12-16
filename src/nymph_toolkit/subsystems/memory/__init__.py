@@ -4,6 +4,7 @@
 import asyncio
 
 from nymph_toolkit.contracts import ModuleContextProtocol, OperationFailure, OperatingState, RuntimeService, Usage
+from nymph_toolkit.contracts.framing import result_frame_budget
 from nymph_toolkit.contracts.memory import MEMORY_KEY, MEMORY_LIFECYCLE_KEY, MEMORY_SEARCH_KEY
 from ._search import normalize_concepts
 from ._store import Store
@@ -78,7 +79,12 @@ class _Memory:
         return await self.store.execute("get_change", command_id)
 
     async def references(self, record_ids):
-        return await self.store.execute("references", record_ids)
+        result = await self.store.execute("references", record_ids)
+        # A small request can expand into long command and replacement IDs.
+        # Keep the snapshot complete and report the same limit in both placements.
+        if isinstance(result, dict) and result_frame_budget(result) > self.context.settings.max_frame_bytes:
+            return OperationFailure("memory.references_capacity", "Request fewer IDs per references call")
+        return result
 
 
 def factory(context: ModuleContextProtocol, config: object) -> RuntimeService[object]:

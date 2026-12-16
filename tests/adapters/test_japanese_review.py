@@ -15,7 +15,7 @@ from unittest.mock import patch
 from nymph_toolkit.contracts import OutcomeUnknown, Placement
 from nymph_toolkit.contracts.cognition_japanese import COGNITION_JAPANESE_KEY
 from nymph_toolkit.contracts.japanese_review import COGNITION_REVIEW_KEY, TEACHER_REVIEW_KEY
-from nymph_toolkit.contracts.memory import MEMORY_KEY
+from nymph_toolkit.contracts.memory import MEMORY_KEY, MEMORY_LIFECYCLE_KEY
 from nymph_toolkit.core import Runtime
 from nymph_toolkit.subsystems.cognition import factory
 from nymph_toolkit.subsystems.cognition._japanese import JapaneseStore
@@ -32,6 +32,96 @@ REJECTED_ANNOTATION = [["子", "子"], ["が", "が"], ["葉", "葉"], ["を", "
 
 
 class JapaneseReviewTests(unittest.IsolatedAsyncioTestCase):
+    async def test_approval_refuses_a_different_memory_with_the_same_record_id(self):
+        with tempfile.TemporaryDirectory() as directory:
+            first = Path(directory).resolve()
+            other = first / "other"
+            other.mkdir()
+            for root in (first, other):
+                if root == other:
+                    # Restore only the stopped review DB. The new Memory has a
+                    # different source under the same ID and identical text.
+                    (other / "japanese.db").write_bytes((first / "japanese.db").read_bytes())
+                group = group_at(root, Placement.LOCAL, enable_review=True)
+                runtime = Runtime(group)
+                await runtime.start()
+                try:
+                    client = group.client("requester")
+                    await client.bind(MEMORY_KEY, "memory", timeout=5)
+                    await client.bind(TEACHER_REVIEW_KEY, "review", timeout=5)
+                    value = original(NEW)
+                    if root == other:
+                        value["source"] = "synthetic:other"
+                    await client.invoke(MEMORY_KEY, "put", value, timeout=5)
+                    if root == first:
+                        pending = await client.invoke(
+                            TEACHER_REVIEW_KEY, "propose", "new", NEW["record_id"], reason="unknown_word",
+                            annotation=NEW_ANNOTATION, expected_revision=None, timeout=10,
+                        )
+                        self.assertEqual(pending["status"], "pending")
+                    else:
+                        result = await client.invoke(TEACHER_REVIEW_KEY, "decide", "new", decision="approve", timeout=10)
+                        self.assertEqual(result.code, "review.conflict")
+                        self.assertEqual(await client.invoke(TEACHER_REVIEW_KEY, "get_candidate", "new", timeout=5),
+                                         pending)
+                finally:
+                    await runtime.stop()
+
+    async def test_approval_rechecks_pending_sources_but_preserves_final_decisions(self):
+        for placement in Placement:
+            with self.subTest(placement=placement), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory).resolve()
+                group = group_at(root, placement, enable_review=True, enable_lifecycle=True)
+                runtime = Runtime(group)
+                await runtime.start()
+                try:
+                    client = group.client("requester")
+                    for key, provider in (
+                        (MEMORY_KEY, "memory"), (MEMORY_LIFECYCLE_KEY, "memory"),
+                        (COGNITION_JAPANESE_KEY, "cognition"), (TEACHER_REVIEW_KEY, "review"),
+                    ):
+                        await client.bind(key, provider, timeout=5)
+
+                    async def review(operation, *args, **kwargs):
+                        return await client.invoke(TEACHER_REVIEW_KEY, operation, *args, timeout=10, **kwargs)
+
+                    async def annotation(row):
+                        return await client.invoke(
+                            COGNITION_JAPANESE_KEY, "get_annotation", row["record_id"], timeout=5,
+                        )
+
+                    for row in (ORIGINAL, NEW):
+                        await client.invoke(MEMORY_KEY, "put", original(row), timeout=5)
+                    await review("propose", "first", ORIGINAL["record_id"], reason="unknown_word",
+                                 annotation=OLD, expected_revision=None)
+                    approved = await review("decide", "first", decision="approve")
+                    self.assertEqual(approved["status"], "approved")
+                    previous = await annotation(ORIGINAL)
+                    correction = await review("propose", "fix", ORIGINAL["record_id"], reason="teacher_correction",
+                                              annotation=CORRECTED, expected_revision=0)
+                    lesson = await review("propose", "new", NEW["record_id"], reason="unknown_word",
+                                          annotation=NEW_ANNOTATION, expected_revision=None)
+                    await client.invoke(MEMORY_LIFECYCLE_KEY, "forget", "remove", NEW["record_id"], timeout=5)
+                    await client.invoke(MEMORY_LIFECYCLE_KEY, "supersede", "replace", ORIGINAL["record_id"],
+                                        original(REJECTED), timeout=5)
+                    for pending in (lesson, correction):
+                        candidate = pending["candidate_id"]
+                        result = await review("decide", candidate, decision="approve")
+                        self.assertEqual(result.code, "memory.inactive")
+                        self.assertEqual(await review("get_candidate", candidate), pending)
+                        rejected = await review("decide", candidate, decision="reject")
+                        self.assertEqual(rejected["status"], "rejected")
+                        conflict = await review("decide", candidate, decision="approve")
+                        self.assertEqual(conflict.code, "review.conflict")
+                    self.assertEqual(await review("decide", "first", decision="approve"), approved)
+                    self.assertEqual(await annotation(ORIGINAL), previous)
+                    for row in (NEW, REJECTED):
+                        self.assertEqual((await annotation(row)).code, "cognition.not_found")
+                finally:
+                    await runtime.stop()
+                with closing(sqlite3.connect(root / "japanese.db")) as connection:
+                    self.assertEqual(connection.execute("SELECT count(*) FROM corrections").fetchone(), (0,))
+
     async def run_reviews(self, client):
         async def review(operation, *args, **kwargs):
             return await client.invoke(TEACHER_REVIEW_KEY, operation, *args, timeout=10, **kwargs)

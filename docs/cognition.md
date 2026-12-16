@@ -184,4 +184,4 @@ Cognitionは、教師語彙で分節した短文で、助詞「が」「は」�
 
 ## v1.18開発候補の原本状態と学習履歴
 
-Memoryのライフサイクルを有効化した構成では、原本の現在状態はMemoryのreferencesで確認します。Cognitionのinspect・get_revision・日本語注釈照会は保存済みの学習履歴を返し、Memoryの置換・論理忘却によって過去のannotationやrevisionを書き換えません。失効IDを使う新しいlearn・correct・教示・訂正はMemoryが拒否します。置換先は別IDなので、要求側が明示的に新しい注釈を登録します。物理消去や自動再学習を行いません。[ADR 0073](adr/0073-v1.18-derived-evidence-validity.md)
+Memoryのライフサイクルを有効化した構成では、原本の現在状態はMemoryのreferencesで確認します。Cognitionのinspect・get_revision・日本語注釈照会は保存済みの学習履歴を返し、Memoryの置換・論理忘却によって過去のannotationやrevisionを書き換えません。失効IDを使う新しいlearn・correct・教示・訂正はMemoryが拒否します。保留中の[教材候補](japanese-review.md)を承認するときも原本の有効性と指紋を再確認します。置換先は別IDなので、要求側が明示的に新しい注釈を登録します。物理消去や自動再学習を行いません。[ADR 0073](adr/0073-v1.18-derived-evidence-validity.md)

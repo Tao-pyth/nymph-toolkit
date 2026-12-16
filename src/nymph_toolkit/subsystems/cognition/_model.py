@@ -44,7 +44,7 @@ def annotations(record_id, tokens, concepts):
     return record_id, tokens, sorted(concepts)
 
 
-def observation(record, record_id, tokens, concepts):
+def record_fingerprint(record, record_id):
     text_fields = {"record_id", "kind", "content", "source_kind", "source", "occurred_at", "stored_at"}
     try:
         if (type(record) is not dict or set(record) != text_fields | {"sequence"}
@@ -66,9 +66,14 @@ def observation(record, record_id, tokens, concepts):
             raise ValueError("Oversized Memory record")
     except (ValueError, TypeError) as error:
         raise ProtocolError("Memory get did not return the records/1 shape") from error
+    return hashlib.sha256(dump(record).encode("ascii")).hexdigest()
+
+
+def observation(record, record_id, tokens, concepts):
+    fingerprint = record_fingerprint(record, record_id)
     if "".join(record["content"].split()) != "".join(tokens):
         raise ValueError("tokens must reproduce the Memory content with whitespace removed")
-    return {"record_id": record_id, "fingerprint": hashlib.sha256(dump(record).encode("ascii")).hexdigest(),
+    return {"record_id": record_id, "fingerprint": fingerprint,
             "source_kind": record["source_kind"], "tokens": tokens, "concepts": concepts}
 
 

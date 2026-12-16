@@ -17,6 +17,45 @@ from tests.subsystems.test_memory_integration import group_at
 
 
 class MemoryLifecycleTests(unittest.IsolatedAsyncioTestCase):
+    async def test_oversized_references_can_be_split_on_the_same_connection(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            config = {"path": str(root / "memory.db"), "enable_lifecycle": True}
+            ids = [f"r{i:0127d}" for i in range(256)]
+            store = Store(**config)
+            await store.start()
+            try:
+                for i, key in enumerate(ids):
+                    await store.execute("put", record(key))
+                    receipt = await store.execute("forget", f"c{i:0127d}", key)
+                    self.assertEqual(receipt["status"], "forgotten")
+            finally:
+                await store.stop()
+            for provider in Placement:
+                with self.subTest(provider=provider):
+                    group = group_at(root, Placement.LOCAL, provider, config, lifecycle=True)
+                    runtime = Runtime(group)
+                    await runtime.start()
+                    try:
+                        client = group.client("nymph")
+                        await client.bind(MEMORY_LIFECYCLE_KEY, "memory", timeout=5)
+                        link = await client.prepare(MEMORY_LIFECYCLE_KEY, timeout=5)
+                        try:
+                            result = await link.acall("references", ids, timeout=5)
+                            self.assertEqual(result.code, "memory.references_capacity")
+                            for batch in (ids[:128], ids[128:]):
+                                result = await link.acall("references", batch, timeout=5)
+                                rows = result["references"]
+                                self.assertEqual([row["record_id"] for row in rows], batch)
+                                self.assertTrue(all(row["state"] == "forgotten" for row in rows))
+                            short = [str(i) for i in range(256)]
+                            result = await link.acall("references", short, timeout=5)
+                            self.assertEqual([row["record_id"] for row in result["references"]], short)
+                        finally:
+                            await link.close()
+                    finally:
+                        await runtime.stop()
+
     async def _legacy(self, filename):
         original = Store(str(filename))
         await original.start()
