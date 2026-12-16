@@ -10,7 +10,7 @@ from nymph_toolkit.contracts.diagnostics import CredentialField
 from nymph_toolkit.contracts.input_candidate import INPUT_CANDIDATE_CONTRACT
 
 from .._credentials import default_file, lookup_secret
-from .._interaction import InputAdapter, snapshot
+from nymph_toolkit.adapter_support import InputAdapter, snapshot
 from ._ledger import ledger_factory
 from ._responses import prepare_with_responses
 

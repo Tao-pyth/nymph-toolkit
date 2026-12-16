@@ -1,0 +1,22 @@
+schema_version = 1
+package = "ntk.web"
+version = "1.18.0"
+source = "official"
+factory = "nymph_toolkit_web:factory"
+
+[compatibility]
+ntk = ["1.18.0"]
+python = ["3.12", "3.13", "3.14", "3.15"]
+platforms = ["win32", "linux"]
+
+[[provides]]
+id = "ntk.web.import"
+version = "1"
+operations = { ingest = "async" }
+
+[dependencies.memory_module_id]
+id = "ntk.memory.records"
+version = "1"
+
+[config.allowed_origins]
+type = "text_list"

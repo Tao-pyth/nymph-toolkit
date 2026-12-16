@@ -312,6 +312,7 @@ R33の開発に続き、PR #116のレビュー・マージ・公開が指示さ�
 |---|---|---|
 | v1.11.0 | 取得済み入力の共通準備、既定値補完型と模擬APIのAI型、Memoryへの明示保存、既存入口の回帰 | [ADR 0033](adr/0033-input-candidate-contract.md)・[親 #174](https://github.com/Tao-pyth/nymph-toolkit/issues/174) |
 | v1.12.0 | 任意の診断報告、基本表示と状態照会、同一画面のRuntime起動・停止・再起動と既存活動の中断・再開・終了、実Runtimeでの表示と負荷実測 LD-01〜09 | [ADR 0039](adr/0039-runtime-live-diagnostics-adapter-contract.md)・[ADR 0041](adr/0041-browser-runtime-launcher.md)・[ADR 0042](adr/0042-browser-runtime-stop-and-restart.md)・[親 #175](https://github.com/Tao-pyth/nymph-toolkit/issues/175) |
+| v1.19.0 | 同意したDiscord音声から出典付き候補を作り、確認後に明示採用する。候補/Memory保持、撤回、個別ZIP配布、常駐受入 | [ADR 0074](adr/0074-v1.19-voice-consent-and-candidate-retention.md)・[親 #283](https://github.com/Tao-pyth/nymph-toolkit/issues/283) |
 
 <a id="v112-adapter-integration"></a>
 
@@ -429,8 +430,44 @@ v1.18では単一Runtimeの24時間連続運転と、スリープ復帰・協調
 
 | 候補版 | 配分と先行条件 | 受入案 |
 |---|---|---|
-| **v1.17 ZIP導入・構成規格の初版** | v1.13の草案とv1.12のランチャー・資格情報設定を基に、ZIP内の配置、利用者がZIPを置く場所、起動時・リフレッシュ時の検出、定義ファイルの項目を確定する。作者向け配布手順と利用者向け導入手順を揃え、Documentと自作例で構成の追加・取り外し、手動更新、別PCでの再現、前回成功構成の選び直しを確認する。 | B17-05〜07 |
-| **v1.18 更新規格と複数アダプタでの確認** | v1.17の受入後、同じ公式GitHub Releaseのアダプタ別ZIPを識別する索引と、NTKが契約・設定・保存形式の互換性を判定する条件を定める。利用者が登録した第三者の配布元にも適用する。手動を既定とし、自動更新を選んだアダプタだけが次回起動で互換版に変わることを確かめる。 | B18-04〜07 |
+| 接続・配布 | 公開接続契約と互換性、単一配布と任意依存 | 個別分割の必要性と版の対応。独立導入が必要な対象から判断 |
+| Memory・Document | 出典付きSQLite記録、UTF-8 txt/mdの明示取込とv1.17候補のPDFページ取込 | v1.18のB18-01で言い換えを指定する出典付き検索を評価する。改訂・忘却、既存のCognition・Sleepへの影響はB18-02で扱う。[v1.18親Issue](https://github.com/Tao-pyth/nymph-toolkit/issues/257) |
+| Cognition・Text・Web | 教師付き学習、注釈訂正、明示観測とWeb本文取込 | 未分割文からの学習・自由会話は版未割当。既存の教師付き学習、注釈訂正、明示観測を基点に、評価教材と観測方法を決める。実外部AI前処理は[v1.12の設定・管理と並行する作業](#v112-adapter-integration)で扱う |
+| Agency・Persona | 規則ベース判断、実行循環、外部差分適用、人格を使う判断 | 動機・情動・Self-Modelは版未割当。Agencyの判断根拠とPersonaの版付き状態を基点に、状態表現・観測方法・更新主体を決める。Coreは実行管理を担う |
+| Sleep・Discord Voice | Sleep内の統合・忘却・夢・人格案、睡眠活動、同意付き期限内観測。Discord Bot確認はADR 0040でクリア | 個体全体の発達状態の継続性、音声候補化の同意・保持・削除。音声候補化はv1.11の入力契約とv1.10の音声観測契約を前提に検討する |
+| Desktop | 版未割当 | 対象OSと観測範囲を先に定め、Coreの接続・活動契約と既存の取得経路を踏まえて操作権限・承認・失敗時の動作と受入条件を設計する |
+| 個体データ | 版未割当 | 記憶・発達状態の復元と、複製・移植・伝播に必要な同一性・由来・責務を決定 |
+| **v1.17 ZIP導入・構成規格の初版** | v1.13の草案とv1.12のランチャー・資格情報設定を基に、ZIP内の配置、検出、定義ファイル、作者向け配布と利用者向け導入を確定する。Documentと自作例で構成追加・取り外し、手動更新、別PCでの再現、前回成功構成の再選択を確認する。 | B17-05〜07 |
+| **v1.18 更新規格と複数アダプタでの確認** | v1.17の受入後、同じ公式GitHub Release内のアダプタ別ZIPを識別する索引と契約・設定・保存形式の互換判定を定め、登録済み第三者配布元にも適用する。手動を既定とし、明示選択した更新だけが次回起動で適用されることを確認する。 | B18-04〜07 |
+
+版未割当の課題は、先行契約・検証法を具体化してから配分する。配分の変更は理由、依存関係、受入への影響をIssue・ADR・ロードマップへ記録する。
+
+## v1.18.0 現在の採用範囲（2026年12月5日）
+
+R37に記録したv1.10.0までの反復実装は当時の目標として保持する。v1.18.0の実装・受入は親[#257](https://github.com/Tao-pyth/nymph-toolkit/issues/257)とマイルストーン配下のB18-01〜08で追跡し、後続のv1.19.0設計は親[#283](https://github.com/Tao-pyth/nymph-toolkit/issues/283)とADR 0074に記録する。
+
+| 段階 | 採用範囲 | Issue |
+|---|---|---|
+| B18-01 | 原本IDと出典を返すMemory検索、固定評価セット | [#258](https://github.com/Tao-pyth/nymph-toolkit/issues/258) |
+| B18-02 | Memory原本・Cognition/Sleep派生参照の改訂、論理忘却、失敗時の保持 | [#269](https://github.com/Tao-pyth/nymph-toolkit/issues/269)・[#271](https://github.com/Tao-pyth/nymph-toolkit/issues/271) |
+| B18-03 | Windows実機の24時間常駐、診断再接続、協調停止。スリープ/復帰と実サインインは別記録 | [#260](https://github.com/Tao-pyth/nymph-toolkit/issues/260) |
+| B18-04〜05 | 公開Release索引の互換候補、検証済みZIPの次回起動適用と前回成功構成の回復 | [#262](https://github.com/Tao-pyth/nymph-toolkit/issues/262)・[#264](https://github.com/Tao-pyth/nymph-toolkit/issues/264) |
+| B18-06〜07 | 公式Web/Document併用とText Interactionの個別ZIP、既存契約・データの再現 | [#266](https://github.com/Tao-pyth/nymph-toolkit/issues/266)・[#268](https://github.com/Tao-pyth/nymph-toolkit/issues/268) |
+| B18-08 | Windows Agencyスケジュール回帰の決定的な状態待ち | [#310](https://github.com/Tao-pyth/nymph-toolkit/issues/310) |
+
+これらは開発候補であり、公開版はv1.13.0である。段階別のPR・検証・未完了条件は[実装進捗](implementation-progress.md)を参照する。v1.19.0は同意した音声観測から出典付き候補を作る範囲を親[#283](https://github.com/Tao-pyth/nymph-toolkit/issues/283)で採用し、個別設計・実装・常駐統合は[#284〜#288](https://github.com/Tao-pyth/nymph-toolkit/issues/284)で追跡する。
+
+### v1.19.0 同意したDiscord音声から候補を作る
+
+同意した参加者の発話を文字起こしし、出典を確認してから採用・保存する。音声観測、候補保持、Memory保持は別同意とする。候補TTLは台帳設定と参加者が許可した秒数の短い方を適用する。撤回では未採用候補を無効化し、採用済みMemoryを論理忘却する。仮名化scopeとMemory record IDの対応は撤回が成功するまで保持し、本文・生の参加者ID・セッションIDは残さない。Cognition/Sleepの派生履歴削除と物理消去は保証しない。[ADR 0074](adr/0074-v1.19-voice-consent-and-candidate-retention.md)
+
+| 工程 | Issue | 完了条件 |
+|---|---|---|
+| 同意・撤回・保持設計 | [#284](https://github.com/Tao-pyth/nymph-toolkit/issues/284) | ADR 0074に同意段階・保持・削除限界を記録する。APIの詳細は #287 のコード着手前条件として具体化する |
+| 入力候補ZIP | [#285](https://github.com/Tao-pyth/nymph-toolkit/issues/285) | `prepare/1` と既定値・模擬AI・実AI方式を個別導入し、既存の明示許可と保存を確認する |
+| Discord Voice ZIP | [#286](https://github.com/Tao-pyth/nymph-toolkit/issues/286) | #285の受入後に個別導入し、既存Voice契約で明示開始・撤回・期限・資源回収を確認する |
+| 候補連携 | [#287](https://github.com/Tao-pyth/nymph-toolkit/issues/287) | 一参加者・一観測の出典、候補TTL、撤回、採用後forgetを確認する。音声起点の学習と外部送信を行わない |
+| 常駐統合 | [#288](https://github.com/Tao-pyth/nymph-toolkit/issues/288) | 配布予定のZIPをWindows常駐構成で組み合わせ、同意前の待機、明示停止、撤回と保持を確認する |
 
 ランチャーが配布物と構成を検証して既存の登録APIを呼ぶ。Coreは依存順に起動し、稼働中の構成を固定する。常駐運転でも、取得済みの更新は設定に従って次回起動で適用する。同梱アダプタは[切り替え順](#adapter-distribution-roadmap)で個別配布へ移す。追加のPython依存の導入方法、配布名・import名は対象ごとに決める。 [配布の採用方針](adr/0009-package-distribution.md) · [ZIP導入と更新の受入案](acceptance.md#user-adapter-acceptance)
 

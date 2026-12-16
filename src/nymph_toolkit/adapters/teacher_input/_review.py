@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 from nymph_toolkit.contracts import ModuleContextProtocol, OperationFailure, RuntimeService
 from nymph_toolkit.contracts.japanese_review import COGNITION_REVIEW_CONTRACT, TEACHER_REVIEW_CONTRACT
-from .._interaction import InputAdapter, provider_id, snapshot
+from nymph_toolkit.adapter_support import InputAdapter, provider_id, snapshot
 
 
 class _TeacherReview(InputAdapter):

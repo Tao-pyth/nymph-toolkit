@@ -33,7 +33,7 @@ def base_group(root):
 
 async def exercise(root, document_zip):
     """Read a schedule and import a synthetic document using a fresh configuration root."""
-    from examples.document_zip import prepare_document
+    from examples.adapter_zip_setup import prepare_document
 
     # Explicit refresh admits the supplied Document archive. The Calendar ZIP
     # is then added to the inbox and discovered by the normal startup refresh.

@@ -7,7 +7,7 @@ from nymph_toolkit.contracts.event_observation import (
     COGNITION_OBSERVATION_ALIGNMENT_CONTRACT, EVENT_OBSERVATION_CONTRACT, TEACHER_EVENT_ALIGNMENT_CONTRACT,
 )
 from nymph_toolkit.contracts.memory import MEMORY_CONTRACT
-from .._interaction import InputAdapter, provider_id
+from nymph_toolkit.adapter_support import InputAdapter, provider_id
 
 
 class _EventAlignment(InputAdapter):

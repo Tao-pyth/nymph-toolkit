@@ -5,7 +5,7 @@ from nymph_toolkit._event_observation import decode_observation, encode_event, r
 from nymph_toolkit.contracts import ModuleContextProtocol, OperationFailure, RuntimeService
 from nymph_toolkit.contracts.event_observation import EVENT_OBSERVATION_CONTRACT
 from nymph_toolkit.contracts.memory import MEMORY_CONTRACT
-from .._interaction import InputAdapter, provider_id
+from nymph_toolkit.adapter_support import InputAdapter, provider_id
 
 __all__ = ["factory"]
 

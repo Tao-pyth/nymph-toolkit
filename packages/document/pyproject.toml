@@ -4,13 +4,13 @@ build-backend = "hatchling.build"
 
 [project]
 name = "nymph-toolkit-document"
-version = "1.17.0"
+version = "1.18.0"
 description = "The official Document adapter for Nymph Toolkit."
 readme = "README.md"
 requires-python = ">=3.12"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
-dependencies = ["nymph-toolkit==1.17.0"]
+dependencies = ["nymph-toolkit>=1.17,<1.19"]
 
 [project.optional-dependencies]
 pdf = ["pypdf==7.2.0"]

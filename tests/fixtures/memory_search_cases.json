@@ -1,0 +1,25 @@
+{
+  "records": [
+    ["rain-reported", "knowledge", "reported", "昨日は港で豪雨に遭った。帰りの電車が止まった。"],
+    ["rain-observed", "experience", "observed", "昨日は港で大雨に遭った。帰りの列車が運休した。"],
+    ["rain-inland", "experience", "observed", "山間部では大雨で道路が閉鎖された。港の天候は未確認。"],
+    ["cat-observed", "experience", "observed", "帰宅すると猫が窓辺で昼寝をしていた。"],
+    ["cat-imagined", "knowledge", "imagined", "窓辺のねこは眠っているように見えた。"],
+    ["cat-food", "knowledge", "reported", "猫に餌をやった。今日はよく遊んだ。"],
+    ["weather-kit", "knowledge", "reported", "港にはレインコートと工具を持っていった。"],
+    ["repair", "knowledge", "reported", "ＡＢＣ　工具を使い、自転車を修理した。"],
+    ["wind-observed", "experience", "observed", "港は強風。船が帰れなかった。"],
+    ["rain-tie", "knowledge", "reported", "港で昨年も豪雨になり、電車の運行が中断した。"]
+  ],
+  "cases": [
+    {"concepts": [["大雨", "豪雨"], ["港"], ["列車", "電車"]], "expected": ["rain-observed", "rain-reported", "rain-tie"]},
+    {"concepts": [["大雨", "豪雨"], ["港"]], "source_kind": "reported", "expected": ["rain-reported", "rain-tie"]},
+    {"concepts": [["豪雨", "大雨"], ["港"], ["列車", "電車"]], "limit": 2, "expected": ["rain-reported", "rain-observed"]},
+    {"concepts": [["猫", "ねこ"], ["昼寝", "眠って"], ["窓辺"]], "expected": ["cat-observed", "cat-imagined"]},
+    {"concepts": [["猫", "ねこ"], ["昼寝", "眠って"]], "kind": "knowledge", "expected": ["cat-imagined"]},
+    {"concepts": [["abc 工具"], ["修理"]], "expected": ["repair"]},
+    {"concepts": [["船"], ["強風", "暴風"]], "expected": ["wind-observed"]},
+    {"concepts": [["雪"], ["港"]], "expected": []},
+    {"concepts": [["杏子", "あんず"]], "expected": []}
+  ]
+}

@@ -1,20 +1,23 @@
 """Resolve a user-selected adapter composition before starting a Runtime."""
 
 # SPDX-License-Identifier: Apache-2.0
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from importlib.metadata import PackageNotFoundError, version
-import json
 import re
-import tomllib
 
 from nymph_toolkit.contracts import ModuleAdvertisement, Placement
 from ._archive import AdapterPackage
 from ._manifest import VERSION, _NAME, _PACKAGE, _match, _table
+from ._state_files import encode_state, read_configuration, read_prepared, read_state, release_origin
+from ._update_settings import interface, update_policies, version_parts
 
 _MODULE_ID = re.compile(r"[A-Za-z][A-Za-z0-9_.-]{0,63}\Z")
 _DIGEST = re.compile(r"[0-9a-f]{64}\Z")
 _CREDENTIAL = re.compile(r"credential:[A-Za-z][A-Za-z0-9_.-]{0,63}\Z")
-MAX_CONFIG_BYTES = 65536
+
+
+def _thaw_config(config):
+    return {name: list(value) if type(value) is tuple else value for name, value in config}
 
 
 class AdapterPlanError(ValueError):
@@ -33,14 +36,21 @@ class _Selection:
     placement: Placement
     dependencies: tuple
     config: tuple
+    origin: tuple[str, str] | None = None
 
     def as_dict(self, digest=None):
-        return {
+        result = {
             "package": self.package, "source": self.source, "version": self.version,
             "sha256": self.sha256 if digest is None else digest,
             "placement": self.placement.value, "update": "manual",
-            "dependencies": dict(self.dependencies), "config": dict(self.config),
+            "dependencies": dict(self.dependencies), "config": _thaw_config(self.config),
         }
+        if self.origin is not None:
+            result["origin"] = dict(zip(("repository", "release"), self.origin, strict=True))
+        return result
+
+    def with_update(self, choice):
+        return replace(self, version=choice.version, sha256=choice.sha256, origin=(choice.repository, choice.release))
 
 
 @dataclass(frozen=True)
@@ -61,7 +71,7 @@ class PlannedAdapter:
 
     def factory_config(self):
         """Build a new settings dictionary including the user's chosen provider IDs."""
-        return dict(self.selection.config) | dict(self.selection.dependencies)
+        return _thaw_config(self.selection.config) | dict(self.selection.dependencies)
 
 
 @dataclass(frozen=True)
@@ -80,36 +90,18 @@ class AdapterPlan:
         }
 
     def lock_bytes(self):
-        """Encode a versioned UTF-8 lock; raise AdapterPlanError if it exceeds 64 KiB."""
-        encoded = json.dumps(self.lock_payload(), ensure_ascii=False, sort_keys=True,
-                             separators=(",", ":"), allow_nan=False).encode("utf-8") + b"\n"
-        if len(encoded) > MAX_CONFIG_BYTES:
-            raise AdapterPlanError("configuration", "The resolved lock exceeds 65536 bytes")
-        return encoded
-
-
-def _json_object(pairs):
-    value = dict(pairs)
-    if len(value) != len(pairs):
-        raise ValueError("Repeated field in adapter lock")
-    return value
-
-
-def _read_lock(text):
-    return json.loads(text, object_pairs_hook=_json_object)
-
-
-def _read(path, decoder):
-    with path.open("rb") as source:
-        encoded = source.read(MAX_CONFIG_BYTES + 1)
-    if len(encoded) > MAX_CONFIG_BYTES:
-        raise ValueError("Configuration or lock exceeds 65536 bytes")
-    return decoder(encoded.decode("utf-8"))
+        try:
+            return encode_state(self.lock_payload())
+        except ValueError as error:
+            raise AdapterPlanError("configuration", str(error)) from error
 
 
 def _selection(row, *, locked):
     required = {"package", "source", "version", "placement"}
-    _table(row, required, {"sha256", "update", "dependencies", "config"}, "adapter configuration")
+    optional = {"sha256", "update", "dependencies", "config"}
+    if locked:
+        optional.add("origin")
+    _table(row, required, optional, "adapter configuration")
     if row.get("update", "manual") != "manual":
         raise ValueError("This configuration format supports manual updates")
     digest = row.get("sha256")
@@ -126,12 +118,14 @@ def _selection(row, *, locked):
         Placement(row["placement"]),
         tuple(sorted((role, _match(target, _MODULE_ID, "dependency module ID"))
                      for role, target in dependencies.items())),
-        tuple(sorted(config.items())),
+        tuple(sorted((name, tuple(value) if type(value) is list else value) for name, value in config.items())),
+        release_origin(row["origin"]) if "origin" in row else None,
     )
 
 
 def _selections(document, *, locked=False):
-    _table(document, {"schema_version", "adapters"}, set(), "configuration")
+    optional = set() if locked else {"sources", "updates"}
+    _table(document, {"schema_version", "adapters"}, optional, "configuration")
     if type(document["schema_version"]) is not int or document["schema_version"] != 1:
         raise ValueError("Unsupported configuration schema version")
     rows = document["adapters"]
@@ -146,9 +140,17 @@ def _selections(document, *, locked=False):
     return dict(selected.values())
 
 
+def _configured(root):
+    document, digest = read_configuration(root)
+    selected = _selections(document)
+    return selected, update_policies(document, selected), digest
+
+
 def _config_matches(value, kind):
     if kind == "text":
         return type(value) is str and 0 < len(value.encode("utf-8")) <= 2048 and "\x00" not in value
+    if kind == "text_list":
+        return type(value) is tuple and 1 <= len(value) <= 32 and all(_config_matches(item, "text") for item in value)
     if kind == "integer":
         return type(value) is int and -(2**53 - 1) <= value <= 2**53 - 1
     if kind == "boolean":
@@ -205,9 +207,11 @@ def _order(planned, existing):
     names = {name: {contract.key for contract in row.contracts} for name, row in existing.items()}
     names.update((name, {contract.key for contract in row.contracts}) for name, row in planned.items())
     for name, row in planned.items():
-        declared = dict(row.package.manifest.dependencies)
-        for role, target in row.selection.dependencies:
-            if target not in names or declared[role] not in names[target]:
+        dependencies = dict(row.selection.dependencies)
+        manifest = row.package.manifest
+        for role, key in manifest.dependencies + manifest.additional_dependencies:
+            target = dependencies[role]
+            if target not in names or key not in names[target]:
                 raise AdapterPlanError("dependency", f"{name}: {target} cannot provide the contract for {role}")
     ready, pending = set(existing), dict(planned)
     ordered = []
@@ -221,6 +225,24 @@ def _order(planned, existing):
     return tuple(ordered)
 
 
+def _apply_prepared(selected, policies, prepared, installed):
+    resolved = dict(selected)
+    for name, choice in prepared.items():
+        policy = policies.get(name)
+        authored = selected.get(name)
+        if (policy is None or authored is None or authored.sha256 is not None
+                or policy.repository != choice.repository
+                or not version_parts(authored.version) < version_parts(choice.version) < version_parts(policy.before)):
+            raise AdapterPlanError("prepared_update", f"{name}: prepared selection exceeds the current update policy")
+        chosen = authored.with_update(choice)
+        baseline = _choose(name, authored, installed)
+        target = _choose(name, chosen, installed)
+        if interface(baseline.manifest) != interface(target.manifest):
+            raise AdapterPlanError("prepared_update", f"{name}: prepared ZIP no longer matches the baseline interface")
+        resolved[name] = chosen
+    return resolved
+
+
 def plan_configuration(catalog, *, existing=(), last_successful=False):
     """Return a validated plan and diff without loading factories or writing ntk.lock."""
     try:
@@ -228,8 +250,13 @@ def plan_configuration(catalog, *, existing=(), last_successful=False):
         has_lock = lock_path.exists()
         if last_successful and not has_lock:
             raise AdapterPlanError("configuration", "A successful adapter lock is required")
-        previous = _selections(_read(lock_path, _read_lock), locked=True) if has_lock else {}
-        selected = previous if last_successful else _selections(_read(catalog.root / "ntk.toml", tomllib.loads))
+        previous = _selections(read_state(lock_path), locked=True) if has_lock else {}
+        prepared, policies = {}, {}
+        if last_successful:
+            selected = previous
+        else:
+            selected, policies, digest = _configured(catalog.root)
+            prepared = read_prepared(catalog.root, digest)
     except AdapterPlanError:
         raise
     except (OSError, ValueError, TypeError) as error:
@@ -244,6 +271,7 @@ def plan_configuration(catalog, *, existing=(), last_successful=False):
         base[advertised.module_id] = advertised
         reserved.add(advertised.module_id.casefold())
     installed, _ = catalog.refresh()
+    selected = _apply_prepared(selected, policies, prepared, installed)
     planned = {name: _plan_adapter(name, selection, installed) for name, selection in selected.items()}
     ordered = _order(planned, base)
     result = AdapterPlan(

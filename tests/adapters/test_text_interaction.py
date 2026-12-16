@@ -7,8 +7,8 @@ from pathlib import Path
 from types import SimpleNamespace
 import unittest
 
-from nymph_toolkit.adapters import _interaction
-from nymph_toolkit.adapters.text_interaction import factory
+from nymph_toolkit import adapter_support as _interaction
+from nymph_toolkit_text_interaction import factory
 from nymph_toolkit.contracts import (
     BindingKey, LinkFailure, OperatingState, OperationFailure, OutcomeUnknown,
     ProtocolError, TemporaryUnavailable, Usage,
@@ -140,10 +140,16 @@ class TextAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.core.calls,[])
 
     def test_new_adapters_do_not_import_core_or_subsystem_internals(self):
-        root = Path(_interaction.__file__).parent
-        for path in [root/"_interaction.py", * (root/"text_interaction").glob("*.py"), * (root/"web").glob("*.py")]:
+        from inspect import getfile
+        from nymph_toolkit_web import factory as web_factory
+
+        paths = [Path(_interaction.__file__)]
+        for entrypoint in (factory, web_factory):
+            paths.extend(Path(getfile(entrypoint)).parent.glob("*.py"))
+        for path in paths:
             for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
                 names = [a.name for a in node.names] if isinstance(node,ast.Import) else [node.module or ""] if isinstance(node,ast.ImportFrom) else []
                 for name in names:
                     if name.startswith("nymph_toolkit."):
-                        self.assertTrue(name.startswith("nymph_toolkit.contracts"), (path,name))
+                        self.assertTrue(name == "nymph_toolkit.adapter_support"
+                                        or name.startswith("nymph_toolkit.contracts"), (path, name))

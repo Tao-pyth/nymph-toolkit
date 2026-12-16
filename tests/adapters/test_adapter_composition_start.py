@@ -47,8 +47,9 @@ def _base(root):
     return group
 
 
-def _source(root, module, package, source, contract, *, fail=False):
+def _source(root, module, package, source, contract, *, fail=False, version="1.17.0"):
     document = manifest(package, source, contract=contract).replace("ntk_unexecuted_fixture", module)
+    document = document.replace('version = "1.17.0"', f'version = "{version}"', 1)
     if module == _UNUSED:
         payload = "raise RuntimeError('an unselected adapter was imported')\n"
     else:

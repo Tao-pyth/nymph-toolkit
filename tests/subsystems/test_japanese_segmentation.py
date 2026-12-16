@@ -20,7 +20,7 @@ from nymph_toolkit.contracts.event_observation import (
     COGNITION_OBSERVATION_ALIGNMENT_CONTRACT, EVENT_OBSERVATION_CONTRACT, TEACHER_EVENT_ALIGNMENT_CONTRACT,
 )
 from nymph_toolkit.contracts.japanese_review import COGNITION_REVIEW_CONTRACT, TEACHER_REVIEW_CONTRACT
-from nymph_toolkit.contracts.memory import MEMORY_CONTRACT, MEMORY_KEY
+from nymph_toolkit.contracts.memory import MEMORY_CONTRACT, MEMORY_KEY, MEMORY_LIFECYCLE_CONTRACT
 from nymph_toolkit.contracts.teacher_input import TEACHER_INPUT_CONTRACT, TEACHER_INPUT_KEY
 from nymph_toolkit.contracts.text_dialogue import COGNITION_DIALOGUE_CONTRACT, TEXT_DIALOGUE_CONTRACT
 from nymph_toolkit.core import FileStore, HybridGroup, Runtime
@@ -42,15 +42,21 @@ def limited_result_factory(context, config):
 
 
 def group_at(root, placement, *, result_budget=None, predicates=None,
-             enable_observation_alignment=False, enable_dialogue=False, enable_review=False):
+             enable_observation_alignment=False, enable_dialogue=False, enable_review=False,
+             enable_lifecycle=False):
     store = FileStore(root / "core", root / "archive", retention=timedelta(days=1),
                       batch_size=16, flush_interval=.05)
     group = HybridGroup(HybridSettings(10, 3, 30, 65536, 32, 4), store)
+    memory_contracts = (MEMORY_CONTRACT,)
+    memory_config = {"path": str(root / "memory.db")}
+    if enable_lifecycle:
+        memory_contracts += (MEMORY_LIFECYCLE_CONTRACT,)
+        memory_config["enable_lifecycle"] = True
     group.register_module(
         ModuleSpec("memory", ModuleKind.SUBSYSTEM),
-        ModuleAdvertisement("memory", "1.1.0", (MEMORY_CONTRACT,)),
+        ModuleAdvertisement("memory", "1.1.0", memory_contracts),
         "nymph_toolkit.subsystems.memory:factory",
-        {"path": str(root / "memory.db")}, placement,
+        memory_config, placement,
     )
     cognition_config = {"path": str(root / "model.db"), "japanese_path": str(root / "japanese.db"),
                         "memory_module_id": "memory"}

@@ -11,7 +11,7 @@ import tempfile
 import unittest
 
 from examples.input_candidate_demo import settings
-from examples.document_zip import prepare_document
+from examples.adapter_zip_setup import prepare_document
 from nymph_toolkit.adapter_packages import start_configuration
 from nymph_toolkit.contracts import HybridSettings, ModuleAdvertisement, ModuleKind, ModuleSpec, Placement
 from nymph_toolkit.contracts.document import DOCUMENT_CONTRACT, DOCUMENT_KEY, DOCUMENT_PDF_CONTRACT, DOCUMENT_PDF_KEY

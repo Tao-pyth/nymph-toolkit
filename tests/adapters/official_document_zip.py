@@ -10,7 +10,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from examples.document_zip import prepare_document
+from examples.adapter_zip_setup import prepare_document
 from nymph_toolkit.adapter_packages import AdapterPlanError, plan_configuration, start_configuration
 from nymph_toolkit.contracts import HybridSettings, ModuleAdvertisement, ModuleKind, ModuleSpec, Placement
 from nymph_toolkit.contracts.document import DOCUMENT_KEY, DOCUMENT_PDF_KEY

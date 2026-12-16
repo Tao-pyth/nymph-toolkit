@@ -22,7 +22,7 @@ source = "self"
 factory = "my_calendar:factory"
 
 [compatibility]
-ntk = ["1.17.0"]
+ntk = ["1.17.0", "1.18.0"]
 python = ["3.12", "3.13", "3.14", "3.15"]
 platforms = ["win32", "linux"]
 
@@ -52,7 +52,7 @@ schema_version = 1
 [adapters.document]
 package = "ntk.document"
 source = "official"
-version = "1.17.0"
+version = "1.18.0"
 placement = "process"
 
 [adapters.document.dependencies]
@@ -65,7 +65,47 @@ enable_pdf = false
 
 同じ配布元・ID・版で複数のZIPが見つかった場合は `sha256` を指定します。資格情報型の設定は `credential:名前` で参照します。既存Subsystemの広告を渡して `plan_configuration(catalog, existing=advertisements)` を呼ぶと、依存順と追加・変更・取外しを取得できます。実際の起動と成功した構成の確定は別の操作です。[構成の判断](adr/0062-v1.17-adapter-composition-plan.md)
 
-この例に使う公式配布物は `ntk-document-1.17.0.zip` です。以前の同梱Documentから移す場合は、既存のモジュールID、Memory ID、入力rootとDBを引き継ぎます。[Documentの導入・移行](document.md)
+この例に使う公式配布物は `ntk-document-1.18.0.zip` です。以前の同梱Documentから移す場合は、既存のモジュールID、Memory ID、入力rootとDBを引き継ぎます。[Documentの導入・移行](document.md)
+
+公式Webは `ntk-web-1.18.0.zip` として同じinboxへ追加します。Documentと併用するときも、Memoryの接続先と許可originを個別に設定します。
+
+```toml
+[adapters.web]
+package = "ntk.web"
+source = "official"
+version = "1.18.0"
+placement = "process"
+
+[adapters.web.dependencies]
+memory_module_id = "memory_main"
+
+[adapters.web.config]
+allowed_origins = ["https://example.org", "http://127.0.0.1:8080"]
+```
+
+移行時は従来のWebモジュールID、Memory ID、許可originを保ちます。許可originは1〜32個の非空文字列で、各値を従来どおりscheme、host、portで照合します。[ADR 0070](adr/0070-v1.18-official-web-zip.md)・[検証](validation/v1.18-official-web-zip.md)
+
+公式Text Interactionは `ntk-text-interaction-1.18.0.zip` として追加します。以前のText Interaction登録で使ったモジュールID、Memory/Cognitionの接続先、DBを引き継ぎます。Cognitionには学習と訂正の両契約を広告し、Webを選ばない構成でもTextを利用できます。
+
+```toml
+[adapters.text]
+package = "ntk.text_interaction"
+source = "official"
+version = "1.18.0"
+placement = "local"
+
+[adapters.text.dependencies]
+memory_module_id = "memory_main"
+cognition_module_id = "cognition_main"
+```
+
+Web取得とText学習を組み合わせる場合は、両ZIPで同じMemory IDを指定します。取得しただけでは学習せず、Textの `learn` を明示して実行します。[Textの導入と移行](interaction.md#text-interaction-zip)・[ADR 0071](adr/0071-v1.18-official-text-interaction-zip.md)・[検証](validation/v1.18-official-text-zip.md)
+
+公式Document・Web・Text Interaction ZIPと公開索引を、開発候補のソースからまとめて生成できます。
+
+```powershell
+python tools/build_adapter_zip.py document web text-interaction --out-dir dist/adapters --index
+```
 
 <a id="adapter-start"></a>
 
@@ -89,3 +129,23 @@ python examples/custom_adapter_demo.py --adapter-zip dist/adapters/ntk-document-
 Pythonからは `async with start_configuration(catalog, make_group) as active:` を使います。 `active.group` と `active.runtime` を取得でき、終了時に協調停止と一時領域の回収を待ちます。
 
 Runtimeの初期化を確認してから、構成ルートの `ntk.lock` に選択した版とZIPのSHA-256を保存します。異なるアダプタを選ぶには `ntk.toml` を編集して次の起動で適用します。直近の成功構成で起動するには `run --last-successful` またはPythonの `last_successful=True` を指定します。別の対応環境では、同じロック、元のZIP、必要な基礎構成・Python依存を用意します。ZIPや契約が不足していれば理由を返します。[判断](adr/0063-v1.17-adapter-composition-start.md)・[検証](validation/v1.17-adapter-composition-start.md)
+
+## 登録したReleaseから互換候補を準備する
+
+v1.18開発候補では、配布元と更新方針を `ntk.toml` に記録し、利用者がコマンドを実行したときだけ公開索引を照会します。更新欄を省略したアダプタは手動、既存選択に `sha256` を指定したアダプタは固定です。
+
+```toml
+[sources.official]
+repository = "Tao-pyth/nymph-toolkit"
+
+[updates.document]
+source = "official"
+policy = "auto-compatible"
+before = "1.19.0"
+```
+
+```powershell
+python -m nymph_toolkit.adapter_packages --root 'D:/ntk-config' prepare-updates
+```
+
+選択中のZIPを同じRelease索引で照合し、現在のNTK版と上限版を満たす候補の契約、設定、依存、保存形式、SHA-256を確認します。最新Releaseが非対応なら過去Releaseも探索します。結果には準備済み、手動、固定、確認が必要、取得失敗を含めます。上限は索引64 KiB、Release一覧1 MiB、候補ZIP16 MiBで、超過応答は候補に保存しません。実行中の構成や成功ロックは変わりません。準備したZIPと構成指紋は `ntk.pending` に記録します。通常の次回起動はネットワークへ接続せず、同じ `ntk.toml` に対応する候補を再検査し、全アダプタの初期化が成功した場合だけ `ntk.lock` を更新します。構成を編集した場合は候補を適用しません。新規版で起動できないときは、`run --last-successful` で前回成功構成を明示起動できます。[ADR 0068](adr/0068-v1.18-adapter-release-index.md)・[ADR 0069](adr/0069-v1.18-apply-prepared-adapters.md)・[検証](validation/v1.18-adapter-update-application.md)
