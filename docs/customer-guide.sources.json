@@ -4,7 +4,7 @@
   "status": "development",
   "published_version": "1.13.0",
   "reviewed_on": "2026-12-15",
-  "review_note": "短縮した作業規則と原稿検査・公開前受入を統合。表紙、18I・18K・18Yと図23・38、19章の公開版と21章の契約を照合。#344 の参照案内と生成時期の変更は利用できる機能や公開状態を変えないため、原稿を維持。",
+  "review_note": "表紙、19章の公開版、21章の契約、本文と図の再実行に関する説明を照合。#344 の参照案内、資料の生成時期と検査失敗時の再実行手順は執筆者向けで、製品の再実行条件・利用方法・公開状態に影響しないため原稿を維持。",
   "sources": {
     "AGENTS.md": "1dfec6705f640b39bb1daa1e8ae42ab5965b25e8e9eff8b159168055bfd22619",
     "CHANGELOG.md": "4d61939845481e879cf1da4474902a31fa0c1e064f5e2f39d18327877b7fee24",
@@ -90,7 +90,7 @@
     "docs/connections.md": "68d65dae4a21503d07a601bcbe040e444dfddbf8fe26b2c45e1059e023e64e87",
     "docs/contracts-v1.json": "b29b9a7ecb827d3cd5afb9de7e5dac254c19fde88a289686ed2e60decbd3d0ba",
     "docs/core-api.md": "aef7b2b5948ea84ece4c79a8a73754fdf897291db4a0e9d7f3d4124c88ffaf11",
-    "docs/customer-guide-authoring.md": "f40e0ee82ff7a4ecce78deb790ded4a1f2db379fdeaa5a3df272cae15d355e66",
+    "docs/customer-guide-authoring.md": "0a0d04ef7da37e0b8312e11ed76a45c468067b16cdd43de3bdd1d35f2bfcea41",
     "docs/customer-guide.md": "59676d4600b966e2a86481ddc519e912f86496cb3de4b4b054d5702eee98f242",
     "docs/development.md": "4705a0a1727ec61431e8e7efa58df8154b2c52cc562284c2d03a178c71abfbd4",
     "docs/document.md": "570386e6c47579ad1bc89ae0a4ebfb81ed764339bbedc56fbc5a713345e2a126",
