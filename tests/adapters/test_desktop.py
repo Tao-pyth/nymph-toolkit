@@ -124,6 +124,154 @@ class DesktopTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(self.service.notifications)
         self.assertEqual(self.operator.execute("SELECT applied FROM policy").fetchone()[0], revision)
 
+    async def test_expiry_at_each_query_boundary(self):
+        for scope, check in (("foreground", 2), ("presence", 3)):
+            with self.subTest(scope=scope), patch.object(adapter, "time") as clock, patch.object(policy, "time", clock):
+                clock.time.return_value = 100
+                clock.monotonic.return_value = 0
+                self.allow(seconds=1 if scope == "foreground" else None)
+                self.allow("presence", seconds=1 if scope == "presence" else None)
+                cursor = (await self.service.snapshot())["cursor"]
+                self.backend.reset_mock()
+
+                def unlock():
+                    if self.backend.unlocked.call_count == check:
+                        clock.time.return_value = 101
+                    return True
+
+                self.backend.unlocked.side_effect = unlock
+                await self.service.poll()
+                self.backend.unlocked.side_effect = None
+                self.assertEqual(self.backend.foreground.call_count, int(scope == "presence"))
+                self.backend.presence.assert_not_called()
+                self.assertFalse((await self.service.snapshot())["observations"])
+                self.assertEqual((await self.service.read_events(cursor))["status"], "gap_detected")
+                await self.service.poll()
+                remaining, = (await self.service.snapshot())["observations"]
+                self.assertNotEqual(remaining["authorization"][0]["scope"], scope)
+
+    async def test_expired_foreground_aborts_still_permitted_presence(self):
+        with patch.object(adapter, "time") as clock, patch.object(policy, "time", clock):
+            clock.time.return_value = 100
+            clock.monotonic.return_value = 0
+            self.allow(seconds=1)
+            self.allow("presence")
+
+            def expire(allowed):
+                clock.time.return_value = 101
+                return "observed", ("editor", 1, 2, 3)
+
+            self.backend.foreground.side_effect = expire
+            await self.service.poll()
+            self.backend.foreground.assert_called_once()
+            self.backend.presence.assert_not_called()
+            self.assertFalse(self.service.history.events)
+            self.assertFalse((await self.service.snapshot())["observations"])
+
+    async def test_expiry_in_last_query_discards_both_results(self):
+        with patch.object(adapter, "time") as clock, patch.object(policy, "time", clock):
+            clock.time.return_value = 100
+            clock.monotonic.return_value = 0
+            self.allow()
+            self.allow("presence", seconds=1)
+            cursor = (await self.service.snapshot())["cursor"]
+
+            def expire(allowed):
+                clock.time.return_value = 101
+                return {"editor": ("observed", True)}
+
+            self.backend.presence.side_effect = expire
+            await self.service.poll()
+            self.backend.foreground.assert_called_once()
+            self.backend.presence.assert_called_once()
+            self.assertFalse(self.service.history.events)
+            self.assertFalse((await self.service.snapshot())["observations"])
+            self.assertEqual((await self.service.read_events(cursor))["status"], "gap_detected")
+
+    async def test_revoke_and_regrant_between_queries(self):
+        self.allow()
+        self.allow("presence")
+        cursor = (await self.service.snapshot())["cursor"]
+        started, finish = threading.Event(), threading.Event()
+
+        def slow(allowed):
+            started.set()
+            finish.wait(5)
+            return "observed", ("editor", 1, 2, 3)
+
+        self.backend.foreground.side_effect = slow
+        task = asyncio.create_task(self.service.poll())
+        try:
+            self.assertTrue(await asyncio.to_thread(started.wait, 2))
+            policy.change(self.operator, "editor", "presence")
+            revision = self.allow("presence")
+        finally:
+            finish.set()
+            await task
+        self.backend.presence.assert_not_called()
+        self.assertFalse(self.service.history.events)
+        self.assertFalse((await self.service.snapshot())["observations"])
+        self.assertEqual((await self.service.read_events(cursor))["status"], "gap_detected")
+        await self.service.poll()
+        self.backend.presence.assert_called_once()
+        self.assertEqual((await self.service.snapshot())["revision"], revision)
+
+    async def test_rollback_expires_middle_event_during_copy(self):
+        self.allow()
+        service = self.service
+        with patch.object(adapter, "time") as clock:
+            clock.time.return_value = 200
+            clock.monotonic.return_value = 0
+            start = (await service.snapshot())["cursor"]
+            cursors = []
+            for tick, stamp in enumerate((200, 100, 210, 220)):
+                clock.time.return_value = stamp
+                clock.monotonic.return_value = 5 * tick
+                self.backend.foreground.return_value = "observed", ("editor", 1, 2, tick)
+                await service.poll()
+                cursors.append((await service.snapshot())["cursor"])
+            clock.time.return_value = 999
+            read = service.history.read
+
+            def expire(*args):
+                page = read(*args)
+                clock.time.return_value = 1000
+                return page
+
+            with patch.object(service.history, "read", expire):
+                page = await service.read_events(start)
+            self.assertEqual((page["status"], page["events"], page["cursor"]), ("gap_detected", [], None))
+            self.assertEqual((await service.read_events(cursors[0]))["status"], "gap_detected")
+            self.assertEqual((await service.status())["dropped"], 2)
+            self.assertEqual(len(service.history.events), 2)
+            self.assertEqual(service.history.used, sum(length for _, length, _ in service.history.events))
+            for before, after in zip(cursors[1:3], cursors[2:], strict=True):
+                page = await service.read_events(before, 1)
+                self.assertEqual(page["cursor"], after)
+                self.assertEqual([r["sequence"] for r in page["events"]], [after["sequence"]])
+            current, = (await service.snapshot())["observations"]
+            self.assertEqual(current["sequence"], cursors[-1]["sequence"])
+
+    async def test_rollback_does_not_extend_retention(self):
+        self.allow()
+        service = self.service
+        with patch.object(adapter, "time") as clock:
+            clock.time.return_value = 200
+            clock.monotonic.return_value = 0
+            start = (await service.snapshot())["cursor"]
+            await service.poll()
+            clock.time.return_value = 100
+            clock.monotonic.return_value = 5
+            await service.poll()  # Refresh only the current value.
+            clock.monotonic.return_value = 900
+            self.assertEqual((await service.read_events(start))["status"], "gap_detected")
+            current, = (await service.snapshot())["observations"]
+            self.assertEqual(current["observed_at"], "1970-01-01T00:01:40Z")
+            self.assertEqual(current["expires_at"], "1970-01-01T00:16:40Z")
+            clock.monotonic.return_value = 905
+            self.assertEqual((await service.snapshot())["status"], "stale")
+            self.assertFalse(service.history.current)
+
     async def test_changes_and_loss(self):
         self.allow()
         service = self.service

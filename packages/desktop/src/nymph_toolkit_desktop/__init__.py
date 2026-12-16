@@ -2,6 +2,7 @@
 
 # SPDX-License-Identifier: Apache-2.0
 import asyncio
+from contextlib import closing
 from copy import deepcopy
 from pathlib import Path
 import sqlite3
@@ -84,7 +85,7 @@ class Desktop:
         self._expire(now)
 
     def _expire(self, now):
-        self.history.expire(now)
+        self.history.expire(now, time.monotonic())
         if self.history.stale:
             self._pause()
             self.state = "stale"
@@ -100,17 +101,32 @@ class Desktop:
         return signals
 
     def _sample(self, foreground, presence):
-        results = {}
-        # A failed check invalidates the entire batch, even if the next check succeeds.
-        if foreground:
+        # poll holds guard, so the in-memory grants belong to one revision. Read
+        # a fresh committed revision per query without blocking revocation during OS work.
+        def authorized_stamp():
             if not self.backend.unlocked():
                 return None
-            results[None] = (time.time(), self.backend.foreground(foreground))
-        if presence:
-            if not self.backend.unlocked():
-                return None
+            revision, = reader.execute("SELECT revision FROM policy").fetchone()
+            tick = time.monotonic()
             now = time.time()
-            results.update({app: (now, result) for app, result in self.backend.presence(presence).items()})
+            if revision != self.revision or any(
+                    g.until is not None and g.until <= now for g in self.allowed.values()):
+                return None
+            return now, tick
+
+        results = {}
+        with closing(sqlite3.connect(self.path.as_uri() + "?mode=ro", uri=True,
+                                     timeout=0, isolation_level=None)) as reader:
+            if foreground:
+                stamp = authorized_stamp()
+                if stamp is None:
+                    return None
+                results[None] = (*stamp, self.backend.foreground(foreground))
+            if presence:
+                stamp = authorized_stamp()
+                if stamp is None:
+                    return None
+                results.update({app: (*stamp, result) for app, result in self.backend.presence(presence).items()})
         return results
 
     async def poll(self):
@@ -150,8 +166,9 @@ class Desktop:
                     if results is None or not self.backend.unlocked():
                         self._pause()
                         return
-                    for app, (stamp, result) in results.items():
-                        self.history.append(stamp, app, result, before, app is None and "foreground" in signals)
+                    for app, (stamp, tick, result) in results.items():
+                        self.history.append(stamp, app, result, before, app is None and "foreground" in signals,
+                                            tick=tick)
                     if foreground and "foreground" not in pending:
                         self.next_foreground = now + 5
                     if presence:

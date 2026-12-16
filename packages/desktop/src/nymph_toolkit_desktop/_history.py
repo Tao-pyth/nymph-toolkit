@@ -5,6 +5,7 @@ from collections import deque
 from copy import deepcopy
 from datetime import UTC, datetime
 import json
+import time
 from uuid import uuid4
 
 from nymph_toolkit.contracts import OperationFailure
@@ -44,19 +45,30 @@ class History:
         self.sequence += 1
         self.floor = self.sequence
 
-    def expire(self, now):
-        while self.events and (self.events[0][0] <= now or len(self.events) > self.max_count
-                               or self.used > self.max_bytes):
+    def expire(self, now, tick=None):
+        if tick is None:
+            tick = time.monotonic()
+        # UTC can move backwards. Keep only the contiguous suffix following
+        # the last expired change, independent of refreshed current values.
+        floor = self.floor
+        for (expiry, deadline), _, record in reversed(self.events):
+            if expiry <= now or deadline <= tick:
+                floor = record["sequence"]
+                break
+        while self.events and (self.events[0][2]["sequence"] <= floor
+                               or len(self.events) > self.max_count or self.used > self.max_bytes):
             _, length, record = self.events.popleft()
             self.used -= length
             self.floor = record["sequence"]
             self.dropped += 1
-        for key, (expiry, _) in list(self.current.items()):
-            if expiry <= now:
+        for key, ((expiry, deadline), _) in list(self.current.items()):
+            if expiry <= now or deadline <= tick:
                 del self.current[key]
                 self.stale = True
 
-    def append(self, now, app, result, grants, triggered=False):
+    def append(self, now, app, result, grants, triggered=False, *, tick=None):
+        if tick is None:
+            tick = time.monotonic()
         status, value = result
         data = {}
         if app is None:
@@ -93,7 +105,8 @@ class History:
             "authorization": [{"scope": g.scope, "grant_id": g.token, "revision": g.revision}
                               for g in relevant],
         }
-        self.current[key] = (expires, record)
+        expiry = (expires, tick + self.lifetime)
+        self.current[key] = (expiry, record)
         if changed:
             if key != "foreground" and status == "observed":
                 if value:
@@ -101,9 +114,9 @@ class History:
                 elif previous.get("data", {}).get("present") is True:
                     record = dict(record, kind="desktop.app.disappeared")
             length = size(record)
-            self.events.append((expires, length, record))
+            self.events.append((expiry, length, record))
             self.used += length
-        self.expire(now)
+        self.expire(now, tick)
 
     def read(self, cursor, limit):
         if (type(limit) is not int or not 1 <= limit <= 128 or type(cursor) is not dict
