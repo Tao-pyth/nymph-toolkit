@@ -1,6 +1,6 @@
 # 顧客向け主要Docsの更新・同期・配布
 
-R36・[ADR 0030](adr/0030-customer-docs-as-primary.md)により、[customer-guide.md](customer-guide.md)・PDF・HTMLは主要Docsである。対象ブランチ/コミットの実装と同時に更新する。この資料は公開版v1.13.0と、v1.18.0開発候補の機能を説明する。読者は導入担当者・開発担当者の両方。
+R36・[ADR 0030](adr/0030-customer-docs-as-primary.md)により、[customer-guide.md](customer-guide.md)・PDF・HTMLは主要Docsである。対象ブランチ/コミットの実装と同時に更新する。対象版と公開版は原稿の表紙と確認証跡に合わせる。将来の採用方針は、利用できる機能と区別して記載する。読者は導入担当者・開発担当者の両方。
 
 ## 正本と同期対象
 

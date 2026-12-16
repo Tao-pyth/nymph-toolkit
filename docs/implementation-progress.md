@@ -1,6 +1,6 @@
 # v1.18.0までの実装・検証の進捗
 
-R37（2026年11月24日）に定めたv1.10.0までの反復実装は履歴上の目標である。v1.18.0の実装・受入は親[#257](https://github.com/Tao-pyth/nymph-toolkit/issues/257)の統合候補をv1.17取り込み後のmain `cdab9af` から作成した。2026年12月9日時点の受入範囲を示す。
+R37（2026年11月24日）に定めたv1.10.0までの反復実装は履歴上の目標である。v1.18.0の実装・受入は親[#257](https://github.com/Tao-pyth/nymph-toolkit/issues/257)の統合候補をv1.17取り込み後のmain `cdab9af` から作成した。2026年12月16日に[#343](https://github.com/Tao-pyth/nymph-toolkit/pull/343)・[#344](https://github.com/Tao-pyth/nymph-toolkit/pull/344)を含むmain `18582c2` と統合した。OSスリープ・復帰の実測は未完了。
 
 | 対応 | 統合した実装・検証 |
 |---|---|

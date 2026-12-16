@@ -179,3 +179,9 @@ ADR 0073、Cognitionの学習履歴とMemory現在状態の照合、Sleep周期�
 ## 2026-12-07 B18-02 Cognition/Sleep derived evidence review
 
 Reviewed the guide against ADR 0073 and the Memory/Cognition/Sleep contracts. It distinguishes the immutable saved learning and Sleep history from Memory's current `references` state, describes rejection of new work for inactive sources, and requires explicit teaching for a replacement ID before new learning or a Sleep cycle. It does not imply physical deletion, automatic transfer, or history rewriting. Exact-head Customer Docs build and visual-review evidence will be recorded with PR #274 after the final clean build.
+
+## 2026-12-15 Discord同意とアダプタ権限の設計方針
+
+[PR #343](https://github.com/Tao-pyth/nymph-toolkit/pull/343) の対象はv1.17.0開発候補のガイドと公開版v1.13.0。18I・18Kの観測と一般入力の経路を照合し、18Y・図38に、今後の候補保持と保存に必要な許可、撤回後の利用停止、削除確認と派生データの制約をまとめた。[ADR 0080](../adr/0080-discord-consent-and-data-policy.md)・[ADR 0081](../adr/0081-adapter-capability-and-action-policy.md) の方針を記載し、製品実装やB19の受入とは区別した。
+
+Windows・Python 3.15・Node.js 24・Edgeで原稿から生成し、Markdown・HTML・PDFの同期を検査した。全51ページ・38図で範囲外0件、本文とフッターの最小間隔15 px。PDFの全ページ画像を確認し、図38は矢印と条件が重ならないように条件を枠内へ移した。変更した28・30・44ページでは本文・表・図の計55項目がHTMLとPDFの抽出結果に含まれることも照合した。コミット後の再生成とCIの結果は同PRに記録する。

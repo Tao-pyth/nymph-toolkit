@@ -622,6 +622,7 @@ Documentと自作Calendarを指定して、接続先の契約、依存順、設�
 | B18-03 | Windowsで同じRuntimeを24時間計測し、予定した保存・活動完了と再接続・終了を照合する。実サインインとスリープ復帰は別試験。[常駐計測](validation/v1.18-resident-continuity.md) |
 | B18-04・05 | 登録済みReleaseと索引の互換性、準備と次回の適用、失敗時の前回成功構成を照合する。[索引](validation/v1.18-adapter-release-index.md)・[適用](validation/v1.18-adapter-update-application.md) |
 | B18-06・07 | 本体wheelと公式アダプタを独立に導入し、Web＋DocumentとText単独の既存契約・出典・DBを照合する。[Web](validation/v1.18-official-web-zip.md)・[Text](validation/v1.18-official-text-zip.md) |
+| B18-08 | Agencyの観測受付後、同じ活動IDに開始予定・期間・優先度が反映されるまで待つ。実行開始後は開始時刻を維持し、終了時の後処理まで確認する。[#310](https://github.com/Tao-pyth/nymph-toolkit/issues/310) |
 
 <a id="metacognition-acceptance"></a>
 
@@ -677,3 +678,12 @@ Documentと自作Calendarを指定して、接続先の契約、依存順、設�
 | CWU-08 | B26/27 MC-11/14/15/16 | メタ認知費用の既存10%目標を別指標として維持し、回避CWUから自己観測・評価CWUを引いた効果、費用超過時の縮退と判断を検証する。 |
 
 合成照会実験の8.15%（模擬睡眠MAPE）と2.69%（詳細計測5%標本時のCPU増加率）は参考値のみ。全件CWU計数での5%達成や実睡眠の受入完了とは扱わない。
+
+## v1.19 Discord同意・用途制限の追加受入（2026-12-11）
+
+[ADR 0080](adr/0080-discord-consent-and-data-policy.md)に基づき #340〜#342 および #288 で次を確認する。以下は未実行の受入条件である。
+
+- 初回無回答、拒否、他人の回答、期限切れ、通知/DB障害では取得不可。継続同意の再参加時無回答は有効範囲内で維持。撤回は即時停止し再起動後も無効。
+- Strict既定、Selectiveは固定SDKの分離・DAVE・途中参加・離脱・撤回競合・不明話者を検証後のみ解禁。未同意の購読/PCM/ASR/保存を防ぎ、部分記録を明示。
+- 候補TTL、独立した保存同意、明示採用、削除契約未成立時の永続保存拒否。撤回・目的終了・API利用終了・削除要求、キャッシュ/バックアップ/復元、失敗pendingと結果不明回復を検証。学習・外部AI送信・不可逆派生は禁止。
+- 保存時暗号化、訂正削除窓口、プライバシーポリシー、必要なApp Review、規約原文確認を公開判定へ追加。合成イベント・音声を使用し実Discord接続を必須化しない。既存受入・ZIP互換・主要Docs同期を維持。
