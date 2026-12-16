@@ -196,7 +196,7 @@ v0.1.0はGitHub公開、v0.9.0は合意したCore機能完成の節目です。v
 
 将来のPC全体の状況取得はAdapterが担当します。Desktop Adapterはv1.10.0までの配分に含めず将来課題とし、複製・移植・伝播機構は初期スコープ外です。
 
-顧客向けMarkdown・PDF・HTMLも主要Docsとして、対象コミットの実装と同時に更新します。[ADR 0030](docs/adr/0030-customer-docs-as-primary.md)に基づき、同期検査・CI生成・表示確認を必須にしました。最新コミットの一式は[Customer Docsの取得手順](docs/customer-guide-authoring.md)を参照してください。公開済みタグ・Release添付は当時の記録として保持します。過去の変更は[CHANGELOG](CHANGELOG.md)にあります。
+[顧客向け原稿](docs/customer-guide.md)と確認証跡を実装と同じPRで更新します。開発版PDF・HTMLはmainで3暦日ごとに変更があれば生成します。正式公開時は対象コミットで全形式と全ページを確認します。[資料の取得・確認手順](docs/customer-guide-authoring.md)を参照してください。公開済みタグ・Release添付は当時の記録として保持します。過去の変更は[CHANGELOG](CHANGELOG.md)にあります。
 
 ## ライセンス
 

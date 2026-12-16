@@ -1,6 +1,8 @@
 # v1.18.0までの実装・検証の進捗
 
-R37（2026年11月24日）に定めたv1.10.0までの反復実装は履歴上の目標である。v1.18.0の実装・受入は親[#257](https://github.com/Tao-pyth/nymph-toolkit/issues/257)の統合候補をv1.17取り込み後のmain `cdab9af` から作成した。2026年12月16日に[#343](https://github.com/Tao-pyth/nymph-toolkit/pull/343)・[#344](https://github.com/Tao-pyth/nymph-toolkit/pull/344)を含むmain `18582c2` と統合した。OSスリープ・復帰の実測は未完了。
+R37（2026年11月24日）に定めたv1.10.0までの反復実装は履歴上の目標である。v1.18.0の実装・受入は親[#257](https://github.com/Tao-pyth/nymph-toolkit/issues/257)の統合候補をv1.17取り込み後のmain `cdab9af` から作成した。2026年12月16日に[#343](https://github.com/Tao-pyth/nymph-toolkit/pull/343)・[#344](https://github.com/Tao-pyth/nymph-toolkit/pull/344)を含むmain `18582c2` と統合した。続いて[#346](https://github.com/Tao-pyth/nymph-toolkit/pull/346)を含むmain `06cb991` の顧客資料手順を取り込んだ。OSスリープ・復帰の実測は未完了。
+
+各段階で正常系だけでなく失敗・取消・停止・保存/再起動・契約互換性を確認する。顧客原稿・証跡と引継ぎ書も同時に更新し、[生成・公開前の受入](customer-guide-authoring.md)を別に確認する。テストや代替入力だけを、外部サービスで未確認の動作の証明に使わない。
 
 | 対応 | 統合した実装・検証 |
 |---|---|
@@ -13,7 +15,7 @@ R37（2026年11月24日）に定めたv1.10.0までの反復実装は履歴上�
 | B18-07 [#268](https://github.com/Tao-pyth/nymph-toolkit/issues/268) | #272で公式Text Interactionを個別ZIP化。Webと独立した導入、観測保存・明示学習・訂正、再起動後の参照を検証。 |
 | B18-08 [#310](https://github.com/Tao-pyth/nymph-toolkit/issues/310) | #311の回帰試験で同じ活動IDへの変更適用と停止後処理を待つ。 |
 
-v1.18.0の公開・匿名取得照合は未実施であり、B18全体の受入とDocs/CI同期後に判断する。[B18-01の検索検証](validation/v1.18-memory-search.md)
+変更PRでは原稿・証跡・リンク・引継ぎ書を検査する。mainの開発プレビューは3暦日ごとの変更時と必要時に生成する。v1.18.0の正式公開前には最終SHAで全形式とPDF全ページを照合する。公開・匿名取得照合は未実施。[B18-01の検索検証](validation/v1.18-memory-search.md)
 
 ## v1.19 — 同意したDiscord音声から入力候補を作る
 

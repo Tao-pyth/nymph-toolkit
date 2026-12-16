@@ -1,35 +1,37 @@
 # 顧客向け主要Docsの更新・同期・配布
 
-R36・[ADR 0030](adr/0030-customer-docs-as-primary.md)により、[customer-guide.md](customer-guide.md)・PDF・HTMLは主要Docsである。対象ブランチ/コミットの実装と同時に更新する。対象版と公開版は原稿の表紙と確認証跡に合わせる。将来の採用方針は、利用できる機能と区別して記載する。読者は導入担当者・開発担当者の両方。
+[ADR 0030の後続決定](adr/0030-customer-docs-as-primary.md)・[#345](https://github.com/Tao-pyth/nymph-toolkit/issues/345)に従う。導入担当者・開発担当者向けの[Markdown原稿](customer-guide.md)（本文・表・Mermaid図・表紙）と[確認証跡](customer-guide.sources.json)が正本。PDF・HTMLは同じ原稿から作る。対象版と公開済み版は表紙と証跡で区別する。将来の採用方針は、利用できる機能と区別して記載する。
 
-## 正本と同期対象
+## 変更PRで必ず行うこと
 
-Markdownを本文・表・Mermaid図の正本とし、`<!-- pagebreak -->`でA4のページを区切る。PDF/HTMLを直接編集しない。対象版・公開状態・公開版・確認日は[確認証跡](customer-guide.sources.json)と表紙へ記録する。生成側は証跡から版と日付を読み、pyprojectの対象版と一致させる。
-
-check_customer_docs.pyはpyproject、全src/examplesのPython、ルートMarkdown、Docs（validationと生成引継ぎ書を除く）、contracts-v1.jsonをハッシュで照合する。追加・削除も検出する。検証記録と生成引継ぎ書は循環更新を避けて除外し、通常のcheck_docsで検査する。機能/文書の差分を本文・図へ反映、または説明に変更不要と判断した理由を記録してから証跡を更新する。CIは自動承認・自動更新しない。
-
-## 更新手順
-
-1. 対象マイルストーンと親子Issueを確認する。初回の主要Docs化は親#13の#124/#125。v1.4の更新・検証は親#14・子#130へコード変更前に範囲を登録した。
-2. 主要Docs・公開API・ADR・実装と本文/図を照合する。未公開機能を公開済みと表示しない。版が変わる場合は証跡と表紙も更新する。
-3. 内容レビューの理由を記録して証跡を更新し、引継ぎ書を再生成する。
-4. 同じMarkdownからPDF/HTMLを生成し、全文抽出・ページ数・ハッシュ・配置を検査する。PDF全ページのPNGを目視し、文字欠け・重なり・図の可読性・余白を確認する。
-5. 結果をIssue/PRへ記録しコミットする。配布用はcleanな同一コミットで再生成・検査する。Python製品CIとCustomer Docs CIの成功後にレビュー/公開判定へ進む。
+1. 対象マイルストーン・親子Issueを確認する。変更した実装・契約・利用方法・失敗時の挙動・制約・公開状態を、本文と図の該当箇所に照合する。影響があれば同じPRで原稿を直す。版、状態、公開版、確認日を変えるときは表紙と証跡を揃える。表紙の版行は3行目に置き、A4の区切りは `<!-- pagebreak -->` とする。
+2. 対象箇所と判断理由を記録する。説明に影響しない場合も、何と照合して変更不要と判断したかを残す。下記の理由は実際のレビュー内容に置き換える。自動承認やハッシュだけの更新は認めない。
+3. 引継ぎ書を再生成し、差分と検査結果をIssue・PRに残す。
 
 ```powershell
-python tools/check_customer_docs.py --write --review-note '変更内容を本文・図・公開状態と照合した理由'
+python tools/check_customer_docs.py --write --review-note '照合した章・図と反映内容、または変更不要の理由'
 python tools/build_handoff.py
 python tools/check_docs.py
-python tools/check_api.py
-python tools/check_contracts.py
-python tools/check_completion.py
 ```
 
-証跡だけの更新は内容レビューの代わりにならない。検査は変更の見落とし・版の不一致・古い生成物を止める仕組みであり、説明の意味が正しいかはレビューする。
+照合対象はpyproject、ルートMarkdown、docsのMarkdownと契約基準、src・examples・packagesの実装や設定、顧客資料の生成入力。追加・削除も検出する。validationと生成引継ぎ書は循環を避けて証跡から除外し、check_docs.pyで検査する。生成専用の依存を製品に追加しない。
 
-## 生成環境とコマンド
+[Core checks](https://github.com/Tao-pyth/nymph-toolkit/actions/workflows/ci.yml)の **Customer Docs** は全PRの先頭SHAで原稿・証跡・リンク・引継ぎ書を検査する。比較元は分岐点で、確認対象が変われば新しい理由が必要。意味の正しさはレビューで確認する。既定ブランチでも同期検査を行う。通常の変更ではローカル・PRごとのPDF/HTML生成と全ページ目視は不要。製品のDocument PDF試験や他の受入は従来どおり行う。ジョブの欠落・省略・失敗は合格に含めない。
 
-Node.js 24、pnpm 11.25.0、Playwright管理Chromium（または実在するChromium系ブラウザー）、日本語フォントを使う。package.json/lockで依存を固定する。PDF検査は専用requirementsを使い、製品の実行時依存に追加しない。
+## 開発プレビューを取得する
+
+[Customer document builds](https://github.com/Tao-pyth/nymph-toolkit/actions/workflows/customer-docs.yml)は日次の06時17分JSTを起動予定とし、run作成日の日本時間で2026年12月15日からの経過日数が3の倍数ならmainの確定SHAを比較する。月末でも間隔は変わらない。実行されなかった枠は次の対象日に比較する。
+
+- 前回生成に成功した定期runのSHA・入力ハッシュ・試行番号付きartifactが有効で、今回の入力と一致すれば生成を省く。生成なしの回は比較基準を進めない。初回、前回失敗、中断、成果物の欠落・失効、履歴から比較不能の場合は生成する。
+- 原稿検査が一時的な障害で失敗し、同じコミットで再試行するときは、失敗したrunを[再実行する](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs)。再実行には元のSHAとrefが使われる。原稿・証跡・検査を修正して新しいコミットを作ったときは、修正後のrefで `preview` を新規実行するか、修正をmainに反映して次の対象日を待つ。
+- 比較には本文・図・表紙（確認日だけ除外）、版と公開状態、生成・検査コード、CSS、依存と生成環境の定義を含める。理由や確認対象ハッシュだけの更新では再生成しない。生成したJSONとリンクはその生成時のSHAを維持する。
+- レイアウト・生成コード・フォント・ブラウザーの変更時などは、ActionsのRun workflowで対象ブランチを選び `preview` を指定する。差分と日付にかかわらず生成し、表示を確認する。手動実行は定期比較の基準に含めない。既定ブランチにワークフローが入る前は下記のローカル手順を使う。
+
+成功runの `customer-preview-…` を取得する。開発プレビューは各ページとJSONに用途を表示する。定期実行はRelease、タグ、Pagesを変更しない。
+
+## ローカルで必要な場合だけ生成する
+
+Node.js 24、pnpm 11.25.0、日本語フォント、Chromiumを使う。Linux CIはPlaywrightの `install --with-deps chromium` とfonts-noto-cjkを使う。
 
 ```powershell
 pnpm --dir tools/customer-docs install --frozen-lockfile
@@ -39,22 +41,25 @@ node tools/customer-docs/build.mjs
 python tools/check_customer_docs.py --artifacts output/pdf --render-dir output/pdf/pages
 ```
 
-別のPythonを使う場合は生成に`--python .venv/Scripts/python.exe`等を指定する。WindowsのEdgeを使う場合は`--browser 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'`を追加できる。Linux CIはPlaywrightの`install --with-deps chromium`と`fonts-noto-cjk`を使う。ブラウザー/フォント変更時も全ページを確認する。
+必要なら生成時に `--python .venv/Scripts/python.exe` や `--browser 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'` を付ける。未コミットのローカル出力もプレビュー扱いとする。
 
-配布前は`python tools/check_customer_docs.py --artifacts output/pdf --require-clean`で確認する。未コミットのpreviewは配布対象外。`--ref`は現在のcheckoutへ解決できる参照に限り、異なるコミットのリンクを付けない。
+## 正式公開前の受入
 
-## 成果物と取得先
+[正式公開手順](release.md)で確定したタグの解決先または最終コミットの40桁SHAを独立に取得する。3日周期を待たない。タグpushではCustomer Docsが生成も検査する。タグ作成前はRun workflowで対象refと `release` を選び、同じSHAを `release_sha` に入力する。refが進んだ場合は不一致で停止する。いずれも公開操作は行わない。
 
-出力先は`output/pdf/`。ファイル名は`NTK-v<対象版>-Customer-Guide-ja`に`.md`・`.pdf`・`.html`・`.json`を付ける。原稿とPDF/HTML、JSONの4点を一式として扱う。JSONには原稿・確認証跡・生成入力・成果物のSHA-256、参照コミット、dirty状態、ブラウザー、ページ/図数・配置検査を記録する。
+成功した該当runの `customer-release-<SHA>-<試行番号>` またはタグ検査の `customer-docs-<SHA>-<試行番号>` を取得する。保持は最長90日。試行・SHAと有効期限を確認し、同じクリーンなcheckoutで再検査する。新規に生成する場合のみ次のnode行を実行し、再利用時は取得した一式を空の出力先に展開する。
 
-PDFはA4、HTMLはCSSと描画済みSVGを内包する。本文と図の閲覧はオフラインで可能だが、GitHubの参照リンクはネット接続を使う。PDFメタデータやSVG ID等によりバイト単位の再現を約束せず、内容とハッシュ・生成条件で識別する。
+```powershell
+$target = git rev-parse --verify '対象タグまたは確定SHA^{commit}'
+python tools/check_docs.py
+node tools/customer-docs/build.mjs --release-sha $target
+python tools/check_customer_docs.py --artifacts output/pdf --release-sha $target --render-dir output/pdf/pages
+```
 
-[Core checks workflow](https://github.com/Tao-pyth/nymph-toolkit/actions/workflows/ci.yml)の**Customer Docs**は、作業ブランチではPRを開いたときと更新・再オープンしたときに、PRの先頭コミットで1回実行する。既定ブランチやタグへのpushでも、そのコミットの資料を生成・検証する。
+コマンドが失敗したら停止する。別SHA、dirty、開発プレビュー、診断用（7日保持）、期限切れ、未合格の成果物は使用しない。失効時は同じSHAから生成し直す。ハッシュ検査だけで公開しない。
 
-成功したCustomer Docsジョブと同じrunの`customer-docs-<SHA>` artifactから一式とページPNGを取得する。対象SHAを確認して取得する。CI artifactの保持は90日で、期限切れ後は同コミットから再生成する。正式公開時は同タグから生成・検証した一式をReleaseへ保存する。公開済みタグ/添付は置換しない。
+1. Markdown・PDF・HTMLで版、公開状態、本文、表、図、参照先を照合する。PDFiumで再描画した全ページを表示し、文字欠け、重なり、図の可読性、余白を確認する。
+2. 公開Issueに最終SHA、CI・生成元、検証日時と環境、ページ数、図数、全ページの確認結果、各ファイルのSHA-256を残す。再利用は同一SHA・同一ハッシュでこれらの検証を確認できる場合に限る。
+3. `output/pdf/NTK-v<対象版>-Customer-Guide-ja` の.md・.pdf・.html・.jsonの4点をチェックサムに含める。JSONは参照SHA、原稿・証跡・生成入力・出力のハッシュ、生成日時、用途、ブラウザー、配置検査を記録する。PNGは確認用。HTMLにはCSSと描画済みSVGを含める。生成物はGitへ追加せず、公開済みのタグと添付を保持する。
 
-Git管理対象は原稿・証跡・生成/検査コードで、重複する生成PDF/HTMLとnode_modulesは対象外。引継ぎ書には原稿・本手順・ADR・検証記録を収録する。検証結果は[顧客資料の検証記録](validation/customer-guide.md)へ残す。
-
-失敗したCIの生成物は調査用の`customer-docs-diagnostics-<SHA>`へ7日間だけ保存する。これは配布用の検証合格を意味しない。PDFのページ数/寸法はpypdf、原文タイトル/本文の照合とPNG化はPDFiumを用いる。ブラウザーとCJKフォントによる抽出文字の差を、タイトル検査の省略で回避しない。
-
-CI環境の参考：[PlaywrightのCI手順](https://playwright.dev/docs/ci)、[GitHub artifact保存](https://github.com/actions/upload-artifact)。
+新運用を含まない既存PR・公開候補には当時の検査と受入記録を使う。旧形式のJSONを新しい形式に書き換えず、公開対象SHAと実物の一致、全形式・全ページの確認を必須とする。
