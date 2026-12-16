@@ -539,6 +539,22 @@ Windows 11 x64の一般ユーザーで、メモ帳とエクスプローラーを
 
 同梱分の移行と全公式サンプルの確認は、それぞれ[棚卸し #292](https://github.com/Tao-pyth/nymph-toolkit/issues/292)・[配布照合 #293](https://github.com/Tao-pyth/nymph-toolkit/issues/293)で追跡する。PC操作は観測の実機結果を基に採用・延期・見送りを判断する。採用時は操作ごとの明示承認、拒否、撤回、失敗理由の受入を別の実装課題に記録する。[操作の採否 #294](https://github.com/Tao-pyth/nymph-toolkit/issues/294)
 
+<a id="speech-output-acceptance"></a>
+
+### 発話アダプタの基礎受入（v1.20並行開発）
+
+親 [#349](https://github.com/Tao-pyth/nymph-toolkit/issues/349) ・ [ADR 0082](adr/0082-speech-output-adapter.md) ・ [作業順](roadmap.md#speech-output-roadmap)。以下は受入条件で、試験結果は未記録。既存のDesktop観測の判定とは分ける。
+
+| 項目 | 方法 | 合格条件 |
+|---|---|---|
+| SO-01 [#350](https://github.com/Tao-pyth/nymph-toolkit/issues/350) | 契約レビュー | 操作主体、出典、許可世代、期限、対象機器、上限、状態遷移、停止確認期限を明文化する。Coreと対話の既存契約を維持し、接続のみで出力を許可しない。 |
+| SO-02 [#351](https://github.com/Tao-pyth/nymph-toolkit/issues/351) | 模擬出力と競合試験 | 同時重複でも1操作につき開始は最大1回。同一IDの内容変更を拒否。開始直前の失効・ミュート・ロック・機器消失で新規開始0件。停止確認前の次発話、結果不明の自動再送、遅延通知による取消の上書きは0件。 |
+| SO-03 [#352](https://github.com/Tao-pyth/nymph-toolkit/issues/352) | Windows 11実機 | 明示した日本語音声と機器で再生・停止。機器切断と既定機器の変更で意図しない別出力0件。音声なし・停止不明を区別する。初回と連続時の開始遅延、停止から無音までの時間、CPU時間・最大メモリを測定して事前の基準と照合する。 |
+| SO-04 [#353](https://github.com/Tao-pyth/nymph-toolkit/issues/353) | 架空の対話と模擬出力 | 通常の対話と同じ最終ターンの再照会だけでは無音。明示操作で許可済みの引用を含む回答を1回再生する。選択肢・根拠欄・受領通知は読まない。表示後の訂正・出典不明・撤回時は開始せず、音声失敗時も文字で続けられる。 |
+| SO-05 [#354](https://github.com/Tao-pyth/nymph-toolkit/issues/354) | 個別ZIP・実機統合・回帰 | クリーンな通常wheelと個別ZIPで導入し、再生中の取消・撤回・ロック・終了を確認。復帰・再起動で過去の再生0件。本文・音声のログ残存0件。未導入時と非Windowsで既存構成の動作を維持する。 |
+
+実装PRと対象SHA、試験条件、確認した機器と音声、合成試験・実機別の結果、CI、主要Docs、残課題、配布物別の初収録版を親子Issueで追跡する。模擬試験のみで実機合格とせず、公開後確認は別に記録する。
+
 <a id="user-adapter-acceptance"></a>
 
 ### B17-05〜06・B18-04〜05 ZIP導入・構成・更新の受入案
