@@ -64,6 +64,8 @@ class History:
         for key, ((expiry, deadline), _) in list(self.current.items()):
             if expiry <= now or deadline <= tick:
                 del self.current[key]
+                if key == "foreground":
+                    self.windows.clear()
                 self.stale = True
 
     def append(self, now, app, result, grants, triggered=False, *, tick=None):

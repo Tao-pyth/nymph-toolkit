@@ -2,7 +2,7 @@
 
 # SPDX-License-Identifier: Apache-2.0
 import asyncio
-from contextlib import closing
+from contextlib import closing, contextmanager
 from copy import deepcopy
 from pathlib import Path
 import sqlite3
@@ -30,6 +30,7 @@ class Desktop:
         self.guard = asyncio.Lock()
         self.revision = -1
         self.allowed = {}
+        self._expired_tokens = set()
         self.state = "unavailable"
         self.next_presence = self.next_foreground = 0
         context.provide(DESKTOP_KEY, {"status": self.status, "snapshot": self.snapshot,
@@ -45,7 +46,7 @@ class Desktop:
             self.lease = sqlite3.connect(str(self.path) + ".owner", timeout=0)
             self.lease.execute("BEGIN EXCLUSIVE")
             self.db = connect(self.path)
-            with transaction(self.db):
+            with self._policy():
                 self.db.execute("UPDATE policy SET owner=?", (self.context.generation,))
                 self._refresh()
             usage = Usage(OperatingState.RUNNING, True, 0, 1)
@@ -67,8 +68,27 @@ class Desktop:
             self.notifications.stop()
             self.notifications = None
 
-    def _refresh(self):
-        now = time.time()
+    def _note_expiry(self, now):
+        expired = {g.token for g in self.allowed.values() if g.until is not None and g.until <= now}
+        self._expired_tokens.update(expired)
+        return bool(expired)
+
+    @contextmanager
+    def _policy(self):
+        # A worker may have seen the deadline before UTC moved back. Remove
+        # only those grants, never a replacement for the same app and scope.
+        with transaction(self.db):
+            if self._expired_tokens:
+                self.db.executemany("DELETE FROM grants WHERE token=?",
+                                    ((token,) for token in self._expired_tokens))
+            yield
+        # Keep the IDs on rollback so the next transaction retries the removal.
+        self._expired_tokens.clear()
+
+    def _refresh(self, now=None):
+        if now is None:
+            now = time.time()
+        self._note_expiry(now)
         revision, = self.db.execute("SELECT revision FROM policy").fetchone()
         active = grants(self.db, now)
         if self.revision != revision or self.allowed != active:
@@ -87,8 +107,14 @@ class Desktop:
     def _expire(self, now):
         self.history.expire(now, time.monotonic())
         if self.history.stale:
-            self._pause()
-            self.state = "stale"
+            if self.history.current:
+                # A partial TTL loss neither invalidates the other observations
+                # nor creates a gap after the last expired event.
+                self.history.stale = False
+                self.next_presence = self.next_foreground = 0
+            else:
+                self._pause()
+                self.state = "stale"
 
     def _signals(self):
         if self.notifications.failed:
@@ -109,8 +135,7 @@ class Desktop:
             revision, = reader.execute("SELECT revision FROM policy").fetchone()
             tick = time.monotonic()
             now = time.time()
-            if revision != self.revision or any(
-                    g.until is not None and g.until <= now for g in self.allowed.values()):
+            if self._note_expiry(now) or revision != self.revision:
                 return None
             return now, tick
 
@@ -132,7 +157,7 @@ class Desktop:
     async def poll(self):
         async with self.guard:
             try:
-                with transaction(self.db):
+                with self._policy():
                     self._refresh()
                     if not self.allowed:
                         return
@@ -156,7 +181,7 @@ class Desktop:
                 except asyncio.CancelledError:
                     await task
                     raise
-                with transaction(self.db):
+                with self._policy():
                     self._refresh()
                     if before is not self.allowed:
                         return
@@ -194,7 +219,7 @@ class Desktop:
             if self.db is None:
                 return {"status": "unavailable"}
             try:
-                with transaction(self.db):
+                with self._policy():
                     self._refresh()
                     self._check_session()
                     sequence = self.history.sequence
@@ -204,8 +229,7 @@ class Desktop:
                                                   revision=g.revision, until=g.until)
                                              for g in self.allowed.values()], dropped=self.history.dropped)
                     elif operation == "snapshot":
-                        reply.update(cursor=self.history.cursor(),
-                                     observations=[deepcopy(r) for _, r in self.history.current.values()])
+                        observations = {key: deepcopy(r) for key, (_, r) in self.history.current.items()}
                     else:
                         page = self.history.read(cursor, limit)
                         if not isinstance(page, dict):
@@ -216,7 +240,7 @@ class Desktop:
                     self._check_session()
                     now = time.time()
                     if any(g.until is not None and g.until <= now for g in self.allowed.values()):
-                        self._refresh()
+                        self._refresh(now)
                         return {"status": "stale"}
                     self._expire(now)
                     if operation == "events":
@@ -225,8 +249,10 @@ class Desktop:
                     elif sequence != self.history.sequence:
                         # A reset invalidates every previously copied observation.
                         reply["status"] = self.state
-                        if operation == "snapshot":
-                            reply.update(cursor=self.history.cursor(), observations=[])
+                    if operation == "snapshot":
+                        # Expiry during the copy can remove only some keys.
+                        reply.update(cursor=self.history.cursor(),
+                                     observations=[observations[key] for key in self.history.current])
                     return reply
             except sqlite3.Error:
                 self._clear()
@@ -246,7 +272,7 @@ class Desktop:
             try:
                 self._clear()
                 if self.db is not None:
-                    with transaction(self.db):
+                    with self._policy():
                         self.db.execute("UPDATE policy SET owner=NULL, applied=revision")
             finally:
                 if self.db is not None:

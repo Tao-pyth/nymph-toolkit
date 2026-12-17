@@ -188,6 +188,74 @@ class DesktopTests(unittest.IsolatedAsyncioTestCase):
             self.assertFalse((await self.service.snapshot())["observations"])
             self.assertEqual((await self.service.read_events(cursor))["status"], "gap_detected")
 
+    async def test_clock_rollback_after_expiry_between_queries(self):
+        with patch.object(adapter, "time") as clock, patch.object(policy, "time", clock):
+            clock.time.return_value = 100
+            clock.monotonic.return_value = 0
+            self.allow(seconds=1)
+            self.allow("presence")
+            cursor = (await self.service.snapshot())["cursor"]
+            # Start, foreground, presence, final policy refresh.
+            stamps = iter((100, 100, 101, 100))
+            clock.time.side_effect = lambda: next(stamps, 100)
+            await self.service.poll()
+            self.backend.presence.assert_not_called()
+            self.assertFalse((await self.service.snapshot())["observations"])
+            await self.service.poll()
+            self.backend.foreground.assert_called_once()
+            self.backend.presence.assert_called_once()
+            self.assertEqual((await self.service.read_events(cursor))["status"], "gap_detected")
+            current, = (await self.service.snapshot())["observations"]
+            self.assertEqual(current["kind"], "desktop.app.presence")
+            self.assertEqual(set(policy.grants(self.operator, 100)), {("editor", "presence")})
+
+    async def test_clock_rollback_after_expiry_at_reply(self):
+        with patch.object(adapter, "time") as clock, patch.object(policy, "time", clock):
+            clock.time.return_value = 100
+            clock.monotonic.return_value = 0
+            self.allow(seconds=1)
+            await self.service.poll()
+            before = await self.service.snapshot()
+            self.assertTrue(before["observations"])
+            stamps = iter((100, 101))
+            clock.time.side_effect = lambda: next(stamps, 100)
+            self.assertEqual((await self.service.snapshot())["status"], "stale")
+            self.assertFalse((await self.service.snapshot())["observations"])
+            self.assertFalse(policy.grants(self.operator, 100))
+            await self.service.poll()
+            self.backend.foreground.assert_called_once()
+            self.assertEqual((await self.service.read_events(before["cursor"]))["status"], "gap_detected")
+
+    async def test_expiry_survives_failed_commit_without_deleting_regrant(self):
+        service = self.service
+        with patch.object(adapter, "time") as clock, patch.object(policy, "time", clock):
+            clock.monotonic.return_value = 0
+            for replace in (False, True):
+                with self.subTest(replace=replace):
+                    clock.time.side_effect = None
+                    clock.time.return_value = 100
+                    self.allow(seconds=1)
+                    await service.poll()
+                    old, = (await service.status())["grants"]
+                    # Fail after the DELETE, forcing SQLite to roll back the removal.
+                    service.db.execute("CREATE TEMP TRIGGER fail_apply BEFORE UPDATE OF applied ON policy "
+                                       "BEGIN SELECT RAISE(ABORT, 'synthetic failure'); END")
+                    stamps = iter((100, 101))
+                    clock.time.side_effect = lambda: next(stamps, 100)
+                    try:
+                        self.assertEqual(await service.snapshot(), {"status": "unavailable"})
+                    finally:
+                        service.db.execute("DROP TRIGGER fail_apply")
+                    self.assertEqual(policy.grants(self.operator, 100)["editor", "foreground"].token,
+                                     old["grant_id"])
+                    if replace:
+                        self.allow(seconds=1)
+                    await service.poll()
+                    values = (await service.snapshot())["observations"]
+                    self.assertEqual(len(values), int(replace))
+                    self.assertNotIn(old["grant_id"], json.dumps(values))
+                    self.assertEqual(len(policy.grants(self.operator, 100)), int(replace))
+
     async def test_revoke_and_regrant_between_queries(self):
         self.allow()
         self.allow("presence")
@@ -251,6 +319,62 @@ class DesktopTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual([r["sequence"] for r in page["events"]], [after["sequence"]])
             current, = (await service.snapshot())["observations"]
             self.assertEqual(current["sequence"], cursors[-1]["sequence"])
+
+    async def test_partial_expiry_retains_valid_current_and_continuous_suffix(self):
+        service = self.service
+        with patch.object(adapter, "time") as clock:
+            clock.time.return_value = 200
+            clock.monotonic.return_value = 0
+            start = await self._prime_history()
+            clock.time.return_value = 100
+            clock.monotonic.return_value = 10
+            self.backend.foreground.return_value = "observed", ("editor", 1, 2, 4)
+            self.backend.presence.return_value = {"editor": ("observed", False)}
+            await service.poll()
+            cursor = (await service.snapshot())["cursor"]
+            clock.time.return_value = 210
+            clock.monotonic.return_value = 15
+            self.backend.foreground.return_value = "observed", ("editor", 1, 2, 5)
+            await service.poll()
+            before = await service.snapshot()
+            clock.time.return_value = 1000
+            clock.monotonic.return_value = 16
+            after = await service.snapshot()
+            self.assertEqual(after["observations"], [o for o in before["observations"]
+                                                     if o["kind"] == "desktop.window.foreground"])
+            self.assertEqual(after["cursor"], before["cursor"])
+            self.assertEqual((await service.read_events(start))["status"], "gap_detected")
+            page = await service.read_events(cursor)
+            self.assertEqual(page["events"], after["observations"])
+            self.assertEqual(page["cursor"], after["cursor"])
+            await service.poll()
+            self.assertEqual(len((await service.snapshot())["observations"]), 2)
+
+    async def test_foreground_expires_during_snapshot_copy(self):
+        service = self.service
+        with patch.object(adapter, "time") as clock:
+            clock.time.return_value = 200
+            clock.monotonic.return_value = 0
+            await self._prime_history()
+            clock.time.return_value = 100
+            clock.monotonic.return_value = 5
+            self.backend.foreground.return_value = "observed", ("editor", 1, 2, 4)
+            await service.poll()
+            before = await service.snapshot()
+            copy = adapter.deepcopy
+
+            def expire(value):
+                clock.time.return_value = 1000
+                return copy(value)
+
+            with patch.object(adapter, "deepcopy", expire):
+                after = await service.snapshot()
+            self.assertEqual(after["observations"], [o for o in before["observations"]
+                                                     if o["kind"] == "desktop.app.presence"])
+            self.assertFalse(service.history.windows)
+            self.assertEqual(await service.snapshot(), after)
+            await service.poll()
+            self.assertEqual(len((await service.snapshot())["observations"]), 2)
 
     async def test_rollback_does_not_extend_retention(self):
         self.allow()
