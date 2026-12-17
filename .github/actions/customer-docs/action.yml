@@ -1,0 +1,52 @@
+name: Build customer documents
+description: Render and verify one immutable checkout
+inputs:
+  purpose:
+    required: true
+    description: preview or release
+  sha:
+    required: true
+    description: Expected checkout commit
+  artifact:
+    required: true
+    description: Artifact name
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+      with:
+        node-version: "24"
+    - shell: bash
+      run: |
+        npm install --global pnpm@11.25.0
+        pnpm --dir tools/customer-docs install --frozen-lockfile
+        pnpm --dir tools/customer-docs exec playwright install --with-deps chromium
+        sudo apt-get install -y fonts-noto-cjk
+        python -m pip install -r tools/customer-docs/requirements.txt
+    - shell: bash
+      env:
+        PURPOSE: ${{ inputs.purpose }}
+        TARGET: ${{ inputs.sha }}
+      run: |
+        test "$TARGET" = "$(git rev-parse HEAD)"
+        options=()
+        if [[ "$PURPOSE" == release ]]; then
+          options+=(--release-sha "$TARGET")
+        else
+          test "$PURPOSE" = preview
+        fi
+        node tools/customer-docs/build.mjs --ref "$TARGET" "${options[@]}"
+        python tools/check_customer_docs.py --artifacts output/pdf --require-clean --render-dir output/pdf/pages "${options[@]}"
+    - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      if: failure()
+      with:
+        name: customer-docs-diagnostics-${{ github.sha }}-${{ github.run_attempt }}
+        path: output/pdf/
+        if-no-files-found: ignore
+        retention-days: 7
+    - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      with:
+        name: ${{ inputs.artifact }}
+        path: output/pdf/
+        if-no-files-found: error
+        retention-days: 90
