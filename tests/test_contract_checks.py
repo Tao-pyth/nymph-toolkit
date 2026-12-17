@@ -10,12 +10,14 @@ from tools.check_contracts import BASELINE, differences
 
 
 class ContractBaselineTests(unittest.TestCase):
-    def setUp(self):
-        self.baseline = json.loads(BASELINE.read_text(encoding="utf-8"))
-        self.actual = inventory()
+    @classmethod
+    def setUpClass(cls):
+        # check_contracts.py compares the unmodified source and installed wheel.
+        cls.baseline = json.loads(BASELINE.read_text(encoding="utf-8"))
+        cls.surface = inventory()
 
-    def test_current_public_surface_matches_reviewed_baseline(self):
-        self.assertEqual(differences(self.baseline, self.actual), [])
+    def setUp(self):
+        self.actual = deepcopy(self.surface)
 
     def test_removed_export_is_rejected(self):
         del self.actual["nymph_toolkit.core"]["validate_module_registration"]

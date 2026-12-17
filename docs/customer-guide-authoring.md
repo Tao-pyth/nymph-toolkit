@@ -1,22 +1,22 @@
 # 顧客向け主要Docsの更新・同期・配布
 
-[ADR 0030の後続決定](adr/0030-customer-docs-as-primary.md)・[#345](https://github.com/Tao-pyth/nymph-toolkit/issues/345)に従う。導入担当者・開発担当者向けの[Markdown原稿](customer-guide.md)（本文・表・Mermaid図・表紙）と[確認証跡](customer-guide.sources.json)が正本。PDF・HTMLは同じ原稿から作る。対象版と公開済み版は表紙と証跡で区別する。将来の採用方針は、利用できる機能と区別して記載する。
+[ADR 0030の後続決定](adr/0030-customer-docs-as-primary.md)・[#356](https://github.com/Tao-pyth/nymph-toolkit/issues/356)に従う。導入担当者・開発担当者向けの[Markdown原稿](customer-guide.md)（本文・表・Mermaid図・表紙）と[確認証跡](customer-guide.sources.json)が正本。PDF・HTMLは同じ原稿から作る。対象版と公開済み版は表紙と証跡で区別する。将来の採用方針は、利用できる機能と区別して記載する。
 
-## 変更PRで必ず行うこと
+## 資料専用タスクで更新する
 
-1. 対象マイルストーン・親子Issueを確認する。変更した実装・契約・利用方法・失敗時の挙動・制約・公開状態を、本文と図の該当箇所に照合する。影響があれば同じPRで原稿を直す。版、状態、公開版、確認日を変えるときは表紙と証跡を揃える。表紙の版行は3行目に置き、A4の区切りは `<!-- pagebreak -->` とする。
-2. 対象箇所と判断理由を記録する。説明に影響しない場合も、何と照合して変更不要と判断したかを残す。下記の理由は実際のレビュー内容に置き換える。自動承認やハッシュだけの更新は認めない。
-3. 引継ぎ書を再生成し、差分と検査結果をIssue・PRに残す。
+通常の開発、一般CI、ローカル検証では原稿・証跡・生成物に触れない。製品Issue・採用ADR・技術検証記録に残る仕様や事実を、資料担当が以下の手順で取り込む。
+
+1. 3暦日ごとの対象日に、前回の証跡を反映したmain上のコミットから今回のSHAまでの変更を調べる。専用ワークフローのログに基点と統合履歴が出る。対応するPR・Issue、前回以降のIssue上の判断、ADR、`docs/validation/` の技術記録、公開記録を確認する。初回や履歴が不足する場合は全履歴を取得して検査する。Issueのみの判断も資料担当が照合する。
+2. 専用担当が本文・表・図・表紙を確認し、必要な訂正を専用の変更にまとめる。機能、契約、利用、失敗時の動作、制約、版や公開状態を実装と照合する。表紙の版行は3行目、改ページは `<!-- pagebreak -->` とする。対象版・状態・公開版・確認日を証跡と揃える。
+3. 入力が変わったら、照合した章・図、参照Issueや判断、反映箇所または変更不要の理由を記録する。例の理由を実際の内容に置き換える。ハッシュだけの承認はしない。専用の変更をコミットした後、履歴のあるクリーンなcheckoutで専用検査を行う。
 
 ```powershell
-python tools/check_customer_docs.py --write --review-note '照合した章・図と反映内容、または変更不要の理由'
-python tools/build_handoff.py
-python tools/check_docs.py
+python tools/check_customer_docs.py --write --review-note '参照Issue、照合した章・図、変更内容または変更不要の理由'
 ```
 
-照合対象はpyproject、ルートMarkdown、docsのMarkdownと契約基準、src・examples・packagesの実装や設定、顧客資料の生成入力。追加・削除も検出する。validationと生成引継ぎ書は循環を避けて証跡から除外し、check_docs.pyで検査する。生成専用の依存を製品に追加しない。
+未同期なら定期処理は生成前に停止する。原稿の改訂・確認は人が担い、Actionsに書き込み権限を与えない。照合対象はpyproject、ルートMarkdown、技術文書・ADR・技術検証記録、契約基準、src・examples・packages、顧客原稿と生成入力。生成引継ぎ書と顧客資料の検証履歴は循環を避けて除く。移行初回は新たに対象となった技術記録も照合する。
 
-[Core checks](https://github.com/Tao-pyth/nymph-toolkit/actions/workflows/ci.yml)の **Customer Docs** は全PRの先頭SHAで原稿・証跡・リンク・引継ぎ書を検査する。比較元は分岐点で、確認対象が変われば新しい理由が必要。意味の正しさはレビューで確認する。既定ブランチでも同期検査を行う。通常の変更ではローカル・PRごとのPDF/HTML生成と全ページ目視は不要。製品のDocument PDF試験や他の受入は従来どおり行う。ジョブの欠落・省略・失敗は合格に含めない。
+`python -m tools.customer_preview --check` は専用の回帰試験、顧客文書の書式とリンク、原稿・証跡、前回の証跡からの理由変更を検査する。定期の対象日・手動・タグでは専用ワークフローが実行する。同じコミットと条件で成功済みなら繰り返さない。意味の確認と生成時の表示確認は専用の作業記録に残す。
 
 ## 開発プレビューを取得する
 
@@ -29,7 +29,7 @@ python tools/check_docs.py
 
 成功runの `customer-preview-…` を取得する。開発プレビューは各ページとJSONに用途を表示する。定期実行はRelease、タグ、Pagesを変更しない。
 
-## ローカルで必要な場合だけ生成する
+## 専用担当が必要な場合だけローカル生成する
 
 Node.js 24、pnpm 11.25.0、日本語フォント、Chromiumを使う。Linux CIはPlaywrightの `install --with-deps chromium` とfonts-noto-cjkを使う。
 
@@ -45,13 +45,13 @@ python tools/check_customer_docs.py --artifacts output/pdf --render-dir output/p
 
 ## 正式公開前の受入
 
-[正式公開手順](release.md)で確定したタグの解決先または最終コミットの40桁SHAを独立に取得する。3日周期を待たない。タグpushではCustomer Docsが生成も検査する。タグ作成前はRun workflowで対象refと `release` を選び、同じSHAを `release_sha` に入力する。refが進んだ場合は不一致で停止する。いずれも公開操作は行わない。
+[正式公開手順](release.md)で確定したタグの解決先または最終コミットの40桁SHAを独立に取得する。3日周期を待たない。タグpushでは専用のCustomer document buildsが公開用の生成と検査を行う。タグ作成前はRun workflowで対象refと `release` を選び、同じSHAを `release_sha` に入力する。refが進んだ場合は不一致で停止する。いずれも公開操作は行わない。
 
 成功した該当runの `customer-release-<SHA>-<試行番号>` またはタグ検査の `customer-docs-<SHA>-<試行番号>` を取得する。保持は最長90日。試行・SHAと有効期限を確認し、同じクリーンなcheckoutで再検査する。新規に生成する場合のみ次のnode行を実行し、再利用時は取得した一式を空の出力先に展開する。
 
 ```powershell
 $target = git rev-parse --verify '対象タグまたは確定SHA^{commit}'
-python tools/check_docs.py
+python -m tools.customer_preview --check
 node tools/customer-docs/build.mjs --release-sha $target
 python tools/check_customer_docs.py --artifacts output/pdf --release-sha $target --render-dir output/pdf/pages
 ```

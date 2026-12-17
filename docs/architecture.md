@@ -179,8 +179,10 @@ nymph-toolkit/
 ├─ tools/validate_hybrid_load.py
 ├─ tools/check_docs.py
 ├─ tools/build_handoff.py
-├─ tools/check_customer_docs.py     # 顧客資料の同期・PDF/HTML検査
-├─ tools/customer-docs/             # 必須のPDF/HTML生成。製品実行時とは分離
+├─ tools/customer_preview.py        # 専用タスクの品質検査と3暦日ごとの変更判定
+├─ tools/customer_checks.py         # 専用の回帰試験
+├─ tools/check_customer_docs.py     # 専用の同期・成果物検査
+├─ tools/customer-docs/             # 専用のPDF/HTML生成と診断用ブラウザー依存
 │  ├─ package.json
 │  ├─ pnpm-lock.yaml
 │  ├─ requirements.txt             # PDF検査・描画専用
@@ -189,7 +191,7 @@ nymph-toolkit/
 ├─ docs/
 │  ├─ README.md
 │  ├─ NTK-Core-v0.1-Handoff-ja.md
-│  ├─ customer-guide.md             # 主要Docs：現在の実装と契約の顧客向け図解
+│  ├─ customer-guide.md             # 主要Docs：確認時点の実装と契約の顧客向け図解
 │  ├─ customer-guide.sources.json   # レビュー済み入力・対象版・公開状態
 │  ├─ customer-guide-authoring.md   # 配布用PDF/HTMLの作成手順
 │  ├─ validation/customer-guide.md # 顧客資料の照合・表示検証

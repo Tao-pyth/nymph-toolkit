@@ -33,6 +33,12 @@ Issues = "https://github.com/Tao-pyth/nymph-toolkit/issues"
 packages = ["src/nymph_toolkit"]
 
 [tool.hatch.build.targets.sdist]
+exclude = [
+    "/docs/customer-guide*", "/docs/validation/customer-guide.md",
+    "/tools/check_customer_docs.py", "/tools/customer_*.py",
+    "/tools/customer-docs/build.mjs", "/tools/customer-docs/print.css",
+    "/tools/customer-docs/requirements.txt", "**/node_modules",
+]
 include = [
     "/src", "/packages", "/tests", "/examples", "/tools", "/docs",
     "/pyproject.toml", "/requirements-dev.txt", "/README.md",

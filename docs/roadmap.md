@@ -1,6 +1,6 @@
 # NTK開発ロードマップ
 
-R36・[ADR 0030](adr/0030-customer-docs-as-primary.md)により、顧客向けMarkdown・PDF・HTMLも各段階の主要Docsとする。機能・契約・利用・制約・公開状態の変更と同じPRで本文・図・表紙と理由付き証跡を同期する。PDF/HTMLはmainの3暦日ごとの変更時と随時に生成し、正式公開前は最終SHAで全形式照合と全ページ確認を行う。[継続受入](acceptance.md)と[更新手順](customer-guide-authoring.md)に従い、各版の機能配分は変更しない。
+[ADR 0030の後続決定](adr/0030-customer-docs-as-primary.md)により、顧客向け資料は3暦日ごとの[専用タスク](https://github.com/Tao-pyth/nymph-toolkit/blob/main/docs/customer-guide-authoring.md)で更新・検査する。通常の開発は製品Issue・採用ADR・技術記録を残す。正式公開の[受入](acceptance.md)では最終SHAで全形式と全ページを確認する。
 
 最終目標は、経験を通じて知識・言語・行動能力・人格を発達させ、自ら考え、学び、活動できる人工人格Nymphである。R7の[Project Vision](vision.md)を到達像とし、完成を特定のバージョンへ固定しない。以下の各段階は、その基盤と能力を検証する開発計画である。
 

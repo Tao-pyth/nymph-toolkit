@@ -101,7 +101,7 @@ def inventory():
     return result
 
 
-def render():
+def render(data):
     lines = [
         "# 公開APIの実装一覧", "",
         "この一覧は明示された公開import（core / contractsの__all__）を実装から生成する。",
@@ -112,7 +112,6 @@ def render():
         "contracts-v1.json、移行は[migration-v1](migration-v1.md)を参照する。", "",
         "再生成：python tools/check_api.py --write。照合：python tools/check_api.py。", "",
     ]
-    data = inventory()
     for module, exports in data.items():
         lines += [f"## {module}（{len(exports)}件）", ""]
         for name, entry in exports.items():
@@ -143,7 +142,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write", action="store_true", help="Regenerate docs/api-reference.md")
     args = parser.parse_args()
-    expected = render()
+    data = inventory()
+    expected = render(data)
     if args.write:
         TARGET.write_bytes(expected)
     elif not TARGET.is_file() or TARGET.read_bytes() != expected:
@@ -156,7 +156,6 @@ def main():
                 break
             print(line)
         raise SystemExit("API inventory is stale: run python tools/check_api.py --write")
-    data = inventory()
     print("PASS: public API inventory:", ", ".join(f"{k}={len(v)}" for k, v in data.items()))
 
 
