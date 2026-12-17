@@ -397,7 +397,7 @@ HybridGroup・HybridTaskManagerにより、同一PC・同じPython環境でLOCAL
 
 | やりたいこと | 最初に読む資料 | 確認できること |
 |---|---|---|
-| 導入・接続の全体像を説明する | 顧客向け契約・利用ガイド（`docs/customer-guide.md`） → PDF/HTMLの取得・同期手順（`docs/customer-guide-authoring.md`） | Core・6契約・Memory・Document・Cognition・Text/Web・訂正・Agencyの図解と利用手順 |
+| 導入・接続の全体像を説明する | [顧客向け契約・利用ガイド](https://github.com/Tao-pyth/nymph-toolkit/blob/main/docs/customer-guide.md) → [PDF/HTMLの取得・同期手順](https://github.com/Tao-pyth/nymph-toolkit/blob/main/docs/customer-guide-authoring.md) | Core・6契約・Memory・Document・Cognition・Text/Web・訂正・Agencyの図解と利用手順 |
 | 公開版を試す | インストールと最初の実行（`docs/getting-started.md`） → 22の実行例（`docs/tutorials.md`） | Windows/Linuxの通常導入、期待出力、正常終了、ログ |
 | 機能を接続する | Architecture（`docs/architecture.md`） → Core API（`docs/core-api.md`） | 責務と配置、現在の契約、各機能Docsへの入口 |
 | 開発に参加する | 参加方針（`CONTRIBUTING.md`） → Issue運用（`docs/issue-workflow.md`） → 開発手順（`docs/development.md`） | 着手前の課題管理、editable環境、テストと配布検証 |
@@ -417,7 +417,7 @@ v0.1.0はGitHub公開、v0.9.0は合意したCore機能完成の節目です。v
 
 将来のPC全体の状況取得はAdapterが担当します。Desktop Adapterはv1.10.0までの配分に含めず将来課題とし、複製・移植・伝播機構は初期スコープ外です。
 
-顧客向け原稿（`docs/customer-guide.md`）の対象版と確認日は表紙に示します。専用タスクが3暦日ごとにmainの変更を確認し、必要な更新と品質検査を経て開発版PDF・HTMLを生成します。正式公開時は対象コミットで全形式と全ページを確認します。資料の取得・確認手順（`docs/customer-guide-authoring.md`）を参照してください。公開済みタグ・Release添付は当時の記録として保持します。過去の変更はCHANGELOG（`CHANGELOG.md`）にあります。
+[顧客向け原稿](https://github.com/Tao-pyth/nymph-toolkit/blob/main/docs/customer-guide.md)の対象版と確認日は表紙に示します。専用タスクが3暦日ごとにmainの変更を確認し、必要な更新と品質検査を経て開発版PDF・HTMLを生成します。正式公開時は対象コミットで全形式と全ページを確認します。[資料の取得・確認手順](https://github.com/Tao-pyth/nymph-toolkit/blob/main/docs/customer-guide-authoring.md)を参照してください。ソース配布物には顧客資料を含めていません。リンク先は開発中のmainです。公開版は[該当版のRelease](https://github.com/Tao-pyth/nymph-toolkit/releases)から取得してください。公開済みタグ・添付は当時の記録として保持します。過去の変更はCHANGELOG（`CHANGELOG.md`）にあります。
 
 ### ライセンス
 
@@ -457,7 +457,7 @@ NTKは、人工人格Nymphの成長を支える基盤を開発するプロジェ
 - 実装変更は合意した段階・範囲に合わせ、対応する子Issue、必要な検証結果と関連Docsの更新を含めてください。完了時は子IssueへコミットまたはPR・検証結果・残課題を記録します。
 - v1.19以降のリリースでは、NTK本体と個別配布アダプタのそれぞれについて、利用者に加わる機能や修正を説明し、直前の公開版からの互換性と採番理由を記録してください。配布物ごとの採番（`docs/release.md#distribution-versioning`）
 - Docsを変更した場合は文書の更新方法（`docs/README.md`）に従い、単一配布用引継ぎ書との整合を確認してください。
-- 製品の変更内容・制約・検証結果は関連Issue・ADR・技術記録に残します。通常のPRでは顧客原稿・証跡・生成物を扱いません。資料専用タスク（`docs/customer-guide-authoring.md`）が記録を参照します。
+- 製品の変更内容・制約・検証結果は関連Issue・ADR・技術記録に残します。通常のPRでは顧客原稿・証跡・生成物を扱いません。[資料専用タスク](https://github.com/Tao-pyth/nymph-toolkit/blob/main/docs/customer-guide-authoring.md)が記録を参照します。
 
 変更の採否とマージはメンテナーが判断します。提案やPRの提出だけで採用とはなりません。
 
@@ -504,7 +504,7 @@ IssueやPRには、認証情報や他者の非公開データを含めないで�
 
 ### Docsと検証
 
-通常の変更は製品Issue・ADR・技術検証記録に事実を残す。技術文書と引継ぎ書（`docs/README.md`）を同期し、同じ条件で合格した検査は繰り返さない。顧客資料の操作は専用タスクと正式公開の受入（`docs/customer-guide-authoring.md`）に限る（ADR 0030）。
+通常の変更は製品Issue・ADR・技術検証記録に事実を残す。技術文書と引継ぎ書（`docs/README.md`）を同期し、同じ条件で合格した検査は繰り返さない。顧客資料の操作は[専用タスクと正式公開の受入](https://github.com/Tao-pyth/nymph-toolkit/blob/main/docs/customer-guide-authoring.md)に限る（ADR 0030）。
 
 ---
 
@@ -527,7 +527,7 @@ v1.2のDocument Adapterは利用ガイド（`docs/document.md`）・ADR 0028（`
 | 目的 | 読み順 |
 |---|---|
 | 導入担当者・開発担当者へ説明する | Architecture（`docs/architecture.md`） → 共通接続契約（`docs/module-contracts.md`） → Memory（`docs/memory.md`）・Document（`docs/document.md`）・Cognition（`docs/cognition.md`） |
-| 確認済みの顧客向け図解を読む・配布する | 顧客向け契約・利用ガイド（`docs/customer-guide.md`） → 開発プレビューと正式公開用PDF/HTML（`docs/customer-guide-authoring.md`） |
+| 確認済みの顧客向け図解を読む・配布する | [顧客向け契約・利用ガイド](https://github.com/Tao-pyth/nymph-toolkit/blob/main/docs/customer-guide.md) → [開発プレビューと正式公開用PDF/HTML](https://github.com/Tao-pyth/nymph-toolkit/blob/main/docs/customer-guide-authoring.md) |
 | まず試す | 通常導入（`docs/getting-started.md`） → 22の実行例（`docs/tutorials.md`） |
 | v1.0へ機能を接続する | 6契約（`docs/module-contracts.md`） → 移行手順（`docs/migration-v1.md`） → B00結果（`docs/validation/v1.0.md`） |
 | 機能を接続する | Architecture（`docs/architecture.md`） → Core API（`docs/core-api.md`） → 対象のRuntime／Registry／Connections／TaskManager／HybridのDocs |
@@ -546,10 +546,10 @@ v1.2のDocument Adapterは利用ガイド（`docs/document.md`）・ADR 0028（`
 | CONTRIBUTING（`CONTRIBUTING.md`） | Issue・Pull Requestによる参加と設計判断の扱い |
 | AGENTS.md（`AGENTS.md`） | Codexなどの開発エージェントが守る着手前・完了時のルール |
 | 単一配布用の引継ぎ書（`docs/NTK-Core-v0.1-Handoff-ja.md`） | 技術文書・ADRを一つに収録したスナップショット |
-| customer-guide.md（`docs/customer-guide.md`） | 主要Docs。専用担当が照合した時点のCore・実機能・契約・利用を図解 |
-| customer-guide.sources.json（`docs/customer-guide.sources.json`） | 対象版/状態と本文レビュー済み入力のハッシュ。専用タスクで未確認の変更を検出 |
-| customer-guide-authoring.md（`docs/customer-guide-authoring.md`） | 専用タスクで原稿の更新とPDF・HTMLを再生成し、表示と同期を確認する手順 |
-| validation/customer-guide.md（`docs/validation/customer-guide.md`） | 顧客資料の契約照合・PDF表示・実行例・同期の検証範囲 |
+| [customer-guide.md](https://github.com/Tao-pyth/nymph-toolkit/blob/main/docs/customer-guide.md) | 主要Docs。専用担当が照合した時点のCore・実機能・契約・利用を図解 |
+| [customer-guide.sources.json](https://github.com/Tao-pyth/nymph-toolkit/blob/main/docs/customer-guide.sources.json) | 対象版/状態と本文レビュー済み入力のハッシュ。専用タスクで未確認の変更を検出 |
+| [customer-guide-authoring.md](https://github.com/Tao-pyth/nymph-toolkit/blob/main/docs/customer-guide-authoring.md) | 専用担当が原稿を更新し、PDF・HTMLを生成して表示と同期を確認する手順 |
+| [validation/customer-guide.md](https://github.com/Tao-pyth/nymph-toolkit/blob/main/docs/validation/customer-guide.md) | 顧客資料の契約照合・PDF表示・実行例・同期の検証範囲 |
 | validation/windows-shutdown.md（`docs/validation/windows-shutdown.md`） | #94のWindows終了時エラーの原因・内部修正・制御再現・回帰 |
 | getting-started.md（`docs/getting-started.md`） | v1.8.0の通常導入・checksum・版とimport元・最初の実行 |
 | tutorials.md（`docs/tutorials.md`） | 16実行例の目的・コマンド・期待結果・終了・保存物 |
@@ -696,7 +696,7 @@ R4で列挙された時間・優先度の変更、中断・再開、取消・終
 
 顧客向けに現時点の契約・利用を図示した資料を作成する依頼と、主な読者を「導入担当者と開発担当者の両方」とする回答をR27として記録する。本文・設定・運用の説明と開発者向け付録を一つにまとめ、Markdown原稿から配布用PDF・HTMLを作成する。対象は公開v0.9.0で、v1.0以降の提案や製品仕様の採用状態を変更しない。
 
-親#90の範囲を拡張し、本文・図解を[#95](https://github.com/Tao-pyth/nymph-toolkit/issues/95)、任意の生成ツール・引継ぎ書同期・検証を[#96](https://github.com/Tao-pyth/nymph-toolkit/issues/96)で管理する。コード変更前にGitHubの親子関係とv1.0.0マイルストーンへの所属を確認した。R26で先送りした契約・運用説明のうち、今回求められた顧客資料の範囲を追加する。新規ADRや新規Releaseは作らず、結果は顧客資料の検証記録（`docs/validation/customer-guide.md`）へ記載する。
+親#90の範囲を拡張し、本文・図解を[#95](https://github.com/Tao-pyth/nymph-toolkit/issues/95)、任意の生成ツール・引継ぎ書同期・検証を[#96](https://github.com/Tao-pyth/nymph-toolkit/issues/96)で管理する。コード変更前にGitHubの親子関係とv1.0.0マイルストーンへの所属を確認した。R26で先送りした契約・運用説明のうち、今回求められた顧客資料の範囲を追加する。新規ADRや新規Releaseは作らず、結果は[顧客資料の検証記録](https://github.com/Tao-pyth/nymph-toolkit/blob/main/docs/validation/customer-guide.md)へ記載する。
 
 ### R26による利用者向けDocs整備
 
@@ -732,11 +732,11 @@ R20は2026年11月21日の「今回の資料変更をGitHubへ反映し、v0.7�
 
 ### 文書の更新
 
-通常の変更は技術文書と関連Issueに仕様・契約・制約・検証結果を残す。顧客原稿や証跡の編集、同期・表示確認は専用タスク（`docs/customer-guide-authoring.md`）が担当する。技術文書だけを更新したPRも同様に扱う。
+通常の変更は技術文書と関連Issueに仕様・契約・制約・検証結果を残す。顧客原稿や証跡の編集、同期・表示確認は[専用タスク](https://github.com/Tao-pyth/nymph-toolkit/blob/main/docs/customer-guide-authoring.md)が担当する。技術文書だけを更新したPRも同様に扱う。
 
-単一配布用の引継ぎ書は、`tools/build_handoff.py` の `sources()` が列挙する技術文書・ADR・技術検証記録とLICENSEを全文収録する。顧客原稿・作成手順・専用検証記録は別管理とし、引継ぎ書と製品sdistから外す。再作成時はMarkdown文書の見出しを一段下げ、ローカルリンクを表示名とリポジトリ直下からのパス表記へ展開する。LICENSEは原文を変更せずtextコードブロックに収録する。収録元のファイル名を各章に付ける。
+単一配布用の引継ぎ書は、`tools/build_handoff.py` の `sources()` が列挙する技術文書・ADR・技術検証記録とLICENSEを全文収録する。顧客原稿・作成手順・専用検証記録は別管理とし、引継ぎ書と製品sdistから外す。掲載した顧客資料のリンクはmainを指す。過去の検証記録内の相対リンクは当時のリポジトリで参照する。再作成時はMarkdown文書の見出しを一段下げ、ローカルリンクを表示名とリポジトリ直下からのパス表記へ展開する。LICENSEは原文を変更せずtextコードブロックに収録する。収録元のファイル名を各章に付ける。
 
-Python 3.12以上で `python tools/build_handoff.py` を実行して収録元の変更時に再生成し、`python tools/check_docs.py` で本文一致・ローカルリンク・文字コード・改行・LICENSEを確認する。再生成ツール（`tools/build_handoff.py`）と文書確認ツール（`tools/check_docs.py`）はCIでも使用する。
+収録元が変わったらPython 3.12以上で `python tools/build_handoff.py` を実行して再生成し、`python tools/check_docs.py` で本文一致・ローカルリンク・文字コード・改行・LICENSEを確認する。再生成ツール（`tools/build_handoff.py`）と文書確認ツール（`tools/check_docs.py`）はCIでも使用する。
 
 新しいトップレベル技術文書を追加する場合は、`sources()`の収録一覧も更新する。そのツール変更には着手前の親子Issue登録が必要である。APIの説明は`python tools/check_api.py`、採用64項目と証拠参照は`python tools/check_completion.py`でも照合する。コマンド・期待出力を変える場合は実行例と照らし合わせ、使用版・OS・結果・未検証範囲を記録する。外部URLの到達性とMarkdownの画面表示は`check_docs.py`の検査対象には含まれない。
 
@@ -3964,7 +3964,7 @@ R37（2026年11月24日）の目標は、既存ロードマップに沿ってv1.
 | v1.9 | Sleepの経験統合・忘却・夢・人格修正 | 親#19・子#157〜#161、ADR 0037、PR #162。Sleepと17例を実装。#169で終了確認の制御再現と履歴修正を行い、確定コミットの全CIはB09（`docs/validation/v1.9.md`）、正式公開と匿名取得は[#203](https://github.com/Tao-pyth/nymph-toolkit/issues/203)で追跡 |
 | v1.10 | 睡眠循環・Discord音声受信/ASR/音響特徴 | 親#20・子#163〜#168/#171/#172・ADR 0038、Draft PR #170/#173。721bcdd・9a779c0・21cc034の全560件/通常配布・8環境・音声依存2環境・顧客Docs CI成功。顧客36ページ/23図をWindows/Linuxで照合。11月28日の利用者ログで実受信/通常停止と、2件受信後の参加者変更停止・停止後観測0件・Bot退出を確認。**Discord Bot確認はADR 0040（`docs/adr/0040-discord-bot-acceptance.md`）によりクリア、追加実機確認は不要**。#169の修正・#190の資格情報登録を統合し、B10（`docs/validation/v1.10.md`）で検証し、正式公開と匿名取得は[#205](https://github.com/Tao-pyth/nymph-toolkit/issues/205)で追跡 |
 
-各段階で正常系だけでなく失敗・取消・停止・保存/再起動・契約互換性を確認する。製品Issueと技術記録に結果を残す。顧客資料は専用タスク（`docs/customer-guide-authoring.md`）で扱う。テストや代替入力だけを、外部サービスで未確認の動作の証明に使わない。
+各段階で正常系だけでなく失敗・取消・停止・保存/再起動・契約互換性を確認する。製品Issueと技術記録に結果を残す。顧客資料は[専用タスク](https://github.com/Tao-pyth/nymph-toolkit/blob/main/docs/customer-guide-authoring.md)で扱う。テストや代替入力だけを、外部サービスで未確認の動作の証明に使わない。
 
 ### v1.11の公開とv1.12の受入
 
@@ -8771,7 +8771,7 @@ Node・pnpm・Chromium・日本語フォント・PDF検査ライブラリは文�
 
 製品APIや実行動作の変更、新規Release、マージ、過去の添付差替え、常設Webサイトへの自動公開は含めない。ブランチ保護の管理設定とは分け、リポジトリ内CIとレビュー/公開条件を必須化する。将来別配布にする場合も同じ資料同期方針を適用する。
 
-実装手順は顧客資料更新（`docs/customer-guide-authoring.md`）、結果は検証記録（`docs/validation/customer-guide.md`）と子#124・#125を参照する。
+実装手順は[顧客資料更新](https://github.com/Tao-pyth/nymph-toolkit/blob/main/docs/customer-guide-authoring.md)、結果は[検証記録](https://github.com/Tao-pyth/nymph-toolkit/blob/main/docs/validation/customer-guide.md)と子#124・#125を参照する。
 
 ---
 
@@ -10688,7 +10688,7 @@ v1.20 Desktop観測 #289/#290、ADR 0078、#296、ADR 0079を照合する。Desk
 
 ## NTK開発ロードマップ
 
-ADR 0030の後続決定（`docs/adr/0030-customer-docs-as-primary.md`）により、顧客向け資料は3暦日ごとの専用タスク（`docs/customer-guide-authoring.md`）で更新・検査する。通常の開発は製品Issue・採用ADR・技術記録を残す。正式公開の受入（`docs/acceptance.md`）では最終SHAで全形式と全ページを確認する。
+ADR 0030の後続決定（`docs/adr/0030-customer-docs-as-primary.md`）により、顧客向け資料は3暦日ごとの[専用タスク](https://github.com/Tao-pyth/nymph-toolkit/blob/main/docs/customer-guide-authoring.md)で更新・検査する。通常の開発は製品Issue・採用ADR・技術記録を残す。正式公開の受入（`docs/acceptance.md`）では最終SHAで全形式と全ページを確認する。
 
 最終目標は、経験を通じて知識・言語・行動能力・人格を発達させ、自ら考え、学び、活動できる人工人格Nymphである。R7のProject Vision（`docs/vision.md`）を到達像とし、完成を特定のバージョンへ固定しない。以下の各段階は、その基盤と能力を検証する開発計画である。
 
@@ -11505,7 +11505,7 @@ ADR 0029（`docs/adr/0029-v1.3-cognition-learning.md`）と検証記録（`docs/
 
 ### R36 顧客向け主要Docsの継続受入
 
-ADR 0030の後続決定（`docs/adr/0030-customer-docs-as-primary.md`）と専用手順（`docs/customer-guide-authoring.md`）を適用する。下記の版別記録にある旧Customer Docsや各PRの同期条件は当時の記録として扱う。
+ADR 0030の後続決定（`docs/adr/0030-customer-docs-as-primary.md`）と[専用手順](https://github.com/Tao-pyth/nymph-toolkit/blob/main/docs/customer-guide-authoring.md)を適用する。下記の版別記録にある旧Customer Docsや各PRの同期条件は当時の記録として扱う。
 
 - 通常PRは製品の8環境の検証と技術記録を担う。専用タスクが変更の事実を収集し、顧客Markdownの本文・表・図・表紙を照合する。影響なしも理由を記録し、専用試験・リンク・証跡・同期検査を通す。
 - mainの3暦日ごとの変更時プレビューや随時生成ではクリーンな同一SHAのMarkdown・PDF・HTML・JSONを揃え、版・参照SHA・配置・本文・ハッシュを検査する。HTMLの本文・図は外部スクリプトなしで表示できる。
@@ -14344,7 +14344,7 @@ git diff --cached
 
 ### 顧客向け資料の配布版
 
-製品PRはIssue・採用ADR・技術記録に変更内容と検証結果を残す。顧客資料の作成と確認は専用の定期タスク（`docs/customer-guide-authoring.md`）に集約する。公開時は専用の最終SHA検証が必要。製品のDocument PDF試験とブラウザー診断にはそれぞれの依存を使う。
+製品PRはIssue・採用ADR・技術記録に変更内容と検証結果を残す。顧客資料の作成と確認は[専用の定期タスク](https://github.com/Tao-pyth/nymph-toolkit/blob/main/docs/customer-guide-authoring.md)に集約する。公開時は専用の最終SHA検証が必要。製品のDocument PDF試験とブラウザー診断にはそれぞれの依存を使う。
 
 ### v1.0で確立した接続契約の確認
 
@@ -14763,7 +14763,7 @@ GitHub公開をV0.1、Core機能完成をV0.9とする目標は確定してい�
 
 ### 顧客資料の公開前確認（全対象版）
 
-公開前の原稿更新と証跡の確定は資料専用タスクで済ませ、必要なら3日を待たずに実施する。公開担当者は顧客資料の受入（`docs/customer-guide-authoring.md`）に従い、確定タグの解決SHAまたは対象の最終SHAと、クリーンな同一コミットのMarkdown・PDF・HTML・JSON、チェックサム、必須CIを照合する。全ページ表示・本文と図の一致を公開Issueで確認できるまで公開を止める。開発プレビュー、別SHA、失効・未合格の生成物は使わない。検証済みの同一SHA・同一ハッシュの一式は再利用できる。3日周期とは独立して判定し、公開済みの添付やタグは置換しない。
+公開前の原稿更新と証跡の確定は資料専用タスクで済ませ、必要なら3日を待たずに実施する。公開担当者は[顧客資料の受入](https://github.com/Tao-pyth/nymph-toolkit/blob/main/docs/customer-guide-authoring.md)に従い、確定タグの解決SHAまたは対象の最終SHAと、クリーンな同一コミットのMarkdown・PDF・HTML・JSON、チェックサム、必須CIを照合する。全ページ表示・本文と図の一致を公開Issueで確認できるまで公開を止める。開発プレビュー、別SHA、失効・未合格の生成物は使わない。検証済みの同一SHA・同一ハッシュの一式は再利用できる。3日周期とは独立して判定し、公開済みの添付やタグは置換しない。
 
 既存の隔日公開はv1.14.0 → v1.15.0 → v1.16.0 → v1.17.0の下書きに限り、順序・日時・48時間の間隔を維持する。各版の従来の必須CI、全形式・全ページの受入記録（#228、#229、#231、#237）を当該SHAと添付に照合する。証拠不足や不一致があれば公開せず、再ビルド・差し替えや後続版への飛ばしはしない。
 
@@ -15047,7 +15047,7 @@ R35は子#119〜#122の実装・B03・配布候補・PRまで。公開時はB03�
 
 ### R36：顧客向け主要Docsの公開条件
 
-専用ワークフロー Customer document builds の公開用検査成功、原稿/証跡/生成物・参照SHAの一致、cleanな生成、全ページ表示確認を完了条件に含める。対象版・公開状態を証跡と表紙へ記録し、同じタグから生成・検証したMD/PDF/HTML/JSON一式をReleaseへ保存する。CI artifactだけは期限付きのため正式公開物の代用にしない。過去の公開添付は置換しない。ADR 0030（`docs/adr/0030-customer-docs-as-primary.md`）・手順（`docs/customer-guide-authoring.md`）を参照する。
+専用ワークフロー Customer document builds の公開用検査成功、原稿/証跡/生成物・参照SHAの一致、cleanな生成、全ページ表示確認を完了条件に含める。対象版・公開状態を証跡と表紙へ記録し、同じタグから生成・検証したMD/PDF/HTML/JSON一式をReleaseへ保存する。CI artifactだけは期限付きのため正式公開物の代用にしない。過去の公開添付は置換しない。ADR 0030（`docs/adr/0030-customer-docs-as-primary.md`）・[手順](https://github.com/Tao-pyth/nymph-toolkit/blob/main/docs/customer-guide-authoring.md)を参照する。
 
 ### R37：v1.4開発候補
 

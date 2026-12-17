@@ -201,7 +201,7 @@ git diff --cached
 
 ## 顧客向け資料の配布版
 
-製品PRはIssue・採用ADR・技術記録に変更内容と検証結果を残す。顧客資料の作成と確認は[専用の定期タスク](customer-guide-authoring.md)に集約する。公開時は専用の最終SHA検証が必要。製品のDocument PDF試験とブラウザー診断にはそれぞれの依存を使う。
+製品PRはIssue・採用ADR・技術記録に変更内容と検証結果を残す。顧客資料の作成と確認は[専用の定期タスク](https://github.com/Tao-pyth/nymph-toolkit/blob/main/docs/customer-guide-authoring.md)に集約する。公開時は専用の最終SHA検証が必要。製品のDocument PDF試験とブラウザー診断にはそれぞれの依存を使う。
 
 ## v1.0で確立した接続契約の確認
 

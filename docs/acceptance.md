@@ -294,7 +294,7 @@ R7の[Project Vision](vision.md)にある、言語・学習・記憶・自己認
 
 ## R36 顧客向け主要Docsの継続受入
 
-[ADR 0030の後続決定](adr/0030-customer-docs-as-primary.md)と[専用手順](customer-guide-authoring.md)を適用する。下記の版別記録にある旧Customer Docsや各PRの同期条件は当時の記録として扱う。
+[ADR 0030の後続決定](adr/0030-customer-docs-as-primary.md)と[専用手順](https://github.com/Tao-pyth/nymph-toolkit/blob/main/docs/customer-guide-authoring.md)を適用する。下記の版別記録にある旧Customer Docsや各PRの同期条件は当時の記録として扱う。
 
 - 通常PRは製品の8環境の検証と技術記録を担う。専用タスクが変更の事実を収集し、顧客Markdownの本文・表・図・表紙を照合する。影響なしも理由を記録し、専用試験・リンク・証跡・同期検査を通す。
 - mainの3暦日ごとの変更時プレビューや随時生成ではクリーンな同一SHAのMarkdown・PDF・HTML・JSONを揃え、版・参照SHA・配置・本文・ハッシュを検査する。HTMLの本文・図は外部スクリプトなしで表示できる。

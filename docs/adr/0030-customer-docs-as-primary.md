@@ -43,4 +43,4 @@ Node・pnpm・Chromium・日本語フォント・PDF検査ライブラリは文�
 
 製品APIや実行動作の変更、新規Release、マージ、過去の添付差替え、常設Webサイトへの自動公開は含めない。ブランチ保護の管理設定とは分け、リポジトリ内CIとレビュー/公開条件を必須化する。将来別配布にする場合も同じ資料同期方針を適用する。
 
-実装手順は[顧客資料更新](../customer-guide-authoring.md)、結果は[検証記録](../validation/customer-guide.md)と子#124・#125を参照する。
+実装手順は[顧客資料更新](https://github.com/Tao-pyth/nymph-toolkit/blob/main/docs/customer-guide-authoring.md)、結果は[検証記録](https://github.com/Tao-pyth/nymph-toolkit/blob/main/docs/validation/customer-guide.md)と子#124・#125を参照する。

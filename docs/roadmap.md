@@ -1,6 +1,6 @@
 # NTK開発ロードマップ
 
-[ADR 0030の後続決定](adr/0030-customer-docs-as-primary.md)により、顧客向け資料は3暦日ごとの[専用タスク](customer-guide-authoring.md)で更新・検査する。通常の開発は製品Issue・採用ADR・技術記録を残す。正式公開の[受入](acceptance.md)では最終SHAで全形式と全ページを確認する。
+[ADR 0030の後続決定](adr/0030-customer-docs-as-primary.md)により、顧客向け資料は3暦日ごとの[専用タスク](https://github.com/Tao-pyth/nymph-toolkit/blob/main/docs/customer-guide-authoring.md)で更新・検査する。通常の開発は製品Issue・採用ADR・技術記録を残す。正式公開の[受入](acceptance.md)では最終SHAで全形式と全ページを確認する。
 
 最終目標は、経験を通じて知識・言語・行動能力・人格を発達させ、自ら考え、学び、活動できる人工人格Nymphである。R7の[Project Vision](vision.md)を到達像とし、完成を特定のバージョンへ固定しない。以下の各段階は、その基盤と能力を検証する開発計画である。
 

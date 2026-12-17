@@ -12,6 +12,7 @@ from urllib.parse import unquote
 ROOT = Path(__file__).resolve().parents[1]
 
 # The dedicated task owns these files and links into them.
+REPO_DOCS = "https://github.com/Tao-pyth/nymph-toolkit/blob/main/docs/"
 CUSTOMER = {ROOT / name for name in (
     "docs/customer-guide.md", "docs/customer-guide.sources.json",
     "docs/customer-guide-authoring.md", "docs/validation/customer-guide.md",
@@ -33,7 +34,10 @@ def check_markdown(*, customer=False):
             assert all(line == line.rstrip() for line in text.splitlines()), path
             assert len(re.findall(r"^```", text, re.M)) % 2 == 0, path
         for _, target in re.findall(r"\[([^\]]+)\]\(([^)]+)\)", text):
-            if "://" in target:
+            if customer and target.startswith(REPO_DOCS):
+                # Guides are linked from the sdist but distributed separately.
+                target = str(ROOT / "docs" / target.removeprefix(REPO_DOCS))
+            elif "://" in target:
                 continue
             destination, _, fragment = target.partition("#")
             resolved = Path(os.path.normpath(path.parent / unquote(destination))) if destination else path

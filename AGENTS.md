@@ -21,4 +21,4 @@
 
 ## Docsと検証
 
-通常の変更は製品Issue・ADR・技術検証記録に事実を残す。[技術文書と引継ぎ書](docs/README.md)を同期し、同じ条件で合格した検査は繰り返さない。顧客資料の操作は[専用タスクと正式公開の受入](docs/customer-guide-authoring.md)に限る（ADR 0030）。
+通常の変更は製品Issue・ADR・技術検証記録に事実を残す。[技術文書と引継ぎ書](docs/README.md)を同期し、同じ条件で合格した検査は繰り返さない。顧客資料の操作は[専用タスクと正式公開の受入](https://github.com/Tao-pyth/nymph-toolkit/blob/main/docs/customer-guide-authoring.md)に限る（ADR 0030）。
