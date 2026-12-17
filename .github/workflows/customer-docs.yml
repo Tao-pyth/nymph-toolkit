@@ -1,5 +1,7 @@
 name: Customer document builds
 on:
+  push:
+    tags: ['**']
   schedule:
     - cron: '17 21 * * *' # 06:17 JST, calendar decision in tools/customer_preview.py
   workflow_dispatch:
@@ -30,6 +32,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           ref: ${{ github.sha }}
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
@@ -43,6 +46,7 @@ jobs:
     needs: compare
     if: >-
       always() && !cancelled() && (github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'push' && github.ref_type == 'tag' && !github.event.deleted) ||
       (needs.compare.result == 'success' && needs.compare.outputs.build == 'true'))
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -50,20 +54,23 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           ref: ${{ github.sha }}
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.15"
-      - run: python tools/check_docs.py
       - if: github.event_name == 'workflow_dispatch' && inputs.purpose == 'release'
         env:
           TARGET: ${{ inputs.release_sha }}
         run: test "$TARGET" = "$GITHUB_SHA"
+      - if: github.event_name != 'schedule'
+        run: python -m tools.customer_preview --check
       - uses: ./.github/actions/customer-docs
         with:
-          purpose: ${{ github.event_name == 'workflow_dispatch' && inputs.purpose || 'preview' }}
+          purpose: ${{ github.event_name == 'push' && 'release' || github.event_name == 'workflow_dispatch' && inputs.purpose || 'preview' }}
           sha: ${{ github.sha }}
           artifact: >-
             ${{ github.event_name == 'schedule' &&
             format('customer-preview-{0}-{1}-{2}', github.sha, needs.compare.outputs.key, github.run_attempt) ||
+            github.event_name == 'push' && format('customer-docs-{0}-{1}', github.sha, github.run_attempt) ||
             format('customer-{0}-{1}-{2}', inputs.purpose, github.sha, github.run_attempt) }}

@@ -135,7 +135,8 @@ def main() -> None:
         # external working directory without exposing the checkout's src tree.
         shutil.copytree(root / "tests", work / "tests", ignore=shutil.ignore_patterns("__pycache__"))
         shutil.copytree(root / "examples", work / "examples", ignore=shutil.ignore_patterns("__pycache__"))
-        shutil.copytree(root / "tools", work / "tools", ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copytree(root / "tools", work / "tools", ignore=shutil.ignore_patterns(
+            "__pycache__", "node_modules", "customer-docs", "customer_*.py", "check_customer_docs.py"))
         source = work / "source"
         source.mkdir()
         with tarfile.open(archive) as package:

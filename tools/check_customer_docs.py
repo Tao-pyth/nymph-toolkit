@@ -30,7 +30,7 @@ def inputs(root):
               if p.is_file() and p.name != "check-diagnostics.mjs"]
     paths += list(root.glob("*.md"))
     paths += [p for p in (root / "docs").rglob("*.md")
-              if "validation" not in p.relative_to(root / "docs").parts
+              if p != root / "docs/validation/customer-guide.md"
               and p.name != "NTK-Core-v0.1-Handoff-ja.md"]
     for folder in ("src", "examples", "packages"):
         paths += [p for p in (root / folder).rglob("*")
@@ -79,8 +79,9 @@ def check_release(manifest, target, now):
         raise ValueError("Release build has expired or has an invalid timestamp")
 
 
-def artifacts(directory, root=ROOT, *, render_dir=None, require_clean=False, release_sha=None):
-    record = validate(root)
+def artifacts(directory, root=ROOT, *, render_dir=None, require_clean=False, release_sha=None, record=None):
+    if record is None:
+        record = validate(root)
     stem = f"NTK-v{record['version']}-Customer-Guide-ja"
     manifest = json.loads((directory / (stem + ".json")).read_text(encoding="utf-8"))
     assert manifest["source_sha256"] == digest(root / "docs/customer-guide.md")
@@ -156,7 +157,7 @@ def main():
     parser.add_argument("--artifacts", type=Path)
     parser.add_argument("--render-dir", type=Path)
     parser.add_argument("--require-clean", action="store_true")
-    parser.add_argument("--review-base", help="Merge base for PR review-note comparison")
+    parser.add_argument("--review-base", help="Previous reviewed commit for review-note comparison")
     parser.add_argument("--release-sha", help="Require a fresh release build for this exact commit")
     args = parser.parse_args()
     if not __debug__:
@@ -179,7 +180,7 @@ def main():
         previous = subprocess.check_output(["git", "show", f"{args.review_base}:{RECORD}"], cwd=ROOT)
         check_review(record, json.loads(previous))
     if args.artifacts:
-        result = artifacts(args.artifacts, render_dir=args.render_dir, require_clean=args.require_clean,
+        result = artifacts(args.artifacts, record=record, render_dir=args.render_dir, require_clean=args.require_clean,
                            release_sha=args.release_sha)
         print(f"PASS: customer Markdown/PDF/HTML v{record['version']}, {result['pages']} pages, {result['diagrams']} diagrams")
     else:
