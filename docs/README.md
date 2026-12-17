@@ -13,7 +13,7 @@ v1.2のDocument Adapterは[利用ガイド](document.md)・[ADR 0028](adr/0028-v
 | 目的 | 読み順 |
 |---|---|
 | 導入担当者・開発担当者へ説明する | [Architecture](architecture.md) → [共通接続契約](module-contracts.md) → [Memory](memory.md)・[Document](document.md)・[Cognition](cognition.md) |
-| 最新実装の顧客向け図解を読む・配布する | [顧客向け契約・利用ガイド](customer-guide.md) → [開発プレビューと正式公開用PDF/HTML](customer-guide-authoring.md) |
+| 確認済みの顧客向け図解を読む・配布する | [顧客向け契約・利用ガイド](https://github.com/Tao-pyth/nymph-toolkit/blob/main/docs/customer-guide.md) → [開発プレビューと正式公開用PDF/HTML](https://github.com/Tao-pyth/nymph-toolkit/blob/main/docs/customer-guide-authoring.md) |
 | まず試す | [通常導入](getting-started.md) → [22の実行例](tutorials.md) |
 | v1.0へ機能を接続する | [6契約](module-contracts.md) → [移行手順](migration-v1.md) → [B00結果](validation/v1.0.md) |
 | 機能を接続する | [Architecture](architecture.md) → [Core API](core-api.md) → 対象のRuntime／Registry／Connections／TaskManager／HybridのDocs |
@@ -31,11 +31,11 @@ v1.2のDocument Adapterは[利用ガイド](document.md)・[ADR 0028](adr/0028-v
 | [ルートREADME](../README.md) | プロジェクト概要と現在の実装状況 |
 | [CONTRIBUTING](../CONTRIBUTING.md) | Issue・Pull Requestによる参加と設計判断の扱い |
 | [AGENTS.md](../AGENTS.md) | Codexなどの開発エージェントが守る着手前・完了時のルール |
-| [単一配布用の引継ぎ書](NTK-Core-v0.1-Handoff-ja.md) | 以下のDocs・ADRを一つに収録したスナップショット |
-| [customer-guide.md](customer-guide.md) | 主要Docs。対象コミットのCore・実機能・契約・利用を図解 |
-| [customer-guide.sources.json](customer-guide.sources.json) | 対象版/状態と本文レビュー済み入力のハッシュ。更新漏れ検知 |
-| [customer-guide-authoring.md](customer-guide-authoring.md) | 同じ原稿からPDF・HTMLを再生成し、表示と同期を確認する手順 |
-| [validation/customer-guide.md](validation/customer-guide.md) | 顧客資料の契約照合・PDF表示・実行例・同期の検証範囲 |
+| [単一配布用の引継ぎ書](NTK-Core-v0.1-Handoff-ja.md) | 技術文書・ADRを一つに収録したスナップショット |
+| [customer-guide.md](https://github.com/Tao-pyth/nymph-toolkit/blob/main/docs/customer-guide.md) | 主要Docs。専用担当が照合した時点のCore・実機能・契約・利用を図解 |
+| [customer-guide.sources.json](https://github.com/Tao-pyth/nymph-toolkit/blob/main/docs/customer-guide.sources.json) | 対象版/状態と本文レビュー済み入力のハッシュ。専用タスクで未確認の変更を検出 |
+| [customer-guide-authoring.md](https://github.com/Tao-pyth/nymph-toolkit/blob/main/docs/customer-guide-authoring.md) | 専用担当が原稿を更新し、PDF・HTMLを生成して表示と同期を確認する手順 |
+| [validation/customer-guide.md](https://github.com/Tao-pyth/nymph-toolkit/blob/main/docs/validation/customer-guide.md) | 顧客資料の契約照合・PDF表示・実行例・同期の検証範囲 |
 | [validation/windows-shutdown.md](validation/windows-shutdown.md) | #94のWindows終了時エラーの原因・内部修正・制御再現・回帰 |
 | [getting-started.md](getting-started.md) | v1.8.0の通常導入・checksum・版とimport元・最初の実行 |
 | [tutorials.md](tutorials.md) | 16実行例の目的・コマンド・期待結果・終了・保存物 |
@@ -182,7 +182,7 @@ R4で列挙された時間・優先度の変更、中断・再開、取消・終
 
 顧客向けに現時点の契約・利用を図示した資料を作成する依頼と、主な読者を「導入担当者と開発担当者の両方」とする回答をR27として記録する。本文・設定・運用の説明と開発者向け付録を一つにまとめ、Markdown原稿から配布用PDF・HTMLを作成する。対象は公開v0.9.0で、v1.0以降の提案や製品仕様の採用状態を変更しない。
 
-親#90の範囲を拡張し、本文・図解を[#95](https://github.com/Tao-pyth/nymph-toolkit/issues/95)、任意の生成ツール・引継ぎ書同期・検証を[#96](https://github.com/Tao-pyth/nymph-toolkit/issues/96)で管理する。コード変更前にGitHubの親子関係とv1.0.0マイルストーンへの所属を確認した。R26で先送りした契約・運用説明のうち、今回求められた顧客資料の範囲を追加する。新規ADRや新規Releaseは作らず、結果は[顧客資料の検証記録](validation/customer-guide.md)へ記載する。
+親#90の範囲を拡張し、本文・図解を[#95](https://github.com/Tao-pyth/nymph-toolkit/issues/95)、任意の生成ツール・引継ぎ書同期・検証を[#96](https://github.com/Tao-pyth/nymph-toolkit/issues/96)で管理する。コード変更前にGitHubの親子関係とv1.0.0マイルストーンへの所属を確認した。R26で先送りした契約・運用説明のうち、今回求められた顧客資料の範囲を追加する。新規ADRや新規Releaseは作らず、結果は[顧客資料の検証記録](https://github.com/Tao-pyth/nymph-toolkit/blob/main/docs/validation/customer-guide.md)へ記載する。
 
 ## R26による利用者向けDocs整備
 
@@ -218,15 +218,15 @@ R20は2026年11月21日の「今回の資料変更をGitHubへ反映し、v0.7�
 
 ## 文書の更新
 
-顧客向け原稿（本文・図・表紙）と確認証跡は実装・契約・利用・制約・公開状態を変えるPRで同期し、影響なしも理由を記録する。Customer Docsで原稿・証跡・リンク・引継ぎ書を検査する。PDF/HTMLの3暦日ごとの変更時プレビュー、随時生成、正式公開の最終SHAでの全形式照合・全ページ表示は[更新手順](customer-guide-authoring.md)に従う。
+通常の変更は技術文書と関連Issueに仕様・契約・制約・検証結果を残す。顧客原稿や証跡の編集、同期・表示確認は[専用タスク](https://github.com/Tao-pyth/nymph-toolkit/blob/main/docs/customer-guide-authoring.md)が担当する。技術文書だけを更新したPRも同様に扱う。
 
-単一配布用の引継ぎ書は、ルートREADME、CONTRIBUTING、AGENTS、本書、customer-guide、customer-guide-authoring、getting-started、tutorials、troubleshooting、vision、architecture、runtime、registry、connections、task-manager、hybrid、core-api、api-reference、module-contracts、migration-v1、ADR索引と各ADR、roadmap、acceptance、validation配下の記録、development、issue-workflow、release、CHANGELOG、LICENSEの順に全文を収録する。再作成時はMarkdown文書の見出しを一段下げ、ローカルリンクを表示名とリポジトリ直下からのパス表記へ展開する。LICENSEは原文を変更せずtextコードブロックに収録する。収録元のファイル名を各章に付ける。
+単一配布用の引継ぎ書は、`tools/build_handoff.py` の `sources()` が列挙する技術文書・ADR・技術検証記録とLICENSEを全文収録する。顧客原稿・作成手順・専用検証記録は別管理とし、引継ぎ書と製品sdistから外す。掲載した顧客資料のリンクはmainを指す。過去の検証記録内の相対リンクは当時のリポジトリで参照する。再作成時はMarkdown文書の見出しを一段下げ、ローカルリンクを表示名とリポジトリ直下からのパス表記へ展開する。LICENSEは原文を変更せずtextコードブロックに収録する。収録元のファイル名を各章に付ける。
 
-Python 3.12以上で `python tools/build_handoff.py` を実行して再生成し、`python tools/check_docs.py` で本文一致・ローカルリンク・文字コード・改行・LICENSEを確認する。[再生成ツール](../tools/build_handoff.py)と[文書確認ツール](../tools/check_docs.py)はCIでも使用する。
+収録元が変わったらPython 3.12以上で `python tools/build_handoff.py` を実行して再生成し、`python tools/check_docs.py` で本文一致・ローカルリンク・文字コード・改行・LICENSEを確認する。[再生成ツール](../tools/build_handoff.py)と[文書確認ツール](../tools/check_docs.py)はCIでも使用する。
 
-新しいトップレベルDocsを追加する場合は、`sources()`の収録一覧も更新する。そのツール変更には着手前の親子Issue登録が必要である。APIの説明は`python tools/check_api.py`、採用64項目と証拠参照は`python tools/check_completion.py`でも照合する。コマンド・期待出力を変える場合は実行例と照らし合わせ、使用版・OS・結果・未検証範囲を記録する。外部URLの到達性とMarkdownの画面表示は`check_docs.py`の検査対象には含まれない。
+新しいトップレベル技術文書を追加する場合は、`sources()`の収録一覧も更新する。そのツール変更には着手前の親子Issue登録が必要である。APIの説明は`python tools/check_api.py`、採用64項目と証拠参照は`python tools/check_completion.py`でも照合する。コマンド・期待出力を変える場合は実行例と照らし合わせ、使用版・OS・結果・未検証範囲を記録する。外部URLの到達性とMarkdownの画面表示は`check_docs.py`の検査対象には含まれない。
 
-リポジトリ内の引継ぎ書は最新の資料へ同期し、公開済みReleaseの添付とタグはその時点のスナップショットとして保持する。v0.1.0以降の更新内容はCHANGELOGの未リリース欄で区別する。
+リポジトリ内の引継ぎ書は最新の技術文書へ同期し、公開済みReleaseの添付とタグはその時点のスナップショットとして保持する。v0.1.0以降の更新内容はCHANGELOGの未リリース欄で区別する。
 
 ## R29のv1.0 Core接続契約
 
@@ -262,7 +262,7 @@ Cognition開発・親/ADR確認・未決/初期スコープ/受入整理・子Is
 
 ## R36：顧客資料を主要Docsとして同期
 
-ユーザーが顧客向けMarkdown・PDF・HTMLも主要Docsとし、常に最新版と同様にすることを明示指示した。[ADR 0030](adr/0030-customer-docs-as-primary.md)で採用し、R27の任意生成・v0.9固定の運用を更新する。親#13・v1.3.0に文書#124・生成/CI#125をコード変更前に登録した。最新とは対象ブランチ/コミットの実装であり、公開候補を公開済みと扱わず、過去のタグ/Release添付を置換しない。当初の各PRでの全形式生成・表示確認は2026年12月15日の後続決定（#345）で更新した。
+ユーザーが顧客向けMarkdown・PDF・HTMLも主要Docsとし、常に最新版と同様にすることを明示指示した。[ADR 0030](adr/0030-customer-docs-as-primary.md)で採用し、R27の任意生成・v0.9固定の運用を更新する。親#13・v1.3.0に文書#124・生成/CI#125をコード変更前に登録した。最新とは対象ブランチ/コミットの実装であり、公開候補を公開済みと扱わず、過去のタグ/Release添付を置換しない。当初の各PRでの全形式生成・表示確認は2026年12月15日の後続決定（#345）で更新した。 2026年12月16日の後続決定（#356）で原稿・証跡の同期も専用タスクへ移した。
 
 ## R37：v1.10までの段階的な実装・検証
 
