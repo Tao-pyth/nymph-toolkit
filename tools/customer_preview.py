@@ -1,13 +1,16 @@
-"""Decide whether to render a development preview on the scheduled main run."""
+"""Check customer documents and decide whether a scheduled preview is due."""
 
 # SPDX-License-Identifier: Apache-2.0
+import argparse
 from datetime import date, datetime, timedelta, timezone
 import hashlib
 import json
 import os
 import subprocess
+import sys
 
-from tools.check_customer_docs import ROOT, digest, validate
+from tools.check_customer_docs import RECORD, ROOT, check_review, digest, validate
+from tools.check_docs import check_markdown
 
 JST = timezone(timedelta(hours=9))
 ANCHOR = date(2026, 12, 15)
@@ -20,8 +23,9 @@ def due(timestamp):
     return (day - ANCHOR).days % 3 == 0
 
 
-def fingerprint(root=ROOT):
-    record = validate(root)
+def fingerprint(root=ROOT, *, record=None):
+    if record is None:
+        record = validate(root)
     source = (root / "docs/customer-guide.md").read_text(encoding="utf-8")
     # Exclude only the validated cover's review date, never dates in the body.
     lines = source.split("\n")
@@ -68,11 +72,44 @@ def should_build(current, key, fetch=api):
     return True
 
 
+def quality_checks():
+    """Run once per due comparison, manual build or release tag."""
+    if not __debug__:
+        raise SystemExit("Validation requires Python assertions")
+    subprocess.run([sys.executable, "-W", "error", "-m", "unittest", "tools.customer_checks"],
+                   cwd=ROOT, check=True)
+    check_markdown(customer=True)
+    # Follow integration history, including a merge that introduced a new record.
+    revisions = subprocess.check_output(
+        ["git", "log", "--first-parent", "-2", "--format=%H", "--", RECORD],
+        text=True, cwd=ROOT).splitlines()
+    if len(revisions) != 2:
+        raise SystemExit("Review history missing. Use a full checkout of the repository.")
+    current, previous = revisions
+    print(f"Review merged PRs, linked issues, ADRs and validation since {current}", flush=True)
+    subprocess.run(["git", "log", "--first-parent", "--format=%h %s", current + "..HEAD"],
+                   cwd=ROOT, check=True)
+    record = validate()
+    baseline = subprocess.check_output(["git", "show", f"{previous}:{RECORD}"], cwd=ROOT)
+    check_review(record, json.loads(baseline))
+    return record
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="Run the dedicated quality gate only")
+    if parser.parse_args().check:
+        quality_checks()
+        return
     if os.environ["GITHUB_REF"] != "refs/heads/main" or os.environ["GITHUB_EVENT_NAME"] != "schedule":
         raise SystemExit("Only scheduled main runs compare previews")
-    key = fingerprint()
     current = api(f"runs/{os.environ['GITHUB_RUN_ID']}")
+    if not due(current["created_at"]):
+        print("Not a preview day in Japan")
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+            print("build=false", file=output)
+        return
+    key = fingerprint(record=quality_checks())
     try:
         build = should_build(current, key)
     except (subprocess.SubprocessError, ValueError, KeyError, TypeError) as error:

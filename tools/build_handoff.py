@@ -12,7 +12,7 @@ HEADER = """# Nymph Toolkit（NTK）最終ビジョン・初期設計・開発�
 
 初稿2026年11月19日 ｜ R1〜R37を収録 ｜ 統合リポジトリ `nymph-toolkit`
 
-本書は個別Docs・ADRを全文収録した単一配布用文書である。Nymphは、経験から言葉と世界を学び、記憶を積み重ね、自ら考え、行動し、成長する人工人格を目指す。最終ビジョンは収録したProject Visionに従う。
+本書は収録対象の技術文書・ADRを全文収録した単一配布用文書である。Nymphは、経験から言葉と世界を学び、記憶を積み重ね、自ら考え、行動し、成長する人工人格を目指す。最終ビジョンは収録したProject Visionに従う。
 
 GitHub公開をv0.1.0、合意したCore機能の完成をv0.9.0、接続契約整備をv1.0.0の目標とする。R11に伴うv0.2の実装判断はADR 0014に記録し、過去に確定していた方針と区別する。現在の実装・公開状況は収録したREADME・release・受入記録で確認する。
 
@@ -64,7 +64,7 @@ R34でPR #116レビュー・マージ・v1.2.0公開と公開後確認・課題�
 
 R35でv1.3 CognitionとMemory連携の開発が指示された。親#13・子#119〜#122をコード変更前に登録し、ADR 0029で区切り/概念ラベル付きの初期学習、根拠・保存・失敗/取消・B03を具体化した。初期入力方式は2026年11月23日の補足回答でユーザーが明示採用し、詳細アルゴリズム・API・具体値はCodexの実装判断と区別する。自然言語理解の完成ではない。公開v1.2と開発候補を区別し、利用資料・検証記録・10番目の例を収録する。後続の資料整合点検とこの説明の同期は#122へ変更前に範囲を追加した。今回はレビュー用PRまで。
 
-R36で顧客向けMarkdown・PDF・HTMLも主要Docsとし、対象コミットの実装と常に同期することが明示指示された。親#13の子#124・#125を変更前に登録し、ADR 0030へ採用方針を記録した。2026年12月15日の後続判断（#345）により変更PRでは原稿・図・表紙と理由付き証跡を同期し、必須CIで検査する。PDF/HTMLは3暦日ごとの変更時・随時に生成し、正式公開前は最終SHAで全形式を照合して全ページを表示する。開発候補と公開版を区別し、過去の公開スナップショットは保持する。
+R36で顧客向けMarkdown・PDF・HTMLも主要Docsとし、対象コミットの実装と常に同期することが明示指示された。親#13の子#124・#125を変更前に登録し、ADR 0030へ採用方針を記録した。2026年12月16日の後続判断（#356）で、#345の変更PRへの同期義務を終了した。通常は製品Issue・ADR・技術記録に事実を残す。顧客資料は技術引継ぎ書の収録対象から分離し、専用タスクで3暦日ごとに更新・品質管理する。正式公開前は最終SHAで全形式を照合しPDF全ページを表示する。過去の公開物を保持する。
 
 R37でv1.10まで実装・検証を反復する目標が指示された。v1.4は親#14・子#126〜#130を先行登録し、ADR 0031で対話・Web入力・学習注釈訂正を具体化。具体API・数値はCodexの実装判断として区別する。前段PR #123は未マージで、公開版v1.2と開発候補v1.4を分ける。v1.5は親#15・子#132〜#136、ADR 0032で活動選択・変更判断・決定保存とB05を具体化した。v1.6は親#16・子#138〜#142、ADR 0034で活動循環とCore適用・B06を具体化した。v1.7は親#17・子#144〜#148、ADR 0035でPersonaの保持/外部修正/履歴とB07を具体化した。v1.8は親#18・子#151〜#155、ADR 0036でPersona参照・動機の重み・履歴とB08を具体化した。v1.9は親#19・子#157〜#161、ADR 0037でSleep所有の統合根拠/忘却・夢/人格修正案とB09を具体化した。v1.10は親#20・子#163〜#168、ADR 0038で睡眠活動・音声受信/ASR・同意/保持とB10を具体化した。実Discordと先行#169を含む最終受入・主要Docs同期を継続し、途中版だけで全体目標を完了としない。
 
@@ -74,7 +74,6 @@ R37でv1.10まで実装・検証を反復する目標が指示された。v1.4�
 def sources():
     result = [
         "README.md", "CONTRIBUTING.md", "AGENTS.md", "docs/README.md",
-        "docs/customer-guide.md", "docs/customer-guide-authoring.md",
         "docs/getting-started.md", "docs/tutorials.md", "docs/troubleshooting.md",
         "docs/vision.md", "docs/architecture.md", "docs/runtime.md", "docs/registry.md",
         "docs/connections.md", "docs/task-manager.md", "docs/local-calendar.md", "docs/hybrid.md",
@@ -82,13 +81,13 @@ def sources():
     ]
     result += [p.relative_to(ROOT).as_posix() for p in sorted((ROOT / "docs/adr").glob("[0-9]*.md"))]
     result += ["docs/roadmap.md", "docs/acceptance.md"]
-    result += [p.relative_to(ROOT).as_posix() for p in sorted((ROOT / "docs/validation").glob("*.md"))]
+    result += [p.relative_to(ROOT).as_posix() for p in sorted((ROOT / "docs/validation").glob("*.md"))
+               if p.name != "customer-guide.md"]
     result += ["docs/development.md", "docs/issue-workflow.md", "docs/release.md", "CHANGELOG.md", "LICENSE"]
     return result
 
 
-def convert(source):
-    raw = (ROOT / source).read_text(encoding="utf-8")
+def convert(source, raw):
     if source == "LICENSE":
         return "## Apache License 2.0（原文）\n\n```text\n" + raw + "```\n"
     lines, in_fence = [], False
@@ -111,14 +110,16 @@ def convert(source):
     return "\n".join(lines).strip() + "\n"
 
 
-def render():
-    documents = sources()
+def render(documents):
+    bodies = []
     content = HEADER + "## 収録文書\n\n"
     for index, source in enumerate(documents, 1):
-        title = "Apache License 2.0（原文）" if source == "LICENSE" else (ROOT / source).read_text(encoding="utf-8").splitlines()[0][2:]
+        raw = (ROOT / source).read_text(encoding="utf-8")
+        bodies.append(convert(source, raw))
+        title = "Apache License 2.0（原文）" if source == "LICENSE" else raw.partition("\n")[0][2:]
         content += f"{index}. [{title}](#section-{index})\n"
     for index, source in enumerate(documents, 1):
-        content += f'\n---\n\n<a id="section-{index}"></a>\n\n収録元 `{source}`\n\n{convert(source)}'
+        content += f'\n---\n\n<a id="section-{index}"></a>\n\n収録元 `{source}`\n\n{bodies[index - 1]}'
     return content.encode("utf-8")
 
 
@@ -126,13 +127,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    expected = render()
+    documents = sources()
+    expected = render(documents)
     if args.check:
         if TARGET.read_bytes() != expected:
             raise SystemExit("Handoff is stale: run python tools/build_handoff.py")
     else:
         TARGET.write_bytes(expected)
-    print(f"PASS: handoff matches {len(sources())} complete source documents")
+    print(f"PASS: handoff matches {len(documents)} complete source documents")
 
 
 if __name__ == "__main__":

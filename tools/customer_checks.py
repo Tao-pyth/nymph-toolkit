@@ -3,13 +3,15 @@
 # SPDX-License-Identifier: Apache-2.0
 from datetime import datetime, timedelta, timezone
 import json
+import os
+import sys
 from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
 from tools.check_customer_docs import (RECORD, artifacts, check_release, check_review,
                                        compact_text, digest, inputs, validate)
-from tools.customer_preview import ACTION, WORKFLOW, due, fingerprint, should_build
+from tools.customer_preview import ACTION, WORKFLOW, due, fingerprint, main, quality_checks, should_build
 
 
 class CustomerDocsChecks(unittest.TestCase):
@@ -57,6 +59,9 @@ class CustomerDocsChecks(unittest.TestCase):
             validate(self.root)
 
     def test_major_docs_and_decisions_trigger_review(self):
+        with self.assertRaisesRegex(AssertionError, 'validation/product'):
+            self.put('docs/validation/product.md', 'Technical acceptance\n')
+            validate(self.root)
         self.put('docs/adr/0030-test.md', 'New decision\n')
         with self.assertRaisesRegex(AssertionError, '0030-test.md'):
             validate(self.root)
@@ -165,6 +170,34 @@ class CustomerDocsChecks(unittest.TestCase):
                        dict(generated_at=(now - timedelta(days=90)).isoformat())):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 check_release(dict(manifest, **change), target, now)
+
+
+class DedicatedWorkflowTests(unittest.TestCase):
+    def test_non_due_run_stops_before_review_or_fingerprint(self):
+        with tempfile.TemporaryDirectory() as folder:
+            output = Path(folder) / "out"
+            env = dict(GITHUB_EVENT_NAME="schedule", GITHUB_REF="refs/heads/main",
+                       GITHUB_RUN_ID="7", GITHUB_OUTPUT=str(output))
+            with (patch.dict(os.environ, env), patch.object(sys, "argv", ["preview"]),
+                  patch("tools.customer_preview.api", return_value={"created_at": "2026-12-16T00:00:00Z"}),
+                  patch("tools.customer_preview.quality_checks") as review,
+                  patch("tools.customer_preview.fingerprint") as key):
+                main()
+            review.assert_not_called()
+            key.assert_not_called()
+            self.assertEqual(output.read_text(), "build=false\n")
+
+    def test_gate_compares_the_two_most_recent_reviews(self):
+        before = {"sources": {"feature": "old"}, "review_note": "same"}
+        after = dict(before, sources={"feature": "new"})
+        with (patch("tools.customer_preview.subprocess.run"),
+              patch("tools.customer_preview.check_markdown"),
+              patch("tools.customer_preview.validate", return_value=after),
+              patch("tools.customer_preview.subprocess.check_output",
+                    side_effect=["latest\nprevious\n", json.dumps(before)]) as git):
+            with self.assertRaisesRegex(AssertionError, "impact"):
+                quality_checks()
+            self.assertIn("previous:" + RECORD, git.call_args.args[0])
 
 
 class ScheduledPreviewTests(unittest.TestCase):

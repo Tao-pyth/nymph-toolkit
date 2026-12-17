@@ -176,7 +176,7 @@ HybridGroup・HybridTaskManagerにより、同一PC・同じPython環境でLOCAL
 | 開発に参加する | [参加方針](CONTRIBUTING.md) → [Issue運用](docs/issue-workflow.md) → [開発手順](docs/development.md) | 着手前の課題管理、editable環境、テストと配布検証 |
 | 問題を調べる | [トラブルシューティング](docs/troubleshooting.md) | 症状からの確認・対処・回復確認、報告に必要な情報 |
 | 設計と経緯を追う | [Docs索引](docs/README.md) → [ADR](docs/adr/README.md)・[ロードマップ](docs/roadmap.md) | 採用済み事項、提案、過去の判断と受入 |
-| 一つの文書で引き継ぐ | [日本語引継ぎ書](docs/NTK-Core-v0.1-Handoff-ja.md) | 現在のREADME・Docs・ADR・検証記録の全文 |
+| 一つの文書で引き継ぐ | [日本語引継ぎ書](docs/NTK-Core-v0.1-Handoff-ja.md) | README・技術文書・ADR・技術検証記録の全文 |
 
 通常導入は公開wheelを使います。開発手順の `pip install -e .` は作業ツリーを読む開発用導入です。wheelには実行例が入っていないため、導入ガイドでは同じ版のsdistから例を取得します。
 
@@ -190,7 +190,7 @@ v0.1.0はGitHub公開、v0.9.0は合意したCore機能完成の節目です。v
 
 将来のPC全体の状況取得はAdapterが担当します。Desktop Adapterはv1.10.0までの配分に含めず将来課題とし、複製・移植・伝播機構は初期スコープ外です。
 
-[顧客向け原稿](docs/customer-guide.md)と確認証跡を実装と同じPRで更新します。開発版PDF・HTMLはmainで3暦日ごとに変更があれば生成します。正式公開時は対象コミットで全形式と全ページを確認します。[資料の取得・確認手順](docs/customer-guide-authoring.md)を参照してください。公開済みタグ・Release添付は当時の記録として保持します。過去の変更は[CHANGELOG](CHANGELOG.md)にあります。
+[顧客向け原稿](docs/customer-guide.md)の対象版と確認日は表紙に示します。専用タスクが3暦日ごとにmainの変更を確認し、必要な更新と品質検査を経て開発版PDF・HTMLを生成します。正式公開時は対象コミットで全形式と全ページを確認します。[資料の取得・確認手順](docs/customer-guide-authoring.md)を参照してください。公開済みタグ・Release添付は当時の記録として保持します。過去の変更は[CHANGELOG](CHANGELOG.md)にあります。
 
 ## ライセンス
 

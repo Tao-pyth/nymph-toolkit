@@ -28,11 +28,11 @@ Linuxでは `.venv/Scripts/python.exe` を `.venv/bin/python` に置き換える
 .venv/Scripts/python.exe -W error -m unittest tests.core.test_registry_contracts.RegistryContractTests.test_spec_copies_dependencies_and_is_immutable -v
 ```
 
-Docsを変更した場合は引継ぎ書を同期する。顧客資料の確認対象を変更した場合は本文と図を照合して証跡を更新し、`.venv/Scripts/python.exe tools/check_docs.py` で確認する。[文書の更新方法](README.md)
+技術文書の収録元が変わったときは[文書の更新](README.md)に従い引継ぎ書を同期する。通常の開発とローカル検証では顧客資料を操作しない。
 
 ## 受入候補の全件検証
 
-受入候補がまとまったら文書同期・API・契約・採用64項目の照合を先に行い、その後にソースの全件テストと配布検証を実行する。以下はCoreと関連機能の確認例。各版に追加された実行例と負荷試験の条件は[CI設定](../.github/workflows/ci.yml)で確認できる。
+同じSHA・入力・環境・判定条件で合格した結果は参照先を記録して再利用する。条件が変わった検査と失敗分を実行する。受入候補の検証がまだの場合、文書同期・API・契約・採用64項目の照合を先に行い、その後にソースの全件テストと配布検証を実行する。以下はCoreと関連機能の確認例。各版に追加された実行例と負荷試験の条件は[CI設定](../.github/workflows/ci.yml)で確認できる。
 
 ```powershell
 .venv/Scripts/python.exe tools/check_docs.py
@@ -66,8 +66,8 @@ DocumentとCognitionのZIP実行例は、本体だけを導入した仮想環境
 | 対象 | 検証内容 |
 | --- | --- |
 | 作業ブランチへのpush | Ubuntu・Python 3.12の1環境で文書同期、公開API・契約・採用64項目、Runtimeの基本動作と接続・登録契約を確認する。 |
-| PRの作成・更新・再オープン | マージ予定の状態をWindows・Ubuntu × Python 3.12〜3.15の8環境で検証する。各環境で文書同期を先に確認し、ソースとwheelの全件テスト、実行例、短い4配置負荷を実行する。VoiceとAIの依存別検証も行う。Customer DocsはPR先頭で原稿・証跡・リンク・引継ぎ書を検査する。 |
-| 既定ブランチまたはタグへのpush | 対象コミットでPRと同じ全件・配布・依存別検証を行い、Customer Docsで原稿を検査する。タグではそのSHAの公開用資料も生成・検査する。 |
+| PRの作成・更新・再オープン | マージ予定の状態で技術文書の静的検査をWindows・Ubuntu各1回（Python 3.12）実施。両OS × Python 3.12〜3.15の8環境でソースと隔離wheel、実行例、短い4配置負荷、API・契約・採用64項目を検査する。Voice・AIなど依存別の検証も維持する。 |
+| 既定ブランチまたはタグへのpush | 対象コミットで製品の全件・配布・依存別検証を行う。タグの正式公開用資料は独立した専用ワークフローで検査する。 |
 
 同じ通常PRを更新すると古い実行は自動で中止される。既定ブランチ・タグへのpush、手動の再実行、#169の診断対象ブランチ（`codex/v1.9-sleep`）のPR、Runtime診断の受入（PR #204または`codex/181-runtime-diagnostics`のPR）はそれぞれ独立して完了まで実行できる。
 
@@ -193,15 +193,15 @@ git diff --cached
 
 ## 文書更新時の確認
 
-Docs編集後は `python tools/build_handoff.py` で引継ぎ書を再生成し、`python tools/check_docs.py` で収録元との一致・ローカルリンクを確認する。CIは再生成を自動保存せず、一致していない場合に失敗する。API・採用範囲は `python tools/check_api.py` と `python tools/check_completion.py` で照合する。新規Docsの収録一覧更新は生成ツールのコード変更に当たるため、先に親子Issueを整える。今回の結果は[Docs整備の検証記録](validation/docs-onboarding.md)へ記録し、過去の各版の受入結果と区別する。
+技術文書の収録元が変わったら `python tools/build_handoff.py` で引継ぎ書を再生成し、`python tools/check_docs.py` で収録元との一致・ローカルリンクを確認する。CIは再生成を自動保存せず、一致していない場合に失敗する。API・採用範囲は `python tools/check_api.py` と `python tools/check_completion.py` で照合する。新規Docsの収録一覧更新は生成ツールのコード変更に当たるため、先に親子Issueを整える。今回の結果は[Docs整備の検証記録](validation/docs-onboarding.md)へ記録し、過去の各版の受入結果と区別する。
 
-ローカルリンク先の存在、ADRの状態と根拠、ロードマップと受入IDの対応、READMEの実装状況を確認する。単一配布用引継ぎ書はDocs索引に示した順序・変換方法で再作成し、収録元の本文と照合する。将来の配置予定はarchitectureのツリーに記載し、リンクは実在するファイルへ向ける。
+ローカルリンク先の存在、ADRの状態と根拠、ロードマップと受入IDの対応、READMEの実装状況を確認する。将来の配置予定はarchitectureのツリーに記載し、リンクは実在するファイルへ向ける。
 
 公開準備と公開後の状態は[release.md](release.md)で確認する。
 
 ## 顧客向け資料の配布版
 
-[契約・利用ガイド](customer-guide.md)の原稿と理由付き証跡は変更PRで同期する。mainの開発版は3暦日ごとの変更時に生成する。レイアウト変更などの随時確認と、正式公開前の同一SHAでの全形式照合・全ページ表示は[生成と表示確認の手順](customer-guide-authoring.md)に従う。生成依存はPython製品の実行環境や通常のwheel検証から分離する。
+製品PRはIssue・採用ADR・技術記録に変更内容と検証結果を残す。顧客資料の作成と確認は[専用の定期タスク](customer-guide-authoring.md)に集約する。公開時は専用の最終SHA検証が必要。製品のDocument PDF試験とブラウザー診断にはそれぞれの依存を使う。
 
 ## v1.0で確立した接続契約の確認
 
