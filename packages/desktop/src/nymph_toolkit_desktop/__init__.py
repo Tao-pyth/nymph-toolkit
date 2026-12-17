@@ -92,6 +92,10 @@ class Desktop:
         revision, = self.db.execute("SELECT revision FROM policy").fetchone()
         active = grants(self.db, now)
         if self.revision != revision or self.allowed != active:
+            # A grant may already be expired on first load. Remember its ID
+            # even if removing it or acknowledging the revision rolls back.
+            expired = self.db.execute("SELECT token FROM grants WHERE until <= ?", (now,))
+            self._expired_tokens.update(token for token, in expired)
             # Discard the whole cursor epoch, including mixed-scope negative observations.
             self._clear()
             self.db.execute("DELETE FROM grants WHERE until <= ?", (now,))
@@ -182,7 +186,8 @@ class Desktop:
                     await task
                     raise
                 with self._policy():
-                    self._refresh()
+                    checked_at = time.time()
+                    self._refresh(checked_at)
                     if before is not self.allowed:
                         return
                     pending = self._signals()
@@ -199,6 +204,9 @@ class Desktop:
                     if presence:
                         self.next_presence = now + 10
                     self.state = "running"
+                    # The final check may have reached a sample's deadline
+                    # while that sample was still outside the history.
+                    self._expire(checked_at)
             except sqlite3.Error:
                 self._clear()
 

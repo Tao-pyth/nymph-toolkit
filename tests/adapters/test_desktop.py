@@ -188,6 +188,31 @@ class DesktopTests(unittest.IsolatedAsyncioTestCase):
             self.assertFalse((await self.service.snapshot())["observations"])
             self.assertEqual((await self.service.read_events(cursor))["status"], "gap_detected")
 
+    async def test_clock_rollback_after_observation_expires_before_append(self):
+        with patch.object(adapter, "time") as clock, patch.object(policy, "time", clock):
+            clock.monotonic.return_value = 0
+            for presence in (False, True):
+                with self.subTest(presence=presence):
+                    clock.time.side_effect = None
+                    clock.time.return_value = 100
+                    self.allow()
+                    if presence:
+                        self.allow("presence")
+                    start = (await self.service.snapshot())["cursor"]
+                    # Foreground expires at the final check, before it enters history.
+                    stamps = iter((100, 100, 200, 1000) if presence else (100, 100, 1000))
+                    clock.time.side_effect = lambda: next(stamps, 100)
+                    await self.service.poll()
+                    snapshot = await self.service.snapshot()
+                    self.assertEqual([r["kind"] for r in snapshot["observations"]],
+                                     ["desktop.app.presence"] if presence else [])
+                    self.assertEqual((await self.service.read_events(start))["status"], "gap_detected")
+                    if presence:
+                        page = await self.service.read_events(dict(start, sequence=start["sequence"] + 1))
+                        self.assertEqual([r["kind"] for r in page["events"]], ["desktop.app.appeared"])
+                    else:
+                        self.assertEqual(snapshot["status"], "stale")
+
     async def test_clock_rollback_after_expiry_between_queries(self):
         with patch.object(adapter, "time") as clock, patch.object(policy, "time", clock):
             clock.time.return_value = 100
@@ -230,30 +255,30 @@ class DesktopTests(unittest.IsolatedAsyncioTestCase):
         service = self.service
         with patch.object(adapter, "time") as clock, patch.object(policy, "time", clock):
             clock.monotonic.return_value = 0
-            for replace in (False, True):
-                with self.subTest(replace=replace):
+            for loaded, replace in ((True, False), (True, True), (False, False), (False, True)):
+                with self.subTest(loaded=loaded, replace=replace):
                     clock.time.side_effect = None
                     clock.time.return_value = 100
                     self.allow(seconds=1)
-                    await service.poll()
-                    old, = (await service.status())["grants"]
+                    old = policy.grants(self.operator, 100)["editor", "foreground"]
+                    if loaded:
+                        await service.poll()
                     # Fail after the DELETE, forcing SQLite to roll back the removal.
                     service.db.execute("CREATE TEMP TRIGGER fail_apply BEFORE UPDATE OF applied ON policy "
                                        "BEGIN SELECT RAISE(ABORT, 'synthetic failure'); END")
-                    stamps = iter((100, 101))
+                    stamps = iter((100, 101) if loaded else (101,))
                     clock.time.side_effect = lambda: next(stamps, 100)
                     try:
                         self.assertEqual(await service.snapshot(), {"status": "unavailable"})
                     finally:
                         service.db.execute("DROP TRIGGER fail_apply")
-                    self.assertEqual(policy.grants(self.operator, 100)["editor", "foreground"].token,
-                                     old["grant_id"])
+                    self.assertEqual(policy.grants(self.operator, 100)["editor", "foreground"], old)
                     if replace:
                         self.allow(seconds=1)
                     await service.poll()
                     values = (await service.snapshot())["observations"]
                     self.assertEqual(len(values), int(replace))
-                    self.assertNotIn(old["grant_id"], json.dumps(values))
+                    self.assertNotIn(old.token, json.dumps(values))
                     self.assertEqual(len(policy.grants(self.operator, 100)), int(replace))
 
     async def test_revoke_and_regrant_between_queries(self):
