@@ -421,9 +421,9 @@ v1.14では、出来事照合を固定観測データで受入する。並行し
 
 | 作業 | 成果と開始条件 |
 |---|---|
-| SO-01 [#350](https://github.com/Tao-pyth/nymph-toolkit/issues/350) | 既存の対話・認可・ZIP契約から発話要求、状態、失効、停止確認の境界を確定する。先行して設計できる。 |
-| SO-02 [#351](https://github.com/Tao-pyth/nymph-toolkit/issues/351) | SO-01の後、模擬エンジンで重複防止、取消、ミュートと状態照会を実装する。SO-03と並行可能。 |
-| SO-03 [#352](https://github.com/Tao-pyth/nymph-toolkit/issues/352) | SO-01の後、SAPIでローカル日本語音声と出力機器を選び、再生と停止を検証する。 |
+| SO-01 [#350](https://github.com/Tao-pyth/nymph-toolkit/issues/350) | 12月17日に[契約仕様1.0](adr/0082-speech-output-adapter.md#so-decisions)を確定。D1〜D7採用、実装詳細は委任。 |
+| SO-02 [#351](https://github.com/Tao-pyth/nymph-toolkit/issues/351) | [共有型](adr/0082-speech-output-adapter.md#so-engine)と共通試験入力を管理し、認可・発話台帳・取消・復旧を模擬出力で検証する。SO-03と並行可能。 |
+| SO-03 [#352](https://github.com/Tao-pyth/nymph-toolkit/issues/352) | SO-02と並行し、まずSAPIで[機器固定と停止確認](adr/0082-speech-output-adapter.md#so-windows)の成立性を調べる。模擬COMとWindows実機の結果を分ける。 |
 | SO-04 [#353](https://github.com/Tao-pyth/nymph-toolkit/issues/353) | SO-02と短い対話 [#229](https://github.com/Tao-pyth/nymph-toolkit/issues/229) を接続し、選択した返答だけを明示再生する。模擬出力で先行できる。 |
 | SO-05 [#354](https://github.com/Tao-pyth/nymph-toolkit/issues/354) | SO-01後に個別ZIPを設計し、SO-02〜04の統合後に通常wheelとZIPで実機受入を行う。対象となる公式構成を [#293](https://github.com/Tao-pyth/nymph-toolkit/issues/293) に引き渡す。 |
 

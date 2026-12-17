@@ -148,4 +148,4 @@ Memory原本とCognition学習の削除、睡眠活動の循環、人格の自�
 
 ## 発話アダプタ
 
-[ADR 0082 ローカル音声出力](0082-speech-output-adapter.md)は、2026年12月16日に採用した発話の基礎実装と並行開発の境界を記録する。親 [#349](https://github.com/Tao-pyth/nymph-toolkit/issues/349)、SO-01〜05。詳細契約、実装・Windows実機受入・公開は未完了。
+[ADR 0082 ローカル音声出力](0082-speech-output-adapter.md)は、2026年12月16日に採用した発話の基礎実装と並行開発の境界を記録する。親 [#349](https://github.com/Tao-pyth/nymph-toolkit/issues/349)、SO-01〜05。12月17日に[SO-01のD1〜D7](0082-speech-output-adapter.md#so-decisions)と[SO-02・03の内部契約](0082-speech-output-adapter.md#so-engine)を確定。実装・Windows実機受入・公開は未完了。
