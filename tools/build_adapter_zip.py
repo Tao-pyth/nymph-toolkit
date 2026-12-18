@@ -29,7 +29,7 @@ def build_adapter(source: Path, out_dir: Path) -> Path:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("package", choices=("document",))
+    parser.add_argument("package", choices=("document", "desktop"))
     parser.add_argument("--out-dir", type=Path, default=Path("dist/adapters"))
     args = parser.parse_args()
     packages = Path(__file__).resolve().parents[1] / "packages"

@@ -133,9 +133,9 @@ Memory原本とCognition学習の削除、睡眠活動の循環、人格の自�
 
 [ADR 0065](0065-v1.17-resident-control-sharing.md)は、Windows常駐JSONの共有拒否に対する有限再試行と、持続拒否時の状態・エラー境界を [#255](https://github.com/Tao-pyth/nymph-toolkit/issues/255) で具体化した。
 
-## v1.20のDesktop観測案
+## v1.20のDesktop観測
 
-[ADR 0078](0078-desktop-observation-proposal.md)は、Windows 11での観測・許可撤回・常駐時の再接続を [#290](https://github.com/Tao-pyth/nymph-toolkit/issues/290) で判断するための未採用の提案。
+[ADR 0078](0078-desktop-observation-proposal.md)は、Windows 11の前景・可視窓の有無と許可撤回を初回採用。[#290](https://github.com/Tao-pyth/nymph-toolkit/issues/290)で判断を記録し、[実機受入](../validation/v1.20-desktop.md)は別に追跡する。
 
 ## 認知資産・処理計測・睡眠計画
 

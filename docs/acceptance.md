@@ -525,9 +525,9 @@ B13-03〜04の引継ぎには、第三者が使ったソース配置と雛形、
 
 <a id="desktop-observation-acceptance"></a>
 
-### B20 Desktop観測の受入案
+### B20 Desktop観測の初回受入条件
 
-Windows 11 x64の一般ユーザーで、メモ帳とエクスプローラーを使う案を基準にする。必須項目、任意項目の採否、結果形式、保持上限と性能の合格値を実装前に合意し、採用した条件で実機試験を行う。[ロードマップ](roadmap.md#desktop-observation-roadmap)・[設計判断 #290](https://github.com/Tao-pyth/nymph-toolkit/issues/290)・[実機受入 #291](https://github.com/Tao-pyth/nymph-toolkit/issues/291)
+Windows 11 x64の一般ユーザーで、メモ帳とエクスプローラーのフォルダー窓を使う。初回は前景の切替、複数窓の識別、対象窓の有無とロック時の停止を確認する。負荷・遅延は[ADR 0078](adr/0078-desktop-observation-proposal.md)の評価値と比較する。[検証済みの範囲](validation/v1.20-desktop.md)・[ロードマップ](roadmap.md#desktop-observation-roadmap)・[設計判断 #290](https://github.com/Tao-pyth/nymph-toolkit/issues/290)・[実機受入 #291](https://github.com/Tao-pyth/nymph-toolkit/issues/291)
 
 | 試す場面 | 観測・照会結果の確認 |
 |---|---|

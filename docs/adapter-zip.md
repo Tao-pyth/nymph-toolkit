@@ -8,6 +8,10 @@ python -m nymph_toolkit.adapter_packages --root 'D:/ntk-config' refresh
 
 JSONの `installed` に配布物ID、版、配布元を示す作者のラベル、ZIPのSHA-256、格納先、宣言が入ります。 `rejected` は対象ファイルと理由を返します。元のZIPはinboxに残ります。格納先は `adapters/packages/<package>/<version>/<sha256>/` です。後から同じZIPを入れ直すと同じハッシュを返します。
 
+## Desktopの検証用ZIP
+
+[構成例と許可管理CLI](../packages/desktop/README.md)に従って、Windows 11 x64の一般ユーザーで個別ZIPを選択します。`start_resident_configuration` は常駐所有者が同じ構成でRuntimeを一度だけ起動し、診断再接続時も同じ起動IDを使います。公式Desktopの配置は `process` に限定します。選択しても初回の観測許可は空です。[検証結果](validation/v1.20-desktop.md)
+
 ## 作者向けの最小例
 
 ZIPに `adapter.toml` と `src/my_calendar/__init__.py` を入れます。 `src/` にはアダプタの実装・関連資産を置きます。任意の `README.md` と `LICENSE` はZIP直下に置けます。

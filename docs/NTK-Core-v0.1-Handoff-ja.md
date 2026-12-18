@@ -163,7 +163,7 @@ R37でv1.10まで実装・検証を反復する目標が指示された。v1.4�
 101. [ADR 0063 選択構成の起動と成功ロック](#section-101)
 102. [ADR 0064 v1.17 公式Documentの個別配布](#section-102)
 103. [ADR 0065 Windows常駐制御ファイルの共有競合](#section-103)
-104. [ADR 0078 Desktop Adapterの初期観測契約（提案）](#section-104)
+104. [ADR 0078 Desktop Adapterの初期観測契約](#section-104)
 105. [ADR 0079 認知資産・処理計測・睡眠計画を結ぶメタ認知基盤（提案）](#section-105)
 106. [ADR 0080 Discordの継続同意・話者別取得・データ用途制限](#section-106)
 107. [ADR 0081 Adapterの能力定義・認可・自己認識への接続](#section-107)
@@ -205,19 +205,20 @@ R37でv1.10まで実装・検証を反復する目標が指示された。v1.4�
 143. [B17-03・04 Windows常駐所有の検証](#section-143)
 144. [B17-03・04 Windowsサインイン設定と常駐コマンドの検証](#section-144)
 145. [v1.2 Document Adapterの受入・検証記録](#section-145)
-146. [v1.3 Cognitionの受入・検証記録](#section-146)
-147. [v1.4 B04実装・検証記録](#section-147)
-148. [v1.5 Agencyの検証記録](#section-148)
-149. [v1.6 Agency活動循環の検証記録](#section-149)
-150. [v1.7 Personaの検証記録](#section-150)
-151. [v1.8 Persona連携の検証記録](#section-151)
-152. [v1.9 Sleep初期機能の検証記録](#section-152)
-153. [WindowsのTCP終了処理の修正・検証（#94）](#section-153)
-154. [開発準備とGit運用](#section-154)
-155. [マイルストーンと親子Issueの運用](#section-155)
-156. [公開準備とリリース手順](#section-156)
-157. [変更履歴](#section-157)
-158. [Apache License 2.0（原文）](#section-158)
+146. [B20 Desktop初回検証](#section-146)
+147. [v1.3 Cognitionの受入・検証記録](#section-147)
+148. [v1.4 B04実装・検証記録](#section-148)
+149. [v1.5 Agencyの検証記録](#section-149)
+150. [v1.6 Agency活動循環の検証記録](#section-150)
+151. [v1.7 Personaの検証記録](#section-151)
+152. [v1.8 Persona連携の検証記録](#section-152)
+153. [v1.9 Sleep初期機能の検証記録](#section-153)
+154. [WindowsのTCP終了処理の修正・検証（#94）](#section-154)
+155. [開発準備とGit運用](#section-155)
+156. [マイルストーンと親子Issueの運用](#section-156)
+157. [公開準備とリリース手順](#section-157)
+158. [変更履歴](#section-158)
+159. [Apache License 2.0（原文）](#section-159)
 
 ---
 
@@ -258,7 +259,7 @@ Nymph Toolkit（NTK）は、人間との継続的な交流や外部環境での�
 | 入力候補 | Web・文書・テキスト対話の共通準備、既定値補完・模擬AI・Responses API、明示保存 | 共通準備はv1.11.0、実AI前処理はv1.12.0から同梱。ADR 0033（`docs/adr/0033-input-candidate-contract.md`） |
 | Runtimeライブ診断 | 実行状態、任意報告、状態照会。同じローカル画面からRuntime起動・停止・再起動と既存活動の中断・再開・終了 | v1.12.0から同梱。ランチャー（`docs/adr/0041-browser-runtime-launcher.md`）・停止と再起動（`docs/adr/0042-browser-runtime-stop-and-restart.md`） |
 
-Agencyの初期決定・保存・照会に加え、v1.6段階で活動登録・変更・中断再開・結果を使う継続判断を実装しています。Personaの保持・参照・外部修正をv1.7段階で追加しました。v1.8ではPersonaの特性をAgencyの選択へ反映します。睡眠活動の循環とDiscord Voiceはv1.10で追加しました。Desktop Adapterは後続です。v1.5の実装受入はB05記録（`docs/validation/v1.5.md`）、各版の検証状況は進捗（`docs/implementation-progress.md`）へ記録します。将来案と各段階の採用範囲はロードマップ（`docs/roadmap.md`）にあります。
+Agencyの初期決定・保存・照会に加え、v1.6段階で活動登録・変更・中断再開・結果を使う継続判断を実装しています。Personaの保持・参照・外部修正をv1.7段階で追加しました。v1.8ではPersonaの特性をAgencyの選択へ反映します。睡眠活動の循環とDiscord Voiceはv1.10で追加しました。Desktop AdapterはWindows 11で前景と可視窓の有無を確認する検証用ZIP（`packages/desktop/README.md`）です。v1.5の実装受入はB05記録（`docs/validation/v1.5.md`）、各版の検証状況は進捗（`docs/implementation-progress.md`）へ記録します。将来案と各段階の採用範囲はロードマップ（`docs/roadmap.md`）にあります。
 
 ### v1.17.0開発候補 — 入力候補の期限と来歴
 
@@ -415,7 +416,7 @@ v1.0.0は316テスト（製品304件＋検査12件）、7実行例、全8環境C
 
 v0.1.0はGitHub公開、v0.9.0は合意したCore機能完成の節目です。v1.0.0はCoreとSubsystem・Adapterの接続契約整備の節目です。v1.1 MemoryはR31・ADR 0027で初期範囲を具体化しました。v1.2はR33・ADR 0028でDocumentの初期範囲を具体化しました。v1.3はR35・ADR 0029で初期学習の範囲を具体化しました。v1.4はR37・ADR 0031で範囲を具体化しました。v1.5はADR 0032、v1.6はADR 0034、v1.7はADR 0035で具体化しました。v1.8はADR 0036、v1.9のSleepはADR 0037で具体化しました。各版の採用範囲と後続の提案はロードマップで確認できます。最終ビジョンと各版の実装範囲を区別します。
 
-将来のPC全体の状況取得はAdapterが担当します。Desktop Adapterはv1.10.0までの配分に含めず将来課題とし、複製・移植・伝播機構は初期スコープ外です。
+Desktopの初回は利用者が許可した項目だけを読み取ります。PC操作は実機受入後に判断します。複製・移植・伝播機構は初期スコープ外です。
 
 [顧客向け原稿](https://github.com/Tao-pyth/nymph-toolkit/blob/main/docs/customer-guide.md)の対象版と確認日は表紙に示します。専用タスクが3暦日ごとにmainの変更を確認し、必要な更新と品質検査を経て開発版PDF・HTMLを生成します。正式公開時は対象コミットで全形式と全ページを確認します。[資料の取得・確認手順](https://github.com/Tao-pyth/nymph-toolkit/blob/main/docs/customer-guide-authoring.md)を参照してください。ソース配布物には顧客資料を含めていません。リンク先は開発中のmainです。公開版は[該当版のRelease](https://github.com/Tao-pyth/nymph-toolkit/releases)から取得してください。公開済みタグ・添付は当時の記録として保持します。過去の変更はCHANGELOG（`CHANGELOG.md`）にあります。
 
@@ -3861,6 +3862,10 @@ python -m nymph_toolkit.adapter_packages --root 'D:/ntk-config' refresh
 
 JSONの `installed` に配布物ID、版、配布元を示す作者のラベル、ZIPのSHA-256、格納先、宣言が入ります。 `rejected` は対象ファイルと理由を返します。元のZIPはinboxに残ります。格納先は `adapters/packages/<package>/<version>/<sha256>/` です。後から同じZIPを入れ直すと同じハッシュを返します。
 
+### Desktopの検証用ZIP
+
+構成例と許可管理CLI（`packages/desktop/README.md`）に従って、Windows 11 x64の一般ユーザーで個別ZIPを選択します。`start_resident_configuration` は常駐所有者が同じ構成でRuntimeを一度だけ起動し、診断再接続時も同じ起動IDを使います。公式Desktopの配置は `process` に限定します。選択しても初回の観測許可は空です。検証結果（`docs/validation/v1.20-desktop.md`）
+
 ### 作者向けの最小例
 
 ZIPに `adapter.toml` と `src/my_calendar/__init__.py` を入れます。 `src/` にはアダプタの実装・関連資産を置きます。任意の `README.md` と `LICENSE` はZIP直下に置けます。
@@ -4039,6 +4044,8 @@ v1.12の実AI前処理は[#197](https://github.com/Tao-pyth/nymph-toolkit/issues
 [#251](https://github.com/Tao-pyth/nymph-toolkit/issues/251)で選択構成での起動と、初期化成功後の固定ロックを追加した。別プロセスのDocument形式と同一プロセスのCalendar形式を起動し、前回成功したハッシュから再現した。起動の検証（`docs/validation/v1.17-adapter-composition-start.md`）
 
 [#253](https://github.com/Tao-pyth/nymph-toolkit/issues/253)で公式Documentを個別ZIPへ移した。通常wheelで公開契約を使い、ZIPを選んだ配置で既存Memoryの記録と新規取込を照合する。配布・移行の検証（`docs/validation/v1.17-official-document-zip.md`）
+
+B20の先行検証では、v1.17候補とDesktop 0.1.0の個別ZIPで権限なしの常駐起動・再接続を確認した。許可した実アプリの実機受入、全ZIPの移行は未完了。検証記録（`docs/validation/v1.20-desktop.md`）
 
 [#255](https://github.com/Tao-pyth/nymph-toolkit/issues/255)でWindowsの状態照会と常駐制御ファイル更新の競合を再現した。CIの全体回帰2本で`owner.json`読込時のアクセス拒否が再発したため、状態誤認を避ける有限再試行と一時/持続エラーの回帰を追加した。修正後のWindows全体回帰を確認中。制御ファイルの共有（`docs/adr/0065-v1.17-resident-control-sharing.md`）・検証記録（`docs/validation/v1.17-resident-control-sharing.md`）
 
@@ -6384,9 +6391,9 @@ ADR 0063（`docs/adr/0063-v1.17-adapter-composition-start.md`）は、選択構�
 
 ADR 0065（`docs/adr/0065-v1.17-resident-control-sharing.md`）は、Windows常駐JSONの共有拒否に対する有限再試行と、持続拒否時の状態・エラー境界を [#255](https://github.com/Tao-pyth/nymph-toolkit/issues/255) で具体化した。
 
-### v1.20のDesktop観測案
+### v1.20のDesktop観測
 
-ADR 0078（`docs/adr/0078-desktop-observation-proposal.md`）は、Windows 11での観測・許可撤回・常駐時の再接続を [#290](https://github.com/Tao-pyth/nymph-toolkit/issues/290) で判断するための未採用の提案。
+ADR 0078（`docs/adr/0078-desktop-observation-proposal.md`）は、Windows 11の前景・可視窓の有無と許可撤回を初回採用。[#290](https://github.com/Tao-pyth/nymph-toolkit/issues/290)で判断を記録し、実機受入（`docs/validation/v1.20-desktop.md`）は別に追跡する。
 
 ### 認知資産・処理計測・睡眠計画
 
@@ -10466,9 +10473,20 @@ v1.17開発候補に採用。 [#255](https://github.com/Tao-pyth/nymph-toolkit/i
 
 収録元 `docs/adr/0078-desktop-observation-proposal.md`
 
-## ADR 0078 Desktop Adapterの初期観測契約（提案）
+## ADR 0078 Desktop Adapterの初期観測契約
 
-**状態は提案・未採用。** 2026年12月3日の技術調査を基に、12月4日にB20設計課題の判断材料を整理した。Windows 11 x64のサインイン中の一般ユーザーを初期対象とする。常駐側が単一Runtimeを所有し、Coreが管理する子プロセスで、利用者が許可したOSの状態と変化を観測する案である。観測の意味付け、Memoryへの明示保存、Cognitionでの学習、Nymphの行動判断はそれぞれの利用側が担う。[親課題 #289](https://github.com/Tao-pyth/nymph-toolkit/issues/289)・[設計判断 #290](https://github.com/Tao-pyth/nymph-toolkit/issues/290)・ロードマップ（`docs/roadmap.md#desktop-observation-roadmap`）
+### 2026年12月16日の初回採用
+
+計画の実施指示により、[設計判断 #290](https://github.com/Tao-pyth/nymph-toolkit/issues/290#issuecomment-7740739358)の最小範囲を採用した。以前の提案と重なる場合はこの節を優先する。[実装・検証 #291](https://github.com/Tao-pyth/nymph-toolkit/issues/291#issuecomment-7740742944)で実機受入を追跡する。
+
+- Windows 11 x64の一般ユーザーが選んだアプリの前景と可視トップレベル窓の有無を、Core所有PROCESSのctypesで観測する。初回試験はメモ帳とエクスプローラー（フォルダー窓）。前景はWinEventと5秒照合、有無は10秒照合。対象消失時に失敗したAPIの出力PIDは破棄する。ロック中・判定不能時は観測を保留する。アイドルとロック・電源の公開は第2段階。生タイトル・入力内容・外部送信・自動記憶は含めない。
+- 公開は下記の3操作。利用者がローカルCLIからアプリ・項目ごとに許可する。初期全拒否。専用SQLiteには許可設定・版と反映確認だけを置く。同じアカウントの信頼したコードでの協調を前提とする。期限到達・撤回で旧版を遮断し、対象データの消去を確認してから完了。応答確定と許可変更を直列化する。診断停止中もCLIで撤回できる。権限方針（`docs/adr/0081-adapter-capability-and-action-policy.md`）
+- 通知256件、変化履歴はRAMで15分・4,096件・16 MiBまで、照会128件まで。履歴欠落は現在状態から再同期する。監査・統計の永続化、下記の性能値は評価案。実測で判断する。
+- 初回検証用に独立版0.1.0のZIPを本体候補1.17.0で試す。構成と実行の分離、起動成功後のロック記録、単一所有者と起動保留は既存契約に従う。B18・B19の統合後に対応版を再照合する。操作採否は観測の実機結果を待つ。
+
+### 2026年12月4日時点の提案と比較材料
+
+常駐側が単一Runtimeを所有し、Coreが管理する子プロセスで、利用者が許可したOSの状態と変化を観測する。観測の意味付け、Memoryへの明示保存、Cognitionでの学習、Nymphの行動判断はそれぞれの利用側が担う。[親課題 #289](https://github.com/Tao-pyth/nymph-toolkit/issues/289)・ロードマップ（`docs/roadmap.md#desktop-observation-roadmap`）
 
 ### 観測の範囲と方式
 
@@ -11081,20 +11099,20 @@ v1.14では、出来事照合を固定観測データで受入する。並行し
 | **v1.17 入力候補の来歴・文書形式** | ① 入力候補の寿命と来歴。② PDF・Office系から初回に扱う文書形式を選ぶ。並行して[常駐運転の初期基盤](#resident-runtime-roadmap)と[ZIP導入・利用者構成](#user-adapter-roadmap)を整備し、Documentを先行して個別配布へ切り替える。 | v1.11の共通入力契約と既存Document・Memory。固定教材による設計と評価は先行可能。常駐運転はv1.12の診断とランチャーを基点にする。 | 未採用候補の期限・破棄、項目の由来・設定版・モデルIDの保存先、原文を保持する条件と派生候補の対応。文書形式ごとの抽出範囲、ページ・節等の出典、サイズ・失敗条件。 ADR 0033（`docs/adr/0033-input-candidate-contract.md`） |
 | **v1.18 Memory検索・原本の改訂と忘却** | ① 出典付きの意味検索と評価。② 訂正・削除で検索や既存学習の参照がどう変わるかを設計。並行してWindows実機での24時間常駐試験と、[アダプタ別の互換更新](#user-adapter-roadmap)およびWeb・Text Interactionの個別配布を扱う。 | 既存Memory・Cognition。改訂・忘却の受入には検索の評価基準、原本・派生物の参照一覧とv1.17の来歴判断を使う。長時間試験にはv1.17の常駐基盤を使う。 | 検索対象・結果と評価指標、編集・忘却の単位、履歴と失効、Cognition学習・Sleep統合・検索索引への反映、再起動時の一貫性。 ADR 0027（`docs/adr/0027-v1.1-memory.md`） · ADR 0037（`docs/adr/0037-v1.9-sleep.md`） |
 | **v1.19 Discord音声の入力候補化** | 文字起こしから、出典付きで採否を確認できる候補を用意する。準備・保存・学習の条件を個別に設計し、常駐運転中も音声セッションの明示開始・停止と同意の扱いを確認する。入力候補、Discord Voiceの順で個別配布へ移す。 | v1.10の音声観測、v1.11の共通入力契約、v1.17の来歴・寿命と常駐基盤、v1.18の試験運用。 | 参加者の告知と同意の範囲、撤回・期限切れ時の候補と保存済み記録の扱い、出典・保持・削除、送信や採用を明示する主体。 ADR 0038（`docs/adr/0038-v1.10-sleep-cycle-and-voice.md`） |
-| **v1.20 Desktop Adapter** | 一つのOSで読み取り専用の観測を導入し、Desktopは初回から個別ZIPで配布する。同梱アダプタの個別配布への移行を完了する。 | v1.17〜v1.18の常駐・再接続・ZIP基盤の試験運用と、B19の移行結果。対象OS・権限の調査は並行できる。 | [Windows 11 x64を初期候補とする観測案](#desktop-observation-roadmap)をB20で判断する。PC操作の採否は観測の実機受入後に決める。 |
+| **v1.20 Desktop Adapter** | 一つのOSで読み取り専用の観測を導入し、Desktopは初回から個別ZIPで配布する。同梱アダプタの個別配布への移行を完了する。 | v1.17〜v1.18の常駐・再接続・ZIP基盤の試験運用と、B19の移行結果。対象OS・権限の調査は並行できる。 | [Windows 11 x64の初回契約](#desktop-observation-roadmap)を採用し、実機受入を進める。PC操作の採否は観測の実機受入後に決める。 |
 | **v1.21 Self-Model・動機・情動** | 能力・経験・活動中の状態を参照するSelf-Modelの初期範囲を決め、動機と短期の情動による活動選択を評価する。 | Agency・Persona・TaskManagerの現行契約とv1.18の根拠参照。Desktop観測は対象に採用する場合に接続する。 | 状態表現、観測元と更新主体、競合する動機の評価、短期状態と長期人格の境界、判断根拠。意思決定はNymphが担い、Coreが実行を管理する。 ADR 0032（`docs/adr/0032-v1.5-agency-decisions.md`） · ADR 0036（`docs/adr/0036-v1.8-persona-agency.md`） |
 | **v1.22 個体の継続性・移植** | ① 同じ個体の記憶・学習・人格を再起動後に照合する。② 複製・移植・伝播の必要性と方式を個別に判断する。 | v1.18の参照整合性、v1.21の個体状態の境界、現行のSleepと各機能の保存契約。 | 永続化範囲、個体IDとデータの由来、版の互換性、部分復元・失敗時の扱い。復元後の活動再登録・再開はNymphが判断する。 ADR 0020（`docs/adr/0020-v0.5-task-manager.md`） · Project Vision（`docs/vision.md`） |
 | **v1.23 自由会話への拡張** | 短い対話から、複数の話題・経験参照・聞き返し・訂正を含む日常会話へ段階的に広げる。初回の対応範囲を固定する。 | v1.15〜v1.16の短い対話と継続学習の受入、v1.18の根拠検索。自身の状態に関する応答を含める場合はv1.21の受入。 | 評価する会話の種類・長さ、根拠不足や曖昧さへの対応、訂正の反映と既習課題の回帰。言語の理解・生成はNTKの学習機構を使う。 Project Vision 4節（`docs/vision.md`） |
 
 <a id="desktop-observation-roadmap"></a>
 
-#### v1.20 Desktop観測の設計候補と進め方
+#### v1.20 Desktop観測の採用範囲と進め方
 
-[親課題 #289](https://github.com/Tao-pyth/nymph-toolkit/issues/289)の開発範囲は、許可されたDesktop観測の導入とアダプタ個別配布への移行完了。2026年12月4日、次の技術調査案を[マイルストーン v1.20.0](https://github.com/Tao-pyth/nymph-toolkit/milestone/30)へ反映した。対象OS、観測契約、保持時間、負荷目標の採否は設計課題に記録する。ADR 0078 提案（`docs/adr/0078-desktop-observation-proposal.md`）
+[親課題 #289](https://github.com/Tao-pyth/nymph-toolkit/issues/289)の開発範囲は、許可されたDesktop観測の導入とアダプタ個別配布への移行完了。2026年12月4日、次の技術調査案を[マイルストーン v1.20.0](https://github.com/Tao-pyth/nymph-toolkit/milestone/30)へ反映した。12月16日に最小範囲を採用し、負荷目標は実測で評価する。ADR 0078 初回採用（`docs/adr/0078-desktop-observation-proposal.md`）
 
 | 課題 | 判断または確認する内容 |
 |---|---|
-| [#290 観測契約の設計](https://github.com/Tao-pyth/nymph-toolkit/issues/290) | 第一候補はWindows 11 x64のサインイン中の一般ユーザー。メモ帳とエクスプローラーを使い、許可済みアプリの前景と対象ウィンドウの有無、セッションのアイドル・ロック、電源の変化を扱う。初期は全拒否とし、利用者が項目と対象アプリを選ぶ。生タイトルにはファイル名やURLも含まれるため初版では延期を推奨する。 |
+| [#290 観測契約の設計](https://github.com/Tao-pyth/nymph-toolkit/issues/290) | Windows 11 x64で一般ユーザーの現セッションを対象とする。初期全拒否。利用者が許可したアプリの前景・複数窓の識別と可視窓の有無を取得し、ロック中・判定不能時は保留する。メモ帳とエクスプローラーのフォルダー窓で試す。アイドル・ロック・電源の公開は第2段階の候補。タイトルは延期。 |
 | [#291 観測の実装・実機受入](https://github.com/Tao-pyth/nymph-toolkit/issues/291) | #290で採用した範囲を通常wheelとDesktopの個別ZIPで試す。同じ常駐プロファイルで画面と診断配信を閉じて前景を変え、再接続後に起動ID・Adapter世代・観測の続きを照合する。拒否・撤回・取得失敗と保持期限も実機の受入案（`docs/acceptance.md#desktop-observation-acceptance`）で確認する。 |
 | [#292 同梱分の移行](https://github.com/Tao-pyth/nymph-toolkit/issues/292)・[#293 全配布物の照合](https://github.com/Tao-pyth/nymph-toolkit/issues/293) | 移行期間に追加した同梱分を棚卸しし、各ZIPと対応版・初収録版・受入結果を記録する。本体wheelと個別ZIPだけで公式サンプルを再現する。本体と各Adapterの配布版は独立して採番する。 |
 | [#294 PC操作の採否](https://github.com/Tao-pyth/nymph-toolkit/issues/294) | #291の実機結果から必要性を判断し、採用・延期・見送りの理由を残す。採用時は操作専用の明示承認と受入条件を定め、実装子Issueを登録する。 |
@@ -11736,9 +11754,9 @@ B13-03〜04の引継ぎには、第三者が使ったソース配置と雛形、
 
 <a id="desktop-observation-acceptance"></a>
 
-#### B20 Desktop観測の受入案
+#### B20 Desktop観測の初回受入条件
 
-Windows 11 x64の一般ユーザーで、メモ帳とエクスプローラーを使う案を基準にする。必須項目、任意項目の採否、結果形式、保持上限と性能の合格値を実装前に合意し、採用した条件で実機試験を行う。ロードマップ（`docs/roadmap.md#desktop-observation-roadmap`）・[設計判断 #290](https://github.com/Tao-pyth/nymph-toolkit/issues/290)・[実機受入 #291](https://github.com/Tao-pyth/nymph-toolkit/issues/291)
+Windows 11 x64の一般ユーザーで、メモ帳とエクスプローラーのフォルダー窓を使う。初回は前景の切替、複数窓の識別、対象窓の有無とロック時の停止を確認する。負荷・遅延はADR 0078（`docs/adr/0078-desktop-observation-proposal.md`）の評価値と比較する。検証済みの範囲（`docs/validation/v1.20-desktop.md`）・ロードマップ（`docs/roadmap.md#desktop-observation-roadmap`）・[設計判断 #290](https://github.com/Tao-pyth/nymph-toolkit/issues/290)・[実機受入 #291](https://github.com/Tao-pyth/nymph-toolkit/issues/291)
 
 | 試す場面 | 観測・照会結果の確認 |
 |---|---|
@@ -13623,6 +13641,95 @@ B02-01〜06の初期実装受入は合格。今回の実装判断、公開Core/M
 
 <a id="section-146"></a>
 
+収録元 `docs/validation/v1.20-desktop.md`
+
+## B20 Desktop初回検証
+
+[設計 #290](https://github.com/Tao-pyth/nymph-toolkit/issues/290)・[実装 #291](https://github.com/Tao-pyth/nymph-toolkit/issues/291)・ADR 0078（`docs/adr/0078-desktop-observation-proposal.md`）・実機受入（`docs/acceptance.md#desktop-observation-acceptance`）
+
+### 2026年12月16日の短時間試験
+
+基点はmainの `18582c279aa51a323d3b4e3e84ba72f625db5f07`。Windows 11 x64、ビルド26300、一般ユーザー、CPython 3.15.2。通常wheelは開発候補1.17.0、個別ZIPは検証用ntk.desktop 0.1.0。コードの対象SHAとZIPのSHA-256は再生成した成果物に対応させて#291に記録する。公開版とB20の開発段階を区別する。
+
+```powershell
+python -m build
+python tools/build_adapter_zip.py desktop
+Get-FileHash dist/adapters/ntk-desktop-0.1.0.zip
+python -m unittest tests.adapters.test_desktop tests.adapters.test_adapter_composition_plan tests.adapters.test_adapter_composition_start tests.adapters.test_adapter_zip_catalog
+```
+
+ビルドには開発用Pythonを使い、試験には候補wheelを導入した別環境を使う。テストは一時ディレクトリに構成、所有記録と許可DBを作る。実環境のアプリや既存の許可設定を使わない。
+
+| 検証対象 | 確認したこと |
+|---|---|
+| 合成入力 | 初回拒否と取得呼出し0回、項目別の許可・撤回・再許可、別名・不正項目の拒否、期限、同時所有の拒否、DB競合時の遮断。旧許可で取得中に撤回し、反映後の現在状態と変化履歴に旧データが0件。 |
+| 結果と欠落 | 同じ窓の重複抑制、複数窓、範囲外の匿名化、取得失敗と不在の区別、ページ送り、旧世代、件数・容量・期限、通知キュー超過、ロックと復帰の再照合。 |
+| Win32 | 自作の非表示窓だけを照合。許可パスでobserved、空の対象表でout_of_scope。破棄後はtarget_goneで識別情報を返さない。仮想環境の起動ファイルと実際のプロセスイメージが異なる場合がある。 |
+| 変更していないDesktop ZIP | LOCAL指定を起動前に拒否。PROCESSを常駐構成で起動し、初期全拒否のまま診断配信を停止・再開。起動ID・世代・状態と診断照会、起動後のntk.lock、停止後の一時展開先の回収を確認。 |
+| 合成専用の別ZIP | Windows取得モジュールを合成値だけを返すテスト用コードに差し替えた。診断配信停止中に別プロセスのCLIで許可し、Core経由の取得後に撤回。配信再開後に同一起動・世代、revoked、現在値0件、旧カーソルのgap_detectedを確認。 |
+
+### PR #347 独立レビュー後の回帰試験
+
+対象は [#291](https://github.com/Tao-pyth/nymph-toolkit/issues/291#issuecomment-7743895773) の3点。Windows 11 x64・CPython 3.15.2で、同じ合成試験をレビュー対象 `dea1bd06d3f6782f083025d99d9166035d0ddad5` と修正後の実装に適用した。旧実装では追加6件の計8パターンが失敗し、修正後は既存9件と追加6件がすべて成功した。OSのロック状態は合成値で切り替え、実セッションのロックや解除は行っていない。
+
+```powershell
+python -W error -m unittest tests.adapters.test_desktop.DesktopTests -v
+```
+
+| 再現条件 | 合格条件 |
+|---|---|
+| 前景の直前、または前景と可視窓の照会の間だけロック解除を確認できない | 残りの照会を止める。途中の結果と従来の現在値・履歴・窓IDを破棄し、旧カーソルは欠落を示す。次の正常な照会で両項目を取得し直す。 |
+| 現在値のコピー中にロック。履歴のコピー中にセッション通知、欠落通知、またはロック状態が不明になる | 応答確定時の再確認でコピーを無効化する。現在値は空、旧カーソルの履歴は空で `gap_detected` となる。 |
+| 現在値だけを更新した後、履歴のコピー中に元の履歴が期限に達する | 期限切れの履歴は返さず欠落を示し、有効な現在値は照会できる。 |
+| 一時DBをWALモードにし、CLIの版と一覧の読み取りの間に別接続から撤回を確定する | 同じ照会には変更前の許可版・反映版・一覧がそろう。次の照会では許可版が進み、反映待ちの版と空の一覧を確認できる。 |
+
+読み取り専用の3操作と利用者用CLIの境界は維持した。確定済み応答の遅着に対する利用側の照合も引き続き必要となる。
+
+### PR #347 独立再レビュー後の期限・撤回試験
+
+[#291 の対応範囲](https://github.com/Tao-pyth/nymph-toolkit/issues/291#issuecomment-7757888741)に沿って、Windows 11 x64・CPython 3.15.2で一時SQLiteと模擬時計・模擬取得を使った。基点 `dac285ae175ac1498d7f751a01c235d2b1799113` で上記の DesktopTests を実行すると、既存15件は成功し、追加5件の計6パターンが失敗した。
+
+| 指摘 | 修正前の再現と修正後の確認 |
+|---|---|
+| F-01 許可期限 | 前景直前、可視窓直前、または前景取得中に許可期限に達しても次の取得が1回走った。各取得直前にロック解除、許可版と期限を確認し、期限ちょうどで残りの呼び出しが0回になることを確認した。 |
+| F-01 撤回競合 | 前景取得を止め、別接続で可視窓の許可を撤回し再許可すると、旧版で可視窓を取得していた。修正後はその回の結果を破棄し、旧カーソルには欠落を返す。次の取得は新しい版で行う。OS取得中は管理側の書き込みを妨げず、応答確定は引き続き許可変更と直列化する。 |
+| F-02 UTC逆行 | 取得時刻を秒で200、100、210、220と進め、履歴のコピー中に1000へ進めると、2件目が期限に達しても返っていた。修正後は2件目までを除き、件数・容量を更新する。欠落をまたぐ照会は空の `gap_detected`、2件目のカーソルからは3件目と4件目を順に読め、現在値も有効だった。 |
+| F-02 保持上限 | 時計を戻すと取得から900秒経過しても履歴を読めた。公開するUTC期限と取得時からの単調時計による900秒のうち、先に達した時点で失効させた。同じ値の再取得で現在値だけを更新した場合も、元の履歴の保持時間は延びない。 |
+
+最後の可視窓取得中に期限に達した場合にも両方の結果が残らないことを追加で確認した。修正後は合成21件を含む上記の関連32件が成功した。通常ZIPは全拒否、許可を設定する常駐試験ではOS取得を合成値に置き換えた。Win32の識別試験は自作の非表示窓に限定した。
+
+再生成した `ntk-desktop-0.1.0.zip` の SHA-256 は `f602f9430113bb27af668a436c1be85774ca1cd94dc27554908a29a0a2522031`。本体候補1.17.0、公開契約と版、管理CLIの互換性を維持した。最終コミットとCIの結果は [#291](https://github.com/Tao-pyth/nymph-toolkit/issues/291) で追跡する。
+
+通常のWindows一時領域で候補wheelとDocument、pypdf 7.2.0を導入した環境の全717件が成功した。隔離した標準環境の `tools/check_dist.py` では715件成功、任意PDF依存の2件は上記の全回帰で確認した。ソースとsdistからの個別ZIPのバイト一致、wheelの再ビルド一致、API・Contracts・採用64項目を照合した。顧客資料の確認範囲は表示記録（`docs/validation/customer-guide.md`）に記載した。
+
+### PR #347 許可失効の直後に時計が戻る場合と現在値の部分失効
+
+[#291 の追加確認](https://github.com/Tao-pyth/nymph-toolkit/issues/291#issuecomment-7809641538) は、#357 統合後の main を取り込んだ `d55bbdc0423a654c2993aa3e08e314859ff838ca` が基点。独立再レビューで判明した次の4条件を、Windows 11 x64・CPython 3.15.2の一時DB、模擬時計、合成取得で再現した。修正前は追加4件すべてが失敗し、既存21件は成功した。表のUTCは試験用の秒数を示す。
+
+| 試験条件 | 修正後に確認した結果 |
+|---|---|
+| 前景の許可期限は101。可視窓の取得直前に101、DB再照合時に100へ戻す | 可視窓の照会を中断し、旧許可IDを削除。次回は可視窓のみを取得し、前景の取得回数は計1回。 |
+| 応答の確認時に100から101へ進み、その直後に100へ戻す | 期限を検出した時刻で許可を照合し、応答は `stale`。再照会でも以前の観測を返さず、旧カーソルには欠落を通知。 |
+| 前景と可視窓を200、100の順に取得し、210で前景だけ変更。1000で可視窓だけが失効 | 期限1110の前景とその変化は有効。欠落をまたぐ照会だけに `gap_detected` を返し、失効した変化の直後からは連続して読める。 |
+| 200で両項目、100で前景を取得。現在値のコピー中に1000へ進める | 前景と窓IDを破棄し、期限1100の可視窓だけを返す。次回の取得で両方がそろう。 |
+
+続く独立再レビューで、`c67e152` に対して次の2件を試験し、計3条件の失敗を再現した。
+
+- 初回読込時に期限101の許可がすでに失効し、削除後のDB更新が失敗した場合、100へ戻すと旧許可を再使用できた。修正後はDBから削除対象のIDを取得し、ロールバック後も削除を再試行する。読込済み・未読込の両方で旧許可が復活せず、同じアプリ・項目を再許可した場合は新しいIDを残すことを確認した。
+- 前景を100で取得し、履歴追加直前の照合で1000に達してから100へ戻すと、期限1000の前景が再び現れた。前景単独と、200で可視窓を取得する場合の両方で再現した。修正後は照合時刻を履歴追加後にも適用し、前景単独では `stale`、可視窓がある場合はその現在値と連続した履歴だけを保持した。両方で旧カーソルに欠落を通知した。
+
+ロックや許可変更に伴う全件無効化、応答確定時の排他は維持した。追加6件を含む合成27件と、常駐・個別ZIP・構成の試験を合わせた関連38件が成功した。再生成した検証用 `ntk-desktop-0.1.0.zip` の SHA-256 は `7d6371416646f5d89a1a2aecfaa7a56d740eba4c45ede1fc670f359a7e025ac4`。全7ファイルのソース一致を確認し、ZIPから直接読み込んだ実装でも合成27件が成功した。実アプリ観測の受入は未実施。CIと独立再レビューの結果は [#291](https://github.com/Tao-pyth/nymph-toolkit/issues/291) に記録する。
+
+### 実機で残る確認
+
+実アプリの前景・ウィンドウ列挙、WinEvent・WTS・電源通知とその解放、画面を閉じた間の変化、実際のロック・スリープ・復帰は未検証。メモ帳とフォルダー窓の実行ファイルを明示登録できる専用プロファイルで、管理手順（`packages/desktop/README.md`）に従いB20の各条件を再現する。OS拒否等で列挙が不完全なら、対象窓の不在を確定しない。
+
+前景の再照合は5秒、有無は10秒。通知による変化の検出遅延、撤回完了、CPU・追加メモリは無効時と比較し、24時間運転はスリープ試験と分けて測る。先行するB18の連続運転結果はDesktopの性能根拠には使わない。B19の移行後に全ZIPと対応版を再照合する。PC操作の採否は実機結果が揃ってから#294で判断する。
+
+---
+
+<a id="section-147"></a>
+
 収録元 `docs/validation/v1.3.md`
 
 ## v1.3 Cognitionの受入・検証記録
@@ -13686,7 +13793,7 @@ B03-01〜06の初期実装受入は合格。今回の実装判断と未採用範
 
 ---
 
-<a id="section-147"></a>
+<a id="section-148"></a>
 
 収録元 `docs/validation/v1.4.md`
 
@@ -13741,7 +13848,7 @@ artifact 14914438438を取得し、clean対象SHA・132入力・Markdown/PDF/HTM
 
 ---
 
-<a id="section-148"></a>
+<a id="section-149"></a>
 
 収録元 `docs/validation/v1.5.md`
 
@@ -13800,7 +13907,7 @@ python tools/check_docs.py
 
 ---
 
-<a id="section-149"></a>
+<a id="section-150"></a>
 
 収録元 `docs/validation/v1.6.md`
 
@@ -13857,7 +13964,7 @@ PR #143 / d0f22ebe642b2601b98f2b1376640d404f7dba1eでB06-01〜06の採用範囲�
 
 ---
 
-<a id="section-150"></a>
+<a id="section-151"></a>
 
 収録元 `docs/validation/v1.7.md`
 
@@ -13919,7 +14026,7 @@ python tools/check_dist.py --dist-dir .git/v17-dist
 
 ---
 
-<a id="section-151"></a>
+<a id="section-152"></a>
 
 収録元 `docs/validation/v1.8.md`
 
@@ -13974,7 +14081,7 @@ PR [#156](https://github.com/Tao-pyth/nymph-toolkit/pull/156)、9d690ea001df6a1d
 
 ---
 
-<a id="section-152"></a>
+<a id="section-153"></a>
 
 収録元 `docs/validation/v1.9.md`
 
@@ -14062,7 +14169,7 @@ v1.9ブランチ限定のWindows/Python3.13診断ジョブで実行し、成否�
 
 ---
 
-<a id="section-153"></a>
+<a id="section-154"></a>
 
 収録元 `docs/validation/windows-shutdown.md`
 
@@ -14137,7 +14244,7 @@ PR初回pushで結果追記後の引継ぎ書生成が一時的なファイル�
 
 ---
 
-<a id="section-154"></a>
+<a id="section-155"></a>
 
 収録元 `docs/development.md`
 
@@ -14400,7 +14507,7 @@ v1.7時点の手順では`python -m pip install -e .`後に配布版1.7.0を確�
 
 ---
 
-<a id="section-155"></a>
+<a id="section-156"></a>
 
 収録元 `docs/issue-workflow.md`
 
@@ -14751,7 +14858,7 @@ ADR 0080（`docs/adr/0080-discord-consent-and-data-policy.md`） と ADR 0081（
 
 ---
 
-<a id="section-156"></a>
+<a id="section-157"></a>
 
 収録元 `docs/release.md`
 
@@ -15087,7 +15194,7 @@ v1.4 PR #131へ積み重ねたAgencyの開発候補。親#15・子#132〜#136・
 
 ---
 
-<a id="section-157"></a>
+<a id="section-158"></a>
 
 収録元 `CHANGELOG.md`
 
@@ -15097,7 +15204,7 @@ v1.4 PR #131へ積み重ねたAgencyの開発候補。親#15・子#132〜#136・
 
 - メタ認知基盤のMC-01〜16をv1.18〜v1.23の先行課題とv1.24〜v1.27の開発計画へ対応付け、旧データの移行前確認・定量評価案・実装前の判断を記録した。ロードマップ（`docs/roadmap.md#metacognition-roadmap`）・ADR 0079（`docs/adr/0079-metacognition-foundation-proposal.md`）
 
-- v1.20のDesktop観測について、Windows 11 x64を初期候補とする設計案、個別ZIPでの実機受入、観測受入後のPC操作の採否をロードマップに記録した。B20の計画（`docs/roadmap.md#desktop-observation-roadmap`）・ADR 0078 提案（`docs/adr/0078-desktop-observation-proposal.md`）
+- v1.20の初回検証用にWindows 11 x64のDesktop ZIP 0.1.0、許可管理CLIと常駐構成の起動経路を追加した。許可された前景と可視窓の有無を扱う。検証範囲（`docs/validation/v1.20-desktop.md`）・ADR 0078（`docs/adr/0078-desktop-observation-proposal.md`）
 
 ### v1.17.0（開発候補）
 
@@ -15374,7 +15481,7 @@ v1.4 PR #131へ積み重ねたAgencyの開発候補。親#15・子#132〜#136・
 
 ---
 
-<a id="section-158"></a>
+<a id="section-159"></a>
 
 収録元 `LICENSE`
 
