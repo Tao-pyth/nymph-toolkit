@@ -8,7 +8,7 @@ import threading
 from dataclasses import dataclass, field, replace
 
 from .contract import (KINDS, MAX_REV, MS, REASONS, Clock, Engine, Event, Job, Key,
-                       Probe, fresh, valid_probe)
+                       Probe, _StopReceipt, fresh, valid_probe)
 
 TERMINAL = {"completed", "failed", "cancelled", "unknown"}
 EMPTY = Probe(1, (), (), (), False, False)
@@ -58,8 +58,7 @@ class Slot:
     natural: bool = False
     idle: bool = False
     released: bool = False
-    stop_sent_ns: int | None = None
-    before_stop: int = 0
+    receipt: _StopReceipt | None = None
 
 
 class Playback:
@@ -197,21 +196,18 @@ class Playback:
             self.stop = e.stop = "pending"
             e.blocked = True
             e.change("stopping", now, cause)
-            # 欠番待ちの過去の静止証拠も、新たな停止の確認に流用しない。
-            self.slot.before_stop = max(self.slot.events, default=0)
             self.slot.idle = False
         if self.slot and self.slot.entry is e:
             self._send_stop()
 
     def _send_stop(self):
         slot = self.slot
-        if slot.stop_sent_ns is not None or slot.released:
+        if slot.receipt is not None or slot.released:
             return
-        # 期限到達と実際の停止要求には監視分の差がある。旧観測を除くため、
-        # 証拠の比較には要求時刻、1秒の期限には最初の停止原因の時刻を使う。
-        slot.stop_sent_ns = self.clock()
+        # 呼出しの開始とエンジンの受理を分ける。再入しても命令は一度だけ。
+        slot.receipt = _StopReceipt(slot.entry.key, max(slot.events, default=0))
         try:
-            self.engine.request_stop(slot.entry.key)
+            slot.receipt.request(self.engine)
         except Exception:
             # 命令エラーでも独立の静止証拠は届き得る。期限を更新しない。
             pass
@@ -308,9 +304,8 @@ class Playback:
             e.change("stopping" if e.stopped is not None else "playing", now, e.reason)
         elif kind in ("idle_confirmed", "natural_end"):
             if e.stopped is not None:
-                if (kind == "idle_confirmed" and event.seq > slot.before_stop
-                        # 同一時刻では未送信だった停止前の証拠と区別できない。
-                        and slot.stop_sent_ns is not None and event.monotonic_ns > slot.stop_sent_ns
+                if (kind == "idle_confirmed" and slot.receipt is not None
+                        and slot.receipt.covers(event) and event.monotonic_ns >= e.stopped
                         and now <= e.stopped + 1000 * MS):
                     self.stop = e.stop = "confirmed"
                     e.blocked = False

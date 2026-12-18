@@ -1,10 +1,11 @@
 """無音・非永続。試験側が開始と事実通知を個別に進める。"""
 
 # SPDX-License-Identifier: Apache-2.0
+import threading
 from dataclasses import replace
 
 from ._authority import Display, Source
-from .contract import MS, OBSERVATIONS, Event, Item, Probe, fresh
+from .contract import MS, OBSERVATIONS, Event, Item, Probe, _accept_stop, fresh
 
 
 class Clock:
@@ -35,6 +36,7 @@ class MockEngine:
         self.commits = self.starts = self.stops = self.releases = 0
         self.submissions = []
         self.stop_times_ns = []
+        self._sequence = threading.Lock()
         self.job = None
         self.reject = False
         self.stop_result = "requested"
@@ -62,8 +64,11 @@ class MockEngine:
         return False
 
     def event(self, kind):
-        self.seq += 1
-        return Event(self.job.key, self.seq, self.clock(), kind)
+        # 停止受理と観測生成だけを直列化する。emit は台帳側の排他を取るため
+        # このロック内で呼ばない。配送が逆転しても生成時の順序は維持される。
+        with self._sequence:
+            self.seq += 1
+            return Event(self.job.key, self.seq, self.clock(), kind)
 
     def signal(self, *kinds):
         for kind in kinds:
@@ -75,12 +80,16 @@ class MockEngine:
             emit(event)
 
     def request_stop(self, key):
-        if self.job and self.job.key == key:
+        with self._sequence:
+            if not self.job or self.job.key != key:
+                return "already_idle"
             self.stops += 1
             self.stop_times_ns.append(self.clock())
             self.job = replace(self.job, text="")
+            # 対象の受理と purge の成否は別。命令結果が不明でも、その後に
+            # 独立に再照合できた静止だけを採用できるようにする。
+            _accept_stop(key, self.seq)
             return self.stop_result
-        return "already_idle"
 
     async def close(self, deadline_ns):
         if not self.closed and self.job and self.close_result == "released":

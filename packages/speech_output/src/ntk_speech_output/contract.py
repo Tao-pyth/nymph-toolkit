@@ -4,8 +4,10 @@
 from __future__ import annotations
 
 import hmac
+import itertools
 import re
 import secrets
+import threading
 import unicodedata
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -60,6 +62,18 @@ class Probe:
     usable: bool
 
 
+# LOCAL 内の生成順。時計は期限用で、同一 tick 内の因果関係を表せない。
+# カウンタは参照を保持しない。対象の識別と欠番検査には従来通り key と seq を使う。
+_orders = itertools.count()
+_order_lock = threading.Lock()
+_accepting = threading.local()
+
+
+def _order():
+    with _order_lock:
+        return next(_orders)
+
+
 @dataclass(frozen=True)
 class Event:
     key: Key
@@ -67,6 +81,43 @@ class Event:
     monotonic_ns: int
     kind: str
     reason: str | None = None
+
+    def __post_init__(self):
+        # 受信時の採番では送信待ちの旧証拠を区別できない。観測した時点で
+        # 不変の通知を作り、配送時に再構築しない。契約フィールドには含めない。
+        object.__setattr__(self, "_created", _order())
+
+
+def _accept_stop(key, last_seq):
+    """同期の request_stop 内で、対象をラッチした時点の採番済み範囲を確定する。"""
+    receipt = getattr(_accepting, "receipt", None)
+    if receipt is not None and receipt.key == key and receipt.accepted is None:
+        receipt.through = max(receipt.through, last_seq)
+        receipt.accepted = _order()
+
+
+@dataclass
+class _StopReceipt:
+    key: Key
+    through: int
+    accepted: int | None = None
+
+    def request(self, engine):
+        # 受理口はこの同期呼出しだけに限定。worker の完了は待たない。
+        previous = getattr(_accepting, "receipt", None)
+        _accepting.receipt = self
+        try:
+            result = engine.request_stop(self.key)
+            if result in ("requested", "already_idle"):
+                # 受理点を直接記録しないエンジンでも、正常応答より後に生成された
+                # 証拠なら順序が確か。uncertain や例外だけで受理を補わない。
+                _accept_stop(self.key, self.through)
+        finally:
+            _accepting.receipt = previous
+
+    def covers(self, event: Event):
+        return (self.accepted is not None and event.key == self.key
+                and event.seq > self.through and event._created > self.accepted)
 
 
 Commit = Callable[[Key, Probe], Literal["allow_once", "deny"]]

@@ -209,7 +209,6 @@ class SpeechTests(unittest.IsolatedAsyncioTestCase):
                         rec = await r.target(req)
                         self.assertEqual(rec["state"], "stopping" if committed else "cancelled")
                     if committed:
-                        r.clock.advance(1)
                         e.signal("natural_end", "idle_confirmed")
                     else:
                         e.signal("rejected_before_submit")
@@ -264,9 +263,8 @@ class SpeechTests(unittest.IsolatedAsyncioTestCase):
             e.stop_result = "uncertain"
             await r.target(req, "cancel")
             e.signal("natural_end")
-            r.clock.advance(1)
             idle = e.event("idle_confirmed")
-            r.clock.advance(elapsed - 1)
+            r.clock.advance(elapsed)
             e.emit(idle)
             rec = await r.target(req)
             if elapsed <= 1000:
@@ -516,7 +514,6 @@ class SpeechTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(r.host.generation, old)
         event = r.engine.event("natural_end")
         r.engine.emit(event)
-        r.clock.advance(1)
         r.engine.signal("idle_confirmed", "released")
         self.assertEqual((await r.target(req))["state"], "cancelled")
         self.assertTrue(r.host.rotate(SAFE, new, discard_history=True))
@@ -572,7 +569,6 @@ class SpeechTests(unittest.IsolatedAsyncioTestCase):
             while not r.engine.stops:
                 await asyncio.sleep(.01)
         self.assertEqual(r.engine.stops, 1)
-        r.clock.advance(1)
         r.engine.signal("idle_confirmed", "released")
 
     async def test_t18_watch_delay_with_virtual_scheduler(self):
@@ -597,7 +593,6 @@ class SpeechTests(unittest.IsolatedAsyncioTestCase):
         self.assertLessEqual(0, detected_ns - 30000 * MS)
         self.assertLessEqual(detected_ns - 30000 * MS, 50 * MS)
         self.assertEqual(detected_ns - 30000 * MS, 24 * MS)
-        r.clock.advance(1)
         r.engine.signal("idle_confirmed", "released")
 
     async def test_t04_t05_worker_cancel_race(self):
@@ -623,7 +618,6 @@ class SpeechTests(unittest.IsolatedAsyncioTestCase):
                 result = await r.handlers["cancel"](token)
                 if started:
                     self.assertEqual((result["state"], result["effect"]), ("stopping", "possible"))
-                    r.clock.advance(1)
                     e.signal("idle_confirmed")
                 else:
                     self.assertEqual((result["state"], result["effect"]), ("cancelled", "none"))
@@ -670,6 +664,80 @@ class SpeechTests(unittest.IsolatedAsyncioTestCase):
         r.engine.signal("rejected_before_submit", "released")
         self.assertEqual((await r.target(req))["state"], "failed")
 
+    async def test_t15_generated_between_dispatch_and_engine_acceptance(self):
+        r = await self.rig()
+        req = await r.begin()
+        e = r.engine
+        self.assertTrue(e.commit())
+        accept = e.request_stop
+        pending = []
+
+        with ThreadPoolExecutor(1) as worker:
+            def delayed_accept(key):
+                # SO-02 が要求を送った後でも、worker が先に採番できる。
+                r.clock.advance(1)
+                pending.append(worker.submit(e.event, "idle_confirmed").result(timeout=2))
+                return accept(key)
+
+            e.request_stop = delayed_accept
+            await r.target(req, "cancel")
+        e.emit(pending[0])
+        self.assertEqual((await r.target(req))["state"], "stopping")
+        # 同じ時計値のまま、受理後の再照合だけを採用する。
+        current = e.event("idle_confirmed")
+        self.assertEqual(current.monotonic_ns, pending[0].monotonic_ns)
+        e.emit(current)
+        e.signal("released")
+        self.assertEqual((await r.target(req))["stop"], "confirmed")
+
+    async def test_t12_shutdown_at_commit_instant(self):
+        r = await self.rig()
+        await r.begin()
+        self.assertTrue(r.engine.commit())
+        gate = r.host._gate
+        entry = gate.slot.entry
+        self.assertTrue(await r.output.stop())
+        self.assertEqual(r.clock(), 0)
+        self.assertEqual((entry.state, entry.stop, entry.reason),
+                         ("cancelled", "confirmed", "shutdown"))
+        self.assertEqual((r.engine.stops, r.engine.releases, gate.last_release_ns), (1, 1, 0))
+        self.assertTrue(r.engine.closed)
+        self.assertIsNone(r.engine.job)
+        self.assertIsNone(gate.slot)
+        self.assertFalse(gate.quarantined)
+        self.assertTrue(await r.output.stop())
+        self.assertEqual(r.engine.releases, 1)
+
+    async def test_t12_release_without_accepted_stop_is_not_success(self):
+        r = await self.rig()
+        await r.begin()
+        self.assertTrue(r.engine.commit())
+        entry = r.host._gate.slot.entry
+        # ラッチせず応答不明。解放時に通常の静止通知が届いても停止とは結べない。
+        r.engine.request_stop = lambda key: "uncertain"
+        with self.assertRaisesRegex(RuntimeError, "cleanup_unconfirmed"):
+            await r.output.stop()
+        self.assertEqual(r.engine.releases, 1)
+        self.assertEqual((entry.state, entry.reason), ("unknown", "evidence_missing"))
+        self.assertTrue(r.host._gate.quarantined)
+        self.assertFalse(await r.output.stop())
+
+    async def test_t15_plain_engine_receipt_and_delayed_delivery(self):
+        # 内部の受理記録を使わない SO-03 互換の通常応答でも、受理後の証拠が必要。
+        for response in ("requested", "already_idle"):
+            r = await self.rig()
+            req = await r.begin()
+            e = r.engine
+            self.assertTrue(e.commit())
+            old = e.event("idle_confirmed")
+            e.request_stop = lambda key: response
+            await r.target(req, "cancel")
+            e.emit(old)
+            self.assertEqual((await r.target(req))["state"], "stopping")
+            e.signal("idle_confirmed", "released")
+            self.assertEqual((await r.target(req))["stop"], "confirmed")
+            self.assertEqual(r.clock(), 0)
+
     async def test_t15_unseen_idle_at_stop_instant(self):
         r = await self.rig()
         req = await r.begin()
@@ -679,7 +747,6 @@ class SpeechTests(unittest.IsolatedAsyncioTestCase):
         await r.target(req, "cancel")
         e.emit(old)
         self.assertEqual((await r.target(req))["state"], "stopping")
-        r.clock.advance(1)
         e.signal("idle_confirmed", "released")
         self.assertEqual((await r.target(req))["stop"], "confirmed")
 
@@ -739,7 +806,6 @@ class SpeechTests(unittest.IsolatedAsyncioTestCase):
         await r.target(req, "cancel")
         e.emit(end)
         self.assertEqual((await r.target(req))["state"], "stopping")
-        r.clock.advance(1)
         e.signal("idle_confirmed", "released")
         self.assertEqual((await r.target(req))["stop"], "confirmed")
 

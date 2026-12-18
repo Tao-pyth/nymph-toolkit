@@ -172,12 +172,20 @@ class Output:
         if self.closed:
             return self.released
         self.closed = True
-        self.disable("shutdown")
         g = self._gate
+        with g.lock:
+            # close 中の released で枠が空になっても、終了時に走っていた対象の
+            # 静止が未確認なら回収成功として返さない。
+            active = g.slot.entry if g.slot else None
+            needs_idle = (active is not None and active.committed is not None
+                          and active.finished is None)
+            self.disable("shutdown")
         try:
             async with asyncio.timeout(1):
                 result = await g.engine.close(g.clock() + 1000 * MS)
-            self.released = result == "released" and g.slot is None
+            with g.lock:
+                self.released = (result == "released" and g.slot is None
+                                 and (not needs_idle or active.stop == "confirmed"))
         except Exception:
             self.released = False
         finally:
