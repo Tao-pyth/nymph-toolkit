@@ -63,6 +63,12 @@ class PlannedAdapter:
         """Build a new settings dictionary including the user's chosen provider IDs."""
         return dict(self.selection.config) | dict(self.selection.dependencies)
 
+    @property
+    def is_desktop(self):
+        manifest = self.package.manifest
+        return (manifest.package, manifest.source, manifest.factory) == (
+            "ntk.desktop", "official", "nymph_toolkit_desktop:factory")
+
 
 @dataclass(frozen=True)
 class AdapterPlan:
@@ -198,7 +204,10 @@ def _plan_adapter(module_id, selection, installed):
             )
     contracts = tuple(provided.contract for provided in manifest.provides
                       if provided.when is None or settings.get(provided.when, False))
-    return PlannedAdapter(module_id, item, selection, contracts)
+    planned = PlannedAdapter(module_id, item, selection, contracts)
+    if planned.is_desktop and planned.placement != Placement.PROCESS:
+        raise AdapterPlanError("placement", "Desktop requires process placement")
+    return planned
 
 
 def _order(planned, existing):

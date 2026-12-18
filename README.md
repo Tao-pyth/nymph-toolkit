@@ -31,7 +31,7 @@ Nymph Toolkit（NTK）は、人間との継続的な交流や外部環境での�
 | 入力候補 | Web・文書・テキスト対話の共通準備、既定値補完・模擬AI・Responses API、明示保存 | 共通準備はv1.11.0、実AI前処理はv1.12.0から同梱。[ADR 0033](docs/adr/0033-input-candidate-contract.md) |
 | Runtimeライブ診断 | 実行状態、任意報告、状態照会。同じローカル画面からRuntime起動・停止・再起動と既存活動の中断・再開・終了 | v1.12.0から同梱。[ランチャー](docs/adr/0041-browser-runtime-launcher.md)・[停止と再起動](docs/adr/0042-browser-runtime-stop-and-restart.md) |
 
-Agencyの初期決定・保存・照会に加え、v1.6段階で活動登録・変更・中断再開・結果を使う継続判断を実装しています。Personaの保持・参照・外部修正をv1.7段階で追加しました。v1.8ではPersonaの特性をAgencyの選択へ反映します。睡眠活動の循環とDiscord Voiceはv1.10で追加しました。Desktop Adapterは後続です。v1.5の実装受入は[B05記録](docs/validation/v1.5.md)、各版の検証状況は[進捗](docs/implementation-progress.md)へ記録します。将来案と各段階の採用範囲は[ロードマップ](docs/roadmap.md)にあります。
+Agencyの初期決定・保存・照会に加え、v1.6段階で活動登録・変更・中断再開・結果を使う継続判断を実装しています。Personaの保持・参照・外部修正をv1.7段階で追加しました。v1.8ではPersonaの特性をAgencyの選択へ反映します。睡眠活動の循環とDiscord Voiceはv1.10で追加しました。Desktop AdapterはWindows 11で前景と可視窓の有無を確認する[検証用ZIP](packages/desktop/README.md)です。v1.5の実装受入は[B05記録](docs/validation/v1.5.md)、各版の検証状況は[進捗](docs/implementation-progress.md)へ記録します。将来案と各段階の採用範囲は[ロードマップ](docs/roadmap.md)にあります。
 
 ## v1.17.0開発候補 — 入力候補の期限と来歴
 
@@ -188,7 +188,7 @@ v1.0.0は316テスト（製品304件＋検査12件）、7実行例、全8環境C
 
 v0.1.0はGitHub公開、v0.9.0は合意したCore機能完成の節目です。v1.0.0はCoreとSubsystem・Adapterの接続契約整備の節目です。v1.1 MemoryはR31・ADR 0027で初期範囲を具体化しました。v1.2はR33・ADR 0028でDocumentの初期範囲を具体化しました。v1.3はR35・ADR 0029で初期学習の範囲を具体化しました。v1.4はR37・ADR 0031で範囲を具体化しました。v1.5はADR 0032、v1.6はADR 0034、v1.7はADR 0035で具体化しました。v1.8はADR 0036、v1.9のSleepはADR 0037で具体化しました。各版の採用範囲と後続の提案はロードマップで確認できます。最終ビジョンと各版の実装範囲を区別します。
 
-将来のPC全体の状況取得はAdapterが担当します。Desktop Adapterはv1.10.0までの配分に含めず将来課題とし、複製・移植・伝播機構は初期スコープ外です。
+Desktopの初回は利用者が許可した項目だけを読み取ります。PC操作は実機受入後に判断します。複製・移植・伝播機構は初期スコープ外です。
 
 [顧客向け原稿](https://github.com/Tao-pyth/nymph-toolkit/blob/main/docs/customer-guide.md)の対象版と確認日は表紙に示します。専用タスクが3暦日ごとにmainの変更を確認し、必要な更新と品質検査を経て開発版PDF・HTMLを生成します。正式公開時は対象コミットで全形式と全ページを確認します。[資料の取得・確認手順](https://github.com/Tao-pyth/nymph-toolkit/blob/main/docs/customer-guide-authoring.md)を参照してください。ソース配布物には顧客資料を含めていません。リンク先は開発中のmainです。公開版は[該当版のRelease](https://github.com/Tao-pyth/nymph-toolkit/releases)から取得してください。公開済みタグ・添付は当時の記録として保持します。過去の変更は[CHANGELOG](CHANGELOG.md)にあります。
 
