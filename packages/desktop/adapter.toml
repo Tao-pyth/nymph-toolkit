@@ -1,0 +1,19 @@
+schema_version = 1
+package = "ntk.desktop"
+version = "0.1.0"
+source = "official"
+factory = "nymph_toolkit_desktop:factory"
+
+[compatibility]
+ntk = ["1.17.0"]
+python = ["3.12", "3.13", "3.14", "3.15"]
+platforms = ["win32"]
+
+[[provides]]
+id = "ntk.desktop.observation"
+version = "1"
+operations = { status = "async", snapshot = "async", read_events = "async" }
+
+[config.policy]
+type = "text"
+required = true

@@ -1,0 +1,16 @@
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "nymph-toolkit-desktop"
+version = "0.1.0"
+description = "Read-only Windows observations for Nymph Toolkit."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+dependencies = ["nymph-toolkit==1.17.0"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/nymph_toolkit_desktop"]
