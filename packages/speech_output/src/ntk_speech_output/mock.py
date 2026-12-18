@@ -34,6 +34,7 @@ class MockEngine:
                                (Item(self.voice, "V"),), OBSERVATIONS, False, True)
         self.commits = self.starts = self.stops = self.releases = 0
         self.submissions = []
+        self.stop_times_ns = []
         self.job = None
         self.reject = False
         self.stop_result = "requested"
@@ -76,6 +77,7 @@ class MockEngine:
     def request_stop(self, key):
         if self.job and self.job.key == key:
             self.stops += 1
+            self.stop_times_ns.append(self.clock())
             self.job = replace(self.job, text="")
             return self.stop_result
         return "already_idle"

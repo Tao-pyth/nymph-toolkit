@@ -118,6 +118,7 @@ class Output:
         self._gate = gate
         self._core = context.core
         self._watcher = None
+        self._sleep = asyncio.sleep
         self.started = False
         self.interrupted = False
         self.closed = False
@@ -142,7 +143,7 @@ class Output:
 
     async def _watch(self):
         while True:
-            await asyncio.sleep(.025)
+            await self._sleep(.025)
             self._gate.tick()
 
     async def run(self):
@@ -219,6 +220,7 @@ class Host:
         self._sealed = self._entered = False
         self._output = None
         self._admin = False
+        self._recovering = False
 
     @contextmanager
     def startup(self):
@@ -362,15 +364,25 @@ class Host:
         with g.lock:
             g.tick()
             if (not g.enabled or not self._admin or not g.quarantined or not safety.confirmed()
-                    or g.engine is replacement):
+                    or self._recovering or g.engine is replacement):
                 return False
-            old = g.engine
+            # probe 中は排他を解くため、復旧の所有権だけを先に予約する。
+            # 後着側は同じ候補を渡されても、照会も解放もしない。
+            self._recovering = True
+        try:
+            return await self._replace(replacement)
+        finally:
+            with g.lock:
+                self._recovering = False
+
+    async def _replace(self, replacement):
+        g = self._gate
         try:
             async with asyncio.timeout(1):
                 probe = await replacement.probe()
             with g.lock:
                 g.tick()
-                if (g.engine is old and g.enabled and g.quarantined and self._fresh_inventory(probe)
+                if (g.enabled and g.quarantined and self._fresh_inventory(probe)
                         and probe.inventory_revision > g.inventory.inventory_revision):
                     g.engine, g.inventory = replacement, probe
                     g.slot = None
@@ -380,6 +392,15 @@ class Host:
                     return True
         except Exception:
             pass
+        finally:
+            with g.lock:
+                adopted = g.engine is replacement
+            if not adopted:
+                await self._discard(replacement)
+        return False
+
+    async def _discard(self, replacement):
+        g = self._gate
         try:
             async with asyncio.timeout(1):
                 if await replacement.close(g.clock() + 1000 * MS) != "released":
@@ -387,4 +408,3 @@ class Host:
         except Exception:
             # 失敗した新 worker も次回の安全確認対象になる。
             raise RuntimeError("speech.cleanup_unconfirmed") from None
-        return False

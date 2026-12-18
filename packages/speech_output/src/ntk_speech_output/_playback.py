@@ -58,7 +58,7 @@ class Slot:
     natural: bool = False
     idle: bool = False
     released: bool = False
-    stop_sent: bool = False
+    stop_sent_ns: int | None = None
     before_stop: int = 0
 
 
@@ -172,9 +172,22 @@ class Playback:
             e.revision += 1
             return "allow_once"
 
+    @staticmethod
+    def _deadline(e):
+        if e.committed is None:
+            return e.start_by, "start_expired"
+        limit = e.committed + 30_000 * MS
+        if e.valid_until < limit:
+            return e.valid_until, "source_invalid"
+        return limit, "run_limit"
+
     def cancel(self, e, cause, now):
         if e.finished is not None or e.stopped is not None:
             return
+        # 監視より先にロック・訂正等が届いても、成立済みの期限が先着する。
+        deadline, expiry = self._deadline(e)
+        if now >= deadline:
+            now, cause = deadline, expiry
         e.cause, e.stopped = cause, now
         if e is self.pending:
             self.pending = None
@@ -192,9 +205,11 @@ class Playback:
 
     def _send_stop(self):
         slot = self.slot
-        if slot.stop_sent or slot.released:
+        if slot.stop_sent_ns is not None or slot.released:
             return
-        slot.stop_sent = True
+        # 期限到達と実際の停止要求には監視分の差がある。旧観測を除くため、
+        # 証拠の比較には要求時刻、1秒の期限には最初の停止原因の時刻を使う。
+        slot.stop_sent_ns = self.clock()
         try:
             self.engine.request_stop(slot.entry.key)
         except Exception:
@@ -221,14 +236,9 @@ class Playback:
                 if now > e.finished + 1000 * MS:
                     self._isolate()
                 return
-            if e.committed is None:
-                if now >= e.start_by:
-                    self.cancel(e, "start_expired", now)
-                return
-            limit = e.committed + 30_000 * MS
-            deadline = min(limit, e.valid_until)
+            deadline, cause = self._deadline(e)
             if now >= deadline and e.stopped is None:
-                self.cancel(e, "run_limit" if deadline == limit else "source_invalid", deadline)
+                self.cancel(e, cause, deadline)
             if e.state == "stopping" and now > e.stopped + 1000 * MS:
                 self._unknown(e, now, "stop_timeout")
 
@@ -299,7 +309,9 @@ class Playback:
         elif kind in ("idle_confirmed", "natural_end"):
             if e.stopped is not None:
                 if (kind == "idle_confirmed" and event.seq > slot.before_stop
-                        and event.monotonic_ns >= e.stopped and now <= e.stopped + 1000 * MS):
+                        # 同一時刻では未送信だった停止前の証拠と区別できない。
+                        and slot.stop_sent_ns is not None and event.monotonic_ns > slot.stop_sent_ns
+                        and now <= e.stopped + 1000 * MS):
                     self.stop = e.stop = "confirmed"
                     e.blocked = False
                     e.change("cancelled", now, e.cause)

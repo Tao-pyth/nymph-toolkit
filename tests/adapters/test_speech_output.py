@@ -209,6 +209,7 @@ class SpeechTests(unittest.IsolatedAsyncioTestCase):
                         rec = await r.target(req)
                         self.assertEqual(rec["state"], "stopping" if committed else "cancelled")
                     if committed:
+                        r.clock.advance(1)
                         e.signal("natural_end", "idle_confirmed")
                     else:
                         e.signal("rejected_before_submit")
@@ -263,8 +264,9 @@ class SpeechTests(unittest.IsolatedAsyncioTestCase):
             e.stop_result = "uncertain"
             await r.target(req, "cancel")
             e.signal("natural_end")
+            r.clock.advance(1)
             idle = e.event("idle_confirmed")
-            r.clock.advance(elapsed)
+            r.clock.advance(elapsed - 1)
             e.emit(idle)
             rec = await r.target(req)
             if elapsed <= 1000:
@@ -514,6 +516,7 @@ class SpeechTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(r.host.generation, old)
         event = r.engine.event("natural_end")
         r.engine.emit(event)
+        r.clock.advance(1)
         r.engine.signal("idle_confirmed", "released")
         self.assertEqual((await r.target(req))["state"], "cancelled")
         self.assertTrue(r.host.rotate(SAFE, new, discard_history=True))
@@ -559,17 +562,42 @@ class SpeechTests(unittest.IsolatedAsyncioTestCase):
         latch.set()
         await asyncio.gather(*waiting)
 
-
     async def test_t18_service_watch_survives_request_completion(self):
         r = await self.rig()
         await r.begin()
         self.assertTrue(r.engine.commit())
         r.clock.advance(30000)
-        # poll や status 自身の期限検査に頼らず、サービス所有の監視を観測する。
+        # 監視周期の検証と分け、通常のタイマーでもRPC後に自走することを確かめる。
         async with asyncio.timeout(2):
             while not r.engine.stops:
                 await asyncio.sleep(.01)
         self.assertEqual(r.engine.stops, 1)
+        r.clock.advance(1)
+        r.engine.signal("idle_confirmed", "released")
+
+    async def test_t18_watch_delay_with_virtual_scheduler(self):
+        r = await self.rig()
+        await r.begin()
+        self.assertTrue(r.engine.commit())
+        # 実時間の待ち上限とは別に、監視が指定した周期で仮想時計を進める。
+        # 期限の1 ms前に監視した直後に閾値を越える場合を測る。
+        r.clock.advance(29999)
+        detected = asyncio.Event()
+
+        async def sleep(seconds):
+            if r.engine.stops:
+                detected.set()
+                await asyncio.Event().wait()
+            r.clock.advance(round(seconds * 1000))
+            await asyncio.sleep(0)
+
+        r.output._sleep = sleep
+        await asyncio.wait_for(detected.wait(), 2)
+        detected_ns, = r.engine.stop_times_ns
+        self.assertLessEqual(0, detected_ns - 30000 * MS)
+        self.assertLessEqual(detected_ns - 30000 * MS, 50 * MS)
+        self.assertEqual(detected_ns - 30000 * MS, 24 * MS)
+        r.clock.advance(1)
         r.engine.signal("idle_confirmed", "released")
 
     async def test_t04_t05_worker_cancel_race(self):
@@ -595,6 +623,7 @@ class SpeechTests(unittest.IsolatedAsyncioTestCase):
                 result = await r.handlers["cancel"](token)
                 if started:
                     self.assertEqual((result["state"], result["effect"]), ("stopping", "possible"))
+                    r.clock.advance(1)
                     e.signal("idle_confirmed")
                 else:
                     self.assertEqual((result["state"], result["effect"]), ("cancelled", "none"))
@@ -641,6 +670,64 @@ class SpeechTests(unittest.IsolatedAsyncioTestCase):
         r.engine.signal("rejected_before_submit", "released")
         self.assertEqual((await r.target(req))["state"], "failed")
 
+    async def test_t15_unseen_idle_at_stop_instant(self):
+        r = await self.rig()
+        req = await r.begin()
+        e = r.engine
+        e.commit()
+        old = e.event("idle_confirmed")
+        await r.target(req, "cancel")
+        e.emit(old)
+        self.assertEqual((await r.target(req))["state"], "stopping")
+        r.clock.advance(1)
+        e.signal("idle_confirmed", "released")
+        self.assertEqual((await r.target(req))["stop"], "confirmed")
+
+    async def test_t05_late_protection_does_not_extend_due_stop(self):
+        for deadline, cause in ((30000, "run_limit"), (100, "source_invalid")):
+            r = await self.rig()
+            if deadline == 100:
+                r.host.present(replace(fixture(deadline * MS), revision=2))
+            req = await r.begin()
+            r.engine.commit()
+            r.clock.advance(deadline + 10)
+            delayed = r.engine.event("idle_confirmed")
+            r.clock.advance(10)
+            r.host.protect("locked")
+            r.engine.emit(delayed)
+            self.assertEqual((await r.target(req))["state"], "stopping")
+            self.assertEqual((await r.target(req))["reason"], cause)
+            r.clock.advance(981)
+            self.assertEqual((await r.target(req))["reason"], "stop_timeout")
+            self.assertEqual(r.engine.stops, 1)
+
+    async def test_t16_concurrent_recovery_keeps_selected_engine(self):
+        r = await self.rig()
+        await r.begin()
+        r.engine.commit()
+        r.engine.signal("fault")
+        await r.engine.close(END)
+        replacement = MockEngine(r.clock, 2)
+        entered, proceed = asyncio.Event(), asyncio.Event()
+
+        async def probe():
+            entered.set()
+            await proceed.wait()
+            return replacement.inventory
+
+        replacement.probe = AsyncMock(side_effect=probe)
+        first = asyncio.create_task(r.host.recover(SAFE, replacement))
+        await entered.wait()
+        second = asyncio.create_task(r.host.recover(SAFE, replacement))
+        await asyncio.sleep(0)
+        proceed.set()
+        self.assertEqual(await asyncio.gather(first, second), [True, False])
+        self.assertFalse(replacement.closed)
+        replacement.probe.assert_awaited_once()
+        r.engine = replacement
+        await r.begin()
+        self.assertTrue(replacement.commit())
+
     async def test_t15_stale_idle_and_buffered_evidence(self):
         r = await self.rig()
         req = await r.begin()
@@ -652,6 +739,7 @@ class SpeechTests(unittest.IsolatedAsyncioTestCase):
         await r.target(req, "cancel")
         e.emit(end)
         self.assertEqual((await r.target(req))["state"], "stopping")
+        r.clock.advance(1)
         e.signal("idle_confirmed", "released")
         self.assertEqual((await r.target(req))["stop"], "confirmed")
 
@@ -731,6 +819,11 @@ class LocalConnection(unittest.IsolatedAsyncioTestCase):
                         request = host.issue(op, host.generation, **kw)
                         return await route.acall(op, request, timeout=1.0)
 
+                    self.assertFalse((await call("unmute", expected_policy_revision=1))["muted"])
+                    host.present(fixture(END))
+                    active = host.select(host.generation, fresh(), engine.voice, engine.a)
+                    await route.acall("speak", active, timeout=1.0)
+                    self.assertTrue(engine.commit())
                     full, unblock = host._output.events
                     callers = [asyncio.create_task(call("capabilities"))
                                for _ in range(SETTINGS.max_requests)]
@@ -738,12 +831,21 @@ class LocalConnection(unittest.IsolatedAsyncioTestCase):
                         await asyncio.wait_for(full.wait(), timeout=1)
                         self.assertIsInstance(await call("capabilities"), TemporaryUnavailable)
                         self.assertIsInstance(await call("mute"), TemporaryUnavailable)
+                        self.assertEqual(engine.stop_times_ns, [0])
+                        clock.advance(999)
+                        self.assertIsInstance(await call("cancel", utterance_id=active["utterance_id"]),
+                                              TemporaryUnavailable)
+                        self.assertEqual(engine.stop_times_ns, [0])
+                        clock.advance(1)
+                        engine.signal("idle_confirmed", "released")
                     finally:
                         unblock.set()
                         results = await asyncio.gather(*callers)
                     self.assertTrue(all(x["current"]["muted"] for x in results))
-                    self.assertEqual(results[0]["current"]["policy_revision"], 2)
-                    self.assertFalse((await call("unmute", expected_policy_revision=2))["muted"])
+                    self.assertEqual(results[0]["current"]["policy_revision"], 3)
+                    rec = await call("status", utterance_id=active["utterance_id"])
+                    self.assertEqual((rec["stop"], rec["reason"]), ("confirmed", "muted"))
+                    self.assertFalse((await call("unmute", expected_policy_revision=3))["muted"])
                     host.present(fixture(END))
                     req = host.select(host.generation, fresh(), engine.voice, engine.a)
                     rec = await route.acall("speak", req, timeout=1.0)
