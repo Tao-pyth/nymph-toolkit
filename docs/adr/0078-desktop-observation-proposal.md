@@ -1,6 +1,17 @@
-# ADR 0078 Desktop Adapterの初期観測契約（提案）
+# ADR 0078 Desktop Adapterの初期観測契約
 
-**状態は提案・未採用。** 2026年12月3日の技術調査を基に、12月4日にB20設計課題の判断材料を整理した。Windows 11 x64のサインイン中の一般ユーザーを初期対象とする。常駐側が単一Runtimeを所有し、Coreが管理する子プロセスで、利用者が許可したOSの状態と変化を観測する案である。観測の意味付け、Memoryへの明示保存、Cognitionでの学習、Nymphの行動判断はそれぞれの利用側が担う。[親課題 #289](https://github.com/Tao-pyth/nymph-toolkit/issues/289)・[設計判断 #290](https://github.com/Tao-pyth/nymph-toolkit/issues/290)・[ロードマップ](../roadmap.md#desktop-observation-roadmap)
+## 2026年12月16日の初回採用
+
+計画の実施指示により、[設計判断 #290](https://github.com/Tao-pyth/nymph-toolkit/issues/290#issuecomment-7740739358)の最小範囲を採用した。以前の提案と重なる場合はこの節を優先する。[実装・検証 #291](https://github.com/Tao-pyth/nymph-toolkit/issues/291#issuecomment-7740742944)で実機受入を追跡する。
+
+- Windows 11 x64の一般ユーザーが選んだアプリの前景と可視トップレベル窓の有無を、Core所有PROCESSのctypesで観測する。初回試験はメモ帳とエクスプローラー（フォルダー窓）。前景はWinEventと5秒照合、有無は10秒照合。対象消失時に失敗したAPIの出力PIDは破棄する。ロック中・判定不能時は観測を保留する。アイドルとロック・電源の公開は第2段階。生タイトル・入力内容・外部送信・自動記憶は含めない。
+- 公開は下記の3操作。利用者がローカルCLIからアプリ・項目ごとに許可する。初期全拒否。専用SQLiteには許可設定・版と反映確認だけを置く。同じアカウントの信頼したコードでの協調を前提とする。期限到達・撤回で旧版を遮断し、対象データの消去を確認してから完了。応答確定と許可変更を直列化する。診断停止中もCLIで撤回できる。[権限方針](0081-adapter-capability-and-action-policy.md)
+- 通知256件、変化履歴はRAMで15分・4,096件・16 MiBまで、照会128件まで。履歴欠落は現在状態から再同期する。監査・統計の永続化、下記の性能値は評価案。実測で判断する。
+- 初回検証用に独立版0.1.0のZIPを本体候補1.17.0で試す。構成と実行の分離、起動成功後のロック記録、単一所有者と起動保留は既存契約に従う。B18・B19の統合後に対応版を再照合する。操作採否は観測の実機結果を待つ。
+
+## 2026年12月4日時点の提案と比較材料
+
+常駐側が単一Runtimeを所有し、Coreが管理する子プロセスで、利用者が許可したOSの状態と変化を観測する。観測の意味付け、Memoryへの明示保存、Cognitionでの学習、Nymphの行動判断はそれぞれの利用側が担う。[親課題 #289](https://github.com/Tao-pyth/nymph-toolkit/issues/289)・[ロードマップ](../roadmap.md#desktop-observation-roadmap)
 
 ## 観測の範囲と方式
 

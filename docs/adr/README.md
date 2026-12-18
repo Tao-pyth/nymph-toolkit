@@ -133,9 +133,9 @@ Memory原本とCognition学習の削除、睡眠活動の循環、人格の自�
 
 [ADR 0065](0065-v1.17-resident-control-sharing.md)は、Windows常駐JSONの共有拒否に対する有限再試行と、持続拒否時の状態・エラー境界を [#255](https://github.com/Tao-pyth/nymph-toolkit/issues/255) で具体化した。
 
-## v1.20のDesktop観測案
+## v1.20のDesktop観測
 
-[ADR 0078](0078-desktop-observation-proposal.md)は、Windows 11での観測・許可撤回・常駐時の再接続を [#290](https://github.com/Tao-pyth/nymph-toolkit/issues/290) で判断するための未採用の提案。
+[ADR 0078](0078-desktop-observation-proposal.md)は、Windows 11の前景・可視窓の有無と許可撤回を初回採用。[#290](https://github.com/Tao-pyth/nymph-toolkit/issues/290)で判断を記録し、[実機受入](../validation/v1.20-desktop.md)は別に追跡する。
 
 ## 認知資産・処理計測・睡眠計画
 
@@ -145,3 +145,7 @@ Memory原本とCognition学習の削除、睡眠活動の循環、人格の自�
 
 - [ADR 0080 Discordの継続同意・話者別取得・データ用途制限](0080-discord-consent-and-data-policy.md)：ユーザー承認による高位方針採用。#283/#284/#286/#287/#288、#340〜#342。詳細設計・受入は未完了。
 - [ADR 0081 Adapterの能力定義・認可・自己認識への接続](0081-adapter-capability-and-action-policy.md)：ユーザー承認による高位設計方針採用。既存契約照合、具体API・配置・実装時期は後続判断。
+
+## 発話アダプタ
+
+[ADR 0082 ローカル音声出力](0082-speech-output-adapter.md)は、2026年12月16日に採用した発話の基礎実装と並行開発の境界を記録する。親 [#349](https://github.com/Tao-pyth/nymph-toolkit/issues/349)、SO-01〜05。12月17日に[SO-01のD1〜D7](0082-speech-output-adapter.md#so-decisions)と[SO-02・03の内部契約](0082-speech-output-adapter.md#so-engine)を確定。実装・Windows実機受入・公開は未完了。

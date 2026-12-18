@@ -32,6 +32,8 @@ def main() -> None:
         assert "nymph_toolkit/core/module_group.py" in names
         assert "nymph_toolkit/contracts/registry.py" in names
         assert "nymph_toolkit/contracts/document.py" in names
+        assert "nymph_toolkit/contracts/desktop.py" in names
+        assert not any(name.startswith(("nymph_toolkit/adapters/desktop/", "nymph_toolkit_desktop/")) for name in names)
         assert not any(name.startswith(("nymph_toolkit/adapters/document/", "nymph_toolkit_document/")) for name in names)
         for path in ("core/connections.py", "core/storage.py", "core/_storage_io.py", "contracts/connections.py",
                      "core/task_manager.py", "core/_activity_history.py", "contracts/activities.py",
@@ -142,13 +144,18 @@ def main() -> None:
         directories = list(source.iterdir())
         assert len(directories) == 1 and directories[0].is_dir()
         source_root = directories[0]
+        shutil.copytree(source_root / "packages/desktop", work / "packages/desktop")
         assert (source_root / "LICENSE").read_bytes() == (root / "LICENSE").read_bytes()
         assert not (source_root / "src/nymph_toolkit/adapters/input_candidate/_codex.py").exists()
         zip_directory = work / "adapters"
         for build_root, output in ((root, work / "reference-adapters"), (source_root, zip_directory)):
             subprocess.run([str(python), "-I", str(build_root / "tools/build_adapter_zip.py"),
                             "document", "--out-dir", str(output)], cwd=work, env=env, check=True)
-        document_zip, = zip_directory.glob("*.zip")
+            subprocess.run([str(python), "-I", str(build_root / "tools/build_adapter_zip.py"),
+                            "desktop", "--out-dir", str(output)], cwd=work, env=env, check=True)
+        desktop_zip, = zip_directory.glob("ntk-desktop-*.zip")
+        assert desktop_zip.read_bytes() == (work / "reference-adapters" / desktop_zip.name).read_bytes()
+        document_zip, = zip_directory.glob("ntk-document-*.zip")
         assert document_zip.read_bytes() == (work / "reference-adapters" / document_zip.name).read_bytes()
         (work / "docs").mkdir()
         shutil.copyfile(root / "docs/api-reference.md", work / "docs/api-reference.md")

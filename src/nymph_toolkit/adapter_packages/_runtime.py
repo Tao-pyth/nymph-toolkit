@@ -9,10 +9,13 @@ import os
 from pathlib import Path
 import sys
 from tempfile import NamedTemporaryFile, TemporaryDirectory
+from uuid import uuid4
 
 from nymph_toolkit.adapters._interaction import settled
 from nymph_toolkit.contracts import ModuleAdvertisement, ModuleKind, ModuleSpec, RuntimeState
 from nymph_toolkit.core import HybridGroup, Runtime
+from nymph_toolkit.diagnostics import BrowserLauncher
+from nymph_toolkit.resident import ResidentHost
 from nymph_toolkit.resident._lease import ResidentBusy, acquire_lease
 from ._archive import _inside, extract_selected
 from ._loader import remove_modules
@@ -59,7 +62,7 @@ def _check_import_names(plan):
     return declared
 
 
-def _register(group, plan, directory):
+def _register(group, plan, directory, run_id):
     sources = {}
     mounts = {}
     for item in plan.adapters:
@@ -71,12 +74,15 @@ def _register(group, plan, directory):
         source = sources[selected.sha256]
         top = selected.manifest.factory.partition(":")[0].partition(".")[0]
         mounts[top] = source
+        settings = item.factory_config()
+        if item.is_desktop:
+            settings["run_id"] = run_id
         group.register_module(
             ModuleSpec(item.module_id, ModuleKind.ADAPTER, item.dependencies),
             ModuleAdvertisement(item.module_id, selected.manifest.version, item.contracts),
             "nymph_toolkit.adapter_packages._loader:factory",
             {"source_directory": str(source), "factory": selected.manifest.factory,
-             "settings": item.factory_config()},
+             "settings": settings},
             item.placement,
         )
     return mounts
@@ -96,15 +102,8 @@ def _write_lock(root, encoded):
             temporary.unlink(missing_ok=True)
 
 
-@asynccontextmanager
-async def start_configuration(catalog, group_factory, *, last_successful=False):
-    """Yield a running composition using the catalog and a fresh HybridGroup factory.
-
-    The default selection comes from ntk.toml. last_successful requires an
-    existing lock with matching packages. Validation and startup errors propagate.
-    The lock is committed only after successful startup; exit drains the Runtime
-    before removing its staged sources.
-    """
+@contextmanager
+def _stage(catalog, group_factory, last_successful):
     catalog.root.mkdir(parents=True, exist_ok=True)
     with _claim(catalog.root):
         group = group_factory()
@@ -117,17 +116,42 @@ async def start_configuration(catalog, group_factory, *, last_successful=False):
         runs.mkdir(parents=True, exist_ok=True)
         with TemporaryDirectory(prefix="selected-", dir=runs) as temporary:
             directory = _inside(Path(temporary), runs)
-            loaded = _register(group, plan, directory)
-            runtime = Runtime(group)
+            loaded = {}
             try:
-                await runtime.start()
-                if not last_successful:
-                    _write_lock(catalog.root, plan.lock_bytes())
-                yield ComposedRuntime(group, runtime, plan)
+                yield group, plan, directory, loaded
             finally:
-                try:
-                    if runtime.state not in (RuntimeState.NEW, RuntimeState.FAILED):
-                        await settled(asyncio.create_task(runtime.stop()))
-                finally:
-                    for name, source in loaded.items():
-                        remove_modules(name, source)
+                for name, source in loaded.items():
+                    remove_modules(name, source)
+
+
+@asynccontextmanager
+async def start_configuration(catalog, group_factory, *, last_successful=False):
+    """Yield a running composition and commit its selection only after startup."""
+    with _stage(catalog, group_factory, last_successful) as (group, plan, directory, loaded):
+        loaded.update(_register(group, plan, directory, uuid4().hex))
+        runtime = Runtime(group)
+        try:
+            await runtime.start()
+            if not last_successful:
+                _write_lock(catalog.root, plan.lock_bytes())
+            yield ComposedRuntime(group, runtime, plan)
+        finally:
+            if runtime.state not in (RuntimeState.NEW, RuntimeState.FAILED):
+                await settled(asyncio.create_task(runtime.stop()))
+
+
+@asynccontextmanager
+async def start_resident_configuration(catalog, group_factory, *, owner_id, state_directory,
+                                       queries=None, acknowledge=None, last_successful=False):
+    """Yield one ResidentHost-owned launcher for the full lifetime of its selected ZIPs."""
+    with _stage(catalog, group_factory, last_successful) as (group, plan, directory, loaded):
+        def launch():
+            launcher = BrowserLauncher(group, owner_id=owner_id, queries=queries, reconnectable=True)
+            loaded.update(_register(group, plan, directory, launcher.diagnostics.run_id))
+            return launcher
+
+        async with ResidentHost(state_directory, launch) as host:
+            launcher = await host.start(acknowledge=acknowledge)
+            if not last_successful:
+                _write_lock(catalog.root, plan.lock_bytes())
+            yield launcher
