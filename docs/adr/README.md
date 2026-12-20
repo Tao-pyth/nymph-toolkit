@@ -105,7 +105,7 @@ Memory原本とCognition学習の削除、睡眠活動の循環、人格の自�
 
 ## v1.15の短い日本語対話
 
-[ADR 0053](0053-v1.15-japanese-dialogue.md)は、会話別の発話、根拠の参照、確認の手順を [#230](https://github.com/Tao-pyth/nymph-toolkit/issues/230) で具体化した。
+[ADR 0053](0053-v1.15-japanese-dialogue.md)は、会話別の発話、根拠の参照、確認の手順を [#230](https://github.com/Tao-pyth/nymph-toolkit/issues/230) で具体化した。 2026年12月16日、経験参照で選択した根拠だけを再確認する方針を追補した。実装と受入は今後行う。
 
 ## v1.16の教材候補
 
@@ -115,7 +115,7 @@ Memory原本とCognition学習の削除、睡眠活動の循環、人格の自�
 
 ## v1.17の入力候補の来歴
 
-[ADR 0056](0056-v1.17-input-candidate-ledger.md)は、既存の準備契約を使う台帳で期限・明示採用・来歴を [#238](https://github.com/Tao-pyth/nymph-toolkit/issues/238) で具体化した。
+[ADR 0056](0056-v1.17-input-candidate-ledger.md)は、既存の準備契約を使う台帳で期限・明示採用・来歴を [#238](https://github.com/Tao-pyth/nymph-toolkit/issues/238) で具体化した。 2026年12月16日、一般候補を含めて採用確定直前に期限を判定する方針を追補した。実装と受入は今後行う。
 
 [ADR 0057](0057-v1.17-document-pdf.md)は、テキストPDFのページ出典、抽出、明示取込を [#239](https://github.com/Tao-pyth/nymph-toolkit/issues/239) で具体化した。
 
