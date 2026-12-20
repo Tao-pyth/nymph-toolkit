@@ -66,6 +66,8 @@ class Playback:
         self.engine, self.clock = engine, clock
         self.lock = threading.RLock()
         self.slot: Slot | None = None
+        # 単一枠を解放した後も、静止が未確認の対象を忘れない。
+        self.awaiting_idle: Key | None = None
         self.pending: Entry | None = None
         self.muted = True
         self.quarantined = False
@@ -202,7 +204,11 @@ class Playback:
 
     def _send_stop(self):
         slot = self.slot
-        if slot.receipt is not None or slot.released:
+        if slot.receipt is not None:
+            return
+        if slot.entry.committed is not None:
+            self.awaiting_idle = slot.entry.key
+        if slot.released:
             return
         # 呼出しの開始とエンジンの受理を分ける。再入しても命令は一度だけ。
         slot.receipt = _StopReceipt(slot.entry.key, max(slot.events, default=0))
@@ -280,11 +286,24 @@ class Playback:
             if e.finished is None:
                 self._unknown(e, now, "evidence_missing")
             return
-        if e.finished is not None:
-            return
-        if (e.committed is not None and event.monotonic_ns < e.committed
+        if (e.finished is None and e.committed is not None
+                and event.monotonic_ns < e.committed
                 and kind in ("queued", "playback_observed", "idle_confirmed", "natural_end")):
             self._unknown(e, now, "evidence_missing")
+            return
+        if kind == "idle_confirmed" and self.awaiting_idle == e.key:
+            # fault から直接 unknown に進んだ場合も、停止受理後の再照合が必要。
+            # 遅れて届いた静止は終了時の安全確認にだけ使い、終端や隔離は戻さない。
+            since = e.stopped if e.stopped is not None else e.finished
+            if (not slot.released and slot.receipt is not None and slot.receipt.covers(event)
+                    and since is not None and event.monotonic_ns >= since):
+                self.awaiting_idle = None
+                if e.state == "stopping" and now <= e.stopped + 1000 * MS:
+                    self.stop = e.stop = "confirmed"
+                    e.blocked = False
+                    e.change("cancelled", now, e.cause)
+            return
+        if e.finished is not None:
             return
         if kind == "rejected_before_submit":
             if e.effect == "observed":
@@ -302,16 +321,8 @@ class Playback:
         elif kind == "playback_observed" and e.effect != "observed":
             e.effect = "observed"
             e.change("stopping" if e.stopped is not None else "playing", now, e.reason)
-        elif kind in ("idle_confirmed", "natural_end"):
-            if e.stopped is not None:
-                if (kind == "idle_confirmed" and slot.receipt is not None
-                        and slot.receipt.covers(event) and event.monotonic_ns >= e.stopped
-                        and now <= e.stopped + 1000 * MS):
-                    self.stop = e.stop = "confirmed"
-                    e.blocked = False
-                    e.change("cancelled", now, e.cause)
-            else:
-                slot.natural |= kind == "natural_end"
-                slot.idle |= kind == "idle_confirmed"
-                if slot.natural and slot.idle:
-                    e.change("completed", now)
+        elif e.stopped is None and kind in ("idle_confirmed", "natural_end"):
+            slot.natural |= kind == "natural_end"
+            slot.idle |= kind == "idle_confirmed"
+            if slot.natural and slot.idle:
+                e.change("completed", now)

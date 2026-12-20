@@ -708,6 +708,44 @@ class SpeechTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(await r.output.stop())
         self.assertEqual(r.engine.releases, 1)
 
+    async def test_t07_t12_shutdown_after_unknown_requires_idle(self):
+        for cause, evidence in (("timeout", "release_only"), ("timeout", "idle"),
+                                ("fault", "already_released"), ("fault", "idle")):
+            with self.subTest(cause=cause, evidence=evidence):
+                r = await self.rig()
+                req = await r.begin()
+                e = r.engine
+                self.assertTrue(e.commit())
+                entry = r.host._gate.slot.entry
+                if cause == "timeout":
+                    await r.target(req, "cancel")
+                    r.clock.advance(1001)
+                    r.host.poll()
+                else:
+                    e.signal("fault")
+                before = await r.target(req)
+                self.assertEqual((before["state"], before["stop"]), ("unknown", "unconfirmed"))
+
+                if evidence == "release_only":
+                    async def release_only(deadline_ns):
+                        e.signal("released")
+                        return "released"
+
+                    e.close = release_only
+                elif evidence == "already_released":
+                    e.signal("released")
+
+                if evidence == "idle":
+                    # 通常の mock.close は受理後の静止を再照合し、最後に解放する。
+                    self.assertTrue(await r.output.stop())
+                else:
+                    with self.assertRaisesRegex(RuntimeError, "speech.cleanup_unconfirmed"):
+                        await r.output.stop()
+                self.assertEqual(await r.output.stop(), evidence == "idle")
+                self.assertEqual(entry.record(), before)
+                self.assertTrue(r.host._gate.quarantined)
+                self.assertEqual((e.stops, e.releases), (1, 1))
+
     async def test_t12_release_without_accepted_stop_is_not_success(self):
         r = await self.rig()
         await r.begin()
