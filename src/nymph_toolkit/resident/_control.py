@@ -9,7 +9,6 @@ from time import sleep
 from uuid import uuid4
 
 from ._journal import RunJournal
-from ._lease import ResidentBusy, acquire_lease
 
 _LIMIT = 32768
 _SHARING_DELAYS = (.005, .010, .020, .040, .080)
@@ -29,6 +28,12 @@ if os.name == "nt":
         wintypes.LPVOID, wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE,
     )
     _kernel32.CreateFileW.restype = wintypes.HANDLE
+    _kernel32.ReadFile.argtypes = (
+        wintypes.HANDLE, wintypes.LPVOID, wintypes.DWORD,
+        ctypes.POINTER(wintypes.DWORD), wintypes.LPVOID,
+    )
+    _kernel32.ReadFile.restype = wintypes.BOOL
+    _ERROR_LOCK_VIOLATION = 33
     _kernel32.CloseHandle.argtypes = (wintypes.HANDLE,)
     _kernel32.CloseHandle.restype = wintypes.BOOL
 
@@ -117,14 +122,25 @@ class Control:
 
     def _owned(self):
         path = self.directory / "owner.lock"
-        if not path.exists():
-            return False
         try:
-            handle = acquire_lease(path)
-        except ResidentBusy:
-            return True
-        handle.close()
-        return False
+            source = path.open("rb", buffering=0)
+        except FileNotFoundError:
+            return False
+        with source:
+            if os.name != "nt":
+                raise OSError("Resident Runtime ownership requires Windows")
+            # Taking the lease even briefly can reject a concurrent start. Probe
+            # the same byte without locking it. ReadFile preserves the distinction
+            # between a byte-range lock and an unrelated access denial.
+            handle = msvcrt.get_osfhandle(source.fileno())
+            byte = ctypes.c_char()
+            count = wintypes.DWORD()
+            if _kernel32.ReadFile(handle, ctypes.byref(byte), 1, ctypes.byref(count), None):
+                return False  # Includes EOF on an empty, unlocked file.
+            error = ctypes.get_last_error()
+            if error == _ERROR_LOCK_VIOLATION:
+                return True
+            raise ctypes.WinError(error)
 
     def _owner(self):
         if not self._owned():
