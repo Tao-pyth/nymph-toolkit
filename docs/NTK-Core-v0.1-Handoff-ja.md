@@ -6272,6 +6272,25 @@ R29で「必要な破壊的API整理も今回に含める」と明示された�
 
 ADRは設計判断の根拠と履歴を保存する。初稿の記録日は2026年11月19日。元会話内での決定日は未確認である。R1〜R37の説明はDocsの根拠表（`docs/README.md`）にある。
 
+### 子Issueから実装の根拠を探す
+
+対象ブランチのSHAと子Issueの版・範囲を合わせ、該当行の決定節と依存先を読む。表にない課題は下の一覧で機能名・番号を探す。実装は同じSHAのコード、受入と実測は対象版の検証記録、公開は配布物別の記録（`docs/release.md#distribution-versioning`）とタグ・Releaseで別々に確認する。
+
+| 子Issue・対象 | 現行の決定・契約 | 受入記録・テスト |
+|---|---|---|
+| #39 接続固定（v0.4） | 0017（`docs/adr/0017-connection-binding-and-health.md`） → 0018（`docs/adr/0018-connection-selection-health-and-recovery.md`） D1〜2 → 0019（`docs/adr/0019-v0.4-connections.md`） §2〜3。要求側が選び、Coreが許可 | A04（`docs/validation/v0.4.md`）・接続（`tests/core/test_connections.py`） |
+| #66 Core通信（v0.7） | 0015（`docs/adr/0015-core-authorized-direct-communication.md`）「決定」→ 0022（`docs/adr/0022-v0.7-v0.9-hybrid-and-completion.md`） 決定27〜35 → 0023（`docs/adr/0023-v0.7-implementation-contracts.md`）「通信と契約」。公開APIは 0026（`docs/adr/0026-v1.0-core-connection-contracts.md`）・6契約（`docs/module-contracts.md`）・互換性基準（`docs/contracts-v1.json`） | A07-04（`docs/validation/v0.7.md`）・4配置と失効（`tests/core/test_hybrid_group.py`） |
+| #242・243・246・255 常駐（v1.17） | 配信 0058（`docs/adr/0058-v1.17-diagnostic-reconnect.md`）、所有 0059（`docs/adr/0059-v1.17-resident-owner.md`）、サインインと操作 0060（`docs/adr/0060-v1.17-resident-signin.md`）、共有競合 0065（`docs/adr/0065-v1.17-resident-control-sharing.md`） | 実サインイン（`docs/validation/v1.17-resident-signin.md`）・制御（`tests/adapters/test_resident_signin.py`） |
+| #247・249・251 ZIP（v1.17） | 導入 0061（`docs/adr/0061-v1.17-adapter-zip-catalog.md`） → 計画 0062（`docs/adr/0062-v1.17-adapter-composition-plan.md`） → 起動・成功ロック 0063（`docs/adr/0063-v1.17-adapter-composition-start.md`） と復元手順（`docs/adapter-zip.md#adapter-start`）。公式Documentは #253 0064（`docs/adr/0064-v1.17-official-document-zip.md`） | B17-05・06（`docs/validation/v1.17-adapter-composition-start.md`）・失敗と再現（`tests/adapters/test_adapter_composition_start.py`） |
+| #291 Desktop（v1.20候補） | 0078（`docs/adr/0078-desktop-observation-proposal.md`）「12月16日の初回採用」と参照先の3操作を優先。認可方針 0081（`docs/adr/0081-adapter-capability-and-action-policy.md`）、配信停止 0058（`docs/adr/0058-v1.17-diagnostic-reconnect.md`） | 実機条件（`docs/acceptance.md#desktop-observation-acceptance`）・B20の合成と実測（`docs/validation/v1.20-desktop.md`）・撤回（`tests/adapters/test_desktop.py`） |
+| #172 Discord（v1.10） | 0038（`docs/adr/0038-v1.10-sleep-cycle-and-voice.md`） D4〜8。0040（`docs/adr/0040-discord-bot-acceptance.md`） は追加実機確認の要否を更新。同意・保持・停止は維持。#340〜342 の 0080（`docs/adr/0080-discord-consent-and-data-policy.md`） は後続方針 | B10の判断と実測（`docs/validation/v1.10.md`）・セッション（`tests/adapters/test_voice_session.py`） |
+
+- **採用と実装の差**　0056（`docs/adr/0056-v1.17-input-candidate-ledger.md`）（#238・287）と 0053（`docs/adr/0053-v1.15-japanese-dialogue.md`）（#305・306）の12月16日追補は方針採用。合成再現・仮想比較（`docs/validation/candidate-expiry-dialogue-evidence.md`）と実装後の受入を分ける。発話は 0082（`docs/adr/0082-speech-output-adapter.md`） §5・7 と #351 の無音モック（`packages/speech_output/README.md`）を照合し、Windows実機受入と分ける。
+- **現在の検討案（設計資料）**　0044の将来配分、0045の更新例、0078の12月4日案は、後続で採用した部分だけを適用する。0079（`docs/adr/0079-metacognition-foundation-proposal.md`） は12月8日追補のCWU計測原則を採用。他の方式・係数は提案。
+- **履歴・置換済み**　0003の「Core経由のみ」「緩和は未採用」は0015で置換。0017の選定担当の未決は0018で解消し、0018時点のAPI案は0019で具体化した。
+
+### ADR一覧と後続判断
+
 | ADR | 状態 | 根拠 |
 |---|---|---|
 | 0001 Coreと統合リポジトリ（`docs/adr/0001-core-and-repository.md`） | 基本構成は確定。独立性整理案のv0.3採用範囲は0016、配布方針は0009、ライセンスは0011で具体化 | R2・R3・R4・R6・R8・R13 |
@@ -15741,6 +15760,8 @@ v1.4 PR #131へ積み重ねたAgencyの開発候補。親#15・子#132〜#136・
 ## 変更履歴
 
 ### 未リリースの計画
+
+- ADR索引（`docs/adr/README.md`）の冒頭に、子Issueから該当する決定・受入記録・テストを探す表を追加した。
 
 - メタ認知基盤のMC-01〜16をv1.18〜v1.23の先行課題とv1.24〜v1.27の開発計画へ対応付け、旧データの移行前確認・定量評価案・実装前の判断を記録した。ロードマップ（`docs/roadmap.md#metacognition-roadmap`）・ADR 0079（`docs/adr/0079-metacognition-foundation-proposal.md`）
 

@@ -2,6 +2,8 @@
 
 ## 未リリースの計画
 
+- [ADR索引](docs/adr/README.md)の冒頭に、子Issueから該当する決定・受入記録・テストを探す表を追加した。
+
 - メタ認知基盤のMC-01〜16をv1.18〜v1.23の先行課題とv1.24〜v1.27の開発計画へ対応付け、旧データの移行前確認・定量評価案・実装前の判断を記録した。[ロードマップ](docs/roadmap.md#metacognition-roadmap)・[ADR 0079](docs/adr/0079-metacognition-foundation-proposal.md)
 
 - v1.20の初回検証用にWindows 11 x64のDesktop ZIP 0.1.0、許可管理CLIと常駐構成の起動経路を追加した。許可された前景と可視窓の有無を扱う。[検証範囲](docs/validation/v1.20-desktop.md)・[ADR 0078](docs/adr/0078-desktop-observation-proposal.md)
