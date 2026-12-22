@@ -7,10 +7,13 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 from nymph_toolkit.contracts import Placement, RuntimeFailure, RuntimeState
 from nymph_toolkit.diagnostics import BrowserLauncher
 from nymph_toolkit.resident import ResidentBusy, ResidentHost, ResidentStartBlocked
+from nymph_toolkit.resident._control import Control
+from nymph_toolkit.resident._lease import acquire_lease
 from tests.doubles.scenario import make_group, until
 
 _CRASHED_RUN = "a" * 32
@@ -18,6 +21,71 @@ _CRASHED_RUN = "a" * 32
 
 @unittest.skipUnless(sys.platform == "win32", "resident Runtime ownership requires Windows")
 class ResidentOwnerTests(unittest.IsolatedAsyncioTestCase):
+    def test_status_cannot_block_a_concurrent_owner(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            lock = root / "owner.lock"
+            lock.touch()
+            control = Control(root)
+            open_path = Path.open
+            attempts = []
+
+            def observe_open(path, *args, **kwargs):
+                handle = open_path(path, *args, **kwargs)
+                if path == lock:
+                    close = handle.close
+
+                    def close_after_start():
+                        # Stop at the last instant of the probe, without a timing loop.
+                        del handle.close
+                        try:
+                            attempts.append(subprocess.run([
+                                sys.executable, "-c",
+                                "import sys; from pathlib import Path; "
+                                "from nymph_toolkit.resident._lease import acquire_lease; "
+                                "acquire_lease(Path(sys.argv[1])).close()", str(lock),
+                            ], capture_output=True, timeout=10))
+                        finally:
+                            close()
+
+                    handle.close = close_after_start
+                return handle
+
+            with patch.object(Path, "open", observe_open):
+                self.assertFalse(control.status()["owned"])
+            self.assertEqual(len(attempts), 1)
+            self.assertEqual(attempts[0].returncode, 0, attempts[0].stderr)
+
+    def test_status_detects_real_owner_even_on_empty_lock(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            lock = root / "owner.lock"
+            control = Control(root)
+            self.assertFalse(control.status()["owned"])
+            self.assertFalse(lock.exists())
+            for data in (b"", b"existing"):
+                lock.write_bytes(data)
+                with acquire_lease(lock):
+                    self.assertTrue(control.status()["owned"])
+                self.assertFalse(control.status()["owned"])
+                self.assertEqual(lock.read_bytes(), data)
+
+    def test_status_propagates_read_failure_other_than_lock_violation(self):
+        import ctypes
+        from nymph_toolkit.resident import _control
+
+        def deny_read(*args):
+            ctypes.set_last_error(5)
+            return False
+
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "owner.lock").touch()
+            with patch.object(_control._kernel32, "ReadFile", deny_read):
+                with self.assertRaises(OSError) as caught:
+                    Control(root).status()
+            self.assertEqual(caught.exception.winerror, 5)
+
     def _factory(self, root, placements=Placement.LOCAL):
         group, _ = make_group(root / "group", Placement.LOCAL, placements)
         return BrowserLauncher(
