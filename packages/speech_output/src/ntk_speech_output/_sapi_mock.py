@@ -15,7 +15,8 @@ class PreflightMockEngine(MockEngine):
         self._port = port
         self._selected = None
         self._pending = None
-        self._busy = False
+        # 解放を通知した呼出しが戻る前に次のジョブが始まり得る。終了待ちだけで数える。
+        self._in_flight = 0
         self._drained = threading.Event()
 
     async def probe(self):
@@ -27,7 +28,7 @@ class PreflightMockEngine(MockEngine):
 
     def start(self, job, try_commit, emit):
         with self._sequence:
-            if self._busy or self._selected is None:
+            if self._selected is None:
                 return "rejected"
             if super().start(job, try_commit, emit) != "prepared":
                 return "rejected"
@@ -36,25 +37,27 @@ class PreflightMockEngine(MockEngine):
 
     def commit(self):
         with self._sequence:
-            if self.closed or self._busy or self.job is None or self._pending is None:
+            if self.closed or self.job is None or self._pending is None:
                 return False
-            self._busy = True
+            # 同じジョブでは一度だけ照合に進む。次の受付は親の job 解放で決まる。
+            selected, self._pending = self._pending, None
+            self._in_flight += 1
         try:
-            submitted = self._submit()
+            submitted = self._submit(selected)
+            del selected
             # _submit のジョブ参照を落としてから解放する。
             if not submitted and not self.closed and self.job is not None:
                 self.signal("released")
             return submitted
         finally:
             with self._sequence:
-                self._busy = False
-                closing = self.closed
-            if closing:
+                self._in_flight -= 1
+                finish = self.closed and self._in_flight == 0
+            if finish:
                 self._finish_close()
 
-    def _submit(self):
-        job, selected = self.job, self._pending
-        self._pending = None
+    def _submit(self, selected):
+        job = self.job
         current = preflight(job, selected, self._port)
         if self.job is None or self.job.key != job.key:
             return False
@@ -74,7 +77,7 @@ class PreflightMockEngine(MockEngine):
             return True
 
     def _finish_close(self):
-        # 所有者は終了受付時に空いていれば close、処理中なら worker のみ。
+        # 終了受付時に空いていれば close、処理中なら最後に戻る worker が一度だけ実行。
         if self.job is not None and self.close_result == "released":
             self.signal("idle_confirmed", "released")
         self._drained.set()
@@ -83,11 +86,9 @@ class PreflightMockEngine(MockEngine):
         loop = asyncio.get_running_loop()
         limit = loop.time() + (deadline_ns - self.clock()) / 1e9
         with self._sequence:
-            finish = not self.closed and not self._busy
+            finish = not self.closed and self._in_flight == 0
             self.closed = True
-            self._selected = None
-            if finish:
-                self._pending = None
+            self._selected = self._pending = None
         if finish:
             self._finish_close()
 

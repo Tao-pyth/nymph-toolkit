@@ -206,11 +206,16 @@ class WorkerTests(unittest.IsolatedAsyncioTestCase):
                 self.assertFalse(await r.output.stop())
                 self.assertTrue(r.host._gate.quarantined)
                 e.signal.assert_not_called()
+                self.assertEqual((entry.state, entry.stop, entry.reason),
+                                 ("unknown", "unconfirmed", "stop_timeout"))
+                expired = entry.record()
         finally:
             resume.set()
             submitted = await worker
         self.assertFalse(submitted)
-        if not expire:
+        if expire:
+            self.assertEqual(entry.record(), expired)
+        else:
             self.assertTrue(await stop)
             self.assertEqual(entry.state, "cancelled")
             if granted:
@@ -228,7 +233,56 @@ class WorkerTests(unittest.IsolatedAsyncioTestCase):
         await self._stop_during_work(granted=True)
 
     async def test_stop_deadline_while_worker_held(self):
+        # 監視の次の tick より先に close が期限切れを検出する順序を固定する。
+        sleeping = asyncio.Event()
+
+        async def hold_watch(_):
+            sleeping.set()
+            await asyncio.Event().wait()
+
+        self.rig.output._sleep = hold_watch
+        await asyncio.wait_for(sleeping.wait(), 2)
         await self._stop_during_work(granted=True, expire=True)
+
+    async def test_new_request_before_release_callback_returns(self):
+        r = self.rig
+        e = r.engine
+        loop = asyncio.get_running_loop()
+        received, resume = asyncio.Event(), threading.Event()
+        emit = e.emit
+
+        def hold_after_release(event):
+            emit(event)
+            if event.kind == "released":
+                loop.call_soon_threadsafe(received.set)
+                if not resume.wait(3):
+                    raise TimeoutError("release barrier")
+
+        e.emit = hold_after_release
+        self.port.readback.return_value = ("voice", "out-A", "ep-B")
+        first = asyncio.create_task(asyncio.to_thread(e.commit))
+        try:
+            await asyncio.wait_for(received.wait(), 2)
+            rejected = await r.target(self.req)
+            self.assertEqual((rejected["state"], rejected["reason"]), ("failed", "engine_rejected"))
+            self.assertEqual((e.releases, e.submissions), (1, []))
+            self.gate.assert_not_called()
+
+            self.port.readback.return_value = ("voice", "out-A", "ep-A")
+            second = r.select()
+            self.assertNotEqual(second["utterance_id"], self.req["utterance_id"])
+            self.assertEqual((await r.speak(second))["state"], "accepted")
+            self.assertEqual((await r.target(second))["state"], "accepted")
+            self.assertTrue(await asyncio.to_thread(e.commit))
+            self.assertEqual(e.submissions, [e.a])
+        finally:
+            resume.set()
+            started = await first
+        self.assertFalse(started)
+        self.assertEqual(await r.target(self.req), rejected)
+        e.signal("natural_end", "idle_confirmed", "released")
+        self.assertEqual((await r.target(second))["state"], "completed")
+        self.assertEqual((e.starts, e.commits, e.releases), (2, 1, 2))
 
     async def test_readback_only_endpoint_b(self):
         e = self.rig.engine
