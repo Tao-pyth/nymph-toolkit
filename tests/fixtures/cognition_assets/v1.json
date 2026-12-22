@@ -1,0 +1,37 @@
+{
+  "past_lesson": {
+    "revision": 1,
+    "source": "fixture:lesson",
+    "payload": "{\"concepts\":[\"sleep\"],\"fingerprint\":\"044911ef72a6d3efd7773af23d8ae34df5548673df21f2d8ac80db7e113aaad1\",\"record_id\":\"lesson\",\"source_kind\":\"observed\",\"tokens\":[\"\\u732b\",\"\\u306f\",\"\\u7720\\u308b\"]}"
+  },
+  "lesson": {
+    "revision": 2,
+    "source": "fixture:lesson",
+    "occurred_at": "2026-11-23T00:00:00+00:00",
+    "payload": "{\"concepts\":[\"explore\",\"sleep\"],\"fingerprint\":\"044911ef72a6d3efd7773af23d8ae34df5548673df21f2d8ac80db7e113aaad1\",\"record_id\":\"lesson\",\"source_kind\":\"observed\",\"tokens\":[\"\\u732b\",\"\\u306f\",\"\\u7720\\u308b\"]}"
+  },
+  "cycle": {
+    "source": "fixture:sleep-G2",
+    "receipt": "{\"contributions\":[],\"cycle_id\":\"C2\",\"dreams\":[],\"evaluated_ids\":[],\"expired_dream_ids\":[],\"forgotten_ids\":[],\"persona_proposal\":null,\"policy\":\"consolidation-v1\",\"retained_ids\":[\"lesson\"],\"revision\":2,\"source_counts\":{\"dream\":0,\"imagined\":0,\"inferred\":0,\"observed\":1,\"reported\":0}}",
+    "evidence": "[{\"annotation_revision\":2,\"concepts\":[\"explore\",\"sleep\"],\"fingerprint\":\"044911ef72a6d3efd7773af23d8ae34df5548673df21f2d8ac80db7e113aaad1\",\"record_id\":\"lesson\",\"source_kind\":\"observed\",\"tokens\":[\"\\u732b\",\"\\u306f\",\"\\u7720\\u308b\"]}]"
+  },
+  "jp1": {
+    "revision": 1,
+    "source": "fixture:jp1",
+    "payload": "{\"base_forms\":[\"\\u306d\\u3053\"],\"concepts\":[],\"fingerprint\":\"90557020652e2566c9febf7da9c2b988837bf86bcf6b4352179b4df228b4e199\",\"record_id\":\"jp1\",\"source_kind\":\"observed\",\"tokens\":[\"\\u732b\"]}",
+    "reviews": [
+      {
+        "candidate_id": "teach",
+        "learning": "{\"fingerprint\":\"90557020652e2566c9febf7da9c2b988837bf86bcf6b4352179b4df228b4e199\",\"record_id\":\"jp1\",\"sequence\":1}",
+        "payload": "{\"expected_revision\":null,\"reason\":\"unknown_word\",\"sample\":{\"base_forms\":[\"\\u732b\"],\"concepts\":[],\"fingerprint\":\"90557020652e2566c9febf7da9c2b988837bf86bcf6b4352179b4df228b4e199\",\"record_id\":\"jp1\",\"source_kind\":\"observed\",\"tokens\":[\"\\u732b\"]},\"source\":\"fixture:jp1\",\"text\":\"\\u732b\"}",
+        "status": "approved"
+      },
+      {
+        "candidate_id": "update",
+        "learning": "{\"command_id\":\"ntk-review:2937013f2181810606b2a799b05bda2849f3e369a20982a4138f0e0a55984ce4\",\"record_id\":\"jp1\",\"revision\":1,\"status\":\"applied\"}",
+        "payload": "{\"expected_revision\":0,\"reason\":\"teacher_correction\",\"sample\":{\"base_forms\":[\"\\u306d\\u3053\"],\"concepts\":[],\"fingerprint\":\"90557020652e2566c9febf7da9c2b988837bf86bcf6b4352179b4df228b4e199\",\"record_id\":\"jp1\",\"source_kind\":\"observed\",\"tokens\":[\"\\u732b\"]},\"source\":\"fixture:jp1\",\"text\":\"\\u732b\"}",
+        "status": "approved"
+      }
+    ]
+  }
+}
