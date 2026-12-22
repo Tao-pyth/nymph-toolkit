@@ -14077,6 +14077,16 @@ Windows / CPython 3.13.17 では、実際のハンドルで `diagnostics.json` �
 - 子プロセス異常終了をRuntimeが認識した場合の `failed` と、所有側のプロセスが結果を書かずに終了した場合の `unconfirmed` を比較する。停止未確認では、現在の起動IDを明示するまで開始を拒否する。
 - Windowsサインイン時の自動起動は別の受入。実サインインの有効・無効、別の診断配信と終了の証拠を記録する。
 
+<a id="status-owner-probe"></a>
+
+### 状態照会と手動起動の競合（[#255](https://github.com/Tao-pyth/nymph-toolkit/issues/255)・[PR #360](https://github.com/Tao-pyth/nymph-toolkit/pull/360)）
+
+停止後の空の `owner.lock` を `status` が閉じる直前に、別プロセスで `run` を開始した。修正前は照会自身が先頭1バイトを排他ロックし、常駐所有者がいなくても `already_owned`（終了3）を返した。制御JSONの共有競合（`docs/validation/v1.17-resident-control-sharing.md`）（終了2）とは別に再現した。#348・#285 の失敗時の競合相手は不明で、同一原因かは未確定。
+
+修正後は照会側が `ReadFile` で同じ範囲を読み、WinError 33 の場合だけ所有中と判定する。ファイルがなければ作成せず、他の読取エラーは呼出元に返す。隔離したWindows環境で同じ順序の起動が成功し、実所有中の二重起動は終了3、停止後は非所有・`stopped` となった。
+
+[旧head `8915261` のCI](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/50746020870) は基点 `d851678` とのテストマージ `607b53f` で実行した。WindowsのCPython 3.12〜3.15で、通常環境と隔離wheelの常駐関連試験が各18件成功した。基点 `173ab7f` への追従と本記録の追記を含む候補は、この記録の作成時点でCI・独立再レビュー未実施。
+
 ---
 
 <a id="section-146"></a>
@@ -15776,6 +15786,7 @@ v1.4 PR #131へ積み重ねたAgencyの開発候補。親#15・子#132〜#136・
 - Windowsでプロファイルごとの常駐所有、起動・停止結果の記録、異常や未確認の起動に対する明示照合を追加。ADR 0059（`docs/adr/0059-v1.17-resident-owner.md`）
 - Windowsユーザーのサインイン起動を明示設定し、状態・停止・診断配信を操作する常駐コマンドを追加。ADR 0060（`docs/adr/0060-v1.17-resident-signin.md`）
 - Windows常駐の所有者・制御JSON読込時に共有拒否を有限再試行し、持続するアクセス拒否を状態不在と混同しない。ADR 0065（`docs/adr/0065-v1.17-resident-control-sharing.md`）
+- Windows常駐の `status` が所有ロックを一時取得し、同時に実行した `run` を誤って拒否する競合を修正した。実際に所有中の二重起動は引き続き拒否する。#255 の検証（`docs/validation/v1.17-resident-owner.md#status-owner-probe`）
 - アダプタZIPのマニフェスト検査、対応環境の確認、検証済みZIPと展開データの保存を追加。ADR 0061（`docs/adr/0061-v1.17-adapter-zip-catalog.md`）
 - `ntk.toml` によるアダプタ選択、起動前の依存先・設定照合と前回の構成との差分を追加。ADR 0062（`docs/adr/0062-v1.17-adapter-composition-plan.md`）
 - 検証済みのアダプタを選択してRuntimeを起動し、成功後の `ntk.lock` から同じZIPを再現する入口を追加。ADR 0063（`docs/adr/0063-v1.17-adapter-composition-start.md`）
