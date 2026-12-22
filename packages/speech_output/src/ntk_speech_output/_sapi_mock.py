@@ -1,6 +1,10 @@
-"""SO-03 の無音 worker。投入とイベント配送は SO-02 の模擬エンジンを使う。"""
+"""SO-03 の無音 worker。許可は SO-02、通知は模擬エンジンの系列を使う。"""
 
 # SPDX-License-Identifier: Apache-2.0
+import asyncio
+import threading
+from dataclasses import replace
+
 from ._sapi_preflight import Port, preflight
 from .mock import MockEngine
 
@@ -11,36 +15,88 @@ class PreflightMockEngine(MockEngine):
         self._port = port
         self._selected = None
         self._pending = None
+        self._busy = False
+        self._drained = threading.Event()
 
     async def probe(self):
         inventory = self._port.inventory()
-        if self.job is None:
-            self._selected = inventory
+        with self._sequence:
+            if not self.closed and self.job is None:
+                self._selected = inventory
         return inventory.probe
 
     def start(self, job, try_commit, emit):
-        if self._selected is None or super().start(job, try_commit, emit) != "prepared":
-            return "rejected"
-        # 引受け時の対応表を固定。機器操作は commit を進める worker だけで行う。
-        self._pending = self._selected
-        return "prepared"
+        with self._sequence:
+            if self._busy or self._selected is None:
+                return "rejected"
+            if super().start(job, try_commit, emit) != "prepared":
+                return "rejected"
+            self._pending = self._selected
+            return "prepared"
 
     def commit(self):
         with self._sequence:
-            job, selected = self.job, self._pending
-            self._pending = None
-        if job is None or selected is None:
-            return False
+            if self.closed or self._busy or self.job is None or self._pending is None:
+                return False
+            self._busy = True
+        try:
+            submitted = self._submit()
+            # _submit のジョブ参照を落としてから解放する。
+            if not submitted and not self.closed and self.job is not None:
+                self.signal("released")
+            return submitted
+        finally:
+            with self._sequence:
+                self._busy = False
+                closing = self.closed
+            if closing:
+                self._finish_close()
 
+    def _submit(self):
+        job, selected = self.job, self._pending
+        self._pending = None
         current = preflight(job, selected, self._port)
         if self.job is None or self.job.key != job.key:
             return False
         if current is None:
-            self.signal("rejected_before_submit", "released")
+            self.signal("rejected_before_submit")
             return False
-        # 親の commit が try_commit を一度だけ呼び、allow_once のときだけ投入する。
-        self.inventory = current
-        if super().commit():
+        # 台帳を取る折返しは排他外。許可後の模擬投入と close の先着をここで決める。
+        if self.closed or self.try_commit(job.key, current) != "allow_once":
+            return False
+        with self._sequence:
+            if self.closed:
+                return False
+            self.inventory = current
+            self.commits += 1
+            self.submissions.append(job.device_id)
+            self.job = replace(job, text="")
             return True
-        self.signal("released")
-        return False
+
+    def _finish_close(self):
+        # 所有者は終了受付時に空いていれば close、処理中なら worker のみ。
+        if self.job is not None and self.close_result == "released":
+            self.signal("idle_confirmed", "released")
+        self._drained.set()
+
+    async def close(self, deadline_ns):
+        loop = asyncio.get_running_loop()
+        limit = loop.time() + (deadline_ns - self.clock()) / 1e9
+        with self._sequence:
+            finish = not self.closed and not self._busy
+            self.closed = True
+            self._selected = None
+            if finish:
+                self._pending = None
+        if finish:
+            self._finish_close()
+
+        # 共通時計の期限と、仮想時計が止まった場合の実待機上限を両方守る。
+        while not self._drained.is_set():
+            remaining = min((deadline_ns - self.clock()) / 1e9, limit - loop.time())
+            if remaining <= 0:
+                return "uncertain"
+            await asyncio.sleep(min(remaining, .005))
+        if self.clock() > deadline_ns or loop.time() > limit:
+            return "uncertain"
+        return self.close_result

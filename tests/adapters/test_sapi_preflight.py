@@ -2,6 +2,7 @@
 
 # SPDX-License-Identifier: Apache-2.0
 import asyncio
+import threading
 import unittest
 from dataclasses import replace
 from unittest.mock import Mock, call
@@ -168,3 +169,101 @@ class WorkerTests(unittest.IsolatedAsyncioTestCase):
         self.gate.assert_called_once_with(key, self.selected.probe)
         self.assertEqual((e.submissions, e.releases), ([], 1))
         self.assertEqual((await self.rig.target(self.req))["state"], "cancelled")
+
+    async def _stop_during_work(self, *, granted, expire=False):
+        r = self.rig
+        e = r.engine
+        entry = r.host._gate.slot.entry
+        loop = asyncio.get_running_loop()
+        paused, resume = asyncio.Event(), threading.Event()
+        e.signal = Mock(wraps=e.signal)
+
+        def pause(value):
+            loop.call_soon_threadsafe(paused.set)
+            if not resume.wait(3):
+                raise TimeoutError("worker barrier")
+            return value
+
+        if granted:
+            e.try_commit = lambda key, probe: pause(self.gate(key, probe))
+        else:
+            self.port.readback.side_effect = lambda: pause(("voice", "out-A", "ep-A"))
+
+        worker = asyncio.create_task(asyncio.to_thread(e.commit))
+        try:
+            await asyncio.wait_for(paused.wait(), 2)
+            self.assertEqual(entry.committed is not None, granted)
+            stop = asyncio.create_task(r.output.stop())
+            await asyncio.sleep(0)  # stop が close の待機に入るまで進める
+            self.assertEqual(e.stops, 1)
+            self.assertEqual((e.releases, e.submissions), (0, []))
+            e.signal.assert_not_called()
+            self.assertFalse(stop.done())
+            if expire:
+                r.clock.advance(1001)
+                with self.assertRaisesRegex(RuntimeError, "speech.cleanup_unconfirmed"):
+                    await stop
+                self.assertFalse(await r.output.stop())
+                self.assertTrue(r.host._gate.quarantined)
+                e.signal.assert_not_called()
+        finally:
+            resume.set()
+            submitted = await worker
+        self.assertFalse(submitted)
+        if not expire:
+            self.assertTrue(await stop)
+            self.assertEqual(entry.state, "cancelled")
+            if granted:
+                self.assertEqual(entry.stop, "confirmed")
+        self.assertEqual((e.submissions, e.releases), ([], 1))
+        self.assertIsNone(e.job)
+        self.assertIsNone(e.emit)
+        self.assertIsNone(e.try_commit)
+        self.assertEqual(await r.output.stop(), not expire)
+
+    async def test_stop_in_readback(self):
+        await self._stop_during_work(granted=False)
+
+    async def test_stop_after_allow_before_submit(self):
+        await self._stop_during_work(granted=True)
+
+    async def test_stop_deadline_while_worker_held(self):
+        await self._stop_during_work(granted=True, expire=True)
+
+    async def test_readback_only_endpoint_b(self):
+        e = self.rig.engine
+        entry = self.rig.host._gate.slot.entry
+        self.port.readback.return_value = ("voice", "out-A", "ep-B")
+        self.assertFalse(await asyncio.to_thread(e.commit))
+        self.port.configure.assert_called_once_with("voice", "out-A")
+        self.gate.assert_not_called()
+        self.assertIsNone(entry.committed)
+        self.assertEqual((e.submissions, e.releases, entry.state), ([], 1, "failed"))
+
+    async def _invalidate_before_gate(self, cause):
+        r = self.rig
+        e = r.engine
+        entry = r.host._gate.slot.entry
+        final = replace(self.selected, probe=replace(e.inventory))
+        self.port.inventory.side_effect = [self.selected, final]
+
+        def invalidate(key, probe):
+            self.assertIs(probe, final.probe)
+            if cause == "device_lost":
+                r.host.observe(replace(probe, devices=(probe.devices[1],), inventory_revision=2))
+            else:
+                r.issue("cancel", utterance_id=key.utterance_id)
+            return self.gate(key, probe)
+
+        e.try_commit = invalidate
+        self.assertFalse(await asyncio.to_thread(e.commit))
+        self.gate.assert_called_once_with(entry.key, final.probe)
+        self.assertEqual((entry.state, entry.cause), ("cancelled", cause))
+        self.assertIsNone(entry.committed)
+        self.assertEqual((e.submissions, e.releases), ([], 1))
+
+    async def test_cancel_before_gate(self):
+        await self._invalidate_before_gate("user_cancel")
+
+    async def test_device_lost_before_gate(self):
+        await self._invalidate_before_gate("device_lost")
