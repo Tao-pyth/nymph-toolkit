@@ -1,11 +1,13 @@
 """SO-03 / ADR 0082 T10。架空の列挙・設定・読み戻しだけを使う。"""
 
 # SPDX-License-Identifier: Apache-2.0
+import asyncio
 import unittest
 from dataclasses import replace
 from unittest.mock import Mock, call
 
-from tests.adapters.test_speech_output import Rig, fresh
+from tests.adapters.test_speech_output import Host, PLAN, Rig, fresh
+from ntk_speech_output._sapi_mock import PreflightMockEngine
 from ntk_speech_output._sapi_preflight import Inventory, Port, preflight
 
 
@@ -110,3 +112,59 @@ class PreflightTests(unittest.IsolatedAsyncioTestCase):
                     self.port.configure.assert_not_called()
                 else:
                     self.port.configure.assert_called_once_with("voice", "out-A")
+
+
+class WorkerTests(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self):
+        self.rig = r = Rig()
+        self.port = Mock(spec_set=Port)
+        r.engine = e = PreflightMockEngine(r.clock, self.port)
+        r.host = Host(PLAN, e, r.clock)
+        self.selected = Inventory(e.inventory, ((e.voice, "voice"),),
+                                  ((e.a, "out-A", "ep-A"), (e.b, "out-B", "ep-B")))
+        self.port.inventory.return_value = self.selected
+        self.port.readback.return_value = ("voice", "out-A", "ep-A")
+        await r.start()
+        self.addAsyncCleanup(r.output.stop)
+        self.req = await r.begin()
+        self.port.configure.assert_not_called()
+        self.gate = Mock(wraps=e.try_commit)
+        e.try_commit = self.gate
+
+    async def test_selected_once(self):
+        e = self.rig.engine
+        live = replace(self.selected, outputs=self.selected.outputs[::-1],
+                       probe=replace(e.inventory))
+        self.port.inventory.return_value = live
+        self.assertTrue(await asyncio.to_thread(e.commit))
+        self.assertFalse(await asyncio.to_thread(e.commit))
+        self.port.configure.assert_called_once_with("voice", "out-A")
+        self.gate.assert_called_once_with(e.job.key, live.probe)
+        self.assertIs(self.gate.call_args.args[1], live.probe)
+        self.assertEqual(e.submissions, [e.a])
+        e.signal("natural_end", "idle_confirmed", "released")
+
+    async def test_endpoint_changed_after_configuration(self):
+        e = self.rig.engine
+        a, b = self.selected.outputs
+        changed = replace(self.selected, outputs=((a[0], a[1], "other"), b))
+        self.port.inventory.side_effect = [self.selected, changed]
+        self.assertFalse(await asyncio.to_thread(e.commit))
+        self.port.configure.assert_called_once_with("voice", "out-A")
+        self.gate.assert_not_called()
+        self.assertEqual((e.submissions, e.releases), ([], 1))
+        self.assertEqual((await self.rig.target(self.req))["state"], "failed")
+
+    async def test_cancel_during_readback(self):
+        e = self.rig.engine
+        key = e.job.key
+
+        def cancel():
+            self.rig.issue("cancel", utterance_id=key.utterance_id)
+            return ("voice", "out-A", "ep-A")
+
+        self.port.readback.side_effect = cancel
+        self.assertFalse(await asyncio.to_thread(e.commit))
+        self.gate.assert_called_once_with(key, self.selected.probe)
+        self.assertEqual((e.submissions, e.releases), ([], 1))
+        self.assertEqual((await self.rig.target(self.req))["state"], "cancelled")
