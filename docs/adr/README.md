@@ -16,7 +16,7 @@ ADRは設計判断の根拠と履歴を保存する。初稿の記録日は2026�
 | #172 Discord（v1.10） | [0038](0038-v1.10-sleep-cycle-and-voice.md) D4〜8。[0040](0040-discord-bot-acceptance.md) は追加実機確認の要否を更新。同意・保持・停止は維持。#340〜342 の [0080](0080-discord-consent-and-data-policy.md) は後続方針 | [B10の判断と実測](../validation/v1.10.md)・[セッション](../../tests/adapters/test_voice_session.py) |
 
 - **採用と実装の差**　[0056](0056-v1.17-input-candidate-ledger.md)（#238・287）と [0053](0053-v1.15-japanese-dialogue.md)（#305・306）の12月16日追補は方針採用。[合成再現・仮想比較](../validation/candidate-expiry-dialogue-evidence.md)と実装後の受入を分ける。発話は [0082](0082-speech-output-adapter.md) §5・7 と [#351 の無音モック](../../packages/speech_output/README.md)を照合し、Windows実機受入と分ける。
-- **現在の検討案（設計資料）**　0044の将来配分、0045の更新例、0078の12月4日案は、後続で採用した部分だけを適用する。[0079](0079-metacognition-foundation-proposal.md) は12月8日追補のCWU計測原則と[12月21日追補のMC-01の設計方針・先行試作範囲・合成試験の判定](0079-metacognition-foundation-proposal.md#mc-01-synthetic)を採用。他の方式・係数・公開契約は提案。
+- **現在の検討案（設計資料）**　0044の将来配分、0045の更新例、0078の12月4日案は、後続で採用した部分だけを適用する。[0079](0079-metacognition-foundation-proposal.md) は12月8日追補のCWU計測原則と[12月21日追補のMC-01の設計方針・先行試作範囲・合成試験の判定](0079-metacognition-foundation-proposal.md#mc-01-synthetic)を採用。12月23日には、MC-03の最短体験範囲の判定（同長時の代表選択と参照保持、最短確認と予算内近似の区別）と、MC-04の頻度・連続反復の完全一致と欠測の扱いを採用した。他の方式・係数・公開契約は提案。
 - **履歴・置換済み**　0003の「Core経由のみ」「緩和は未採用」は0015で置換。0017の選定担当の未決は0018で解消し、0018時点のAPI案は0019で具体化した。
 
 ## ADR一覧と後続判断
