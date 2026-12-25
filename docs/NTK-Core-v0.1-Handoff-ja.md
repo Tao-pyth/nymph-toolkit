@@ -9978,6 +9978,22 @@ placement = "process"
 
 <a id="adapter-standard-decisions"></a>
 
+#### 教師入力の個別配布（2026年12月22日採用）
+
+[B20-01の採用記録（#292）](https://github.com/Tao-pyth/nymph-toolkit/issues/292#issuecomment-7983169329)に従い、教師入力の三つの入口を独立した公式ZIPに分ける。基本教示だけを使う構成では、出来事照合と教材レビューの導入を求めない。旧IDは公式構成例（`examples/interaction_setup.py`）の値で、利用者が選んだモジュールID・実行配置・接続先を維持する。
+
+| ZIP | 旧ID | 提供契約 | 必須の接続先 |
+|---|---|---|---|
+| 基本教示（`docs/adr/0048-v1.13-teacher-input.md`） | `teacher` | `ntk.teacher.input/1` | `ntk.cognition.japanese/1` を提供するCognition |
+| 出来事照合（`docs/adr/0052-v1.14-event-alignment.md`） | `alignment` | `ntk.teacher.event_alignment/1` | Memory、観測提供元、照合を有効にしたCognition |
+| 教材レビュー（`docs/adr/0054-v1.16-japanese-review.md`） | `review` | `ntk.teacher.japanese_review/1` | `ntk.cognition.japanese.review/1` を提供するCognition |
+
+出来事照合は原文と観測を読み取り専用で照合する。観測を保存する出来事入力は別の移行対象とする。Memoryの原文・出典・観測と、Cognitionの教材・訂正履歴・レビュー候補・判断を既存の保存先で維持する。
+
+B18・B19の統合後に共通部品・同梱状況・ビルド・配布索引を再照合する。最初に基本教示だけを移し、ほかの二つの旧入口は各移行まで残す。選択したZIPや必須契約が欠ける構成は起動前に理由を示して拒否し、旧実装へ自動で切り替えない。
+
+旧構成と通常wheel＋選択ZIPで同じ合成例を比較する。実装の重複、旧ID・契約・接続先の不一致、再起動後の注釈や根拠を含む保存データの差異、未選択機能の必須化、依存不足の見逃しがあれば移行を止める。移行実装・受入・公開は未完了。
+
 ### 作者向け規格と配布規格を決める時期
 
 2026年12月3日のユーザー指示により、第三者が公開資料と雛形でアダプタを作成・配布できることを各候補版の目標に加える。公式の開発元は同一リポジトリの `packages/<配布ディレクトリ>/` とし、自作者は自分のリポジトリで試せる。開発元の `pyproject.toml`・`src/<import名>/`・`tests/` の構成と、利用者に渡すZIPの構成は別々に説明する。 ソース配置案（`docs/architecture.md`） · 作者向けの受入案（`docs/acceptance.md#adapter-development-acceptance`）
