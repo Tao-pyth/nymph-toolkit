@@ -188,6 +188,8 @@ class Output:
                 await asyncio.gather(self._watcher, return_exceptions=True)
             with g.lock:
                 if not self.released:
+                    # close が監視より先に期限超過を検出した場合も、消去前に停止結果を確定する。
+                    g.tick()
                     g._isolate()
                 g.clear()
                 g.slot = None
