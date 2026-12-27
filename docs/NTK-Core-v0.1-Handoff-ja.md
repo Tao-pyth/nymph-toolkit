@@ -845,13 +845,13 @@ v1.5は親#15・子#132〜#136を先行登録し、ADR 0032（`docs/adr/0032-v1.
 
 ## NTK 契約・利用ガイド
 
-**Nymph Toolkit / 対象 v1.17.0（開発候補） / 公開版 v1.13.0 / 2026-12-27**
+**Nymph Toolkit / 対象 v1.17.0（開発候補） / 公開版 v1.16.0 / 2026-12-27**
 
 ### この資料で分かること
 
 NTKは人工人格Nymphの成長を支えるPython基盤です。本書は導入担当者と開発担当者に向けて、Coreと接続契約、記憶・学習・短い対話、活動と睡眠、外部入力の使い方と制約をまとめます。
 
-**Nymphが活動を決め、Coreが実行を管理します。** Agencyの活動循環・特性反映とSleepの初期統合を含みます。自然な会話や人格を備えたNymph全体は未完成です。Cognitionは注釈付きの例から学びます。v1.13.0の日本語分節は、教師が与える語の区切りと基本形を使います。
+**Nymphが活動を決め、Coreが実行を管理します。** Agencyの活動循環・特性反映とSleepの初期統合を含みます。自然な会話や人格を備えたNymph全体は未完成です。Cognitionは注釈付きの例から学びます。v1.13.0で加わった日本語分節は、教師が与える語の区切りと基本形を使います。
 
 | 読みたい内容 | 章 |
 |---|---|
@@ -862,7 +862,7 @@ NTKは人工人格Nymphの成長を支えるPython基盤です。本書は導入
 | 導入・実行例・開発者向けAPI | 19〜23 |
 | 適用範囲・検証・参照先 | 24 |
 
-**公開版v1.13.0**で22例を試せます。日本語の分節と教師入力に加え、Runtimeライブ診断と、利用者が送信を許可した本文の実AI前処理を収録します。**Discord Bot確認はクリア**。ADR 0040（`docs/adr/0040-discord-bot-acceptance.md`）
+**公開版v1.16.0**には予定表や教師による教材審査を含む23本の実行例があります。実AI前処理で送信するのは、利用者が許可した本文だけです。18T〜18Xは**未公開のv1.17.0開発候補**の機能です。**Discord Bot確認はクリア**。ADR 0040（`docs/adr/0040-discord-bot-acceptance.md`）
 
 本書の「契約」はAPIの入力・結果・状態・失敗・責任分担を指します。v1.0で確立した6区分の共通契約を維持し、業務ごとの契約を追加しています。正確な署名はAPI一覧（`docs/api-reference.md`）、意味はCore API（`docs/core-api.md`）と各機能ガイドを参照してください。
 
@@ -892,7 +892,7 @@ flowchart TB
 | 活動の時刻監視、変更と状態通知 | 活動内容・優先度・終了・再開の判断 |
 | 保存と障害通知、後処理を待つ仕組み | 安全な中断点、所有する資源の解放 |
 
-v1.13.0はCore・Contracts、Memory、Document、Cognition、日本語分節・教師入力、Text Interaction、Web、Agency、Persona、Sleep、音声、入力候補、Runtimeライブ診断を同梱します。
+v1.16.0はCore・Contracts、Memory、Document、Cognition、日本語分節・教師入力・教材審査、予定表・短い対話、Text Interaction、Web、Agency、Persona、Sleep、音声、入力候補、Runtimeライブ診断を同梱します。
 
 <!-- pagebreak -->
 
@@ -1387,7 +1387,7 @@ flowchart TB
 | concepts / support_ratio | 語とラベルを共に含む例の割合。真偽・理解の確率ではない |
 | source_counts / evidence | 出典区分、Memory ID・fingerprint・学習sequence |
 
-この学習方式では語の区切りと概念ラベルを教師情報として渡します。v1.13.0の日本語分節は18Mを参照してください。Cognitionガイド（`docs/cognition.md`）
+この学習方式では語の区切りと概念ラベルを教師情報として渡します。v1.13.0で加わった日本語分節は18Mを参照してください。Cognitionガイド（`docs/cognition.md`）
 
 <!-- pagebreak -->
 
@@ -1777,7 +1777,7 @@ Windowsのサインイン時にサンプル画面を開くには、ランチャ�
 
 ### 18M Cognitionで日本語の短文を区切る
 
-v1.13.0では、要求側がMemoryに保存した短文を使って、日本語の表層形と基本形を教えられます。
+v1.13.0から、要求側がMemoryに保存した短文を使って、日本語の表層形と基本形を教えられます。
 
 ```mermaid
 flowchart LR
@@ -1832,7 +1832,7 @@ flowchart TB
 
 ### 18O ローカル予定表の登録と照会
 
-v1.14の開発候補は、利用者が指定した予定の開始・終了時刻をローカルのSQLiteに保存します。
+v1.14.0から、利用者が指定した予定の開始・終了時刻をローカルのSQLiteに保存できます。
 
 ```mermaid
 flowchart LR
@@ -1860,7 +1860,7 @@ flowchart LR
 
 ### 18P 教師語彙と助詞から短文の構造を読む
 
-v1.14開発候補は、教師の語彙と明示した述語情報を使い、短文の行為者、対象、行為、時制、否定を照会できます。
+v1.14.0から、教師の語彙と明示した述語情報を使い、短文の行為者、対象、行為、時制、否定を照会できます。
 
 ```mermaid
 flowchart LR
@@ -1887,7 +1887,7 @@ Cognitionに `japanese_predicates` を設定し、`ntk.cognition.japanese.struct
 
 ### 18Q 出典付き観測と短文を照合する
 
-教師が選んだ原文と観測を、Cognitionが行為者・対象・行為・否定で照合します。
+v1.14.0から、教師が選んだ原文と観測を、Cognitionが行為者・対象・行為・否定で照合します。
 
 ```mermaid
 flowchart LR
@@ -1914,7 +1914,7 @@ flowchart LR
 
 ### 18R 短い対話で発話を参照する
 
-テキスト対話アダプタに会話ID、ターン番号、発話を渡します。Cognitionは同じ会話の発話を調べ、質問に応じて行為者や対象を絞ります。
+v1.15.0から、テキスト対話アダプタに会話ID、ターン番号、発話を渡せます。Cognitionは同じ会話の発話を調べ、質問に応じて行為者や対象を絞ります。
 
 ```mermaid
 flowchart LR
@@ -1941,7 +1941,7 @@ flowchart LR
 
 ### 18S 教師が教材の採否を決める
 
-提出者は、未知語や注釈を見直したい文の原文IDと、提案する表層形・基本形を送ります。教師は原文の出典、理由、訂正の想定版を確かめます。
+v1.16.0では、提出者が未知語や注釈を見直したい文の原文IDと、提案する表層形・基本形を送ります。教師は原文の出典、理由、訂正の想定版を確かめます。
 
 ```mermaid
 flowchart LR
@@ -1970,7 +1970,7 @@ flowchart LR
 
 ### 18T 入力候補の来歴と採用を確認する
 
-前処理で準備した文書・対話の入力候補を台帳に置きます。項目の由来、出典、設定版、モデルIDを候補IDで照会できます。
+v1.17.0開発候補では、前処理で準備した文書・対話の入力候補を台帳に置きます。項目の由来、出典、設定版、モデルIDを候補IDで照会できます。
 
 ```mermaid
 flowchart LR
@@ -2101,7 +2101,7 @@ flowchart LR
 
 初期化に成功した構成を `ntk.lock` に記録します。自作Calendarと公式Documentの実行例（`docs/adapter-zip.md#adapter-start`）で、2つのZIPを選んで起動できます。
 
-公式Documentは `ntk-document-1.17.0.zip` を利用します。従来のモジュールID、Memoryの接続先とDB、入力先を移行後も使えます。
+v1.17.0開発候補の公式Documentは `ntk-document-1.17.0.zip` を利用します。従来のモジュールID、Memoryの接続先とDB、入力先を移行後も使えます。
 
 導入と構成（`docs/adapter-zip.md`）・起動と再現（`docs/adapter-zip.md#adapter-start`）・Documentの移行（`docs/document.md`）
 
@@ -2111,12 +2111,12 @@ flowchart LR
 
 CPython 3.12以上を用意します。現行版で検証済みなのはWindows／Linux × CPython 3.12〜3.15です。実行時の外部Python依存はありません。導入するwheelと実行例の版を揃えます。
 
-1. [v1.13.0 Release](https://github.com/Tao-pyth/nymph-toolkit/releases/tag/v1.13.0)からwheel・sdist・SHA256SUMSを取得し、ハッシュを照合します。
+1. [v1.16.0 Release](https://github.com/Tao-pyth/nymph-toolkit/releases/tag/v1.16.0)からwheel・sdist・SHA256SUMSを取得し、ハッシュを照合します。
 2. 新しいvenvへwheelを通常インストールします。wheelには実行例が含まれないため、同版sdistのexamplesを使います。
-3. 導入した版が1.13.0、import元がvenvのsite-packagesであることを確認します。
+3. 導入した版が1.16.0、import元がvenvのsite-packagesであることを確認します。
 4. Runtimeから順に例を実行し、出力と終了コードを確認します。
 
-コマンド一式は通常導入ガイド（`docs/getting-started.md`）にあります。開発用の`pip install -e .`は作業ツリーを読む方式で、公開wheelの通常導入とは分けます。
+通常導入ガイド（`docs/getting-started.md`）の例はv1.13.0です。ファイル名と版の確認には1.16.0を使います。開発用の `pip install -e .` は作業ツリーを読みます。
 
 **v1.19以降の更新**。Core・Contracts・同梱Subsystemは本体を、個別配布されたアダプタは対象のZIPを更新します。どちらも互換修正はpatch、互換機能追加はminor、非互換変更はmajorです。更新時はReleaseで対象の配布物と版、対応本体版、検証済みの組み合わせを確認します。採番と公開記録（`docs/release.md#distribution-versioning`）
 
@@ -2137,7 +2137,7 @@ CPython 3.12以上を用意します。現行版で検証済みなのはWindows�
 
 ### 19A 学習・入力・活動判断を試す
 
-公開版v1.13.0の22例には、Runtime診断と教師入力の実行例も含まれます。
+公開版v1.16.0では `python examples/teacher_input_demo.py --review` で教材審査を試せます。
 
 | 実行例 | 確認できること |
 |---|---|
@@ -2153,13 +2153,14 @@ CPython 3.12以上を用意します。現行版で検証済みなのはWindows�
 | voice_audio_demo.py | 外部接続なしの合成PCM特徴検証 |
 | input_candidate_demo.py | 2方式の準備・実Memoryへの明示保存 |
 | runtime_diagnostics_demo.py | 状態照会と固定天気。同じ画面でRuntime起動・活動操作 |
-| teacher_input_demo.py | 原文ID付き教示・訂正・注釈照会・日本語分節 |
+| teacher_input_demo.py | 原文ID付き教示・訂正・注釈照会・分節、観測照合・対話・教材審査 |
+| calendar_demo.py | 予定の登録と照会、空き時間の選択と活動実行 |
 
 例は説明用の明示教材・観測・特性を使います。自由会話や一般的意味理解の完成を示すものではありません。通常の例は後処理を終えて終了し、一時保存先も削除します。Textの対話モードは明示JSON指示を受け付けます。
 
 Coreの状態が変わったことと、Agencyが命令適用を確認したことは別の観測です。再開の例ではRUNNINGとappliedの両方を待ちます。保存結果が不明ならIDで照会し、再起動後に活動を自動再登録しません。
 
-実行コマンド・期待出力・履歴保持は実行例ガイド（`docs/tutorials.md`）、開発環境と配布検証は開発手順（`docs/development.md`）を参照してください。
+v1.13.0の実行例ガイド（`docs/tutorials.md`）・予定表の操作（`docs/local-calendar.md`）・開発手順（`docs/development.md`）
 
 <!-- pagebreak -->
 
@@ -2194,7 +2195,7 @@ asyncio.run(main())
 
 この例はイベントループをasyncio.runで作ります。既存のasyncioアプリに組み込む場合は、そのループ内からstart・wait・stopをawaitします。ブロッキングI/Oや長いCPU処理をそのままループへ置くと、他の処理の進行にも影響します。
 
-公開版には22例があります。通常例は後処理後に終了します。Text例の対話モードは明示コマンドを受け付けます。常駐の自律実行は今後の開発項目です。機能を増やす段階ではRegistry（`docs/registry.md`）でGroupの構成を、Connections（`docs/connections.md`）で契約宣言と接続を確認します。別プロセス化する場合はHybridGroup（`docs/hybrid.md`）のfactoryと共有環境を使います。
+公開版には23例があります。通常例は後処理後に終了します。Text例の対話モードは明示コマンドを受け付けます。常駐の自律実行は今後の開発項目です。機能を増やす段階ではRegistry（`docs/registry.md`）でGroupの構成を、Connections（`docs/connections.md`）で契約宣言と接続を確認します。別プロセス化する場合はHybridGroup（`docs/hybrid.md`）のfactoryと共有環境を使います。
 
 <!-- pagebreak -->
 
@@ -2269,7 +2270,7 @@ Registryの`available`、稼働報告の`state`、受付の`accepting`、接続�
 
 ### 24 適用範囲・検証状況・参照先
 
-公開v1.13.0は22例です。v1.12.0で追加したResponses APIは、固定の合成文書7ケースの抽出で21件合格し、重大な誤りと処理失敗は0件でした。[受入 #198](https://github.com/Tao-pyth/nymph-toolkit/issues/198#issuecomment-7350527593)・Runtime診断（`docs/acceptance.md#ld-runtime-diagnostics`）
+公開版v1.16.0は23例です。v1.12.0で追加したResponses APIは、固定の合成文書7ケースの抽出で21件合格し、重大な誤りと処理失敗は0件でした。[受入 #198](https://github.com/Tao-pyth/nymph-toolkit/issues/198#issuecomment-7350527593)・Runtime診断（`docs/acceptance.md#ld-runtime-diagnostics`）
 
 | 導入時に確認する点 | 現在の扱い |
 |---|---|
@@ -2291,7 +2292,7 @@ Registryの`available`、稼働報告の`state`、受付の`accepting`、接続�
 
 手順は導入（`docs/getting-started.md`）・実行例（`docs/tutorials.md`）・問題解決（`docs/troubleshooting.md`）、契約はCore API（`docs/core-api.md`）・API一覧（`docs/api-reference.md`）、判断はADR索引（`docs/adr/README.md`）、証拠はB00（`docs/validation/v1.0.md`）・B01（`docs/validation/v1.1.md`）・B02（`docs/validation/v1.2.md`）・B03（`docs/validation/v1.3.md`）・B04（`docs/validation/v1.4.md`）・B05（`docs/validation/v1.5.md`）・B06（`docs/validation/v1.6.md`）・B07（`docs/validation/v1.7.md`）・B08（`docs/validation/v1.8.md`）・B09（`docs/validation/v1.9.md`）・B10（`docs/validation/v1.10.md`）・B14統合受入（`docs/validation/v1.14.md`）を参照してください。Windows終了時の修正は検証記録（`docs/validation/windows-shutdown.md`）にあります。
 
-本資料とNTKの自作コード・Contracts・設計文書にはApache-2.0（`LICENSE`）を適用します。第三者成果物とNymphの個体データは、それぞれの条件で扱います。本資料は公開版v1.13.0の内容と、受入済みの短文構造・観測照合・予定表・短い対話、教師による教材審査、v1.17候補の入力候補台帳・PDF取込・常駐とアダプタZIPを説明します。
+本資料とNTKの自作コード・Contracts・設計文書にはApache-2.0（`LICENSE`）を適用します。第三者成果物とNymphの個体データは、それぞれの条件で扱います。教師による教材審査はv1.16.0で公開済みです。入力候補台帳・PDF取込・診断再接続・常駐・アダプタZIPは未公開のv1.17.0開発候補です。
 
 ---
 
