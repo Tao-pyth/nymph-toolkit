@@ -117,3 +117,20 @@ Windows・Python 3.15・Node.js 24・Edgeで原稿から生成し、Markdown・H
 [PR #347](https://github.com/Tao-pyth/nymph-toolkit/pull/347) の18Z・図39を[合成試験の結果](v1.20-desktop.md)と照合した。前景と可視窓の各取得前に許可とロック状態を確認し、途中で許可が失効した場合の中断と再取得、時計が戻っても延長しない保持上限、欠落後の現在状態の取り直しを説明した。検証用ZIPと公開版の区別を維持した。
 
 Windows・Python 3.15・Node.js 24・EdgeでMarkdownからHTMLとPDFを生成し、同期検査に合格した。全52ページ・39図で範囲外0件、フッターとの最小間隔15 px。全ページの画像を一覧で確認し、45ページを拡大して図39の矢印・条件と表・本文の配置を確認した。
+
+## 2026-12-21 独立した資料担当による初回の原稿照合
+
+[定期検査の停止箇所](https://github.com/Tao-pyth/nymph-toolkit/actions/runs/50700578627/job/156448248698)で報告された74件を、[前回の証跡を作成した版](https://github.com/Tao-pyth/nymph-toolkit/commit/89b7cda8fae0d14263dd20e76ec91838b4a16d94)の入力ハッシュと照合した。[mainへの取り込み](https://github.com/Tao-pyth/nymph-toolkit/commit/ea9bbccede05e395300347fbd491c48d6b782cd2)時点ですでに58件が異なったため、取り込み後の差分だけに限定しなかった。[今回の基準](https://github.com/Tao-pyth/nymph-toolkit/commit/173ab7f86676dc3aabe870e88613d05afa107a60)では新たにCHANGELOG.mdも対象になった。計75件のうち既存入力の変更は21件、新規対象は54件。今回の原稿自体の改訂はこの件数に含めない。
+
+| 照合対象 | 件数 | 顧客への影響と判断 |
+|---|---:|---|
+| [担当分離](https://github.com/Tao-pyth/nymph-toolkit/pull/357)で対象になった技術検証記録 | 45 | Core・導入・旧版・Windows終了の23件と、B13〜B17・Desktopの22件を照合。過去の試験結果は当時の版と環境に限る。開発候補の受入を公開の根拠にせず、18M〜18Z・24の版と制約を確認した。 |
+| 作業指示、開発・配布手順、ADR 0030、pyproject.tomlなど | 11 | 原稿の確認責任と開発候補のソース配布に含める資料の見直し。公開済みwheelの導入方法や製品APIに変更はなく、製品の操作としては追記しない。 |
+| [Desktopの取得と履歴](https://github.com/Tao-pyth/nymph-toolkit/pull/347) | 2 | 18Z・図39で許可の失効と個々の値の保持期限を区別した。時計を戻しても失効した許可は復活しない。[実機確認](https://github.com/Tao-pyth/nymph-toolkit/issues/291#issuecomment-7827151767)は未完了。 |
+| [発話の設計](https://github.com/Tao-pyth/nymph-toolkit/pull/355)・[期限と根拠の判断](https://github.com/Tao-pyth/nymph-toolkit/pull/359)に関するADR・索引・受入・手順・検証記録 | 9 | [合成検証](candidate-expiry-dialogue-evidence.md)に合わせ、18T・図33に期限後の保存と取消時の注意、18Rに会話外の経験を参照する際の方針を記載。待機後の期限判定、許可の世代の照合、選択した根拠の再確認は未実装。発話の設計と実装範囲は18AAで区別した。 |
+| [発話の模擬実装と手順](https://github.com/Tao-pyth/nymph-toolkit/pull/358) | 7 | 18AA・図40にミュート、表示中の返答ごとの許可、同じ発話IDでの照会を追加。実音声出力や配布用ZIPは含まない。 |
+| [索引追加](https://github.com/Tao-pyth/nymph-toolkit/pull/361)に伴う変更履歴 | 1 | 判断・試験の参照先が増えた。ADR索引は上の9件に含めた。製品挙動と採用範囲に追加変更はない。 |
+
+[公開版v1.15.0](https://github.com/Tao-pyth/nymph-toolkit/releases/tag/v1.15.0)と[タグの実行例](https://github.com/Tao-pyth/nymph-toolkit/tree/2bdc5341573f7e9d5cf6e211be4522754ff8286c/examples)を確認した。表紙・同梱範囲・18O〜18S・19〜20・24で、予定表・観測照合・短い対話を含む公開版の23例と、教材審査以降の開発内容を区別した。対象は引き続きv1.17.0開発候補。
+
+今回はMarkdown原稿と証跡の照合のみ。原稿は改ページで53区画、Mermaid図は40点。専用検査の結果はこの変更のPRに記録する。PDF・HTMLはmain反映後の定期プレビューに委ね、生成物の表示と一致は未確認。過去の表示確認は今回の証跡に流用しない。
